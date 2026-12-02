@@ -341,9 +341,9 @@
   $('#paste').addEventListener('input', () => {
     const t = $('#paste').value; if (!t.trim()) return;
     const m = t.match(/https?:\/\/\S+/); if (m) $('#f-url').value = m[0];
-    let name = t.replace(/https?:\/\/\S+/g, '').replace(/\[쿠팡\]|쿠팡에서 확인하세요|쿠팡/g, '').replace(/\s+/g, ' ').trim();
-    if (name && !$('#f-name').value) $('#f-name').value = name.slice(0, 80);
     const price = t.match(/([\d,]{4,})\s*원/); if (price && !$('#f-price').value) $('#f-price').value = price[1].replace(/,/g, '');
+    let name = t.replace(/https?:\/\/\S+/g, '').replace(/[\d,]{4,}\s*원/g, '').replace(/\[쿠팡\]|쿠팡에서 확인하세요|쿠팡/g, '').replace(/\s+/g, ' ').trim();
+    if (name && !$('#f-name').value) $('#f-name').value = name.slice(0, 80);
   });
 
   // ---------- create / edit ----------
@@ -470,8 +470,8 @@
     const byDay = {};
     pool.forEach(i => { const k = dateKey(i); if (k && k.startsWith(ym)) (byDay[k] = byDay[k] || []).push(i); });
     const monthItems = Object.values(byDay).flat();
-    const total = monthItems.reduce((s, i) => s + (i.actual_price || i.est_price || 0), 0);
-    $('#calSum').textContent = calMode === 'purchased' ? `${monthItems.length}건 · ${won(total)}` : `${monthItems.length}건 요청`;
+    const total = monthItems.reduce((s, i) => s + (i.actual_price || 0), 0), missN = monthItems.filter(i => !i.actual_price).length;
+    $('#calSum').textContent = calMode === 'purchased' ? `${monthItems.length}건 · ${won(total)}` + (missN ? ` (미입력 ${missN}건 제외)` : '') : `${monthItems.length}건 요청`;
     const first = new Date(calY, calM, 1), start = first.getDay(), days = new Date(calY, calM + 1, 0).getDate();
     const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
     for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
@@ -480,7 +480,7 @@
       const k = `${ym}-${String(d).padStart(2, '0')}`, list = byDay[k] || [];
       const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === calSel ? ' sel' : ''), onclick: () => { calSel = calSel === k ? null : k; renderCal(); } }, el('div', { class: 'd', text: String(d) }));
       if (list.length) {
-        if (calMode === 'purchased') { const sum = list.reduce((s, i) => s + (i.actual_price || i.est_price || 0), 0); cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'a', text: sum ? won(sum) : '금액 미입력' })); }
+        if (calMode === 'purchased') { const sum = list.reduce((s, i) => s + (i.actual_price || 0), 0), miss = list.filter(i => !i.actual_price).length; cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'a', text: (sum ? won(sum) : '') + (miss ? (sum ? ' +' : '') + '미입력' + miss : '') })); }
         else cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'dotrow' }, ...list.slice(0, 8).map(i => el('i', { style: 'background:' + colorOf(i.status) }))));
       }
       cells.push(cell);
