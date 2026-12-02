@@ -200,6 +200,11 @@
       <div class="note">삭제한 항목은 30일 뒤 자동으로 지워집니다.</div>
       <div id="trash" style="margin-top:8px"></div>
     </div>
+    <div class="card" id="payCard" style="display:none">
+      <h3 style="margin:0 0 6px;font-size:16px">쿠팡 결제내역 <span class="note" id="payCnt"></span></h3>
+      <div class="note">abbange1026@gmail.com 의 쿠팡 주문 메일에서 자동으로 가져옵니다. 원장님에게만 보입니다.</div>
+      <div id="payList" style="margin-top:8px"></div>
+    </div>
     <div class="card" id="staffCard" style="display:none">
       <h3 style="margin:0 0 6px;font-size:16px">직원 관리</h3>
       <div id="staffList"></div>
@@ -308,6 +313,7 @@
     $('#login').style.display = 'none'; $('#app').style.display = '';
     $('#who').textContent = me.name + (isOwner() ? ' · 원장' : '');
     $('#staffCard').style.display = isOwner() ? '' : 'none';
+    $('#payCard').style.display = isOwner() ? '' : 'none';
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     refresh(); startPolling();
   }
@@ -318,7 +324,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; $('#banner').replaceChildren(); renderAll(); }
+    try { items = await rpc('req_list') || []; await loadPayments(); $('#banner').replaceChildren(); renderAll(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -326,7 +332,7 @@
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     const b = $('#cnt'); b.textContent = open; b.style.display = open ? '' : 'none';
     const b2 = $('#npCnt'); b2.textContent = np; b2.style.display = np ? '' : 'none';
-    renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff();
+    renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
   }
 
   // ---------- tabs ----------
@@ -407,7 +413,7 @@
       el('div', { class: 'meta' },
         el('span', { text: `수량 ${i.qty || 1}` }),
         i.est_price ? el('span', { text: '예상 ' + won(i.est_price) }) : null,
-        i.actual_price ? el('span', { text: '결제 ' + won(i.actual_price) }) : (['purchased', 'settled'].includes(S) ? el('span', { class: 'pill noprice', text: '금액 미입력' }) : null),
+        i.actual_price ? el('span', { text: '결제 ' + won(i.actual_price) + (i.payment_id ? ' (쿠팡 연동)' : '') }) : (['purchased', 'settled'].includes(S) ? el('span', { class: 'pill noprice', text: '금액 미입력' }) : null),
         el('span', { text: i.category || '' }),
         i.urgency !== 'normal' ? el('span', { class: 'pill ' + i.urgency, text: URG[i.urgency] }) : null,
         el('span', { text: `${staffName(i.requester_id)} · ${fmtDate(i.created_at)}` }),
@@ -437,12 +443,50 @@
     openModal(el('div', {}, el('h3', { text: STATUS[status] }), el('div', { class: 'note', text: i.name }), el('label', { text: label }), ta,
       el('div', { class: 'actions' }, btn('확인', 'primary', () => { closeModal(); setStatus(i, status, { owner_note: ta.value.trim() }); }), btn('취소', '', closeModal))));
   }
+  // ---------- 쿠팡 결제내역 (원장만) ----------
+  let payments = [];
+  async function loadPayments() { if (!isOwner()) return; try { payments = await rpc('payments_list') || []; } catch (e) { console.error(e); } }
+  const tokens = s => String(s || '').toLowerCase().replace(/[^\w가-힣]+/g, ' ').split(' ').filter(w => w.length >= 2);
+  function similarity(a, b) { const A = new Set(tokens(a)), B = new Set(tokens(b)); if (!A.size || !B.size) return 0; let hit = 0; A.forEach(w => { if (B.has(w) || [...B].some(x => x.includes(w) || w.includes(x))) hit++; }); return hit / Math.min(A.size, B.size); }
+  function suggestPayments(i) {
+    const used = new Set(live().map(x => x.payment_id).filter(Boolean));
+    return payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden)
+      .map(p => ({ p, score: Math.max(0, ...(p.items || []).map(it => similarity(it.name, i.name))) + (p.ordered_at >= localISO(i.created_at) ? 0.2 : 0) }))
+      .sort((a, b) => b.score - a.score || (b.p.ordered_at || '').localeCompare(a.p.ordered_at || '')).slice(0, 5);
+  }
+  const payLabel = p => `${fmtDate(p.ordered_at)} · ${won(p.total_amount)} · ` + (p.items || []).map(it => it.name).join(' / ').slice(0, 60);
   function purchaseDialog(i) {
     const price = el('input', { type: 'number', inputmode: 'numeric', placeholder: '나중에 직원이 입력해도 됩니다', value: i.actual_price || '' });
     const date = el('input', { type: 'date', value: i.purchased_at || today() });
+    let picked = null;
+    const sug = suggestPayments(i), sugBox = el('div', { class: 'chips' });
+    sug.forEach(({ p, score }) => { const b = el('button', { type: 'button', text: (score >= 0.5 ? '★ ' : '') + payLabel(p), style: 'text-align:left;white-space:normal' });
+      b.addEventListener('click', () => { picked = picked === p ? null : p; sugBox.querySelectorAll('button').forEach(x => x.style.background = ''); if (picked) { b.style.background = 'var(--brand-soft)'; price.value = p.total_amount; date.value = p.ordered_at || date.value; } }); sugBox.append(b); });
     openModal(el('div', {}, el('h3', { text: '구매완료 처리' }), el('div', { class: 'note', text: i.name }),
+      sug.length ? el('label', { text: '쿠팡 결제내역에서 고르기 (★ 상품명 비슷함)' }) : null, sug.length ? sugBox : null,
       el('label', { text: '구매일' }), date, el('label', { text: '결제금액(원) — 선택' }), price,
-      el('div', { class: 'actions' }, btn('구매완료로 저장', 'primary', () => { closeModal(); const p = { purchased_at: date.value }; if (price.value) p.actual_price = Number(price.value); setStatus(i, 'purchased', p); }), btn('취소', '', closeModal))));
+      el('div', { class: 'actions' }, btn('구매완료로 저장', 'primary', async () => { closeModal();
+        if (picked) { try { await rpc('payment_match', { p_payment: picked.id, p_request: i.id, p_amount: Number(price.value) || null }); toast('결제내역과 연결됨'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } return; }
+        const p = { purchased_at: date.value }; if (price.value) p.actual_price = Number(price.value); setStatus(i, 'purchased', p); }), btn('취소', '', closeModal))));
+  }
+  function renderPayments() {
+    if (!isOwner()) return;
+    const used = new Set(live().map(x => x.payment_id).filter(Boolean));
+    const rows = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden).slice(0, 30);
+    $('#payCnt').textContent = rows.length ? rows.length + '건 미매칭' : '';
+    $('#payList').replaceChildren(...(rows.length ? rows.map(p => el('div', { style: 'padding:8px 0;border-bottom:1px solid var(--line)' },
+      el('div', { style: 'font-size:14px', text: payLabel(p) }),
+      el('div', { class: 'actions', style: 'margin-top:4px' }, btn('요청에 연결', 'primary', () => matchDialog(p)), btn('개인 구매(숨김)', '', async () => { try { await rpc('payment_hide', { p_payment: p.id, p_hidden: true }); await loadPayments(); renderPayments(); } catch (e) { toast(errMsg(e)); } }))))
+      : [el('div', { class: 'note', text: payments.length ? '미매칭 결제내역 없음' : '아직 동기화된 결제내역이 없습니다 (Apps Script 설정 필요)' })]));
+  }
+  function matchDialog(p) {
+    const cands = live().filter(i => ['approved', 'requested', 'purchased'].includes(i.status) && !i.payment_id)
+      .map(i => ({ i, score: Math.max(0, ...(p.items || []).map(it => similarity(it.name, i.name))) })).sort((a, b) => b.score - a.score).slice(0, 8);
+    openModal(el('div', {}, el('h3', { text: '어느 요청의 결제인가요?' }), el('div', { class: 'note', text: payLabel(p) }),
+      el('div', { class: 'chips', style: 'margin-top:10px' }, ...cands.map(({ i, score }) => el('button', { type: 'button', style: 'text-align:left;white-space:normal', text: (score >= 0.5 ? '★ ' : '') + i.name + ' · ' + STATUS[i.status],
+        onclick: async () => { closeModal(); try { await rpc('payment_match', { p_payment: p.id, p_request: i.id }); toast('연결됨 — 금액·구매일 채움'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } } }))),
+      cands.length ? null : el('div', { class: 'note', style: 'margin-top:8px', text: '연결할 요청이 없습니다' }),
+      el('div', { class: 'actions' }, btn('취소', '', closeModal))));
   }
   function priceDialog(i) {
     const price = el('input', { type: 'number', inputmode: 'numeric', value: i.actual_price || i.est_price || '' });
