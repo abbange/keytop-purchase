@@ -58,6 +58,17 @@
   th{color:var(--muted);font-weight:500;white-space:nowrap}td.num,th.num{text-align:right;white-space:nowrap}
   .sum{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.sum b{font-size:18px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+  .kinds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .kinds button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .tgroup{font-size:13px;font-weight:700;color:var(--muted);margin:14px 2px 6px}
+  .task{display:flex;gap:12px;align-items:flex-start}
+  .task .chk{flex:0 0 30px;height:30px;border:2px solid var(--brand);border-radius:9px;background:#fff;cursor:pointer;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
+  .task.done .chk{background:var(--brand)}
+  .task.done .tbody{text-decoration:line-through;color:var(--muted)}
+  .task .tbody{font-size:15px;white-space:pre-wrap;word-break:break-all}
+  .task .pt{font-weight:700}
+  .task.now{border-color:#fecaca;background:#fffafa}
   .dash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
   .dash div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
   .dash b{display:block;font-size:20px}.dash span{font-size:12px;color:var(--muted)}
@@ -101,7 +112,8 @@
       <div class="who"><span id="who"></span><button id="logoutBtn" type="button">나가기</button></div>
     </div>
     <nav>
-      <button data-tab="new" class="on">요청</button>
+      <button data-tab="todo" class="on">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
+      <button data-tab="new">구매요청</button>
       <button data-tab="list">목록<span class="badge" id="cnt" style="display:none"></span></button>
       <button data-tab="cal">캘린더</button>
       <button data-tab="month">정산<span class="badge" id="npCnt" style="display:none"></span></button>
@@ -113,7 +125,22 @@
 <main class="wrap">
   <div id="banner"></div>
 
-  <section id="tab-new">
+  <section id="tab-todo">
+    <div class="card">
+      <div class="note" style="margin-bottom:4px" id="todoHint">원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다</div>
+      <div class="kinds" id="tKinds"></div>
+      <div class="row">
+        <div><label>환자 (차트번호·이니셜 권장)</label><input id="t-patient" placeholder="예: 1234 / 김OO"></div>
+        <div><label>언제까지</label><select id="t-due"><option value="after">진료 끝나고</option><option value="now">지금 바로(진료 중이라도)</option><option value="today">오늘 중</option><option value="week">이번 주</option></select></div>
+      </div>
+      <label>내용 *</label>
+      <textarea id="t-body" placeholder="예: 어머님께 검사 결과 전화 회신 부탁드려요 (010-…)"></textarea>
+      <div class="actions"><button class="btn primary" type="button" id="tAddBtn">보내기</button></div>
+    </div>
+    <div id="todoList"></div>
+  </section>
+
+  <section id="tab-new" style="display:none">
     <div class="card">
       <label style="margin-top:0">쿠팡 "공유하기" 텍스트나 링크를 여기 붙여넣으면 자동으로 채워집니다</label>
       <textarea id="paste" placeholder="예: [쿠팡] 알코올솜 100매 ×5  https://link.coupang.com/…" style="min-height:48px"></textarea>
@@ -324,10 +351,11 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await loadPayments(); $('#banner').replaceChildren(); renderAll(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks()]); $('#banner').replaceChildren(); renderAll(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
+    renderTasks();
     const open = live().filter(i => ['requested', 'approved', 'hold'].includes(i.status)).length;
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     const b = $('#cnt'); b.textContent = open; b.style.display = open ? '' : 'none';
@@ -339,7 +367,7 @@
   document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   function showTab(name) {
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['todo', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
   }
 
@@ -499,6 +527,61 @@
   function openModal(c) { $('#modal').replaceChildren(c); $('#modalBg').classList.add('show'); }
   function closeModal() { $('#modalBg').classList.remove('show'); }
   $('#modalBg').addEventListener('click', e => { if (e.target === $('#modalBg')) closeModal(); });
+
+  // ---------- 할일 ----------
+  const KINDS = ['전화 회신', '처방·약', '서류·소견서', '검사 결과', '예약·일정', '기타'];
+  const DUE = { now: '지금 바로', after: '진료 끝나고', today: '오늘 중', week: '이번 주' };
+  let tasks = [], tKind = '기타', showDone = false;
+  $('#tKinds').replaceChildren(...KINDS.map(k => el('button', { type: 'button', text: k, class: k === tKind ? 'on' : '', onclick: () => { tKind = k; document.querySelectorAll('#tKinds button').forEach(b => b.classList.toggle('on', b.textContent === k)); } })));
+  async function loadTasks() { try { tasks = await rpc('task_list') || []; } catch (e) { console.error(e); } }
+  $('#tAddBtn').addEventListener('click', async () => {
+    const body = $('#t-body').value.trim(); if (!body) { $('#t-body').focus(); return; }
+    $('#tAddBtn').disabled = true;
+    try { await rpc('task_add', { p: { patient: $('#t-patient').value, body, kind: tKind, due: $('#t-due').value } });
+      $('#t-body').value = ''; $('#t-patient').value = ''; $('#t-due').value = 'after'; toast(isOwner() ? '추가했습니다' : '원장님께 보냈습니다'); await loadTasks(); renderTasks(); }
+    catch (e) { toast(errMsg(e)); } finally { $('#tAddBtn').disabled = false; }
+  });
+  function renderTasks() {
+    const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done');
+    const b = $('#todoCnt'); b.textContent = open.length; b.style.display = open.length ? '' : 'none';
+    try { document.title = (isOwner() && open.length ? `(${open.length}) ` : '') + '키탑 구매요청'; } catch (e) {}
+    $('#todoHint').textContent = isOwner() ? '직원들이 보낸 할일입니다. 끝나면 네모를 눌러 완료하세요. (직접 메모도 남길 수 있어요)' : '원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다';
+    const kids = [];
+    if (!open.length) kids.push(el('div', { class: 'empty', text: isOwner() ? '남은 할일이 없습니다 👍' : '보낸 할일이 모두 처리됐습니다' }));
+    ['now', 'after', 'today', 'week'].forEach(d => {
+      const g = open.filter(t => t.due === d).sort((a, b) => a.created_at.localeCompare(b.created_at));
+      if (g.length) kids.push(el('div', { class: 'tgroup', text: `${DUE[d]} · ${g.length}` }), ...g.map(taskCard));
+    });
+    if (done.length) {
+      kids.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:12px', text: (showDone ? '▾' : '▸') + ` 완료된 일 ${done.length}건 (30일 보관)`, onclick: () => { showDone = !showDone; renderTasks(); } }));
+      if (showDone) kids.push(...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(taskCard));
+    }
+    $('#todoList').replaceChildren(...kids);
+  }
+  const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.round(m / 60); if (h < 24) return h + '시간 전'; return fmtDate(iso); };
+  function taskCard(t) {
+    const isDone = t.status === 'done';
+    const chk = el('button', { type: 'button', class: 'chk', text: isDone ? '✓' : '', title: isDone ? '완료 취소' : '완료' });
+    if (isOwner()) chk.addEventListener('click', () => isDone ? setTask(t, 'open') : setTask(t, 'done'));
+    else { chk.disabled = true; chk.style.cursor = 'default'; }
+    const body = el('div', { class: 'tbody' }, t.patient ? el('span', { class: 'pt', text: t.patient + '  ' }) : null, t.body);
+    const meta = el('div', { class: 'meta' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : 'week'), text: DUE[t.due] }), el('span', { text: t.kind }),
+      el('span', { text: `${staffName(t.from_id)} · ${ago(t.created_at)}` }), isDone ? el('span', { text: '완료 ' + ago(t.done_at) }) : null);
+    const right = el('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px' }, body, meta);
+    if (t.owner_note) right.append(el('div', { class: 'note', text: '원장: ' + t.owner_note }));
+    const act = el('div', { class: 'actions', style: 'margin-top:2px' });
+    if (isOwner() && !isDone) act.append(btn('메모 남기고 완료', '', () => noteTask(t)));
+    if (isOwner() || (t.from_id === me.id && !isDone)) act.append(btn('삭제', 'danger', async () => { try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }));
+    if (act.children.length) right.append(act);
+    return el('div', { class: 'card task' + (isDone ? ' done' : '') + (t.due === 'now' && !isDone ? ' now' : '') }, chk, right);
+  }
+  async function setTask(t, status, note) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); } catch (e) { toast(errMsg(e)); } }
+  function noteTask(t) {
+    const ta = el('textarea', { placeholder: '예: 전화드림, 다음 주 재검 예정' });
+    openModal(el('div', {}, el('h3', { text: '완료 메모' }), el('div', { class: 'note', text: (t.patient ? t.patient + ' · ' : '') + t.body }), ta,
+      el('div', { class: 'actions' }, btn('완료', 'primary', () => { closeModal(); setTask(t, 'done', ta.value.trim()); }), btn('취소', '', closeModal))));
+    setTimeout(() => ta.focus(), 50);
+  }
 
   // ---------- calendar ----------
   let calY, calM, calMode = 'purchased', calSel = null;
