@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6f5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="키탑 구매">
+<meta name="apple-mobile-web-app-title" content="키탑">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>키탑 구매요청</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -137,6 +141,7 @@
       <textarea id="t-body" placeholder="예: 어머님께 검사 결과 전화 회신 부탁드려요 (010-…)"></textarea>
       <div class="actions"><button class="btn primary" type="button" id="tAddBtn">보내기</button></div>
     </div>
+    <div id="pushBanner"></div>
     <div id="todoList"></div>
   </section>
 
@@ -226,6 +231,11 @@
       <h3 style="margin:0 0 6px;font-size:16px">휴지통 <span class="note" id="trashCnt"></span></h3>
       <div class="note">삭제한 항목은 30일 뒤 자동으로 지워집니다.</div>
       <div id="trash" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:16px">알림 · 앱 설치</h3>
+      <div class="note" id="pushStatus">확인 중…</div>
+      <div class="actions" id="pushActions"></div>
     </div>
     <div class="card" id="payCard" style="display:none">
       <h3 style="margin:0 0 6px;font-size:16px">쿠팡 결제내역 <span class="note" id="payCnt"></span></h3>
@@ -342,7 +352,7 @@
     $('#staffCard').style.display = isOwner() ? '' : 'none';
     $('#payCard').style.display = isOwner() ? '' : 'none';
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
-    refresh(); startPolling();
+    refresh(); startPolling(); openFromHash(); refreshPushUI();
   }
 
   // ---------- data ----------
@@ -355,7 +365,7 @@
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
-    renderTasks();
+    renderTasks(); updateAppBadge();
     const open = live().filter(i => ['requested', 'approved', 'hold'].includes(i.status)).length;
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     const b = $('#cnt'); b.textContent = open; b.style.display = open ? '' : 'none';
@@ -670,6 +680,80 @@
   }
   $('#pinBtn').addEventListener('click', async () => { const o = $('#pin-old').value, n = $('#pin-new').value; if (o !== me.pin) { toast('현재 PIN이 맞지 않습니다'); return; } if (n.length < 4) { toast('새 PIN은 4자리 이상'); return; }
     try { await rpc('change_my_pin', { p_new: n }); me.pin = n; try { localStorage.setItem('kt_me', JSON.stringify(me)); } catch (e) {} $('#pin-old').value = $('#pin-new').value = ''; toast('PIN 변경됨'); } catch (e) { toast(errMsg(e)); } });
+
+  // ---------- 앱 설치 · 푸시 알림 ----------
+  const VAPID = 'BIfjTcc6iiF3YdO4RAL379Iir5XKDP-xAX-MyzPLYLqIBkuOfaj3gz88BY-QaaOd1GyuTu3ejMmbuXWRJT8tCoU';
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  let swReg = null;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
+  }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'new', 'list', 'cal', 'month', 'more'].includes(t)) showTab(t); }
+  window.addEventListener('hashchange', openFromHash);
+  const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+  async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
+  async function enablePush() {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast('알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요'); return refreshPushUI(); }
+      const r = swReg || await navigator.serviceWorker.ready;
+      let sub = await r.pushManager.getSubscription();
+      if (!sub) sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID) });
+      await rpc('push_subscribe', { p: { ...sub.toJSON(), ua: navigator.userAgent } });
+      toast('알림을 켰습니다'); refreshPushUI();
+    } catch (e) { console.error(e); toast('알림 설정 실패: ' + errMsg(e)); }
+  }
+  async function disablePush() {
+    const sub = await currentSub();
+    if (sub) { try { await rpc('push_unsubscribe', { p_endpoint: sub.endpoint }); } catch (e) {} await sub.unsubscribe().catch(() => {}); }
+    toast('이 기기 알림을 껐습니다'); refreshPushUI();
+  }
+  let pushDismissed = false; try { pushDismissed = localStorage.getItem('kt_push_dismiss') === '1'; } catch (e) {}
+  async function refreshPushUI() {
+    if (!me) return;
+    const st = $('#pushStatus'), ac = $('#pushActions'), bn = $('#pushBanner');
+    let msg = '', btns = [], banner = null;
+    if (isIOS && !standalone()) {
+      msg = '아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. Safari 아래 공유 버튼(□↑) → "홈 화면에 추가" → 홈 화면의 키탑 아이콘으로 열고 여기서 알림을 켜세요.';
+      banner = '📲 홈 화면에 추가하면 앱처럼 쓰고 알림도 받을 수 있어요 (공유 → 홈 화면에 추가)';
+    } else if (!pushSupported()) {
+      msg = '이 브라우저는 알림을 지원하지 않아요. 휴대폰 Chrome(안드로이드) 또는 홈 화면에 추가한 앱(아이폰 iOS 16.4 이상)에서 열어주세요.';
+    } else if (Notification.permission === 'denied') {
+      msg = '알림이 차단돼 있어요. 휴대폰 설정 → 알림에서 키탑(또는 Chrome)을 허용한 뒤 다시 열어주세요.';
+    } else {
+      const sub = await currentSub();
+      if (sub && Notification.permission === 'granted') {
+        msg = '✓ 이 기기에서 알림을 받고 있어요. ' + (isOwner() ? '직원이 할일·구매요청을 보내면 알려드려요.' : '원장님이 할일을 처리하거나 구매요청을 승인·반려하면 알려드려요.');
+        btns = [btn('테스트 알림 보내기', '', testPush), btn('이 기기 알림 끄기', 'danger', disablePush)];
+        if (sub) rpc('push_subscribe', { p: { ...sub.toJSON(), ua: navigator.userAgent } }).catch(() => {});
+      } else {
+        msg = isOwner() ? '알림을 켜면 직원이 할일·구매요청을 보낼 때 바로 알려드려요.' : '알림을 켜면 원장님이 처리했을 때 바로 알려드려요.';
+        btns = [btn('🔔 알림 켜기', 'primary', enablePush)];
+        banner = '🔔 알림을 켜면 ' + (isOwner() ? '할일이 올 때 바로 알려드려요' : '처리 결과를 바로 알려드려요');
+      }
+    }
+    st.textContent = msg; ac.replaceChildren(...btns);
+    bn.replaceChildren();
+    if (banner && !pushDismissed) {
+      const box = el('div', { class: 'banner info', style: 'display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--brand-soft);color:var(--brand)' },
+        el('span', { text: banner }),
+        el('div', { style: 'display:flex;gap:6px' },
+          pushSupported() && !(isIOS && !standalone()) && Notification.permission === 'default' ? btn('켜기', 'primary', enablePush) : null,
+          btn('닫기', 'ghost', () => { pushDismissed = true; try { localStorage.setItem('kt_push_dismiss', '1'); } catch (e) {} bn.replaceChildren(); })));
+      bn.append(box);
+    }
+  }
+  async function testPush() {
+    try { await rpc('push_test'); toast('보냈어요. 몇 초 안에 알림이 와야 해요 (앱을 닫아도 와요)'); } catch (e) { toast('테스트 실패: ' + errMsg(e)); }
+  }
+  function updateAppBadge() {
+    if (!('setAppBadge' in navigator) || !me) return;
+    const n = isOwner() ? tasks.filter(t => t.status === 'open').length + live().filter(i => i.status === 'requested').length : 0;
+    try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
+  }
 
   boot();
 })();
