@@ -699,7 +699,17 @@
       evBox.replaceChildren(...(evs.length ? evs.map(e => { const dec = ['approved', 'changes'].includes(e.kind);
         const box = el('div', { class: 'ev' + (dec ? ' dec' : '') }, el('div', { class: 'who', text: `${staffName(e.staff_id)} · ${fmtDT(e.created_at)}` + (EVL[e.kind] ? ' · ' + EVL[e.kind] : '') + (e.kind === 'edit' && e.body ? ' — ' + e.body : '') }));
         if (e.kind !== 'edit' && e.body) box.append(el('div', { style: 'white-space:pre-wrap', text: e.body }));
-        if (e.snapshot) { const s = e.snapshot; box.append(el('details', {}, el('summary', { text: '수정 전 내용 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px', text: `[${s.title}] ${s.planned_date || '날짜 미정'}\n\n${s.body || ''}` }))); }
+        if (e.edited_at) box.firstChild.append(' · 수정됨 ' + fmtDT(e.edited_at));
+        if (e.staff_id === me.id && ['comment', 'approved', 'changes'].includes(e.kind)) {
+          box.append(el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;margin-top:2px;font-size:12px', text: '수정', onclick: () => {
+            const ed = el('textarea', { style: 'min-height:52px;margin-top:4px' }); ed.value = e.body || '';
+            const done = async () => { try { await rpc('post_comment_edit', { p_event: e.id, p_body: ed.value }); toast('댓글을 수정했습니다'); postDetail(id); } catch (x) { toast(errMsg(x)); } };
+            box.replaceChildren(box.firstChild, ed, el('div', { class: 'actions', style: 'margin-top:4px' }, btn('저장', 'primary', done), btn('취소', '', () => postDetail(id))));
+            ed.focus(); } }));
+        }
+        if (e.snapshot && Array.isArray(e.snapshot.prev) && e.snapshot.prev.length) box.append(el('details', {}, el('summary', { text: `이전 댓글 ${e.snapshot.prev.length}개 보기` }),
+          ...e.snapshot.prev.slice().reverse().map(v => el('div', { class: 'pbody', style: 'max-height:20vh;margin-top:4px', text: `${fmtDT(v.at)}\n${v.body || '(내용 없음)'}` }))));
+        if (e.snapshot && e.kind === 'edit') { const s = e.snapshot; box.append(el('details', {}, el('summary', { text: '수정 전 내용 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px', text: `[${s.title}] ${s.planned_date || '날짜 미정'}\n\n${s.body || ''}` }))); }
         return box; }) : [el('div', { class: 'note', text: '아직 기록이 없습니다' })]));
     } catch (e) { evBox.replaceChildren(el('div', { class: 'note', text: '기록을 불러오지 못했습니다' })); }
   }
