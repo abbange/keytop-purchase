@@ -81,7 +81,7 @@
   .task .tbody{font-size:15px;white-space:pre-wrap;word-break:break-all}
   .task .pt{font-weight:700}
   .task.now{border-color:#fecaca;background:#fffafa}
-  .dash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .dash{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
   .dash div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
   .dash b{display:block;font-size:20px}.dash span{font-size:12px;color:var(--muted)}
   /* login */
@@ -133,7 +133,7 @@
       <button data-tab="new">＋ 요청</button>
       <button data-tab="list">목록 <span id="cnt"></span></button>
       <button data-tab="cal">구매 캘린더</button>
-      <button data-tab="month">정산 <span id="npCnt"></span></button>
+      <button data-tab="month">정산</button>
     </div>
   </div>
 </header>
@@ -209,7 +209,6 @@
       <button data-f="requested">요청됨</button>
       <button data-f="approved">결제 대기</button>
       <button data-f="purchased">구매완료</button>
-      <button data-f="noprice">금액 미입력</button>
       <button data-f="hold">보류</button>
       <button data-f="mine">내 요청</button>
       <button data-f="all">전체</button>
@@ -393,8 +392,8 @@
     renderTasks(); updateAppBadge();
     const open = live().filter(i => ['requested', 'approved', 'hold'].includes(i.status)).length;
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
-    $('#cnt').textContent = open ? `(${open})` : ''; $('#npCnt').textContent = np ? `(${np})` : '';
-    const bb = $('#buyCnt'); bb.textContent = open + np; bb.style.display = open + np ? '' : 'none';
+    $('#cnt').textContent = open ? `(${open})` : '';
+    const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
     renderPosts();
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
   }
@@ -458,7 +457,6 @@
     const mon = L.filter(i => ['purchased', 'settled'].includes(i.status) && (i.purchased_at || '').startsWith(m)).reduce((s, i) => s + (i.actual_price || i.est_price || 0), 0);
     $('#dash').replaceChildren(
       el('div', { onclick: () => setFilter('open') }, el('b', { text: String(todo.length) }), el('span', { text: isOwner() ? '결제할 것' : '처리 대기' })),
-      el('div', { onclick: () => setFilter('noprice') }, el('b', { text: String(np.length) }), el('span', { text: '금액 미입력' })),
       el('div', { onclick: () => { $('#m-month').value = m; showTab('month'); renderMonth(); } }, el('b', { text: won(mon) }), el('span', { text: '이번 달 구매' })));
     if (est) $('#dash').children[0].append(el('span', { text: '예상 ' + won(est) }));
   }
@@ -482,7 +480,7 @@
       el('div', { class: 'meta' },
         el('span', { text: `수량 ${i.qty || 1}` }),
         i.est_price ? el('span', { text: '예상 ' + won(i.est_price) }) : null,
-        i.actual_price ? el('span', { text: '결제 ' + won(i.actual_price) + (i.payment_id ? ' (쿠팡 연동)' : '') }) : (['purchased', 'settled'].includes(S) ? el('span', { class: 'pill noprice', text: '금액 미입력' }) : null),
+        i.actual_price ? el('span', { text: '결제 ' + won(i.actual_price) + (i.payment_id ? ' (쿠팡 연동)' : '') }) : null,
         el('span', { text: i.category || '' }),
         i.urgency !== 'normal' ? el('span', { class: 'pill ' + i.urgency, text: URG[i.urgency] }) : null,
         el('span', { text: `${staffName(i.requester_id)} · ${fmtDate(i.created_at)}` }),
@@ -498,7 +496,6 @@
       if (S === 'purchased') act.append(btn('정산완료', '', () => setStatus(i, 'settled')));
       if (S === 'settled') act.append(btn('구매완료로 되돌리기', '', () => setStatus(i, 'purchased')));
     }
-    if (['purchased', 'settled', 'approved'].includes(S)) act.append(btn(i.actual_price ? '금액 수정' : '금액 입력', i.actual_price ? '' : 'primary', () => priceDialog(i)));
     if (S === 'requested' && (mine || isOwner())) act.append(btn('수정', '', () => fillForm(i, true)));
     if (['purchased', 'settled', 'rejected'].includes(S)) act.append(btn('다시 요청', '', () => fillForm(i, false)));
     if (isOwner() || mine) act.append(btn('삭제', 'danger', () => trashItem(i)));
@@ -533,7 +530,7 @@
       b.addEventListener('click', () => { picked = picked === p ? null : p; sugBox.querySelectorAll('button').forEach(x => x.style.background = ''); if (picked) { b.style.background = 'var(--brand-soft)'; price.value = p.total_amount; date.value = p.ordered_at || date.value; } }); sugBox.append(b); });
     openModal(el('div', {}, el('h3', { text: '구매완료 처리' }), el('div', { class: 'note', text: i.name }),
       sug.length ? el('label', { text: '쿠팡 결제내역에서 고르기 (★ 상품명 비슷함)' }) : null, sug.length ? sugBox : null,
-      el('label', { text: '구매일' }), date, el('label', { text: '결제금액(원) — 선택' }), price,
+      el('label', { text: '구매일' }), date,
       el('div', { class: 'actions' }, btn('구매완료로 저장', 'primary', async () => { closeModal();
         if (picked) { try { await rpc('payment_match', { p_payment: picked.id, p_request: i.id, p_amount: Number(price.value) || null }); toast('결제내역과 연결됨'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } return; }
         const p = { purchased_at: date.value }; if (price.value) p.actual_price = Number(price.value); setStatus(i, 'purchased', p); }), btn('취소', '', closeModal))));
@@ -744,7 +741,7 @@
     pool.forEach(i => { const k = dateKey(i); if (k && k.startsWith(ym)) (byDay[k] = byDay[k] || []).push(i); });
     const monthItems = Object.values(byDay).flat();
     const total = monthItems.reduce((s, i) => s + (i.actual_price || 0), 0), missN = monthItems.filter(i => !i.actual_price).length;
-    $('#calSum').textContent = calMode === 'purchased' ? `${monthItems.length}건 · ${won(total)}` + (missN ? ` (미입력 ${missN}건 제외)` : '') : `${monthItems.length}건 요청`;
+    $('#calSum').textContent = calMode === 'purchased' ? `${monthItems.length}건 · ${won(total)}` : `${monthItems.length}건 요청`;
     const first = new Date(calY, calM, 1), start = first.getDay(), days = new Date(calY, calM + 1, 0).getDate();
     const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
     for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
@@ -753,7 +750,7 @@
       const k = `${ym}-${String(d).padStart(2, '0')}`, list = byDay[k] || [];
       const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === calSel ? ' sel' : ''), onclick: () => { calSel = calSel === k ? null : k; renderCal(); } }, el('div', { class: 'd', text: String(d) }));
       if (list.length) {
-        if (calMode === 'purchased') { const sum = list.reduce((s, i) => s + (i.actual_price || 0), 0), miss = list.filter(i => !i.actual_price).length; cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'a', text: (sum ? won(sum) : '') + (miss ? (sum ? ' +' : '') + '미입력' + miss : '') })); }
+        if (calMode === 'purchased') { const sum = list.reduce((s, i) => s + (i.actual_price || 0), 0), miss = list.filter(i => !i.actual_price).length; cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'a', text: (sum ? won(sum) : '') + '' })); }
         else cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'dotrow' }, ...list.slice(0, 8).map(i => el('i', { style: 'background:' + colorOf(i.status) }))));
       }
       cells.push(cell);
@@ -771,12 +768,12 @@
   function renderMonth() {
     const rows = monthRows();
     $('#m-table tbody').replaceChildren(...(rows.length ? rows.map(i => el('tr', {}, el('td', { text: fmtDate(i.purchased_at) }), el('td', { text: i.name }), el('td', { class: 'num', text: String(i.qty || 1) }),
-      el('td', { class: 'num' }, amt(i) ? won(amt(i)) : el('button', { type: 'button', class: 'btn sm primary', text: '입력', onclick: () => priceDialog(i) })), el('td', { text: i.category || '' }), el('td', { text: staffName(i.requester_id) }), el('td', { text: STATUS[i.status] })))
+      el('td', { class: 'num' }, amt(i) ? won(amt(i)) : '-'), el('td', { text: i.category || '' }), el('td', { text: staffName(i.requester_id) }), el('td', { text: STATUS[i.status] })))
       : [el('tr', {}, el('td', { colspan: '7', class: 'empty', text: '이 달 구매완료 항목이 없습니다' }))]));
     $('#m-total').textContent = won(rows.reduce((s, i) => s + amt(i), 0));
     const cats = {}; rows.forEach(i => cats[i.category] = (cats[i.category] || 0) + amt(i));
     $('#m-cats').textContent = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${won(v)}`).join(' · ');
-    const miss = rows.filter(i => !amt(i)).length; const mb = $('#m-missing'); mb.style.display = miss ? '' : 'none'; mb.textContent = `금액 미입력 ${miss}건 — 합계에 빠져 있습니다`;
+    const miss = rows.filter(i => !amt(i)).length; const mb = $('#m-missing'); mb.style.display = 'none'; mb.textContent = `금액 미입력 ${miss}건 — 합계에 빠져 있습니다`;
     $('#settleBtn').disabled = !rows.some(i => i.status === 'purchased');
   }
   const tsv = () => { const rows = monthRows(); const L = [['구매일', '상품명', '수량', '금액', '분류', '요청자', '상태', '링크'].join('\t')];
