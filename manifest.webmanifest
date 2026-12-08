@@ -1,7 +1,7 @@
 {
-  "name": "키탑 업무",
+  "name": "키탑 워크스페이스",
   "short_name": "키탑",
-  "description": "키탑소아청소년과 직원 할일·구매요청",
+  "description": "키탑소아청소년과 할일·콘텐츠·구매요청",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

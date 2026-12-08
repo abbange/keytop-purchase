@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>키탑 구매요청</title>
+<title>키탑 워크스페이스</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
@@ -65,6 +65,14 @@
   .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
   .kinds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
   .kinds button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .ch{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;color:#fff;white-space:nowrap}
+  .cal .day .pt{font-size:11px;line-height:1.25;border-radius:4px;padding:1px 3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbody{white-space:pre-wrap;word-break:break-word;font-size:14px;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
+  .ev{border-left:2px solid var(--line);padding:2px 0 8px 10px;margin-left:4px;font-size:13px}
+  .ev .who{color:var(--muted);font-size:12px}
+  .ev.dec{border-color:var(--brand)}
+  .ev details{margin-top:4px}.ev summary{cursor:pointer;color:var(--muted);font-size:12px}
+  .pcard{cursor:pointer}
   .tgroup{font-size:13px;font-weight:700;color:var(--muted);margin:14px 2px 6px}
   .task{display:flex;gap:12px;align-items:flex-start}
   .task .chk{flex:0 0 30px;height:30px;border:2px solid var(--brand);border-radius:9px;background:#fff;cursor:pointer;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
@@ -100,7 +108,7 @@
 <body>
 
 <div id="login" style="display:none">
-  <h1 style="font-size:22px;margin:0 0 4px"><span style="color:var(--brand)">키탑</span> 구매요청</h1>
+  <h1 style="font-size:22px;margin:0 0 4px"><span style="color:var(--brand)">키탑</span> 워크스페이스</h1>
   <div class="note">이름을 고르고 PIN을 입력하세요</div>
   <div class="staffgrid" id="staffgrid"></div>
   <div class="dots" id="dots"></div>
@@ -112,17 +120,21 @@
 <header>
   <div class="wrap">
     <div class="top">
-      <h1><span>키탑</span> 구매요청</h1>
+      <h1><span>키탑</span> 워크스페이스</h1>
       <div class="who"><span id="who"></span><button id="logoutBtn" type="button">나가기</button></div>
     </div>
-    <nav>
+    <nav id="mainNav">
       <button data-tab="todo" class="on">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
-      <button data-tab="new">구매요청</button>
-      <button data-tab="list">목록<span class="badge" id="cnt" style="display:none"></span></button>
-      <button data-tab="cal">캘린더</button>
-      <button data-tab="month">정산<span class="badge" id="npCnt" style="display:none"></span></button>
+      <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
+      <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="more">더보기</button>
     </nav>
+    <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
+      <button data-tab="new">＋ 요청</button>
+      <button data-tab="list">목록 <span id="cnt"></span></button>
+      <button data-tab="cal">구매 캘린더</button>
+      <button data-tab="month">정산 <span id="npCnt"></span></button>
+    </div>
   </div>
 </header>
 
@@ -143,6 +155,19 @@
     </div>
     <div id="pushBanner"></div>
     <div id="todoList"></div>
+  </section>
+
+  <section id="tab-content" style="display:none">
+    <div class="card">
+      <div class="calhead">
+        <button class="btn" id="pcPrev" type="button">‹</button>
+        <b id="pcTitle"></b>
+        <button class="btn" id="pcNext" type="button">›</button>
+      </div>
+      <div class="cal" id="pcal"></div>
+      <div class="actions"><button class="btn primary" id="postAddBtn" type="button">＋ 새 콘텐츠·문구</button><span class="note" id="pcLegend" style="align-self:center"></span></div>
+    </div>
+    <div id="postLists"></div>
   </section>
 
   <section id="tab-new" style="display:none">
@@ -361,23 +386,29 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks()]); $('#banner').replaceChildren(); renderAll(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadPosts()]); $('#banner').replaceChildren(); renderAll(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
     renderTasks(); updateAppBadge();
     const open = live().filter(i => ['requested', 'approved', 'hold'].includes(i.status)).length;
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
-    const b = $('#cnt'); b.textContent = open; b.style.display = open ? '' : 'none';
-    const b2 = $('#npCnt'); b2.textContent = np; b2.style.display = np ? '' : 'none';
+    $('#cnt').textContent = open ? `(${open})` : ''; $('#npCnt').textContent = np ? `(${np})` : '';
+    const bb = $('#buyCnt'); bb.textContent = open + np; bb.style.display = open + np ? '' : 'none';
+    renderPosts();
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
   }
 
   // ---------- tabs ----------
-  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
+  document.querySelectorAll('#mainNav button, #subNav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   function showTab(name) {
-    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['todo', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    if (name === 'buy') name = lastBuy;
+    const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
+    document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+    $('#subNav').style.display = inBuy ? 'flex' : 'none';
+    ['todo', 'content', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
   }
 
@@ -554,7 +585,7 @@
   function renderTasks() {
     const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done');
     const b = $('#todoCnt'); b.textContent = open.length; b.style.display = open.length ? '' : 'none';
-    try { document.title = (isOwner() && open.length ? `(${open.length}) ` : '') + '키탑 구매요청'; } catch (e) {}
+    try { document.title = (isOwner() && open.length ? `(${open.length}) ` : '') + '키탑 워크스페이스'; } catch (e) {}
     $('#todoHint').textContent = isOwner() ? '직원들이 보낸 할일입니다. 끝나면 네모를 눌러 완료하세요. (직접 메모도 남길 수 있어요)' : '원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다';
     const kids = [];
     if (!open.length) kids.push(el('div', { class: 'empty', text: isOwner() ? '남은 할일이 없습니다 👍' : '보낸 할일이 모두 처리됐습니다' }));
@@ -591,6 +622,111 @@
     openModal(el('div', {}, el('h3', { text: '완료 메모' }), el('div', { class: 'note', text: (t.patient ? t.patient + ' · ' : '') + t.body }), ta,
       el('div', { class: 'actions' }, btn('완료', 'primary', () => { closeModal(); setTask(t, 'done', ta.value.trim()); }), btn('취소', '', closeModal))));
     setTimeout(() => ta.focus(), 50);
+  }
+
+  // ---------- 콘텐츠 (업로드 일정 · 문구 검토) ----------
+  const CH = { '유튜브': '#dc2626', '릴스': '#c026d3', '인스타 게시물': '#ea580c', '프로필·문구': '#0369a1', '기타': '#6b7280' };
+  const PST = { idea: '아이디어', making: '제작 중', scheduled: '업로드 예정', published: '업로드 완료' };
+  const RV = { requested: ['검토 요청', 'requested'], approved: ['원장 승인', 'purchased'], changes: ['수정 요청', 'hold'] };
+  let posts = [], pcY, pcM, pcSel = null;
+  { const d = new Date(); pcY = d.getFullYear(); pcM = d.getMonth(); }
+  async function loadPosts() { try { posts = (await rpc('post_list') || []).map(r => ({ ...r.post, n_events: r.n_events, last_event: r.last_event })); } catch (e) { console.error(e); } }
+  $('#pcPrev').addEventListener('click', () => { pcM--; if (pcM < 0) { pcM = 11; pcY--; } pcSel = null; renderPosts(); });
+  $('#pcNext').addEventListener('click', () => { pcM++; if (pcM > 11) { pcM = 0; pcY++; } pcSel = null; renderPosts(); });
+  $('#postAddBtn').addEventListener('click', () => postForm(null, pcSel));
+  $('#pcLegend').replaceChildren(...Object.entries(CH).slice(0, 4).map(([k, c]) => el('span', { class: 'ch', style: `background:${c};margin-right:4px`, text: k })));
+  const chTag = c => el('span', { class: 'ch', style: 'background:' + (CH[c] || CH['기타']), text: c });
+  function renderPosts() {
+    const rq = posts.filter(p => p.review === 'requested').length, mine = posts.filter(p => p.review === 'changes' && p.created_by === me.id).length;
+    const n = isOwner() ? rq : mine, b = $('#postCnt'); b.textContent = n; b.style.display = n ? '' : 'none';
+    const ym = `${pcY}-${String(pcM + 1).padStart(2, '0')}`; $('#pcTitle').textContent = `${pcY}년 ${pcM + 1}월`;
+    const byDay = {}; posts.forEach(p => { if (p.planned_date && p.planned_date.startsWith(ym)) (byDay[p.planned_date] = byDay[p.planned_date] || []).push(p); });
+    const start = new Date(pcY, pcM, 1).getDay(), days = new Date(pcY, pcM + 1, 0).getDate(), t = today();
+    const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
+    for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
+    for (let d = 1; d <= days; d++) {
+      const k = `${ym}-${String(d).padStart(2, '0')}`, list = byDay[k] || [];
+      const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === pcSel ? ' sel' : ''), onclick: () => { pcSel = pcSel === k ? null : k; renderPosts(); } }, el('div', { class: 'd', text: String(d) }));
+      list.slice(0, 3).forEach(p => cell.append(el('div', { class: 'pt', style: 'background:' + (CH[p.channel] || CH['기타']) + (p.status === 'published' ? ';opacity:.45' : ''), text: p.title })));
+      if (list.length > 3) cell.append(el('div', { class: 'a', text: '+' + (list.length - 3) }));
+      cells.push(cell);
+    }
+    $('#pcal').replaceChildren(...cells);
+    const kids = [], grp = (title, arr) => { if (arr.length) kids.push(el('div', { class: 'tgroup', text: `${title} · ${arr.length}` }), ...arr.map(postCard)); };
+    if (pcSel) { const a = byDay[pcSel] || []; kids.push(el('div', { class: 'tgroup', text: fmtDate(pcSel) + ' · ' + a.length }), ...a.map(postCard)); if (!a.length) kids.push(el('div', { class: 'note', style: 'margin:0 2px 8px', text: '이 날짜엔 일정이 없어요. 위의 ＋ 버튼으로 이 날짜에 추가할 수 있습니다.' })); }
+    grp(isOwner() ? '검토해 주세요' : '원장님 검토 대기', posts.filter(p => p.review === 'requested'));
+    grp('수정 요청 받음', posts.filter(p => p.review === 'changes'));
+    grp('다가오는 일정', posts.filter(p => p.planned_date && p.planned_date >= t && p.status !== 'published' && !['requested', 'changes'].includes(p.review)).sort((a, b) => a.planned_date.localeCompare(b.planned_date)));
+    grp('날짜 미정 · 문구', posts.filter(p => !p.planned_date && p.status !== 'published' && !['requested', 'changes'].includes(p.review)));
+    const past = posts.filter(p => p.status === 'published' || (p.planned_date && p.planned_date < t && !['requested', 'changes'].includes(p.review))).sort((a, b) => (b.planned_date || '').localeCompare(a.planned_date || '')).slice(0, 30);
+    grp('지난 것 · 업로드 완료', past);
+    if (!posts.length) kids.push(el('div', { class: 'empty', text: '아직 등록된 콘텐츠가 없습니다. 업로드 일정이나 검토받을 문구를 올려보세요.' }));
+    $('#postLists').replaceChildren(...kids);
+  }
+  function postCard(p) {
+    const rv = RV[p.review];
+    return el('div', { class: 'card item pcard', onclick: () => postDetail(p.id) },
+      el('div', { class: 'head' }, el('div', { class: 'name', style: 'font-size:15px', text: p.title }), rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null),
+      el('div', { class: 'meta' }, chTag(p.channel), el('span', { text: p.planned_date ? fmtDate(p.planned_date) : '날짜 미정' }), el('span', { text: PST[p.status] }),
+        el('span', { text: staffName(p.created_by) }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null),
+      p.body ? el('div', { class: 'note', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap', text: p.body }) : null);
+  }
+  const EVL = { created: '등록', edit: '수정', review: '검토 요청', approved: '✓ 승인', changes: '✎ 수정 요청', comment: '' };
+  const fmtDT = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  async function postDetail(id) {
+    const p = posts.find(x => x.id === id); if (!p) return;
+    const evBox = el('div', {}, el('div', { class: 'note', text: '기록 불러오는 중…' }));
+    const ta = el('textarea', { placeholder: isOwner() ? '의견 (예: 1안으로 갑시다 / 둘째 줄만 수정)' : '댓글', style: 'min-height:52px' });
+    const send = async decision => { const body = ta.value.trim(); if (!decision && !body) { ta.focus(); return; }
+      try { await rpc('post_comment', { p_post: id, p_body: body, p_decision: decision || null }); toast(decision === 'approved' ? '승인했습니다' : decision === 'changes' ? '수정 요청을 보냈습니다' : '댓글 등록'); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } };
+    const rv = RV[p.review];
+    openModal(el('div', {},
+      el('div', { class: 'head', style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, el('h3', { text: p.title }), rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null),
+      el('div', { class: 'meta', style: 'display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin:4px 0 10px;align-items:center' }, chTag(p.channel), el('span', { text: p.planned_date ? fmtDate(p.planned_date) : '날짜 미정' }), el('span', { text: PST[p.status] }), el('span', { text: staffName(p.created_by) })),
+      p.body ? el('div', { class: 'pbody', text: p.body }) : el('div', { class: 'note', text: '내용 없음' }),
+      p.link && /^https?:\/\//i.test(p.link) ? el('a', { class: 'link', href: p.link, target: '_blank', rel: 'noopener', style: 'display:block;margin-top:6px', text: p.link.length > 60 ? p.link.slice(0, 60) + '…' : p.link }) : null,
+      el('div', { class: 'actions' },
+        p.body ? btn('문구 복사', '', async () => { try { await navigator.clipboard.writeText(p.body); toast('복사됨'); } catch (e) { toast('복사가 막혀 있어요. 길게 눌러 선택해 주세요'); } }) : null,
+        btn('수정', '', () => postForm(p)),
+        p.status !== 'published' ? btn('업로드 완료로', 'ok', async () => { try { await rpc('post_save', { p: { ...formOf(p), status: 'published' } }); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } }) : null,
+        (isOwner() || p.created_by === me.id) ? btn('삭제', 'danger', async () => { closeModal(); try { await rpc('post_delete', { p_post: id }); await loadPosts(); renderPosts(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }) : null),
+      el('div', { class: 'tgroup', text: '의견 · 변경 기록' }), evBox, ta,
+      el('div', { class: 'actions' },
+        isOwner() ? btn('✓ 승인', 'primary', () => send('approved')) : null,
+        isOwner() ? btn('✎ 수정 요청', '', () => send('changes')) : null,
+        btn('댓글만 남기기', isOwner() ? '' : 'primary', () => send(null)),
+        btn('닫기', 'ghost', closeModal))));
+    try {
+      const evs = await rpc('post_events_list', { p_post: id }) || [];
+      evBox.replaceChildren(...(evs.length ? evs.map(e => { const dec = ['approved', 'changes'].includes(e.kind);
+        const box = el('div', { class: 'ev' + (dec ? ' dec' : '') }, el('div', { class: 'who', text: `${staffName(e.staff_id)} · ${fmtDT(e.created_at)}` + (EVL[e.kind] ? ' · ' + EVL[e.kind] : '') + (e.kind === 'edit' && e.body ? ' — ' + e.body : '') }));
+        if (e.kind !== 'edit' && e.body) box.append(el('div', { style: 'white-space:pre-wrap', text: e.body }));
+        if (e.snapshot) { const s = e.snapshot; box.append(el('details', {}, el('summary', { text: '수정 전 내용 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px', text: `[${s.title}] ${s.planned_date || '날짜 미정'}\n\n${s.body || ''}` }))); }
+        return box; }) : [el('div', { class: 'note', text: '아직 기록이 없습니다' })]));
+    } catch (e) { evBox.replaceChildren(el('div', { class: 'note', text: '기록을 불러오지 못했습니다' })); }
+  }
+  const formOf = p => ({ id: p.id, title: p.title, channel: p.channel, planned_date: p.planned_date || '', status: p.status, body: p.body || '', link: p.link || '' });
+  function postForm(p, date) {
+    const f = p ? formOf(p) : { id: null, title: '', channel: '릴스', planned_date: date || '', status: 'idea', body: '', link: '' };
+    const title = el('input', { value: f.title, placeholder: '예: 성장실록 00 | 여는 글' });
+    const ch = el('select', {}, ...Object.keys(CH).map(k => el('option', { text: k }))); ch.value = f.channel;
+    const dt = el('input', { type: 'date', value: f.planned_date });
+    const st = el('select', {}, ...Object.entries(PST).map(([k, v]) => el('option', { value: k, text: v }))); st.value = f.status;
+    const body = el('textarea', { placeholder: '캡션, 해시태그, 프로필 문구(1안/2안), 메모 등을 그대로 붙여넣으세요', style: 'min-height:200px' }); body.value = f.body;
+    const link = el('input', { type: 'url', value: f.link, placeholder: '영상·시안 링크 (선택)' });
+    const rv = el('input', { type: 'checkbox', style: 'width:auto;margin-right:6px' }); if (!p && !isOwner()) rv.checked = true;
+    const save = btn(p ? '저장' : '등록', 'primary', async () => { if (!title.value.trim()) { title.focus(); return; } save.disabled = true;
+      try { const r = await rpc('post_save', { p: { id: f.id, title: title.value, channel: ch.value, planned_date: dt.value, status: st.value, body: body.value, link: link.value, request_review: rv.checked } });
+        await loadPosts(); renderPosts(); toast(rv.checked ? '원장님께 검토 요청을 보냈습니다' : '저장했습니다'); postDetail(r.id); }
+      catch (e) { toast(errMsg(e)); save.disabled = false; } });
+    openModal(el('div', {}, el('h3', { text: p ? '수정' : '새 콘텐츠·문구' }),
+      el('label', { text: '제목 *' }), title,
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '채널' }), ch), el('div', {}, el('label', { text: '업로드 날짜 (미정이면 비움)' }), dt)),
+      el('label', { text: '진행 상태' }), st,
+      el('label', { text: '내용' }), body, el('label', { text: '링크' }), link,
+      isOwner() ? null : el('label', { style: 'display:flex;align-items:center;color:var(--ink);margin-top:12px' }, rv, '원장님께 검토 요청 (알림이 갑니다)'),
+      p ? el('div', { class: 'note', style: 'margin-top:8px', text: '수정하면 이전 내용이 기록에 남습니다.' }) : null,
+      el('div', { class: 'actions' }, save, btn('취소', '', () => p ? postDetail(p.id) : closeModal()))));
   }
 
   // ---------- calendar ----------
@@ -691,7 +827,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'new', 'list', 'cal', 'month', 'more'].includes(t)) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t)) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
