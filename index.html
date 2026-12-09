@@ -56,6 +56,21 @@
   .banner{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
+  .vmap-card{padding:0;overflow:hidden;position:relative;isolation:isolate}
+  #vmap{height:min(64vh,580px);background:#eef2f0}
+  .vmap-mini{height:300px;border-radius:12px;overflow:hidden;margin-top:8px;background:#eef2f0;isolation:isolate}
+  .vmap-style{position:absolute;left:10px;top:10px;display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.12);z-index:2}
+  .vmap-style button{border:0;background:none;font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;color:#374151}
+  .vmap-style button.on{background:#1f6f5f;color:#fff}
+  .mk-clinic{position:relative;width:38px;height:38px;cursor:default}
+  .mk-clinic .dot{position:absolute;inset:0;display:grid;place-items:center;background:#111827;border:3px solid #fff;border-radius:50%;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .mk-clinic .pulse{position:absolute;inset:-10px;border-radius:50%;background:rgba(31,111,95,.35);animation:mkp 2.2s ease-out infinite}
+  .mk-clinic .lbl{position:absolute;top:42px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  @keyframes mkp{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+  .mk-home{display:flex;align-items:center;gap:0;filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
+  .mk-home .av{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;border:2.5px solid #fff;display:grid;place-items:center;font-size:11px;font-weight:800;position:relative;z-index:1}
+  .mk-home .lbl{background:#fff;color:#111827;font-size:12px;padding:4px 10px 4px 14px;margin-left:-10px;border-radius:0 999px 999px 0;white-space:nowrap;border-left:3px solid var(--c)}
+  .mk-home .lbl b{color:var(--c)}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
   .modal h3{margin:0 0 6px;font-size:16px}
@@ -1499,7 +1514,7 @@
     const c = clinic() || CLINIC_DEFAULT, list = homes().map(h => ({ ...h, km: hav(h, c), name: staffName(h.staff_id) })).sort((a, b) => b.km - a.km);
     const wrap = el('div', {});
     if (!clinic()) wrap.append(el('div', { class: 'banner', text: '병원 위치가 대략값이에요. 지도 아래 "병원 위치 맞추기"로 정확히 찍어 주세요.' }));
-    wrap.append(el('div', { class: 'card', style: 'padding:0;overflow:hidden' }, el('div', { id: 'vmap', style: 'height:min(62vh,560px);background:#e5e7eb' })));
+    wrap.append(el('div', { class: 'card vmap-card' }, el('div', { id: 'vmap' }), el('div', { class: 'vmap-style' }, ...Object.entries(MAP_STYLES).map(([k, v]) => el('button', { type: 'button', class: VB.style === k ? 'on' : '', text: v[1], onclick: () => { VB.style = k; renderVault(); } })))));
     wrap.append(el('div', { class: 'actions', style: 'margin:0 0 10px' }, btn('＋ 직원 집 위치', 'primary', () => homeForm()), btn('🏥 병원 위치 맞추기', '', () => homeForm(null, true))));
     const avg = list.length ? list.reduce((s, h) => s + h.km, 0) / list.length : 0;
     if (list.length) wrap.append(el('div', { class: 'note', style: 'margin:0 2px 6px', text: `직선거리 기준 · 평균 ${avg.toFixed(1)}km · 10km 넘는 직원 ${list.filter(h => h.km > 10).length}명` }));
@@ -1510,29 +1525,53 @@
         el('a', { class: 'btn sm', target: '_blank', rel: 'noopener', href: `https://map.kakao.com/link/by/traffic/${encodeURIComponent(h.name + ' 집')},${h.lat},${h.lng}/${encodeURIComponent('키탑')},${c.lat},${c.lng}`, text: '대중교통 경로' }),
         btn('수정', 'ghost', () => homeForm(h))))));
     if (!list.length) wrap.append(el('div', { class: 'empty', text: '"＋ 직원 집 위치"로 주소를 넣으면 지도에 표시되고 병원까지 거리가 계산됩니다.' }));
-    wrap.append(el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '주소는 금고 안에 암호화돼 저장됩니다. "주소 검색"을 누르면 입력한 주소가 지도 검색 서버(OpenStreetMap)로 전송되니, 원치 않으면 지도에서 직접 위치를 누르세요. "대중교통 경로"는 카카오맵을 새 창으로 열며 좌표가 카카오로 전달됩니다.' }));
+    wrap.append(el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '주소는 금고 안에 암호화돼 저장됩니다. "주소 검색"을 누르면 입력한 주소가 지도 검색 서버(OpenStreetMap Nominatim)로 전송되니, 원치 않으면 지도에서 직접 위치를 누르세요. "대중교통 경로"는 카카오맵을 새 창으로 열며 좌표가 카카오로 전달됩니다.' }));
     return wrap;
   }
-  function loadLeaflet() {
-    if (window.L) return Promise.resolve();
-    return new Promise((res, rej) => {
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.append(css);
-      const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = res; s.onerror = rej; document.head.append(s);
+  // 지도: MapLibre GL(벡터) + OpenFreeMap 타일 — 키 없음, 상업 사용 허용
+  const ML_V = '5.24.1', MAP_STYLES = { light: ['https://tiles.openfreemap.org/styles/positron', '라이트'], color: ['https://tiles.openfreemap.org/styles/liberty', '컬러'], bright: ['https://tiles.openfreemap.org/styles/bright', '선명'] };
+  VB.style = VB.style || 'light';
+  function loadMapLib() {
+    if (window.maplibregl) return Promise.resolve();
+    if (VB.mlp) return VB.mlp;
+    return VB.mlp = new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = `https://cdn.jsdelivr.net/npm/maplibre-gl@${ML_V}/dist/maplibre-gl.css`; document.head.append(css);
+      const s = document.createElement('script'); s.src = `https://cdn.jsdelivr.net/npm/maplibre-gl@${ML_V}/dist/maplibre-gl.js`; s.onload = res; s.onerror = () => { VB.mlp = null; rej(); }; document.head.append(s);
     });
   }
-  async function initMap(pickCb) {
-    try { await loadLeaflet(); } catch (e) { toast('지도를 불러오지 못했습니다'); return; }
+  const koLabels = m => { for (const l of m.getStyle().layers) if (l.type === 'symbol' && m.getLayoutProperty(l.id, 'text-field') != null) try { m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ko'], ['get', 'name']]); } catch (e) {} };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function arc(a, b, n = 48) {  // 병원 쪽으로 휘어 들어오는 곡선
+    const mx = (a.lng + b.lng) / 2, my = (a.lat + b.lat) / 2, dx = b.lng - a.lng, dy = b.lat - a.lat, k = 0.18;
+    const cx = mx - dy * k, cy = my + dx * k, out = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; out.push([u * u * a.lng + 2 * u * t * cx + t * t * b.lng, u * u * a.lat + 2 * u * t * cy + t * t * b.lat]); }
+    return out;
+  }
+  function ring(c, km, n = 96) { const out = []; for (let i = 0; i <= n; i++) { const t = i / n * 2 * Math.PI; out.push([c.lng + km / (111.32 * Math.cos(c.lat * Math.PI / 180)) * Math.cos(t), c.lat + km / 110.57 * Math.sin(t)]); } return out; }
+  function clinicEl() { const d = document.createElement('div'); d.className = 'mk-clinic'; d.innerHTML = '<span class="pulse"></span><span class="dot">🏥</span><span class="lbl">키탑</span>'; return d; }
+  function homeEl(name, km, col) { const d = document.createElement('div'); d.className = 'mk-home'; d.style.setProperty('--c', col);
+    d.innerHTML = `<span class="av">${esc(name.slice(-2))}</span><span class="lbl"><b>${esc(name)}</b> ${km.toFixed(1)}km</span>`; return d; }
+  async function initMap() {
     const host = $('#vmap'); if (!host) return;
+    try { await loadMapLib(); } catch (e) { host.replaceChildren(el('div', { class: 'empty', text: '지도를 불러오지 못했습니다. 네트워크를 확인해 주세요.' })); return; }
     if (VB.map) { VB.map.remove(); VB.map = null; }
-    const c = clinic() || CLINIC_DEFAULT;
-    const m = L.map(host).setView([c.lat, c.lng], 11); VB.map = m;
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
-    const pin = (color, label) => L.divIcon({ className: '', html: `<div style="background:${color};color:#fff;font:700 12px/1 'Noto Sans KR',sans-serif;padding:5px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%)">${label.replace(/[&<>"']/g, '')}</div>`, iconSize: [0, 0] });
-    const pts = [[c.lat, c.lng]];
-    L.marker([c.lat, c.lng], { icon: pin('#111827', '🏥 키탑') }).addTo(m);
-    homes().forEach((h, i) => { const col = SCOL[i % SCOL.length]; L.polyline([[h.lat, h.lng], [c.lat, c.lng]], { color: col, weight: 2, opacity: .6, dashArray: '6 6' }).addTo(m);
-      L.marker([h.lat, h.lng], { icon: pin(col, `${staffName(h.staff_id)} ${hav(h, c).toFixed(1)}km`) }).addTo(m); pts.push([h.lat, h.lng]); });
-    if (pts.length > 1) m.fitBounds(pts, { padding: [40, 40] });
+    const c = clinic() || CLINIC_DEFAULT, hs = homes();
+    const m = new maplibregl.Map({ container: host, style: MAP_STYLES[VB.style][0], center: [c.lng, c.lat], zoom: 10.5, attributionControl: { compact: true } });
+    VB.map = m; m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    m.on('load', () => {
+      koLabels(m);
+      const rings = [5, 10, 20, 30];
+      m.addSource('rings', { type: 'geojson', data: { type: 'FeatureCollection', features: rings.map(km => ({ type: 'Feature', properties: { km }, geometry: { type: 'LineString', coordinates: ring(c, km) } })) } });
+      m.addLayer({ id: 'rings', type: 'line', source: 'rings', paint: { 'line-color': '#1f6f5f', 'line-opacity': .35, 'line-width': 1.2, 'line-dasharray': [2, 3] } });
+      m.addLayer({ id: 'ring-lbl', type: 'symbol', source: 'rings', layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['to-string', ['get', 'km']], 'km'], 'text-size': 11, 'symbol-spacing': 400 }, paint: { 'text-color': '#1f6f5f', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      m.addSource('arcs', { type: 'geojson', lineMetrics: true, data: { type: 'FeatureCollection', features: hs.map((h, i) => ({ type: 'Feature', properties: { col: SCOL[i % SCOL.length] }, geometry: { type: 'LineString', coordinates: arc(h, c) } })) } });
+      m.addLayer({ id: 'arcs-glow', type: 'line', source: 'arcs', layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 8, 'line-opacity': .15, 'line-blur': 4 } });
+      m.addLayer({ id: 'arcs', type: 'line', source: 'arcs', layout: { 'line-cap': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 2.6, 'line-opacity': .9 } });
+    });
+    new maplibregl.Marker({ element: clinicEl() }).setLngLat([c.lng, c.lat]).addTo(m);
+    const b = new maplibregl.LngLatBounds([c.lng, c.lat], [c.lng, c.lat]);
+    hs.forEach((h, i) => { new maplibregl.Marker({ element: homeEl(staffName(h.staff_id), hav(h, c), SCOL[i % SCOL.length]), anchor: 'left', offset: [-14, 0] }).setLngLat([h.lng, h.lat]).addTo(m); b.extend([h.lng, h.lat]); });
+    if (hs.length) m.fitBounds(b, { padding: { top: 60, bottom: 60, left: 60, right: 140 }, maxZoom: 13, duration: 0 });
   }
   function homeForm(h, isClinic) {
     const cur = isClinic ? (clinic() || { ...CLINIC_DEFAULT, address: '서울 송파구 법원로 128' }) : h;
@@ -1540,13 +1579,15 @@
     const addr = el('input', { value: cur && cur.address || '', placeholder: '예: 서울 송파구 법원로 128' });
     let pos = cur && cur.lat ? { lat: cur.lat, lng: cur.lng } : null;
     const posNote = el('div', { class: 'note', text: pos ? '위치 지정됨' : '아직 위치 없음 — 주소 검색 또는 지도에서 누르기' });
-    const mapBox = el('div', { style: 'height:300px;border-radius:10px;overflow:hidden;margin-top:8px;background:#e5e7eb' });
+    const mapBox = el('div', { class: 'vmap-mini' });
     let m2, mk;
-    const setPos = (lat, lng) => { pos = { lat, lng }; posNote.textContent = `위치 지정됨 (${lat.toFixed(5)}, ${lng.toFixed(5)})`; if (mk) mk.setLatLng([lat, lng]); else mk = L.marker([lat, lng]).addTo(m2); m2.setView([lat, lng], Math.max(m2.getZoom(), 15)); };
+    const setPos = (lat, lng, fly) => { pos = { lat, lng }; posNote.textContent = `위치 지정됨 (${lat.toFixed(5)}, ${lng.toFixed(5)}) — 핀을 끌어 미세 조정할 수 있어요`;
+      if (!m2) return; if (mk) mk.setLngLat([lng, lat]); else { mk = new maplibregl.Marker({ color: isClinic ? '#111827' : '#1f6f5f', draggable: true }).setLngLat([lng, lat]).addTo(m2); mk.on('dragend', () => { const p = mk.getLngLat(); setPos(p.lat, p.lng); }); }
+      if (fly) m2.flyTo({ center: [lng, lat], zoom: Math.max(m2.getZoom(), 15.5) }); };
     const search = btn('주소 검색', '', async () => {
       if (!addr.value.trim()) return;
       try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&accept-language=ko&q=' + encodeURIComponent(addr.value.trim())).then(x => x.json());
-        if (!r.length) { toast('못 찾았어요. 동·도로명까지만 넣어 보거나 지도에서 직접 누르세요'); return; } setPos(+r[0].lat, +r[0].lon); } catch (e) { toast('검색 실패: 지도에서 직접 눌러 주세요'); } });
+        if (!r.length) { toast('못 찾았어요. 동·도로명까지만 넣어 보거나 지도에서 직접 누르세요'); return; } setPos(+r[0].lat, +r[0].lon, true); } catch (e) { toast('검색 실패: 지도에서 직접 눌러 주세요'); } });
     openModal(el('div', {}, el('h3', { text: isClinic ? '병원 위치' : (h ? '집 위치 수정' : '직원 집 위치') }),
       isClinic ? null : el('label', { text: '직원' }), isClinic ? null : who,
       el('label', { text: '주소' }), el('div', { style: 'display:flex;gap:6px' }, addr, search), posNote, mapBox,
@@ -1557,9 +1598,11 @@
         if (!isClinic && !h && homes().some(x => x.staff_id === who.value)) { toast('이미 등록된 직원이에요. 목록에서 수정하세요'); return; }
         try { await vaultSave(obj, isClinic ? (clinic() || {}).id : h && h.id); closeModal(); renderVault(); toast('저장했습니다'); } catch (e) { toast(errMsg(e)); } }),
         h ? btn('삭제', 'danger', async () => { try { await vaultDel(h.id); closeModal(); renderVault(); } catch (e) { toast(errMsg(e)); } }) : null, btn('취소', '', closeModal))));
-    loadLeaflet().then(() => { const c0 = pos || clinic() || CLINIC_DEFAULT; m2 = L.map(mapBox).setView([c0.lat, c0.lng], pos ? 15 : 11);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m2);
-      if (pos) mk = L.marker([pos.lat, pos.lng]).addTo(m2); m2.on('click', e => setPos(e.latlng.lat, e.latlng.lng)); setTimeout(() => m2.invalidateSize(), 200); });
+    loadMapLib().then(() => { const c0 = pos || clinic() || CLINIC_DEFAULT;
+      m2 = new maplibregl.Map({ container: mapBox, style: MAP_STYLES[VB.style][0], center: [c0.lng, c0.lat], zoom: pos ? 15.5 : 11, attributionControl: { compact: true } });
+      m2.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      m2.on('load', () => koLabels(m2)); if (pos) setPos(pos.lat, pos.lng);
+      m2.on('click', e => setPos(e.lngLat.lat, e.lngLat.lng)); }).catch(() => mapBox.replaceChildren(el('div', { class: 'empty', text: '지도를 불러오지 못했습니다' })));
   }
   async function changeVaultPw() {
     const a = el('input', { type: 'password', placeholder: '새 금고 비밀번호 (10자 이상)' }), b = el('input', { type: 'password', placeholder: '한 번 더' });
