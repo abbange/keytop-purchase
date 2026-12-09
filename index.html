@@ -47,7 +47,8 @@
   .item{display:flex;flex-direction:column;gap:6px}.item .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .item .name{font-weight:700;font-size:16px;word-break:break-all}.item .meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
   .item .reason{font-size:14px;white-space:pre-wrap}
-  .note{font-size:13px;color:var(--muted)}.link{color:var(--brand);text-decoration:underline;word-break:break-all;font-size:13px}
+  .note{font-size:13px;color:var(--muted)}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);align-items:center}.link{color:var(--brand);text-decoration:underline;word-break:break-all;font-size:13px}
   .filters{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}
   .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted);white-space:nowrap}
   .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -159,6 +160,7 @@
     <button class="ss" data-tab="cal" type="button">구매 캘린더</button>
     <button class="ss" data-tab="month" type="button">정산</button>
   </div>
+  <button class="sn" data-tab="welfare" type="button"><span>🌿 복지 · 연차</span><span class="sb" id="sWf" style="display:none"></span></button>
   <button class="sn" data-tab="more" type="button"><span>⚙️ 더보기</span></button>
   <div class="foot" id="sWho"></div>
 </aside>
@@ -172,6 +174,7 @@
       <button data-tab="todo" class="on">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
+      <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span></button>
       <button data-tab="more">더보기</button>
     </nav>
     <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
@@ -296,6 +299,8 @@
       <table id="m-table"><thead><tr><th>구매일</th><th>상품명</th><th class="num">수량</th><th class="num">금액</th><th>분류</th><th>요청자</th><th>상태</th></tr></thead><tbody></tbody></table>
     </div>
   </section>
+
+  <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
 
   <section id="tab-more" style="display:none">
     <div class="card">
@@ -432,7 +437,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadPosts()]); $('#banner').replaceChildren(); renderAll(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadPosts(), loadWelfare()]); $('#banner').replaceChildren(); renderAll(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -441,12 +446,12 @@
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     $('#cnt').textContent = open ? `(${open})` : '';
     const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
-    renderPosts();
+    renderPosts(); renderWelfare();
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
     syncSide();
   }
   function syncSide() {
-    [['todoCnt', 'sTodo'], ['postCnt', 'sPost'], ['buyCnt', 'sBuy']].forEach(([a, b]) => { const s = $('#' + a), t = $('#' + b); if (s && t) { t.textContent = s.textContent; t.style.display = s.style.display; } });
+    [['todoCnt', 'sTodo'], ['postCnt', 'sPost'], ['buyCnt', 'sBuy'], ['wfCnt', 'sWf']].forEach(([a, b]) => { const s = $('#' + a), t = $('#' + b); if (s && t) { t.textContent = s.textContent; t.style.display = s.style.display; } });
     if (me) $('#sWho').replaceChildren(el('div', { text: me.name + (isOwner() ? ' · 원장' : '') }), el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:4px 0;margin-top:4px', text: '나가기', onclick: logout }));
   }
 
@@ -461,7 +466,7 @@
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['todo', 'content', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['todo', 'content', 'welfare', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
   }
@@ -1055,6 +1060,207 @@
   $('#pinBtn').addEventListener('click', async () => { const o = $('#pin-old').value, n = $('#pin-new').value; if (o !== me.pin) { toast('현재 PIN이 맞지 않습니다'); return; } if (n.length < 4) { toast('새 PIN은 4자리 이상'); return; }
     try { await rpc('change_my_pin', { p_new: n }); me.pin = n; try { localStorage.setItem('kt_me', JSON.stringify(me)); } catch (e) {} $('#pin-old').value = $('#pin-new').value = ''; toast('PIN 변경됨'); } catch (e) { toast(errMsg(e)); } });
 
+  // ---------- 복지 · 연차 ----------
+  // 연차 계산: 근로기준법 제60조 (입사일 기준). 1년 미만: 1개월 개근마다 1일(최대 11일, 입사 1년까지 사용),
+  // 1년 이상: 15일 + 최초 1년 초과 매 2년마다 1일 가산(최대 25일). 출근율·개근 여부는 '조정'으로 반영.
+  const LK = { annual: ['연차', 1], half_am: ['오전 반차', 0.5], half_pm: ['오후 반차', 0.5], quarter: ['반반차', 0.25] };
+  const WK = { lodging: '🏨 숙박 지원', service3: '🎖 3년 근속상', service5: '🏅 5년 근속상', birthday: '🎂 생일', other: '기타' };
+  const WF_START = '2026-12-01'; // 앱으로 연차 관리를 시작한 날. 이전에 끝난 기간은 기록이 없으므로 계산·알림에서 제외
+  let wf = { staff: [], leaves: [], adjusts: [], events: [] }, wfY, wfM, wfSel = null, wfFor = null;
+  { const d = new Date(); wfY = d.getFullYear(); wfM = d.getMonth(); }
+  async function loadWelfare() { try { wf = await rpc('welfare_data') || wf; } catch (e) { console.error(e); } }
+  const addYears = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setFullYear(x.getFullYear() + n); return localISO(x); };
+  const addMonths = (d, n) => { const x = new Date(d + 'T00:00:00'); const day = x.getDate(); x.setMonth(x.getMonth() + n); if (x.getDate() < day) x.setDate(0); return localISO(x); };
+  const nf = n => (Math.round(n * 100) / 100).toString();
+  const tenure = (h, asOf) => { let m = 0; while (addMonths(h, m + 1) <= asOf) m++; return { y: Math.floor(m / 12), m: m % 12, months: m }; };
+  // 기간 목록: P0(1년 미만분) + P1..Pn
+  function periods(st, asOf) {
+    const H = st.hire_date; if (!H) return [];
+    const out = [], ty = tenure(H, asOf).y;
+    { const end = addYears(H, 1); let m = 0; while (m < 11 && addMonths(H, m + 1) <= asOf) m++;
+      out.push({ n: 0, start: H, end, label: '입사 1년 차 (월 개근 연차)', entitled: asOf >= end ? 11 : m, max: 11 }); }
+    for (let n = 1; n <= ty; n++) out.push({ n, start: addYears(H, n), end: addYears(H, n + 1), label: `${n + 1}년 차`, entitled: Math.min(25, 15 + Math.floor((n - 1) / 2)), max: Math.min(25, 15 + Math.floor((n - 1) / 2)) });
+    out.forEach(p => {
+      const ls = wf.leaves.filter(l => l.staff_id === st.id && l.leave_date >= p.start && l.leave_date < p.end);
+      p.used = ls.filter(l => l.status === 'approved').reduce((s, l) => s + +l.days, 0);
+      p.pending = ls.filter(l => l.status === 'requested').reduce((s, l) => s + +l.days, 0);
+      const ad = wf.adjusts.filter(a => a.staff_id === st.id && a.period_start === p.start);
+      p.adjust = ad.filter(a => a.kind === 'adjust').reduce((s, a) => s + +a.days, 0);
+      p.paid = ad.filter(a => a.kind === 'payout').reduce((s, a) => s + +a.days, 0);
+      p.adjList = ad;
+      p.remain = p.entitled + p.adjust - p.used - p.paid;
+      p.lastDay = addDays(p.end, -1);
+      p.pre = p.end <= WF_START;
+    });
+    return out;
+  }
+  const curPeriod = (st, d) => periods(st, d || today()).find(p => (d || today()) >= p.start && (d || today()) < p.end);
+
+  // 원장에게 보여줄 알림
+  function welfareAlerts() {
+    const t = today(), out = [];
+    wf.staff.filter(s => s.role !== 'owner').forEach(s => {
+      if (!s.hire_date) { out.push({ lv: 'info', text: `${s.name}: 입사일을 입력해야 연차가 계산됩니다`, act: () => profileForm(s) }); return; }
+      periods(s, t).forEach(p => {
+        const left = dayDiff(p.lastDay), rem = Math.max(0, p.entitled + p.adjust - p.used - p.paid);
+        if (rem <= 0 || p.pre) return;
+        if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차수당 정산이 필요합니다`, act: () => payoutForm(s, p, rem) });
+        else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: () => payoutForm(s, p, rem) });
+      });
+      [3, 5].forEach(y => { const d = addYears(s.hire_date, y), n = dayDiff(d), got = wf.events.some(e => e.staff_id === s.id && e.kind === 'service' + y);
+        if (!got && n <= 30 && n >= -60) out.push({ lv: n < 0 ? 'warn' : 'info', text: `${s.name} · ${y}년 근속상 ${n < 0 ? '지급 전 (' + fmtDate(d) + ' 도래)' : fmtDate(d) + ' (D-' + n + ')'}`, act: () => eventForm(s, 'service' + y) }); });
+    });
+    wf.staff.forEach(s => { if (!s.birthday) return; const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
+      if (n <= 14) out.push({ lv: 'info', text: `🎂 ${s.name} 생일 ${n === 0 ? '오늘!' : fmtDate(d).slice(5) + ' (D-' + n + ')'}`, act: isOwner() && s.role !== 'owner' ? () => eventForm(s, 'birthday', d) : null }); });
+    const mo = +t.slice(5, 7);
+    if (mo >= 10) wf.staff.filter(s => s.role !== 'owner' && s.hire_date).forEach(s => { if (!wf.events.some(e => e.staff_id === s.id && e.kind === 'lodging' && e.ev_date.startsWith(t.slice(0, 4))))
+      out.push({ lv: 'info', text: `🏨 ${s.name} 올해 숙박 지원 아직 사용 안 함`, act: () => eventForm(s, 'lodging') }); });
+    return out;
+  }
+
+  function renderWelfare() {
+    const own = isOwner(), box = $('#wfBody'); if (!box) return;
+    const pend = wf.leaves.filter(l => l.status === 'requested');
+    const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
+    const kids = [];
+    // 알림
+    if (own) {
+      const al = welfareAlerts();
+      if (al.length) kids.push(el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 6px', text: '챙길 것' }),
+        ...al.map(a => el('div', { style: `display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:9px;margin-bottom:5px;font-size:14px;background:${a.lv === 'danger' ? 'var(--danger-soft)' : a.lv === 'warn' ? 'var(--warn-soft)' : '#f3f4f6'}` },
+          el('span', { text: a.text }), a.act ? btn('처리', '', a.act) : null))));
+      if (pend.length) kids.push(el('div', { class: 'tgroup', text: `휴가 신청 대기 · ${pend.length}` }), ...pend.map(l => leaveRow(l, true)));
+    }
+    // 신청 폼
+    kids.push(leaveForm());
+    // 팀 달력
+    kids.push(wfCalendar());
+    // 직원 카드
+    const people = own ? wf.staff.filter(s => s.role !== 'owner') : wf.staff.filter(s => s.id === me.id);
+    kids.push(el('div', { class: 'tgroup', text: own ? '직원별 현황' : '내 연차 · 복지' }), ...people.map(staffCard));
+    if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
+    kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
+      '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. 연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
+    box.replaceChildren(...kids);
+  }
+  function leaveRow(l, decide) {
+    const mine = l.staff_id === me.id, past = l.leave_date < today();
+    const st = { requested: ['대기', 'requested'], approved: ['승인', 'purchased'], rejected: ['반려', 'rejected'], cancelled: ['취소', 'settled'] }[l.status];
+    return el('div', { class: 'card item', style: 'padding:10px 12px' },
+      el('div', { class: 'head' }, el('div', { class: 'name', style: 'font-size:15px', text: `${staffName(l.staff_id)} · ${fmtDate(l.leave_date)} (${'일월화수목금토'[new Date(l.leave_date + 'T00:00:00').getDay()]}) ${LK[l.kind][0]}` }), el('span', { class: 'pill ' + st[1], text: st[0] })),
+      l.note ? el('div', { class: 'note', text: l.note }) : null, l.decided_note ? el('div', { class: 'note', text: '원장: ' + l.decided_note }) : null,
+      el('div', { class: 'actions', style: 'margin-top:4px' },
+        decide && l.status === 'requested' ? btn('승인', 'ok', () => decideLeave(l, 'approved')) : null,
+        decide && l.status === 'requested' ? btn('반려', 'danger', () => { const ta = el('textarea', { placeholder: '사유 (선택)' }); openModal(el('div', {}, el('h3', { text: '휴가 반려' }), ta, el('div', { class: 'actions' }, btn('반려', 'danger', () => { closeModal(); decideLeave(l, 'rejected', ta.value); }), btn('취소', '', closeModal)))); }) : null,
+        (isOwner() || (mine && (l.status === 'requested' || (l.status === 'approved' && !past)))) && ['requested', 'approved'].includes(l.status) ? btn('신청 취소', 'ghost', async () => { try { await rpc('leave_cancel', { p_id: l.id }); toast('취소했습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } }) : null));
+  }
+  async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } }
+  function leaveForm() {
+    const own = isOwner(), people = wf.staff.filter(s => own ? s.role !== 'owner' : s.id === me.id);
+    const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor) who.value = wfFor;
+    const dt = el('input', { type: 'date', value: wfSel || today() });
+    const kind = el('select', {}, ...Object.entries(LK).map(([k, v]) => el('option', { value: k, text: `${v[0]} (${v[1]}일)` })));
+    const note = el('input', { placeholder: '메모 (선택)' });
+    const hint = el('div', { class: 'note', style: 'margin-top:4px' });
+    const upd = () => { const s = wf.staff.find(x => x.id === who.value); if (!s || !s.hire_date) { hint.textContent = s ? '입사일이 아직 입력되지 않았어요' : ''; return; }
+      const p = curPeriod(s, dt.value); if (!p) { hint.textContent = '입사일 이전 날짜예요'; return; }
+      const after = p.remain - p.pending - LK[kind.value][1]; hint.textContent = `${p.label} 기준 남은 연차 ${nf(p.remain - p.pending)}일 → 신청 후 ${nf(after)}일` + (after < 0 ? ' ⚠️ 부족' : '') + (p.n === 0 ? ` (그 날짜까지 발생한 연차 ${p.entitled}일)` : ''); };
+    [who, dt, kind].forEach(x => x.addEventListener('change', upd)); setTimeout(upd, 0);
+    const go = btn(own ? '휴가 등록 (바로 승인)' : '휴가 신청', 'primary', async () => { if (!dt.value) return; go.disabled = true;
+      try { await rpc('leave_request', { p: { staff_id: who.value, leave_date: dt.value, kind: kind.value, note: note.value } }); toast(own ? '등록했습니다' : '원장님께 신청했습니다'); note.value = ''; await loadWelfare(); renderWelfare(); }
+      catch (e) { toast(errMsg(e)); go.disabled = false; } });
+    if (!people.length) return el('div');
+    return el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 4px', text: own ? '휴가 등록' : '휴가 신청' }),
+      el('div', { class: 'row' }, own ? el('div', {}, el('label', { text: '직원' }), who) : el('div', { style: 'display:none' }, who), el('div', {}, el('label', { text: '날짜' }), dt)),
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '메모' }), note)), hint, el('div', { class: 'actions' }, go));
+  }
+  function wfCalendar() {
+    const ym = `${wfY}-${String(wfM + 1).padStart(2, '0')}`, t = today();
+    const byDay = {}; wf.leaves.filter(l => l.status === 'approved' || (l.status === 'requested' && (isOwner() || l.staff_id === me.id))).forEach(l => { if (l.leave_date.startsWith(ym)) (byDay[l.leave_date] = byDay[l.leave_date] || []).push(l); });
+    const bd = {}; wf.staff.forEach(s => { if (s.birthday && s.birthday.startsWith(ym.slice(5))) (bd[`${ym}-${s.birthday.slice(3)}`] = bd[`${ym}-${s.birthday.slice(3)}`] || []).push(s.name); });
+    const an = {}; wf.staff.forEach(s => { if (!s.hire_date) return; [3, 5].forEach(y => { const d = addYears(s.hire_date, y); if (d.startsWith(ym)) (an[d] = an[d] || []).push(`${s.name} ${y}년`); }); });
+    const start = new Date(wfY, wfM, 1).getDay(), days = new Date(wfY, wfM + 1, 0).getDate();
+    const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
+    for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
+    for (let d = 1; d <= days; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`;
+      const c = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === wfSel ? ' sel' : ''), onclick: () => { wfSel = wfSel === k ? null : k; renderWelfare(); } }, el('div', { class: 'd', text: String(d) }));
+      (byDay[k] || []).forEach(l => c.append(el('div', { class: 'pt', style: l.status === 'approved' ? 'background:var(--brand)' : 'background:#fff;color:var(--brand);border:1px dashed var(--brand)', text: `${staffName(l.staff_id)} ${LK[l.kind][0].replace('오전 ', '').replace('오후 ', '')}` })));
+      (bd[k] || []).forEach(n => c.append(el('div', { class: 'pt', style: 'background:#fdf2f8;color:#be185d', text: '🎂 ' + n })));
+      (an[k] || []).forEach(n => c.append(el('div', { class: 'pt', style: 'background:#fef3c7;color:#92400e', text: '🎖 ' + n })));
+      cells.push(c); }
+    const sel = wfSel ? (byDay[wfSel] || []) : [];
+    return el('div', { class: 'card' },
+      el('div', { class: 'calhead' }, btn('‹', '', () => { wfM--; if (wfM < 0) { wfM = 11; wfY--; } renderWelfare(); }), el('b', { text: `${wfY}년 ${wfM + 1}월 · 팀 휴가` }), btn('›', '', () => { wfM++; if (wfM > 11) { wfM = 0; wfY++; } renderWelfare(); })),
+      el('div', { class: 'cal' }, ...cells),
+      el('div', { class: 'note', style: 'margin-top:6px', text: '초록 = 승인된 휴가 · 점선 = 신청 대기 · 날짜를 누르면 그 날짜로 신청 칸이 맞춰집니다' }),
+      wfSel ? el('div', { style: 'margin-top:8px' }, ...(sel.length ? sel.map(l => leaveRow(l, isOwner())) : [el('div', { class: 'note', text: fmtDate(wfSel) + ' 휴가 없음' })])) : null);
+  }
+  function staffCard(s) {
+    const own = isOwner(), t = today();
+    if (!s.hire_date) return el('div', { class: 'card' }, el('b', { text: s.name }), el('div', { class: 'note', text: '입사일이 아직 입력되지 않았어요' }), own ? el('div', { class: 'actions' }, btn('입사일·생일 입력', 'primary', () => profileForm(s))) : null);
+    const tn = tenure(s.hire_date, t), ps = periods(s, t), cur = ps.find(p => t >= p.start && t < p.end);
+    const bar = p => { const tot = Math.max(p.max + p.adjust, 0.01), w = x => Math.max(0, Math.min(100, x / tot * 100)) + '%';
+      return el('div', { style: 'height:10px;border-radius:99px;background:#e5e7eb;overflow:hidden;display:flex;margin:6px 0' },
+        el('div', { style: `width:${w(p.used)};background:var(--brand)` }), el('div', { style: `width:${w(p.pending)};background:#86efac` }),
+        p.n === 0 ? el('div', { style: `width:${w(Math.max(0, p.entitled + p.adjust - p.used - p.pending))};background:#bbf7d0` }) : null); };
+    const pRow = p => el('div', { style: 'padding:8px 0;border-top:1px solid var(--line)' },
+      el('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap' }, el('b', { style: 'font-size:14px', text: `${p.label} · ${fmtDate(p.start)} ~ ${fmtDate(p.lastDay)}` }),
+        el('span', { class: 'note', text: p.end <= t ? '만료' : `만료 D-${dayDiff(p.lastDay)}` })),
+      p.pre ? el('div', { class: 'note', style: 'margin:4px 0', text: '앱 도입 전에 끝난 기간이라 사용 기록이 없어요 (계산·알림 제외)' }) : bar(p),
+      el('div', { class: 'meta' }, el('span', { text: `발생 ${p.entitled}${p.n === 0 && p.entitled < 11 ? '/11' : ''}일` }), p.adjust ? el('span', { text: `조정 ${p.adjust > 0 ? '+' : ''}${nf(p.adjust)}` }) : null,
+        el('span', { text: `사용 ${nf(p.used)}` }), p.pending ? el('span', { text: `대기 ${nf(p.pending)}` }) : null, p.paid ? el('span', { text: `수당 정산 ${nf(p.paid)}` }) : null,
+        p.pre ? null : el('b', { style: 'color:var(--brand)', text: `남음 ${nf(p.remain)}일` })));
+    const ev = k => wf.events.filter(e => e.staff_id === s.id && e.kind === k);
+    const svc = y => { const d = addYears(s.hire_date, y), got = ev('service' + y)[0]; return el('span', { text: `${y}년 근속상 ${got ? '✓ ' + fmtDate(got.ev_date) + ' 지급' : fmtDate(d) + (d > t ? ` (D-${dayDiff(d)})` : ' 도래 · 지급 전')}` }); };
+    const yr = t.slice(0, 4), lod = ev('lodging').filter(e => e.ev_date.startsWith(yr));
+    const myLeaves = wf.leaves.filter(l => l.staff_id === s.id && l.status !== 'cancelled').sort((a, b) => b.leave_date.localeCompare(a.leave_date)).slice(0, 8);
+    const open = !!grpClosed['wf' + s.id] === false;
+    return el('div', { class: 'card' },
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px' },
+        el('div', {}, el('b', { style: 'font-size:17px', text: s.name }), el('div', { class: 'note', text: `입사 ${fmtDate(s.hire_date)} · 근속 ${tn.y}년 ${tn.m}개월` + (s.birthday ? ` · 생일 ${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일` : '') })),
+        cur ? el('div', { style: 'text-align:right' }, el('div', { style: 'font-size:22px;font-weight:700;color:var(--brand)', text: nf(cur.remain - cur.pending) + '일' }), el('div', { class: 'note', text: '지금 쓸 수 있는 연차' })) : null),
+      el('div', { class: 'meta', style: 'margin-top:8px' }, svc(3), svc(5), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
+      ...ps.slice().reverse().slice(0, open ? 3 : 1).map(pRow),
+      ps.length > 1 ? el('button', { type: 'button', class: 'btn ghost sm', text: open ? '접기' : '지난 기간 보기', onclick: () => { grpClosed['wf' + s.id] = open; renderWelfare(); } }) : null,
+      own ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
+        cur && cur.remain > 0 ? btn('수당 정산', '', () => payoutForm(s, cur, cur.remain)) : null) : null,
+      myLeaves.length ? el('details', { style: 'margin-top:8px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
+      (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
+        if (!evs.length && !adj.length) return null;
+        return el('details', { style: 'margin-top:4px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `복지·조정 기록 ${evs.length + adj.length}건` }),
+          ...evs.map(e => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(e.ev_date)} · ${WK[e.kind]}${e.amount ? ' · ' + won(e.amount) : ''}` }), e.note ? el('div', { text: e.note }) : null,
+            own ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('welfare_event_add', { p: { void_id: e.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null)),
+          ...adj.map(a => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(localISO(a.created_at))} · ${a.label} · ${a.kind === 'payout' ? '연차수당 정산' : '연차 조정'} ${a.kind === 'payout' ? '' : (+a.days > 0 ? '+' : '')}${nf(+a.days)}일` }), a.note ? el('div', { text: a.note }) : null,
+            own ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('leave_adjust_add', { p: { void_id: a.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null))); })());
+  }
+  function profileForm(s) {
+    const h = el('input', { type: 'date', value: s.hire_date || '' }), b = el('input', { placeholder: 'MM-DD (예: 03-15)', value: s.birthday || '' });
+    openModal(el('div', {}, el('h3', { text: s.name + ' · 입사일과 생일' }), el('label', { text: '입사일' }), h, el('label', { text: '생일 (월-일만)' }), b,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { const bv = b.value.trim(); if (bv && !/^\d{2}-\d{2}$/.test(bv)) { toast('생일은 03-15 형식으로'); return; }
+        try { await rpc('staff_profile_set', { p_id: s.id, p_hire: h.value || null, p_birthday: bv }); closeModal(); await loadWelfare(); renderWelfare(); toast('저장했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+  function adjustForm(s) {
+    const ps = periods(s, today()); if (!ps.length) return;
+    const p = el('select', {}, ...ps.slice().reverse().map(x => el('option', { value: x.start, text: `${x.label} (${fmtDate(x.start)}~)` })));
+    const d = el('input', { type: 'number', step: '0.25', placeholder: '예: -1 (결근 달), +2 (특별휴가)' }), n = el('input', { placeholder: '사유 (예: 3월 결근 1일로 월 개근 미충족)' });
+    openModal(el('div', {}, el('h3', { text: s.name + ' · 연차 조정' }), el('div', { class: 'note', text: '개근하지 못한 달(1년 차), 출근율 80% 미만, 병원 자체 추가 휴가 등을 반영합니다. 기록이 남습니다.' }),
+      el('label', { text: '기간' }), p, el('label', { text: '일수 (+/-)' }), d, el('label', { text: '사유' }), n,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!+d.value) { d.focus(); return; } try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.value, kind: 'adjust', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); toast('조정했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+  function payoutForm(s, p, rem) {
+    const d = el('input', { type: 'number', step: '0.25', value: nf(rem) }), n = el('input', { placeholder: '예: 2027년 3월 급여에 반영' });
+    openModal(el('div', {}, el('h3', { text: `${s.name} · 연차수당 정산` }),
+      el('div', { class: 'note', style: 'line-height:1.6', text: `${p.label}(${fmtDate(p.start)} ~ ${fmtDate(p.lastDay)}) 미사용 ${nf(rem)}일. 사용 기간이 끝난 다음 날 수당 청구권이 생기므로, 만료 후 첫 급여에 "1일 통상임금 × 일수"를 연차수당으로 넣고 여기서 정산 완료로 표시하세요. 정산한 일수는 남은 연차에서 빠집니다.` }),
+      el('label', { text: '정산 일수' }), d, el('label', { text: '메모' }), n,
+      el('div', { class: 'actions' }, btn('정산 완료로 표시', 'primary', async () => { try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.start, kind: 'payout', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+  function eventForm(s, kind, date) {
+    const k = el('select', {}, ...Object.entries(WK).map(([a, b]) => el('option', { value: a, text: b }))); k.value = kind || 'lodging';
+    const d = el('input', { type: 'date', value: date || today() }), a = el('input', { type: 'number', placeholder: '금액 (선택)' }), n = el('input', { placeholder: '메모 (예: 강릉 1박, 상품권)' });
+    openModal(el('div', {}, el('h3', { text: s.name + ' · 복지 기록' }), el('label', { text: '종류' }), k, el('div', { class: 'row' }, el('div', {}, el('label', { text: '날짜' }), d), el('div', {}, el('label', { text: '금액' }), a)), el('label', { text: '메모' }), n,
+      el('div', { class: 'actions' }, btn('기록', 'primary', async () => { try { await rpc('welfare_event_add', { p: { staff_id: s.id, kind: k.value, ev_date: d.value, amount: a.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+
   // ---------- 앱 설치 · 푸시 알림 ----------
   const VAPID = 'BIfjTcc6iiF3YdO4RAL379Iir5XKDP-xAX-MyzPLYLqIBkuOfaj3gz88BY-QaaOd1GyuTu3ejMmbuXWRJT8tCoU';
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1065,7 +1271,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t)) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t)) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
