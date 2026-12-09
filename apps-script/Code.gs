@@ -10,6 +10,12 @@
  *       INGEST_SECRET = (DB settings 테이블의 ingest_secret 값)
  *  3) 함수 선택에서 syncCoupangOrders 를 고르고 ▶ 실행 → Gmail 권한 허용
  *  4) 왼쪽 "트리거(시계)" → 트리거 추가 → syncCoupangOrders / 시간 기반 / 분 단위 / 10분마다 → 저장
+ *
+ * 자동 백업 (키탑 워크스페이스 전체 데이터 → 이 계정의 구글 드라이브):
+ *  5) 스크립트 속성에 BACKUP_SECRET 추가
+ *  6) 함수 선택에서 backupWorkspace 를 고르고 ▶ 실행 → 드라이브 권한 허용 (첫 백업이 바로 만들어짐)
+ *  7) 트리거 추가 → backupWorkspace / 시간 기반 / 일 단위 / 오전 3시~4시 → 저장
+ *  보관: 매일 백업 30일 + 매월 1일 백업은 1년. 드라이브 폴더 "키탑 워크스페이스 백업"
  */
 
 const LABEL = 'keytop-synced';
@@ -72,4 +78,40 @@ function num(s) { return Number(String(s).replace(/[^\d]/g, '')) || 0; }
 function testParser() {
   const sample = '구매 상세내역 쿠팡가 수량 구매금액 판매자\n화이트 오 마이 탐폰, 슈퍼, 12개입, 4개 22,400원 1 *22,400원* 쿠팡(주)\n\n결제 정보\n상품 가격 22,400원\n총 결제금액 21,250원\n<https://link.coupang.com/re/MYORDERDETAIL?pageKey=4104616002283>';
   Logger.log(JSON.stringify(parseOrderMail(sample, '[쿠팡] 테스트', new Date())));
+}
+
+
+// ===================== 자동 백업 =====================
+const BACKUP_FOLDER = '키탑 워크스페이스 백업';
+function backupWorkspace() {
+  const props = PropertiesService.getScriptProperties();
+  const url = props.getProperty('SUPABASE_URL'), key = props.getProperty('SUPABASE_KEY'), secret = props.getProperty('BACKUP_SECRET');
+  if (!url || !key || !secret) throw new Error('스크립트 속성(SUPABASE_URL, SUPABASE_KEY, BACKUP_SECRET)을 먼저 설정하세요');
+  const call = (fn, body) => {
+    const r = UrlFetchApp.fetch(url + '/rest/v1/rpc/' + fn, { method: 'post', contentType: 'application/json',
+      headers: { apikey: key, Authorization: 'Bearer ' + key }, payload: JSON.stringify(body), muteHttpExceptions: true });
+    if (r.getResponseCode() >= 300) throw new Error(fn + ' 실패 ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
+    return r.getContentText();
+  };
+  const text = call('backup_dump', { p_secret: secret });
+  const data = JSON.parse(text);
+  if (!data || !data.tables || !data.counts) throw new Error('백업 내용이 비정상입니다');
+
+  const it = DriveApp.getFoldersByName(BACKUP_FOLDER);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
+  const stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd_HHmm');
+  const name = 'keytop-backup-' + stamp + '.json';
+  folder.createFile(name, text, 'application/json');
+
+  // 보관 정리: 30일 지난 것 삭제(휴지통), 단 매월 1일 백업은 1년 보관
+  const now = Date.now(), files = folder.getFiles();
+  while (files.hasNext()) {
+    const f = files.next(), m = f.getName().match(/^keytop-backup-(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) continue;
+    const age = (now - f.getDateCreated().getTime()) / 86400000;
+    const monthly = m[3] === '01';
+    if ((!monthly && age > 30) || (monthly && age > 366)) f.setTrashed(true);
+  }
+  call('backup_mark', { p_secret: secret, p_file: name, p_bytes: text.length, p_counts: data.counts });
+  Logger.log('백업 완료: %s (%s bytes) %s', name, text.length, JSON.stringify(data.counts));
 }

@@ -318,6 +318,12 @@
       <div class="note">abbange1026@gmail.com 의 쿠팡 주문 메일에서 자동으로 가져옵니다. 원장님에게만 보입니다.</div>
       <div id="payList" style="margin-top:8px"></div>
     </div>
+    <div class="card" id="bkCard" style="display:none">
+      <h3 style="margin:0 0 6px;font-size:16px">백업</h3>
+      <div id="bkStatus" class="note">확인 중…</div>
+      <div class="actions"><button class="btn" id="bkBtn" type="button">⬇ 지금 백업 파일 받기</button></div>
+      <div id="bkList" style="margin-top:8px"></div>
+    </div>
     <div class="card" id="staffCard" style="display:none">
       <h3 style="margin:0 0 6px;font-size:16px">직원 관리</h3>
       <div id="staffList"></div>
@@ -427,6 +433,7 @@
     $('#who').textContent = me.name + (isOwner() ? ' · 원장' : '');
     $('#staffCard').style.display = isOwner() ? '' : 'none';
     $('#payCard').style.display = isOwner() ? '' : 'none';
+    $('#bkCard').style.display = isOwner() ? '' : 'none';
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     refresh(); startPolling(); openFromHash(); refreshPushUI();
   }
@@ -437,7 +444,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadPosts(), loadWelfare()]); $('#banner').replaceChildren(); renderAll(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -1260,6 +1267,27 @@
     openModal(el('div', {}, el('h3', { text: s.name + ' · 복지 기록' }), el('label', { text: '종류' }), k, el('div', { class: 'row' }, el('div', {}, el('label', { text: '날짜' }), d), el('div', {}, el('label', { text: '금액' }), a)), el('label', { text: '메모' }), n,
       el('div', { class: 'actions' }, btn('기록', 'primary', async () => { try { await rpc('welfare_event_add', { p: { staff_id: s.id, kind: k.value, ev_date: d.value, amount: a.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
   }
+
+  // ---------- 백업 (원장) ----------
+  let bkLog = [];
+  async function loadBackup() { if (!isOwner()) return; try { bkLog = await rpc('backup_status') || []; } catch (e) { console.error(e); } }
+  function renderBackup() {
+    if (!isOwner()) return;
+    const auto = bkLog.filter(b => b.source === 'auto'), last = auto[0], hrs = last ? (Date.now() - new Date(last.created_at)) / 3600000 : Infinity;
+    const st = $('#bkStatus');
+    if (!last) { st.textContent = '⚠️ 자동 백업이 아직 한 번도 실행되지 않았어요. 구글 Apps Script에 backupWorkspace 를 설정해 주세요.'; st.style.color = 'var(--warn)'; }
+    else { const ok = hrs < 36; st.textContent = (ok ? '✓ ' : '⚠️ ') + `마지막 자동 백업: ${fmtDT(last.created_at)} (${Math.round(hrs)}시간 전) · 구글 드라이브 "키탑 워크스페이스 백업" 폴더` + (ok ? '' : ' — 하루 넘게 백업이 없어요. Apps Script 트리거를 확인해 주세요.'); st.style.color = ok ? 'var(--ok)' : 'var(--warn)'; }
+    $('#bkList').replaceChildren(...bkLog.slice(0, 6).map(b => el('div', { class: 'note', text: `${fmtDT(b.created_at)} · ${b.source === 'auto' ? '자동' : '직접 받기'} · ${b.file_name || ''}${b.bytes ? ' · ' + Math.round(b.bytes / 1024) + 'KB' : ''}` })));
+    const bn = $('#banner');
+    if (hrs > 48 && !bn.querySelector('.bkwarn')) bn.append(el('div', { class: 'banner bkwarn', text: '⚠️ 워크스페이스 자동 백업이 ' + (last ? Math.round(hrs / 24) + '일째 없습니다' : '아직 설정되지 않았습니다') + ' (더보기 → 백업)' }));
+  }
+  $('#bkBtn').addEventListener('click', async () => {
+    const b = $('#bkBtn'); b.disabled = true; b.textContent = '만드는 중…';
+    try { const d = await rpc('backup_dump_owner'); const txt = JSON.stringify(d);
+      const a = el('a', { href: URL.createObjectURL(new Blob([txt], { type: 'application/json' })), download: `keytop-backup-${today()}.json` }); document.body.append(a); a.click(); a.remove();
+      toast(`백업 파일을 받았어요 (${Math.round(txt.length / 1024)}KB)`); await loadBackup(); renderBackup(); }
+    catch (e) { toast('백업 실패: ' + errMsg(e)); } finally { b.disabled = false; b.textContent = '⬇ 지금 백업 파일 받기'; }
+  });
 
   // ---------- 앱 설치 · 푸시 알림 ----------
   const VAPID = 'BIfjTcc6iiF3YdO4RAL379Iir5XKDP-xAX-MyzPLYLqIBkuOfaj3gz88BY-QaaOd1GyuTu3ejMmbuXWRJT8tCoU';
