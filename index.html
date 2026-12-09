@@ -103,6 +103,35 @@
   .cal .day .dotrow{display:flex;gap:2px;flex-wrap:wrap}.cal .day .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--ink);color:#fff}
   @media (min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}.cal .day{min-height:76px}}
+  #side{display:none}
+  @media (min-width:900px){
+    #side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:230px;background:#fff;border-right:1px solid var(--line);padding:18px 12px;overflow-y:auto;z-index:6}
+    #app > header, #app > main{margin-left:230px}
+    #app > header{display:none}
+    main{padding-top:20px}
+    #mainNav, #subNav{display:none !important}
+    .wrap{max-width:1280px;padding:0 24px}
+    .pjbar{display:none !important}
+    .modal{max-width:720px}
+    #side .brand{font-size:18px;font-weight:700;margin:0 8px 16px}#side .brand span{color:var(--brand)}
+    #side .sn{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;font:inherit;font-size:15px;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--ink);text-align:left}
+    #side .sn:hover{background:#f3f4f6}
+    #side .sn.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+    #side .sub{display:flex;flex-direction:column;margin:2px 0 8px 10px;border-left:2px solid var(--line);padding-left:6px}
+    #side .ss{display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;cursor:pointer;color:var(--muted);text-align:left;width:100%}
+    #side .ss:hover{background:#f3f4f6}
+    #side .ss.on{color:var(--ink);font-weight:700;background:#f3f4f6}
+    #side .dot{flex:0 0 8px;height:8px;border-radius:50%}
+    #side .sb{background:var(--danger);color:#fff;font-size:11px;border-radius:999px;padding:0 6px;line-height:17px;font-weight:700}
+    #side .foot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  }
+  @media (min-width:1150px){
+    #tab-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 18px;align-items:start}
+    #tab-content > #projBox{grid-column:1 / -1}
+    #tab-content > .card{position:sticky;top:14px}
+    #tab-content > #postLists > .tgroup:first-child, #tab-content > #postLists > div:first-child{margin-top:0}
+    #tab-content[style*="display: none"]{display:none !important}
+  }
 </style>
 </head>
 <body>
@@ -117,6 +146,21 @@
 </div>
 
 <div id="app" style="display:none">
+<aside id="side">
+  <div class="brand"><span>키탑</span> 워크스페이스</div>
+  <button class="sn" data-tab="todo" type="button"><span>✅ 할일</span><span class="sb" id="sTodo" style="display:none"></span></button>
+  <button class="sn" data-tab="content" type="button"><span>🎬 콘텐츠</span><span class="sb" id="sPost" style="display:none"></span></button>
+  <div class="sub" id="sProj"></div>
+  <button class="sn" data-tab="buy" type="button"><span>🛒 구매</span><span class="sb" id="sBuy" style="display:none"></span></button>
+  <div class="sub">
+    <button class="ss" data-tab="new" type="button">＋ 요청</button>
+    <button class="ss" data-tab="list" type="button">목록</button>
+    <button class="ss" data-tab="cal" type="button">구매 캘린더</button>
+    <button class="ss" data-tab="month" type="button">정산</button>
+  </div>
+  <button class="sn" data-tab="more" type="button"><span>⚙️ 더보기</span></button>
+  <div class="foot" id="sWho"></div>
+</aside>
 <header>
   <div class="wrap">
     <div class="top">
@@ -397,19 +441,27 @@
     const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
     renderPosts();
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
+    syncSide();
+  }
+  function syncSide() {
+    [['todoCnt', 'sTodo'], ['postCnt', 'sPost'], ['buyCnt', 'sBuy']].forEach(([a, b]) => { const s = $('#' + a), t = $('#' + b); if (s && t) { t.textContent = s.textContent; t.style.display = s.style.display; } });
+    if (me) $('#sWho').replaceChildren(el('div', { text: me.name + (isOwner() ? ' · 원장' : '') }), el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:4px 0;margin-top:4px', text: '나가기', onclick: logout }));
   }
 
   // ---------- tabs ----------
   const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
-  document.querySelectorAll('#mainNav button, #subNav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.querySelectorAll('#mainNav button, #subNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   function showTab(name) {
     if (name === 'buy') name = lastBuy;
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
     document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
+    document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
+    document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     ['todo', 'content', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
+    if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
   }
 
   // ---------- paste parser ----------
@@ -623,7 +675,8 @@
   }
 
   // ---------- 콘텐츠 (프로젝트 개요 · 업로드 일정 · 문구 검토) ----------
-  const CH = { '유튜브': '#dc2626', '릴스': '#c026d3', '인스타 게시물': '#ea580c', '프로필·문구': '#0369a1', '기타': '#6b7280' };
+  const CH = { '유튜브': '#dc2626', '릴스': '#c026d3', '인스타 게시물': '#ea580c', '프로필·문구': '#0369a1', '자료·가이드': '#475569', '기타': '#6b7280' };
+  const isGuide = p => p.channel === '자료·가이드';
   const PST = { idea: '아이디어', making: '제작 중', scheduled: '업로드 예정', published: '업로드 완료' };
   const RV = { requested: ['검토 요청', 'requested'], approved: ['원장 승인', 'purchased'], changes: ['수정 요청', 'hold'] };
   const PCOL = ['#1f6f5f', '#0369a1', '#7c3aed', '#c026d3', '#dc2626', '#ea580c', '#ca8a04', '#475569'];
@@ -660,7 +713,7 @@
 
   function renderProjects() {
     const chips = [['all', '전체', null], ...projects.map(j => [j.id, j.name, j.color]), ['none', '프로젝트 없음', null]];
-    const bar = el('div', { class: 'kinds', style: 'margin:0 0 8px' }, ...chips.filter(c => c[0] !== 'none' || posts.some(p => !p.project_id)).map(([id, name, c]) =>
+    const bar = el('div', { class: 'kinds pjbar', style: 'margin:0 0 8px' }, ...chips.filter(c => c[0] !== 'none' || posts.some(p => !p.project_id)).map(([id, name, c]) =>
       el('button', { type: 'button', class: pjSel === id ? 'on' : '', style: c && pjSel === id ? `background:${c};border-color:${c}` : (c ? `color:${c};border-color:${c}` : ''), text: name,
         onclick: () => { pjSel = id; pcSel = null; try { localStorage.setItem('kt_pj', id); } catch (e) {} renderPosts(); } })),
       el('button', { type: 'button', text: '＋ 프로젝트', onclick: () => projectForm(null) }));
@@ -674,6 +727,12 @@
         el('span', { class: 'note', text: posts.filter(p => p.project_id === x.id && p.status !== 'published').length + '건 진행' })))));
     }
     $('#projBox').replaceChildren(...out);
+    $('#sProj').replaceChildren(...chips.filter(c => c[0] !== 'none' || posts.some(p => !p.project_id)).map(([id, name, c]) =>
+      el('button', { type: 'button', class: 'ss' + (pjSel === id && $('#tab-content').style.display !== 'none' ? ' on' : ''),
+        onclick: () => { pjSel = id; pcSel = null; try { localStorage.setItem('kt_pj', id); } catch (e) {} showTab('content'); renderPosts(); } },
+        el('span', { class: 'dot', style: 'background:' + (c || (id === 'all' ? 'var(--ink)' : '#d1d5db')) }), name)),
+      el('button', { type: 'button', class: 'ss', onclick: () => projectForm(null) }, el('span', { class: 'dot', style: 'background:transparent' }), '＋ 프로젝트'));
+    syncSide();
   }
   function projectCard(j) {
     const sec = (label, v) => el('div', { style: 'margin-top:10px' }, el('div', { class: 'tgroup', style: 'margin:0 0 4px', text: label }),
@@ -724,7 +783,7 @@
     const ym = `${pcY}-${String(pcM + 1).padStart(2, '0')}`; $('#pcTitle').textContent = `${pcY}년 ${pcM + 1}월`;
     const calDay = p => p.planned_date || localISO(p.created_at);
     const byDay = {}, dueDay = {};
-    list0.forEach(p => { const k = calDay(p); if (k.startsWith(ym)) (byDay[k] = byDay[k] || []).push(p);
+    list0.forEach(p => { const k = calDay(p); if (!isGuide(p) && k.startsWith(ym)) (byDay[k] = byDay[k] || []).push(p);
       if (dueInfo(p) && p.review_due.startsWith(ym)) (dueDay[p.review_due] = dueDay[p.review_due] || []).push(p); });
     const start = new Date(pcY, pcM, 1).getDay(), days = new Date(pcY, pcM + 1, 0).getDate(), t = today();
     const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
@@ -758,12 +817,13 @@
       $('#postLists').replaceChildren(...kids); return;
     }
     const open = p => p.status !== 'published';
+    grp('📌 자료 · 가이드', list0.filter(p => isGuide(p) && !['requested', 'changes'].includes(p.review)), 'color:#475569');
     const overdue = list0.filter(p => (dueInfo(p) || {}).over).sort((a, b) => a.review_due.localeCompare(b.review_due));
     grp('⚠️ 검토 마감 지남', overdue, 'color:var(--danger)');
     const byDue = (a, b) => (a.review_due || '9999').localeCompare(b.review_due || '9999');
     grp(isOwner() ? '검토해 주세요' : '원장님 검토 대기', list0.filter(p => p.review === 'requested' && !overdue.includes(p)).sort(byDue));
     grp('수정 요청 받음', list0.filter(p => p.review === 'changes' && !overdue.includes(p)).sort(byDue));
-    const rest = list0.filter(p => !['requested', 'changes'].includes(p.review) && !overdue.includes(p));
+    const rest = list0.filter(p => !['requested', 'changes'].includes(p.review) && !overdue.includes(p) && !isGuide(p));
     grp('다가오는 업로드', rest.filter(p => p.planned_date && p.planned_date >= t && open(p)).sort((a, b) => a.planned_date.localeCompare(b.planned_date)));
     grp('업로드일 미정 · 문구', rest.filter(p => !p.planned_date && open(p)));
     grp('지난 것 · 업로드 완료', rest.filter(p => !open(p) || (p.planned_date && p.planned_date < t)).sort((a, b) => (b.planned_date || '').localeCompare(a.planned_date || '')).slice(0, 30));
@@ -775,7 +835,7 @@
     return el('div', { class: 'card item pcard', style: du && du.over ? 'border-color:#fecaca;background:#fffafa' : '', onclick: () => postDetail(p.id) },
       el('div', { class: 'head' }, el('div', { class: 'name', style: 'font-size:15px', text: p.title }), rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null),
       el('div', { class: 'meta' }, chTag(p.channel), pjSel === 'all' ? pjTag(p) : null, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null,
-        el('span', { text: p.planned_date ? '업로드 ' + fmtDate(p.planned_date) : '업로드일 미정' }), el('span', { text: PST[p.status] }),
+        isGuide(p) ? null : el('span', { text: p.planned_date ? '업로드 ' + fmtDate(p.planned_date) : '업로드일 미정' }), isGuide(p) ? null : el('span', { text: PST[p.status] }),
         el('span', { text: staffName(p.created_by) + ' · ' + fmtDate(localISO(p.created_at)) + ' 작성' }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null),
       p.body ? el('div', { class: 'note', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap', text: p.body }) : null);
   }
