@@ -680,7 +680,7 @@
   const CH = { '유튜브': '#dc2626', '릴스': '#c026d3', '인스타 게시물': '#ea580c', '프로필·문구': '#0369a1', '자료·가이드': '#475569', '기타': '#6b7280' };
   const isGuide = p => p.channel === '자료·가이드';
   const PST = { idea: '아이디어', making: '제작 중', scheduled: '업로드 예정', published: '업로드 완료' };
-  const RV = { requested: ['검토 요청', 'requested'], approved: ['원장 승인', 'purchased'], changes: ['수정 요청', 'hold'] };
+  const RV = { requested: ['검토 요청', 'requested'], approved: ['원장 승인', 'purchased'], changes: ['수정 요청', 'hold'], hold: ['⏸ 보류', 'settled'] };
   const PCOL = ['#1f6f5f', '#0369a1', '#7c3aed', '#c026d3', '#dc2626', '#ea580c', '#ca8a04', '#475569'];
   let posts = [], projects = [], pcY, pcM, pcSel = null, pjSel = 'all', pjOpen = true;
   let pcView = 'all'; try { pcView = localStorage.getItem('kt_pcview') || 'all'; } catch (e) {}
@@ -709,7 +709,7 @@
   const dayDiff = d => Math.round((new Date(d + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 86400000);
   // 검토 마감 상태: 승인됐거나 업로드 완료면 없음
   function dueInfo(p) {
-    if (!p.review_due || p.review === 'approved' || p.status === 'published') return null;
+    if (!p.review_due || ['approved', 'hold'].includes(p.review) || p.status === 'published') return null;
     const n = dayDiff(p.review_due);
     if (n < 0) return { cls: 'rejected', text: `검토 마감 ${-n}일 지남`, over: true, n };
     if (n === 0) return { cls: 'urgent', text: '검토 마감 오늘', n };
@@ -833,9 +833,10 @@
     const byDue = (a, b) => (a.review_due || '9999').localeCompare(b.review_due || '9999');
     grp(isOwner() ? '검토해 주세요' : '원장님 검토 대기', list0.filter(p => p.review === 'requested' && !overdue.includes(p)).sort(byDue));
     grp('수정 요청 받음', list0.filter(p => p.review === 'changes' && !overdue.includes(p)).sort(byDue));
-    const rest = list0.filter(p => !['requested', 'changes'].includes(p.review) && !overdue.includes(p) && !isGuide(p));
+    const rest = list0.filter(p => !['requested', 'changes', 'hold'].includes(p.review) && !overdue.includes(p) && !isGuide(p));
     grp('다가오는 업로드', rest.filter(p => p.planned_date && p.planned_date >= t && open(p)).sort((a, b) => a.planned_date.localeCompare(b.planned_date)));
     grp('업로드일 미정 · 문구', rest.filter(p => !p.planned_date && open(p)));
+    grp('⏸ 보류', list0.filter(p => p.review === 'hold' && !isGuide(p) && p.status !== 'published'), 'color:var(--muted)');
     grp('지난 것 · 업로드 완료', rest.filter(p => !open(p) || (p.planned_date && p.planned_date < t)).sort((a, b) => (b.planned_date || '').localeCompare(a.planned_date || '')).slice(0, 30));
     if (!list0.length) kids.push(el('div', { class: 'empty', text: posts.length ? '이 프로젝트에 등록된 콘텐츠가 없습니다.' : '아직 등록된 콘텐츠가 없습니다. 업로드 일정이나 검토받을 문구를 올려보세요.' }));
     $('#postLists').replaceChildren(...kids);
@@ -863,7 +864,7 @@
         onclick: () => { grpClosed[key] = !closed; try { localStorage.setItem('kt_grp', JSON.stringify(grpClosed)); } catch (e) {} renderPosts(); } },
         el('span', { text: `${title} · ${arr.length}` }), el('span', { style: 'font-weight:400;font-size:12px', text: closed ? '펼치기 ▾' : '접기 ▴' })));
       if (!closed) kids.push(...arr.map(row)); };
-    const notReady = upcoming.filter(p => p.status !== 'published' && dayDiff(p.planned_date) <= 3 && p.review !== 'approved');
+    const notReady = upcoming.filter(p => p.status !== 'published' && dayDiff(p.planned_date) <= 3 && !['approved', 'hold'].includes(p.review));
     if (notReady.length) kids.push(el('div', { class: 'banner', style: 'margin-top:4px', text: `⚠️ 3일 안에 올릴 ${notReady.length}건이 아직 승인 전이에요: ` + notReady.map(p => p.title).join(', ') }));
     g('오늘', upcoming.filter(p => p.planned_date === t), 'color:var(--danger)');
     g('이번 주', upcoming.filter(p => p.planned_date > t && p.planned_date < w1));
@@ -884,14 +885,14 @@
         el('span', { text: staffName(p.created_by) + ' · ' + fmtDate(localISO(p.created_at)) + ' 작성' }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null),
       p.body ? el('div', { class: 'note', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap', text: p.body }) : null);
   }
-  const EVL = { created: '등록', edit: '수정', review: '검토 요청', approved: '✓ 승인', changes: '✎ 수정 요청', comment: '' };
+  const EVL = { created: '등록', edit: '수정', review: '검토 요청', approved: '✓ 승인', changes: '✎ 수정 요청', hold: '⏸ 보류', comment: '' };
   const fmtDT = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   async function postDetail(id) {
     const p = posts.find(x => x.id === id); if (!p) return;
     const evBox = el('div', {}, el('div', { class: 'note', text: '기록 불러오는 중…' }));
     const ta = el('textarea', { placeholder: isOwner() ? '의견 (예: 1안으로 갑시다 / 둘째 줄만 수정)' : '댓글', style: 'min-height:52px' });
     const send = async decision => { const body = ta.value.trim(); if (!decision && !body) { ta.focus(); return; }
-      try { await rpc('post_comment', { p_post: id, p_body: body, p_decision: decision || null }); toast(decision === 'approved' ? '승인했습니다' : decision === 'changes' ? '수정 요청을 보냈습니다' : '댓글 등록'); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } };
+      try { await rpc('post_comment', { p_post: id, p_body: body, p_decision: decision || null }); toast(decision === 'approved' ? '승인했습니다' : decision === 'changes' ? '수정 요청을 보냈습니다' : decision === 'hold' ? '보류했습니다' : '댓글 등록'); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } };
     const rv = RV[p.review], du = dueInfo(p);
     openModal(el('div', {},
       el('div', { class: 'head', style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, el('h3', { text: p.title }), rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null),
@@ -909,15 +910,16 @@
       el('div', { class: 'actions' },
         isOwner() ? btn('✓ 승인', 'primary', () => send('approved')) : null,
         isOwner() ? btn('✎ 수정 요청', '', () => send('changes')) : null,
+        isOwner() ? btn('⏸ 보류', '', () => send('hold')) : null,
         btn('댓글만 남기기', isOwner() ? '' : 'primary', () => send(null)),
         btn('닫기', 'ghost', closeModal))));
     try {
       const evs = await rpc('post_events_list', { p_post: id }) || [];
-      evBox.replaceChildren(...(evs.length ? evs.map(e => { const dec = ['approved', 'changes'].includes(e.kind);
+      evBox.replaceChildren(...(evs.length ? evs.map(e => { const dec = ['approved', 'changes', 'hold'].includes(e.kind);
         const box = el('div', { class: 'ev' + (dec ? ' dec' : '') }, el('div', { class: 'who', text: `${staffName(e.staff_id)} · ${fmtDT(e.created_at)}` + (EVL[e.kind] ? ' · ' + EVL[e.kind] : '') + (e.kind === 'edit' && e.body ? ' — ' + e.body : '') }));
         if (e.kind !== 'edit' && e.body) box.append(el('div', { style: 'white-space:pre-wrap', text: e.body }));
         if (e.edited_at) box.firstChild.append(' · 수정됨 ' + fmtDT(e.edited_at));
-        if (e.staff_id === me.id && ['comment', 'approved', 'changes'].includes(e.kind)) {
+        if (e.staff_id === me.id && ['comment', 'approved', 'changes', 'hold'].includes(e.kind)) {
           box.append(el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;margin-top:2px;font-size:12px', text: '수정', onclick: () => {
             const ed = el('textarea', { style: 'min-height:52px;margin-top:4px' }); ed.value = e.body || '';
             const done = async () => { try { await rpc('post_comment_edit', { p_event: e.id, p_body: ed.value }); toast('댓글을 수정했습니다'); postDetail(id); } catch (x) { toast(errMsg(x)); } };
