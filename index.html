@@ -138,12 +138,27 @@
 <body>
 
 <div id="login" style="display:none">
-  <h1 style="font-size:22px;margin:0 0 4px"><span style="color:var(--brand)">키탑</span> 워크스페이스</h1>
-  <div class="note">이름을 고르고 PIN을 입력하세요</div>
-  <div class="staffgrid" id="staffgrid"></div>
-  <div class="dots" id="dots"></div>
-  <div class="pad" id="pad"></div>
-  <div class="note" id="loginMsg" style="text-align:center;margin-top:10px;min-height:20px"></div>
+  <h1 style="font-size:22px;margin:0 0 14px"><span style="color:var(--brand)">키탑</span> 워크스페이스</h1>
+  <form id="loginForm" autocomplete="on">
+    <label>아이디</label><input id="li-id" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label>비밀번호</label><input id="li-pw" type="password" autocomplete="current-password">
+    <div class="actions"><button class="btn primary block" id="li-btn" type="submit">로그인</button></div>
+    <button type="button" class="btn ghost sm" id="toMigrate" style="margin-top:10px">아직 아이디가 없나요? 예전 이름·PIN으로 계정 만들기</button>
+  </form>
+  <form id="otpBox" style="display:none">
+    <div class="note">원장 계정입니다. 휴대폰 OTP 앱의 6자리 코드를 입력하세요.</div>
+    <label>6자리 코드</label><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div class="actions"><button class="btn primary" type="submit">확인</button><button class="btn ghost" type="button" id="otpCancel">다른 계정으로</button></div>
+  </form>
+  <form id="migrateBox" style="display:none">
+    <div class="note">예전 PIN을 한 번만 확인하고, 앞으로 쓸 아이디와 비밀번호를 만듭니다.</div>
+    <label>이름</label><select id="mg-who"></select>
+    <label>예전 PIN</label><input id="mg-pin" type="password" inputmode="numeric">
+    <label>새 아이디 (영문 소문자·숫자 3~20자)</label><input id="mg-id" autocapitalize="off" spellcheck="false" autocomplete="username">
+    <div class="row"><div><label>새 비밀번호 (8자 이상)</label><input id="mg-pw" type="password" autocomplete="new-password"></div><div><label>한 번 더</label><input id="mg-pw2" type="password" autocomplete="new-password"></div></div>
+    <div class="actions"><button class="btn primary" type="submit">계정 만들기</button><button class="btn ghost" type="button" id="mgBack">돌아가기</button></div>
+  </form>
+  <div class="note" id="loginMsg" style="text-align:center;margin-top:12px;min-height:20px;color:var(--danger)"></div>
 </div>
 
 <div id="app" style="display:none">
@@ -161,6 +176,7 @@
     <button class="ss" data-tab="month" type="button">정산</button>
   </div>
   <button class="sn" data-tab="welfare" type="button"><span>🌿 복지 · 연차</span><span class="sb" id="sWf" style="display:none"></span></button>
+  <button class="sn" data-tab="vault" type="button" style="display:none"><span>🔒 원장 금고</span></button>
   <button class="sn" data-tab="more" type="button"><span>⚙️ 더보기</span></button>
   <div class="foot" id="sWho"></div>
 </aside>
@@ -175,6 +191,7 @@
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span></button>
+      <button data-tab="vault" style="display:none">🔒금고</button>
       <button data-tab="more">더보기</button>
     </nav>
     <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
@@ -302,6 +319,8 @@
 
   <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
 
+  <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
+
   <section id="tab-more" style="display:none">
     <div class="card">
       <h3 style="margin:0 0 6px;font-size:16px">휴지통 <span class="note" id="trashCnt"></span></h3>
@@ -329,10 +348,15 @@
       <div id="staffList"></div>
       <div class="actions"><button class="btn" id="addStaffBtn" type="button">+ 직원 추가</button></div>
     </div>
+    <div class="card" id="mfaCard" style="display:none">
+      <h3 style="margin:0 0 6px;font-size:16px">2단계 인증 (원장 OTP)</h3>
+      <div class="note" id="mfaStatus">확인 중…</div>
+      <div class="actions" id="mfaActions"></div>
+    </div>
     <div class="card">
-      <h3 style="margin:0 0 6px;font-size:16px">내 PIN 변경</h3>
-      <div class="row"><div><label>현재 PIN</label><input id="pin-old" type="password" inputmode="numeric"></div><div><label>새 PIN (4자리 이상)</label><input id="pin-new" type="password" inputmode="numeric"></div></div>
-      <div class="actions"><button class="btn" id="pinBtn" type="button">변경</button></div>
+      <h3 style="margin:0 0 6px;font-size:16px">내 비밀번호 변경</h3>
+      <div class="row"><div><label>새 비밀번호 (8자 이상)</label><input id="pw-new" type="password" autocomplete="new-password"></div><div><label>한 번 더</label><input id="pw-new2" type="password" autocomplete="new-password"></div></div>
+      <div class="actions"><button class="btn" id="pwBtn" type="button">변경</button></div>
     </div>
     <div class="card note">
       이 페이지를 홈 화면에 추가해두면 앱처럼 쓸 수 있어요. (iPhone: 공유 → 홈 화면에 추가 / Android: 메뉴 → 홈 화면에 추가)
@@ -362,9 +386,9 @@
   const localISO = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
   const today = () => localISO(new Date());
   const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); };
-  const errMsg = e => { const m = (e && e.message) || String(e); if (/AUTH/.test(m)) return 'PIN이 맞지 않습니다'; if (/FORBIDDEN/.test(m)) return '권한이 없습니다'; return m; };
+  const errMsg = e => { const m = (e && e.message) || String(e); if (/MFA_REQUIRED/.test(m)) return 'OTP 인증이 필요합니다'; if (/AUTH/.test(m)) return '로그인이 필요합니다'; if (/FORBIDDEN/.test(m)) return '권한이 없습니다'; return m; };
 
-  let me = null;            // {id,name,role,pin}
+  let me = null;            // {id,name,role,login_id}
   let staff = [];           // login list
   let items = [];           // requests (incl. trashed)
   let filter = 'open';
@@ -373,69 +397,118 @@
   const live = () => items.filter(i => !i.deleted_at);
 
   async function rpc(fn, args = {}) {
-    const { data, error } = await sb.rpc(fn, me ? { p_staff: me.id, p_pin: me.pin, ...args } : args);
+    const { data, error } = await sb.rpc(fn, { p_staff: me ? me.id : null, p_pin: '', ...args });
+    if (error && /MFA_REQUIRED|AUTH/.test(error.message || '') && me) { toast('다시 로그인해 주세요'); logout(); }
     if (error) throw error; return data;
   }
 
-  // ---------- login ----------
-  let selStaff = null, pin = '';
-  async function loadStaff() {
-    const { data, error } = await sb.rpc('staff_list');
-    if (error) { $('#loginMsg').textContent = '연결 실패: ' + error.message; return; }
-    staff = data || [];
-    $('#staffgrid').replaceChildren(...staff.map(s => el('button', { type: 'button', text: s.name, class: selStaff === s.id ? 'on' : '', onclick: () => { selStaff = s.id; pin = ''; renderLogin(); } })));
+  // ---------- login (아이디 · 비밀번호 · 원장 OTP) ----------
+  const FN_URL = SUPABASE_URL + '/functions/v1/account';
+  try { localStorage.removeItem('kt_me'); } catch (e) {}  // 예전 PIN 저장분 삭제
+  const loginMsg = t => { $('#loginMsg').textContent = t || ''; };
+  const showLogin = box => { ['loginForm', 'otpBox', 'migrateBox'].forEach(id => $('#' + id).style.display = id === box ? '' : 'none'); $('#login').style.display = ''; $('#app').style.display = 'none'; };
+  async function callAccount(body) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(FN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (session ? session.access_token : SUPABASE_KEY) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('오류 ' + r.status));
+    return j;
   }
-  function renderLogin() {
-    document.querySelectorAll('#staffgrid button').forEach((b, i) => b.classList.toggle('on', staff[i].id === selStaff));
-    $('#dots').replaceChildren(...Array.from({ length: Math.max(4, pin.length) }, (_, i) => el('i', { class: i < pin.length ? 'on' : '' })));
-    $('#loginMsg').textContent = selStaff ? '' : '이름을 먼저 선택하세요';
-  }
-  function buildPad() {
-    const keys = ['1','2','3','4','5','6','7','8','9','←','0','확인'];
-    $('#pad').replaceChildren(...keys.map(k => el('button', { type: 'button', text: k, onclick: () => padPress(k) })));
-  }
-  async function padPress(k) {
-    if (!selStaff) { renderLogin(); return; }
-    if (k === '←') pin = pin.slice(0, -1);
-    else if (k === '확인') return tryLogin();
-    else if (pin.length < 8) pin += k;
-    renderLogin();
-    if (pin.length >= 4 && k !== '←' && pin.length === 4) { /* 4자리면 자동 시도 */ await tryLogin(true); }
-  }
-  async function tryLogin(auto) {
-    if (!selStaff || pin.length < 4) return;
+  const emailOf = id => `${id.trim().toLowerCase()}@staff.keytopgrowth.com`;
+
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault(); loginMsg('');
+    const id = $('#li-id').value.trim().toLowerCase(), pw = $('#li-pw').value;
+    if (!id || !pw) { loginMsg('아이디와 비밀번호를 입력하세요'); return; }
+    $('#li-btn').disabled = true;
     try {
-      const { data, error } = await sb.rpc('login', { p_staff: selStaff, p_pin: pin });
+      const { error } = await sb.auth.signInWithPassword({ email: emailOf(id), password: pw });
       if (error) throw error;
-      me = { ...data, pin };
-      try { localStorage.setItem('kt_me', JSON.stringify(me)); } catch (e) {}
-      enterApp();
-    } catch (e) {
-      if (!auto || pin.length >= 4) { $('#loginMsg').textContent = errMsg(e); }
-      if (!auto) pin = '';
-      renderLogin();
-    }
+      $('#li-pw').value = '';
+      await afterSignIn();
+    } catch (err) { loginMsg(/invalid/i.test(err.message) ? '아이디 또는 비밀번호가 맞지 않습니다' : /rate|many/i.test(err.message) ? '시도가 너무 많아요. 잠시 후 다시 해 주세요' : err.message); }
+    finally { $('#li-btn').disabled = false; }
+  });
+  async function afterSignIn() {
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') { showLogin('otpBox'); loginMsg(''); setTimeout(() => $('#otp-code').focus(), 50); return; }
+    try { me = await sb.rpc('whoami').then(r => { if (r.error) throw r.error; return r.data; }); }
+    catch (e) { await sb.auth.signOut(); showLogin('loginForm'); loginMsg(/AUTH/.test(e.message) ? '이 계정은 사용이 중지되었거나 연결된 직원이 없습니다' : e.message); return; }
+    await loadStaff(); enterApp();
   }
-  function logout() { me = null; try { localStorage.removeItem('kt_me'); } catch (e) {} pin = ''; selStaff = null; $('#app').style.display = 'none'; $('#login').style.display = ''; loadStaff(); renderLogin(); }
+  $('#otpBox').addEventListener('submit', async e => {
+    e.preventDefault(); const code = $('#otp-code').value.replace(/\D/g, ''); if (code.length !== 6) { loginMsg('6자리 코드를 입력하세요'); return; }
+    try { const { data } = await sb.auth.mfa.listFactors(); const f = (data.totp || []).find(x => x.status === 'verified');
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }); if (error) throw error; $('#otp-code').value = ''; await afterSignIn(); }
+    catch (err) { loginMsg('코드가 맞지 않습니다'); }
+  });
+  $('#otpCancel').addEventListener('click', async () => { await sb.auth.signOut(); showLogin('loginForm'); });
+
+  // 기존 이름+PIN → 아이디·비밀번호 계정 만들기
+  $('#toMigrate').addEventListener('click', async () => {
+    showLogin('migrateBox'); loginMsg('불러오는 중…');
+    try { const { staff: list } = await callAccount({ action: 'legacy_names' }); $('#mg-who').replaceChildren(el('option', { value: '', text: '이름 선택' }), ...list.map(s => el('option', { value: s.id, text: s.name })));
+      loginMsg(list.length ? '' : '전환할 계정이 없어요. 원장님께 아이디를 받으세요.'); } catch (e) { loginMsg(e.message); }
+  });
+  $('#mgBack').addEventListener('click', () => { showLogin('loginForm'); loginMsg(''); });
+  $('#migrateBox').addEventListener('submit', async e => {
+    e.preventDefault(); loginMsg('');
+    const sid = $('#mg-who').value, pin = $('#mg-pin').value, id = $('#mg-id').value.trim().toLowerCase(), pw = $('#mg-pw').value, pw2 = $('#mg-pw2').value;
+    if (!sid) { loginMsg('이름을 선택하세요'); return; }
+    if (!/^[a-z0-9._-]{3,20}$/.test(id)) { loginMsg('아이디는 영문 소문자·숫자·. _ - 3~20자'); return; }
+    if (pw.length < 8) { loginMsg('비밀번호는 8자 이상'); return; }
+    if (pw !== pw2) { loginMsg('비밀번호가 서로 다릅니다'); return; }
+    try { await callAccount({ action: 'migrate', staff_id: sid, pin, login_id: id, password: pw });
+      const { error } = await sb.auth.signInWithPassword({ email: emailOf(id), password: pw }); if (error) throw error;
+      ['mg-pin', 'mg-pw', 'mg-pw2'].forEach(x => $('#' + x).value = ''); toast('계정을 만들었어요. 다음부터 아이디로 로그인하세요'); await afterSignIn(); }
+    catch (err) { loginMsg(err.message); }
+  });
+
+  async function loadStaff() { const { data } = await sb.rpc('staff_list'); staff = data || []; }
+  async function logout() { lockVault(); me = null; try { await sb.auth.signOut(); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   $('#logoutBtn').addEventListener('click', logout);
 
   async function boot() {
-    buildPad();
-    let saved = null; try { saved = JSON.parse(localStorage.getItem('kt_me') || 'null'); } catch (e) {}
-    await loadStaff();
-    if (saved && saved.id && saved.pin) {
-      try { const { data, error } = await sb.rpc('login', { p_staff: saved.id, p_pin: saved.pin }); if (error) throw error; me = { ...data, pin: saved.pin }; enterApp(); return; } catch (e) { try { localStorage.removeItem('kt_me'); } catch (x) {} }
-    }
-    $('#login').style.display = ''; renderLogin();
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) { try { await afterSignIn(); return; } catch (e) { console.error(e); } }
+    showLogin('loginForm');
   }
   function enterApp() {
     $('#login').style.display = 'none'; $('#app').style.display = '';
     $('#who').textContent = me.name + (isOwner() ? ' · 원장' : '');
-    $('#staffCard').style.display = isOwner() ? '' : 'none';
-    $('#payCard').style.display = isOwner() ? '' : 'none';
-    $('#bkCard').style.display = isOwner() ? '' : 'none';
+    ['staffCard', 'payCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
-    refresh(); startPolling(); openFromHash(); refreshPushUI();
+    document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
+    refresh(); startPolling(); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
+  }
+
+  // ---------- 내 비밀번호 / 원장 OTP ----------
+  $('#pwBtn').addEventListener('click', async () => {
+    const a = $('#pw-new').value, b = $('#pw-new2').value;
+    if (a.length < 8) { toast('비밀번호는 8자 이상'); return; } if (a !== b) { toast('두 비밀번호가 다릅니다'); return; }
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { toast('변경 실패: ' + error.message); return; } $('#pw-new').value = $('#pw-new2').value = ''; toast('비밀번호를 바꿨습니다');
+  });
+  async function refreshMfa() {
+    const { data } = await sb.auth.mfa.listFactors(); const f = (data && data.totp || []).find(x => x.status === 'verified');
+    $('#mfaStatus').textContent = f ? '✓ OTP 사용 중 — 원장 계정은 비밀번호 + 휴대폰 6자리 코드로만 들어옵니다.' : '⚠️ 아직 꺼져 있어요. 금고·급여를 지키려면 꼭 켜 주세요.';
+    $('#mfaStatus').style.color = f ? 'var(--ok)' : 'var(--warn)';
+    $('#mfaActions').replaceChildren(f ? el('span', { class: 'note', text: '휴대폰을 바꾸면 기존 OTP 앱 항목을 새 폰으로 옮기거나 개발 담당에게 초기화를 요청하세요.' }) : btn('🔐 OTP 켜기', 'primary', enrollMfa));
+    if (!f && !$('#banner').querySelector('.mfawarn')) $('#banner').append(el('div', { class: 'banner mfawarn', text: '🔐 원장 계정에 OTP(2단계 인증)를 켜 주세요 — 더보기 → 2단계 인증' }));
+  }
+  async function enrollMfa() {
+    const { data: old } = await sb.auth.mfa.listFactors(); for (const f of (old && old.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: '키탑 워크스페이스' });
+    if (error) { toast(error.message); return; }
+    const code = el('input', { inputmode: 'numeric', placeholder: '앱에 뜬 6자리', maxlength: '6', autocomplete: 'one-time-code' });
+    openModal(el('div', {}, el('h3', { text: 'OTP 켜기' }),
+      el('div', { class: 'note', style: 'line-height:1.6', text: '1) 휴대폰에 Google Authenticator(또는 Microsoft Authenticator) 앱 설치 → 2) 앱에서 "+" → QR 스캔 → 3) 앱에 나온 6자리 코드를 아래에 입력' }),
+      el('img', { src: data.totp.qr_code, alt: 'QR', style: 'width:200px;height:200px;display:block;margin:10px auto;background:#fff' }),
+      el('div', { class: 'note', style: 'text-align:center;word-break:break-all', text: 'QR이 안 되면 키 직접 입력: ' + data.totp.secret }),
+      el('label', { text: '6자리 코드' }), code,
+      el('div', { class: 'actions' }, btn('확인', 'primary', async () => {
+        const { error: e2 } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: code.value.replace(/\D/g, '') });
+        if (e2) { toast('코드가 맞지 않습니다'); return; } closeModal(); toast('OTP를 켰습니다'); $('#banner').querySelector('.mfawarn')?.remove(); refreshMfa(); }), btn('취소', '', closeModal))));
   }
 
   // ---------- data ----------
@@ -473,9 +546,10 @@
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['todo', 'content', 'welfare', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['todo', 'content', 'welfare', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
+    if (name === 'vault' && isOwner()) renderVault();
   }
 
   // ---------- paste parser ----------
@@ -1050,22 +1124,30 @@
       : [el('div', { class: 'note', text: '비어 있음' })]));
   }
 
-  // ---------- staff mgmt ----------
-  function renderStaff() {
+  // ---------- staff mgmt (원장) ----------
+  let accounts = [];
+  async function renderStaff() {
     if (!isOwner()) return;
-    $('#staffList').replaceChildren(...staff.map(s => el('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)' },
-      el('span', { text: s.name + (s.role === 'owner' ? ' (원장)' : '') }),
-      el('div', { style: 'display:flex;gap:6px' }, btn('PIN 재설정', '', () => staffDialog(s)), s.role !== 'owner' ? btn('비활성', 'danger', async () => { try { await rpc('staff_upsert', { p: { id: s.id, active: false } }); toast('비활성화'); await loadStaff(); renderStaff(); } catch (e) { toast(errMsg(e)); } }) : null))));
+    try { accounts = await rpc('staff_accounts') || []; } catch (e) { console.error(e); return; }
+    $('#staffList').replaceChildren(...accounts.map(s => el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)' },
+      el('div', {}, el('div', { text: s.name + (s.role === 'owner' ? ' (원장)' : '') }), el('div', { class: 'note', text: s.has_account ? '아이디: ' + s.login_id : '⚠️ 아직 아이디 없음 (예전 PIN만)' })),
+      el('div', { style: 'display:flex;gap:6px' }, btn(s.has_account ? '아이디·비번 재설정' : '계정 만들기', s.has_account ? '' : 'primary', () => staffDialog(s)),
+        s.role !== 'owner' ? btn('비활성', 'danger', () => openModal(el('div', {}, el('h3', { text: s.name + ' 비활성화' }), el('div', { class: 'note', text: '로그인이 바로 막히고 목록에서 사라집니다. 지난 기록은 남습니다.' }),
+          el('div', { class: 'actions' }, btn('비활성화', 'danger', async () => { closeModal(); try { await callAccount({ action: 'set', staff_id: s.id, active: false }); toast('비활성화했습니다'); await loadStaff(); renderStaff(); } catch (e) { toast(e.message); } }), btn('취소', '', closeModal))))) : null))));
   }
   $('#addStaffBtn').addEventListener('click', () => staffDialog(null));
   function staffDialog(s) {
-    const name = el('input', { value: s ? s.name : '', placeholder: '이름' }), p = el('input', { type: 'password', inputmode: 'numeric', placeholder: s ? '새 PIN (비우면 유지)' : 'PIN 4자리 이상' });
-    openModal(el('div', {}, el('h3', { text: s ? '직원 수정' : '직원 추가' }), el('label', { text: '이름' }), name, el('label', { text: 'PIN' }), p,
-      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!name.value.trim() || (!s && p.value.length < 4)) { toast('이름과 4자리 이상 PIN'); return; } closeModal();
-        try { await rpc('staff_upsert', { p: { id: s ? s.id : null, name: name.value.trim(), pin: p.value || null } }); toast('저장'); await loadStaff(); renderStaff(); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+    const name = el('input', { value: s ? s.name : '', placeholder: '이름' }); if (s) name.disabled = true;
+    const id = el('input', { value: s && s.login_id || '', placeholder: '영문 소문자·숫자 3~20자 (예: hyuna)', autocapitalize: 'off' });
+    const pw = el('input', { type: 'text', placeholder: s && s.has_account ? '새 임시 비밀번호 (비우면 유지)' : '임시 비밀번호 8자 이상', autocomplete: 'off' });
+    const gen = btn('자동 생성', 'ghost', () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; pw.value = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => c[b % c.length]).join(''); });
+    openModal(el('div', {}, el('h3', { text: s ? (s.has_account ? '아이디·비밀번호 재설정' : '계정 만들기') + ' · ' + s.name : '직원 추가' }),
+      el('label', { text: '이름' }), name, el('label', { text: '로그인 아이디' }), id, el('label', { text: '임시 비밀번호' }), el('div', { style: 'display:flex;gap:6px' }, pw, gen),
+      el('div', { class: 'note', style: 'margin-top:6px', text: '직원에게 아이디와 임시 비밀번호를 직접 알려주고, 로그인 후 더보기 → 내 비밀번호 변경에서 바꾸게 하세요.' }),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => {
+        const body = { action: 'set', staff_id: s ? s.id : null, name: name.value.trim(), login_id: id.value.trim().toLowerCase() || null, password: pw.value || null };
+        try { await callAccount(body); closeModal(); toast('저장했습니다'); await loadStaff(); renderStaff(); } catch (e) { toast(e.message); } }), btn('취소', '', closeModal))));
   }
-  $('#pinBtn').addEventListener('click', async () => { const o = $('#pin-old').value, n = $('#pin-new').value; if (o !== me.pin) { toast('현재 PIN이 맞지 않습니다'); return; } if (n.length < 4) { toast('새 PIN은 4자리 이상'); return; }
-    try { await rpc('change_my_pin', { p_new: n }); me.pin = n; try { localStorage.setItem('kt_me', JSON.stringify(me)); } catch (e) {} $('#pin-old').value = $('#pin-new').value = ''; toast('PIN 변경됨'); } catch (e) { toast(errMsg(e)); } });
 
   // ---------- 복지 · 연차 ----------
   // 연차 계산: 근로기준법 제60조 (입사일 기준). 1년 미만: 1개월 개근마다 1일(최대 11일, 입사 1년까지 사용),
@@ -1289,6 +1371,206 @@
     catch (e) { toast('백업 실패: ' + errMsg(e)); } finally { b.disabled = false; b.textContent = '⬇ 지금 백업 파일 받기'; }
   });
 
+  // ---------- 🔒 원장 금고: 급여 추세 · 통근 지도 (원장 기기에서 암호화 → 서버에는 암호문만) ----------
+  const VB = { key: null, meta: null, items: [], timer: null, view: 'salary', sal: null, mapReady: false, map: null, layer: null };
+  const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function vDerive(pass, saltB64, iters) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(saltB64), iterations: iters, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function vEnc(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))); return { iv: b64(iv), data: b64(ct) }; }
+  async function vDec(key, iv, data) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(iv) }, key, ub64(data)); return JSON.parse(new TextDecoder().decode(pt)); }
+  function lockVault() { VB.key = null; VB.items = []; clearTimeout(VB.timer); if (VB.map) { VB.map.remove(); VB.map = null; } if (me && isOwner()) renderVault(); }
+  function touchVault() { clearTimeout(VB.timer); VB.timer = setTimeout(() => { lockVault(); toast('10분간 사용하지 않아 금고를 잠갔습니다'); }, 10 * 60 * 1000); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && VB.key) { VB.hiddenAt = Date.now(); } else if (VB.key && VB.hiddenAt && Date.now() - VB.hiddenAt > 3 * 60 * 1000) { lockVault(); } });
+  async function vaultSave(obj, id) { const e = await vEnc(VB.key, obj); const rid = await rpc('vault_put', { p_id: id || null, p_iv: e.iv, p_data: e.data }); const i = VB.items.findIndex(x => x.id === rid); const rec = { ...obj, id: rid }; if (i >= 0) VB.items[i] = rec; else VB.items.push(rec); touchVault(); return rid; }
+  async function vaultDel(id) { await rpc('vault_remove', { p_id: id }); VB.items = VB.items.filter(x => x.id !== id); touchVault(); }
+
+  async function renderVault() {
+    const box = $('#vaultBody'); if (!box || !isOwner()) return;
+    if (!VB.key) {
+      let meta = null; try { meta = (await rpc('vault_get')).meta; } catch (e) { box.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; }
+      VB.meta = meta;
+      const pw = el('input', { type: 'password', placeholder: '금고 비밀번호', autocomplete: 'off' });
+      if (!meta) {
+        const pw2 = el('input', { type: 'password', placeholder: '한 번 더', autocomplete: 'off' }), ok = el('input', { type: 'checkbox', style: 'width:auto;margin-right:6px' });
+        box.replaceChildren(el('div', { class: 'card', style: 'max-width:520px' }, el('h3', { style: 'margin:0 0 6px', text: '🔒 금고 비밀번호 만들기' }),
+          el('div', { class: 'note', style: 'line-height:1.7', text: '급여와 직원 집주소는 이 비밀번호로 원장님 기기에서 암호화된 뒤 저장됩니다. 서버·백업 파일·개발자 누구도 내용을 볼 수 없습니다. 로그인 비밀번호와 다르게 정하세요 (10자 이상).' }),
+          el('label', { text: '금고 비밀번호' }), pw, el('label', { text: '확인' }), pw2,
+          el('label', { style: 'display:flex;align-items:center;color:var(--danger);margin-top:10px' }, ok, '이 비밀번호를 잊으면 금고 내용은 아무도 복구할 수 없다는 것을 이해했습니다'),
+          el('div', { class: 'actions' }, btn('금고 만들기', 'primary', async () => {
+            if (pw.value.length < 10) { toast('10자 이상으로 정해 주세요'); return; } if (pw.value !== pw2.value) { toast('두 비밀번호가 다릅니다'); return; } if (!ok.checked) { toast('주의 문구에 체크해 주세요'); return; }
+            const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iterations = 600000, key = await vDerive(pw.value, salt, iterations), chk = await vEnc(key, { v: 'keytop-vault' });
+            try { await rpc('vault_init', { p: { salt, iterations, check_iv: chk.iv, check_data: chk.data } }); VB.key = key; VB.items = []; touchVault(); toast('금고를 만들었습니다'); renderVault(); } catch (e) { toast(errMsg(e)); } }))));
+      } else {
+        const go = async () => { try { const key = await vDerive(pw.value, meta.salt, meta.iterations); await vDec(key, meta.check_iv, meta.check_data);
+            const d = await rpc('vault_get'); VB.items = []; for (const it of d.items) { try { VB.items.push({ ...(await vDec(key, it.iv, it.data)), id: it.id }); } catch (e) { console.error('decrypt', it.id); } }
+            VB.key = key; pw.value = ''; touchVault(); renderVault(); } catch (e) { toast('금고 비밀번호가 맞지 않습니다'); } };
+        pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        box.replaceChildren(el('div', { class: 'card', style: 'max-width:420px' }, el('h3', { style: 'margin:0 0 6px', text: '🔒 원장 금고' }), el('div', { class: 'note', text: '급여 추세와 직원 통근 지도는 금고 비밀번호를 넣어야 열립니다. 10분간 쓰지 않으면 다시 잠깁니다.' }),
+          el('label', { text: '금고 비밀번호' }), pw, el('div', { class: 'actions' }, btn('열기', 'primary', go))));
+        setTimeout(() => pw.focus(), 50);
+      }
+      return;
+    }
+    touchVault();
+    const tabs = el('div', { class: 'seg', style: 'margin-bottom:10px' }, ...[['salary', '💰 급여 추세'], ['map', '🗺 통근 지도']].map(([k, t]) => el('button', { type: 'button', class: VB.view === k ? 'on' : '', text: t, onclick: () => { VB.view = k; renderVault(); } })));
+    const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, tabs,
+      el('div', { style: 'display:flex;gap:6px' }, btn('금고 비밀번호 변경', 'ghost', changeVaultPw), btn('🔒 잠그기', '', lockVault)));
+    box.replaceChildren(head, VB.view === 'salary' ? salaryView() : mapView());
+    if (VB.view === 'map') initMap();
+  }
+
+  // ----- 급여 -----
+  const SCOL = ['#1f6f5f', '#0369a1', '#c026d3', '#ea580c', '#7c3aed', '#ca8a04', '#dc2626', '#475569'];
+  const salTotal = x => (+x.base || 0) + (+x.extra || 0) + (+x.bonus || 0);
+  const salStaff = () => staff.filter(s => s.role !== 'owner');
+  function salaryView() {
+    const rows = VB.items.filter(x => x.t === 'salary'), months = [...new Set(rows.map(r => r.month))].sort();
+    const wrap = el('div', {});
+    const last = months[months.length - 1], prev = months[months.length - 2], ly = last ? `${+last.slice(0, 4) - 1}${last.slice(4)}` : null;
+    const sumM = m => rows.filter(r => r.month === m).reduce((s, r) => s + salTotal(r), 0);
+    const pct = (a, b) => b ? ((a - b) / b * 100).toFixed(1) + '%' : '—';
+    wrap.append(el('div', { class: 'dash', style: 'grid-template-columns:repeat(3,1fr)' },
+      el('div', {}, el('b', { text: last ? won(sumM(last)) : '—' }), el('span', { text: last ? `${last} 총 인건비(세전)` : '아직 기록 없음' })),
+      el('div', {}, el('b', { text: prev ? pct(sumM(last), sumM(prev)) : '—' }), el('span', { text: '전월 대비' })),
+      el('div', {}, el('b', { text: months.includes(ly) ? pct(sumM(last), sumM(ly)) : '—' }), el('span', { text: '전년 같은 달 대비' }))));
+    wrap.append(el('div', { class: 'actions', style: 'margin:0 0 10px' }, btn('＋ 급여 입력', 'primary', () => salaryForm()), last ? btn(`${last} → 다음 달로 복사`, '', copyNextMonth) : null));
+    if (months.length) wrap.append(el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 6px', text: '직원별 월 급여 추세 (세전 합계)' }), salaryChart(rows, months.slice(-24))));
+    salStaff().forEach((s, i) => {
+      const mine = rows.filter(r => r.staff_id === s.id).sort((a, b) => b.month.localeCompare(a.month));
+      if (!mine.length) return;
+      wrap.append(el('div', { class: 'card' }, el('div', { style: 'display:flex;align-items:center;gap:8px' }, el('span', { style: `width:10px;height:10px;border-radius:50%;background:${SCOL[i % SCOL.length]}` }), el('b', { text: s.name }),
+        el('span', { class: 'note', text: `최근 ${won(salTotal(mine[0]))}` + (mine[12] ? ` · 1년 전 대비 ${pct(salTotal(mine[0]), salTotal(mine.find(r => r.month === `${+mine[0].month.slice(0, 4) - 1}${mine[0].month.slice(4)}`) || {}))}` : '') })),
+        el('div', { style: 'overflow:auto' }, el('table', {}, el('thead', {}, el('tr', {}, ...['월', '기본급', '수당', '상여', '합계', '전월比', ''].map(h => el('th', { class: h && h !== '월' ? 'num' : '', text: h })))),
+          el('tbody', {}, ...mine.slice(0, 18).map((r, k) => { const p = mine[k + 1];
+            return el('tr', {}, el('td', { text: r.month }), el('td', { class: 'num', text: won(r.base) }), el('td', { class: 'num', text: won(r.extra) }), el('td', { class: 'num', text: won(r.bonus) }),
+              el('td', { class: 'num', text: won(salTotal(r)) }), el('td', { class: 'num', text: p ? pct(salTotal(r), salTotal(p)) : '' }),
+              el('td', {}, el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px', text: '수정', onclick: () => salaryForm(r) }))); }))))));
+    });
+    if (!rows.length) wrap.append(el('div', { class: 'empty', text: '"＋ 급여 입력"으로 직원별 월 급여를 넣으면 추세가 그려집니다. 숫자는 이 기기에서 암호화된 뒤 저장돼요.' }));
+    return wrap;
+  }
+  function salaryChart(rows, months) {
+    const W = 760, H = 240, L = 64, R = 10, T = 10, B = 28, ss = salStaff();
+    const vals = rows.filter(r => months.includes(r.month)).map(salTotal); const max = Math.max(1, ...vals) * 1.08;
+    const x = i => L + (months.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (months.length - 1)), y = v => T + (H - T - B) * (1 - v / max);
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.width = '100%';
+    const add = (tag, at, txt) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; svg.append(n); return n; };
+    for (let g = 0; g <= 4; g++) { const v = max * g / 4; add('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#e5e7eb' }); add('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6b7280' }, Math.round(v / 10000).toLocaleString() + '만'); }
+    months.forEach((m, i) => { if (months.length <= 12 || i % 2 === 0) add('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, m.slice(2).replace('-', '.')); });
+    ss.forEach((s, si) => { const pts = months.map((m, i) => { const r = rows.find(z => z.staff_id === s.id && z.month === m); return r ? [x(i), y(salTotal(r)), salTotal(r), m] : null; }).filter(Boolean);
+      if (!pts.length) return; const c = SCOL[si % SCOL.length];
+      add('polyline', { points: pts.map(p => p[0] + ',' + p[1]).join(' '), fill: 'none', stroke: c, 'stroke-width': 2.5 });
+      pts.forEach(p => { const dot = add('circle', { cx: p[0], cy: p[1], r: 3.5, fill: c }); const t = document.createElementNS(NS, 'title'); t.textContent = `${s.name} ${p[3]} ${won(p[2])}`; dot.append(t); });
+      const lp = pts[pts.length - 1]; add('text', { x: Math.min(lp[0] + 4, W - 40), y: lp[1] - 6, 'font-size': 11, fill: c, 'font-weight': 700 }, s.name); });
+    return svg;
+  }
+  function salaryForm(r) {
+    const ss = salStaff(), who = el('select', {}, ...ss.map(s => el('option', { value: s.id, text: s.name })));
+    const mon = el('input', { type: 'month', value: r ? r.month : today().slice(0, 7) });
+    const num = (v, ph) => el('input', { type: 'number', inputmode: 'numeric', step: '1000', value: v ?? '', placeholder: ph });
+    const base = num(r && r.base, '기본급'), extra = num(r && r.extra, '각종 수당'), bonus = num(r && r.bonus, '상여·인센티브'), note = el('input', { value: r && r.note || '', placeholder: '메모 (예: 호봉 인상)' });
+    if (r) { who.value = r.staff_id; who.disabled = true; }
+    openModal(el('div', {}, el('h3', { text: r ? '급여 수정' : '급여 입력' }), el('div', { class: 'row' }, el('div', {}, el('label', { text: '직원' }), who), el('div', {}, el('label', { text: '월' }), mon)),
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '기본급' }), base), el('div', {}, el('label', { text: '수당' }), extra)), el('label', { text: '상여' }), bonus, el('label', { text: '메모' }), note,
+      el('div', { class: 'note', style: 'margin-top:6px', text: '세전 금액 기준. 저장 전에 이 기기에서 암호화됩니다.' }),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => {
+        const dup = VB.items.find(x => x.t === 'salary' && x.staff_id === who.value && x.month === mon.value && (!r || x.id !== r.id));
+        if (dup) { toast('그 달 기록이 이미 있어요. 목록에서 수정하세요'); return; }
+        try { await vaultSave({ t: 'salary', staff_id: who.value, month: mon.value, base: +base.value || 0, extra: +extra.value || 0, bonus: +bonus.value || 0, note: note.value.trim() }, r && r.id); closeModal(); renderVault(); toast('저장했습니다'); } catch (e) { toast(errMsg(e)); } }),
+        r ? btn('삭제', 'danger', async () => { try { await vaultDel(r.id); closeModal(); renderVault(); toast('삭제했습니다'); } catch (e) { toast(errMsg(e)); } }) : null, btn('취소', '', closeModal))));
+  }
+  async function copyNextMonth() {
+    const rows = VB.items.filter(x => x.t === 'salary'), last = [...new Set(rows.map(r => r.month))].sort().pop(); if (!last) return;
+    const d = new Date(last + '-01T00:00:00'); d.setMonth(d.getMonth() + 1); const next = localISO(d).slice(0, 7);
+    const src = rows.filter(r => r.month === last && !rows.some(z => z.staff_id === r.staff_id && z.month === next));
+    for (const r of src) await vaultSave({ t: 'salary', staff_id: r.staff_id, month: next, base: r.base, extra: r.extra, bonus: 0, note: '' });
+    toast(`${next}에 ${src.length}명 복사 (상여는 0으로)`); renderVault();
+  }
+
+  // ----- 통근 지도 -----
+  const CLINIC_DEFAULT = { lat: 37.4856, lng: 127.1226 };  // 문정역 부근 대략값 — "병원 위치 맞추기"로 정확히 지정
+  const clinic = () => VB.items.find(x => x.t === 'clinic');
+  const homes = () => VB.items.filter(x => x.t === 'home');
+  const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r; const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  function mapView() {
+    const c = clinic() || CLINIC_DEFAULT, list = homes().map(h => ({ ...h, km: hav(h, c), name: staffName(h.staff_id) })).sort((a, b) => b.km - a.km);
+    const wrap = el('div', {});
+    if (!clinic()) wrap.append(el('div', { class: 'banner', text: '병원 위치가 대략값이에요. 지도 아래 "병원 위치 맞추기"로 정확히 찍어 주세요.' }));
+    wrap.append(el('div', { class: 'card', style: 'padding:0;overflow:hidden' }, el('div', { id: 'vmap', style: 'height:min(62vh,560px);background:#e5e7eb' })));
+    wrap.append(el('div', { class: 'actions', style: 'margin:0 0 10px' }, btn('＋ 직원 집 위치', 'primary', () => homeForm()), btn('🏥 병원 위치 맞추기', '', () => homeForm(null, true))));
+    const avg = list.length ? list.reduce((s, h) => s + h.km, 0) / list.length : 0;
+    if (list.length) wrap.append(el('div', { class: 'note', style: 'margin:0 2px 6px', text: `직선거리 기준 · 평균 ${avg.toFixed(1)}km · 10km 넘는 직원 ${list.filter(h => h.km > 10).length}명` }));
+    list.forEach(h => wrap.append(el('div', { class: 'card', style: 'display:flex;gap:12px;align-items:center;padding:10px 12px' },
+      el('div', { style: 'flex:0 0 64px;text-align:center' }, el('div', { style: `font-size:20px;font-weight:700;color:${h.km > 15 ? 'var(--danger)' : h.km > 8 ? 'var(--warn)' : 'var(--brand)'}`, text: h.km.toFixed(1) }), el('div', { class: 'note', style: 'font-size:11px', text: 'km (직선)' })),
+      el('div', { style: 'flex:1;min-width:0' }, el('b', { text: h.name }), el('div', { class: 'note', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text: h.address || '' })),
+      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end' },
+        el('a', { class: 'btn sm', target: '_blank', rel: 'noopener', href: `https://map.kakao.com/link/by/traffic/${encodeURIComponent(h.name + ' 집')},${h.lat},${h.lng}/${encodeURIComponent('키탑')},${c.lat},${c.lng}`, text: '대중교통 경로' }),
+        btn('수정', 'ghost', () => homeForm(h))))));
+    if (!list.length) wrap.append(el('div', { class: 'empty', text: '"＋ 직원 집 위치"로 주소를 넣으면 지도에 표시되고 병원까지 거리가 계산됩니다.' }));
+    wrap.append(el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '주소는 금고 안에 암호화돼 저장됩니다. "주소 검색"을 누르면 입력한 주소가 지도 검색 서버(OpenStreetMap)로 전송되니, 원치 않으면 지도에서 직접 위치를 누르세요. "대중교통 경로"는 카카오맵을 새 창으로 열며 좌표가 카카오로 전달됩니다.' }));
+    return wrap;
+  }
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.append(css);
+      const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = res; s.onerror = rej; document.head.append(s);
+    });
+  }
+  async function initMap(pickCb) {
+    try { await loadLeaflet(); } catch (e) { toast('지도를 불러오지 못했습니다'); return; }
+    const host = $('#vmap'); if (!host) return;
+    if (VB.map) { VB.map.remove(); VB.map = null; }
+    const c = clinic() || CLINIC_DEFAULT;
+    const m = L.map(host).setView([c.lat, c.lng], 11); VB.map = m;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    const pin = (color, label) => L.divIcon({ className: '', html: `<div style="background:${color};color:#fff;font:700 12px/1 'Noto Sans KR',sans-serif;padding:5px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translate(-50%,-50%)">${label.replace(/[&<>"']/g, '')}</div>`, iconSize: [0, 0] });
+    const pts = [[c.lat, c.lng]];
+    L.marker([c.lat, c.lng], { icon: pin('#111827', '🏥 키탑') }).addTo(m);
+    homes().forEach((h, i) => { const col = SCOL[i % SCOL.length]; L.polyline([[h.lat, h.lng], [c.lat, c.lng]], { color: col, weight: 2, opacity: .6, dashArray: '6 6' }).addTo(m);
+      L.marker([h.lat, h.lng], { icon: pin(col, `${staffName(h.staff_id)} ${hav(h, c).toFixed(1)}km`) }).addTo(m); pts.push([h.lat, h.lng]); });
+    if (pts.length > 1) m.fitBounds(pts, { padding: [40, 40] });
+  }
+  function homeForm(h, isClinic) {
+    const cur = isClinic ? (clinic() || { ...CLINIC_DEFAULT, address: '서울 송파구 법원로 128' }) : h;
+    const who = el('select', {}, ...salStaff().map(s => el('option', { value: s.id, text: s.name }))); if (h) { who.value = h.staff_id; who.disabled = true; }
+    const addr = el('input', { value: cur && cur.address || '', placeholder: '예: 서울 송파구 법원로 128' });
+    let pos = cur && cur.lat ? { lat: cur.lat, lng: cur.lng } : null;
+    const posNote = el('div', { class: 'note', text: pos ? '위치 지정됨' : '아직 위치 없음 — 주소 검색 또는 지도에서 누르기' });
+    const mapBox = el('div', { style: 'height:300px;border-radius:10px;overflow:hidden;margin-top:8px;background:#e5e7eb' });
+    let m2, mk;
+    const setPos = (lat, lng) => { pos = { lat, lng }; posNote.textContent = `위치 지정됨 (${lat.toFixed(5)}, ${lng.toFixed(5)})`; if (mk) mk.setLatLng([lat, lng]); else mk = L.marker([lat, lng]).addTo(m2); m2.setView([lat, lng], Math.max(m2.getZoom(), 15)); };
+    const search = btn('주소 검색', '', async () => {
+      if (!addr.value.trim()) return;
+      try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&accept-language=ko&q=' + encodeURIComponent(addr.value.trim())).then(x => x.json());
+        if (!r.length) { toast('못 찾았어요. 동·도로명까지만 넣어 보거나 지도에서 직접 누르세요'); return; } setPos(+r[0].lat, +r[0].lon); } catch (e) { toast('검색 실패: 지도에서 직접 눌러 주세요'); } });
+    openModal(el('div', {}, el('h3', { text: isClinic ? '병원 위치' : (h ? '집 위치 수정' : '직원 집 위치') }),
+      isClinic ? null : el('label', { text: '직원' }), isClinic ? null : who,
+      el('label', { text: '주소' }), el('div', { style: 'display:flex;gap:6px' }, addr, search), posNote, mapBox,
+      el('div', { class: 'note', style: 'margin-top:4px', text: '지도를 누르면 그 자리로 핀이 옮겨집니다.' }),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => {
+        if (!pos) { toast('위치를 지정해 주세요'); return; }
+        const obj = isClinic ? { t: 'clinic', address: addr.value.trim(), ...pos } : { t: 'home', staff_id: who.value, address: addr.value.trim(), ...pos };
+        if (!isClinic && !h && homes().some(x => x.staff_id === who.value)) { toast('이미 등록된 직원이에요. 목록에서 수정하세요'); return; }
+        try { await vaultSave(obj, isClinic ? (clinic() || {}).id : h && h.id); closeModal(); renderVault(); toast('저장했습니다'); } catch (e) { toast(errMsg(e)); } }),
+        h ? btn('삭제', 'danger', async () => { try { await vaultDel(h.id); closeModal(); renderVault(); } catch (e) { toast(errMsg(e)); } }) : null, btn('취소', '', closeModal))));
+    loadLeaflet().then(() => { const c0 = pos || clinic() || CLINIC_DEFAULT; m2 = L.map(mapBox).setView([c0.lat, c0.lng], pos ? 15 : 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m2);
+      if (pos) mk = L.marker([pos.lat, pos.lng]).addTo(m2); m2.on('click', e => setPos(e.latlng.lat, e.latlng.lng)); setTimeout(() => m2.invalidateSize(), 200); });
+  }
+  async function changeVaultPw() {
+    const a = el('input', { type: 'password', placeholder: '새 금고 비밀번호 (10자 이상)' }), b = el('input', { type: 'password', placeholder: '한 번 더' });
+    openModal(el('div', {}, el('h3', { text: '금고 비밀번호 변경' }), el('div', { class: 'note', text: '금고의 모든 내용을 새 비밀번호로 다시 암호화합니다.' }), a, el('div', { style: 'height:6px' }), b,
+      el('div', { class: 'actions' }, btn('변경', 'primary', async () => {
+        if (a.value.length < 10 || a.value !== b.value) { toast('10자 이상, 두 칸이 같아야 합니다'); return; }
+        const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iterations = 600000, key = await vDerive(a.value, salt, iterations), chk = await vEnc(key, { v: 'keytop-vault' });
+        const items = []; for (const it of VB.items) { const { id, ...obj } = it; items.push({ id, ...(await vEnc(key, obj)) }); }
+        try { await rpc('vault_init', { p: { rekey: true, salt, iterations, check_iv: chk.iv, check_data: chk.data, items } }); VB.key = key; closeModal(); toast('금고 비밀번호를 바꿨습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+
   // ---------- 앱 설치 · 푸시 알림 ----------
   const VAPID = 'BIfjTcc6iiF3YdO4RAL379Iir5XKDP-xAX-MyzPLYLqIBkuOfaj3gz88BY-QaaOd1GyuTu3ejMmbuXWRJT8tCoU';
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1299,7 +1581,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t)) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
