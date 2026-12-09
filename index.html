@@ -628,6 +628,7 @@
   const RV = { requested: ['검토 요청', 'requested'], approved: ['원장 승인', 'purchased'], changes: ['수정 요청', 'hold'] };
   const PCOL = ['#1f6f5f', '#0369a1', '#7c3aed', '#c026d3', '#dc2626', '#ea580c', '#ca8a04', '#475569'];
   let posts = [], projects = [], pcY, pcM, pcSel = null, pjSel = 'all', pjOpen = true;
+  let grpClosed = {}; try { grpClosed = JSON.parse(localStorage.getItem('kt_grp') || '{}') || {}; } catch (e) {}
   try { pjSel = localStorage.getItem('kt_pj') || 'all'; pjOpen = localStorage.getItem('kt_pj_open') !== '0'; } catch (e) {}
   { const d = new Date(); pcY = d.getFullYear(); pcM = d.getMonth(); }
   async function loadPosts() {
@@ -738,7 +739,14 @@
     }
     $('#pcal').replaceChildren(...cells);
 
-    const kids = [], grp = (title, arr, style) => { if (arr.length) kids.push(el('div', { class: 'tgroup', style: style || '', text: `${title} · ${arr.length}` }), ...arr.map(postCard)); };
+    const kids = [], grp = (title, arr, style) => {
+      if (!arr.length) return;
+      const key = title.replace(/[^가-힣a-z]/gi, ''), closed = !!grpClosed[key];
+      kids.push(el('div', { class: 'tgroup', style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
+        onclick: () => { grpClosed[key] = !closed; try { localStorage.setItem('kt_grp', JSON.stringify(grpClosed)); } catch (e) {} renderPosts(); } },
+        el('span', { text: `${title} · ${arr.length}` }), el('span', { style: 'font-weight:400;font-size:12px', text: closed ? '펼치기 ▾' : '접기 ▴' })));
+      if (!closed) kids.push(...arr.map(postCard));
+    };
     if (pcSel) {
       // 선택한 날짜에 해당하는 것만
       const up = byDay[pcSel] || [], du = (dueDay[pcSel] || []).filter(p => !up.includes(p));
