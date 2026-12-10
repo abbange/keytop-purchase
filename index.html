@@ -282,7 +282,7 @@
   .task .tbody{font-size:15px;white-space:pre-wrap;word-break:break-all}
   .task .pt{font-weight:700}
   .task.now{border-color:#fecaca;background:#fffafa}
-  .dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;max-width:1100px}
+  .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;max-width:1100px}
   .kp{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}.kp:hover{border-color:var(--brand)}
   .dash .kp div{background:none;border:0;padding:0;text-align:left;cursor:inherit}
   .kp-ic{font-size:22px;width:38px;height:38px;border-radius:10px;background:#f3f4f6;display:grid;place-items:center;flex:0 0 38px}.kp b{display:block;font-size:20px;line-height:1.1}.kp span{font-size:12.5px;color:#374151}.kp small{display:block;font-size:11px;color:var(--muted)}
@@ -290,15 +290,15 @@
   @media (max-width:760px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
   #tab-list{max-width:1100px}.fc{font-style:normal;font-size:11px;font-weight:800;margin-left:4px;opacity:.8}
   .bl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .bl-r{display:grid;grid-template-columns:34px minmax(0,1fr) 96px 72px auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid #f1f2f4}.bl-r:first-child{border-top:0}.bl-r:hover{background:#fafafa}
+  .bl-r{display:grid;grid-template-columns:34px minmax(0,1fr) 72px auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid #f1f2f4}.bl-r:first-child{border-top:0}.bl-r:hover{background:#fafafa}
   .bl-r.urg{box-shadow:inset 3px 0 0 #ef4444}.bl-r.s-settled,.bl-r.s-rejected{opacity:.6}
   .bl-ic{font-size:20px;width:34px;height:34px;border-radius:9px;background:#f6f7f9;display:grid;place-items:center}
   .bl-t{display:flex;gap:6px;align-items:center;min-width:0}.bl-t b,.bl-t a{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}.bl-t a{text-decoration:none;border-bottom:1px dotted #9ca3af}
   .bl-q{font-size:12px;color:#4b5563;background:#f3f4f6;border-radius:6px;padding:0 6px;flex:0 0 auto}
   .bl-s{display:flex;gap:8px;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden}.bl-why{overflow:hidden;text-overflow:ellipsis}.bl-why.o{color:#92400e}
   .bl-p{text-align:right;line-height:1.1}.bl-p b{font-size:14px}.bl-p small{display:block;font-size:11px;color:var(--muted)}.bl-st{justify-self:center}
-  .bl-act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.bl-act .btn{padding:4px 9px;font-size:12.5px}
-  @media (max-width:860px){.bl-r{grid-template-columns:34px minmax(0,1fr) auto}.bl-p{grid-column:3;grid-row:1}.bl-st{display:none}.bl-act{grid-column:2/4;justify-content:flex-start}}
+  .bl-act{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}.bl-act .btn{padding:4px 9px;font-size:12.5px}
+  @media (max-width:860px){.bl-r{grid-template-columns:34px minmax(0,1fr) auto}.bl-st{grid-column:3;grid-row:1}.bl-act{grid-column:2/4;flex-wrap:wrap;justify-content:flex-start}}
   .buy-new{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:12px;align-items:start;max-width:1200px}@media (max-width:980px){.buy-new{grid-template-columns:1fr}}
   .buy-new .card{margin:0}.buy-h{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:-.03em;margin-bottom:10px}.buy-h .note{font-family:var(--font);letter-spacing:-.01em;margin-left:6px}
   .fq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -541,7 +541,6 @@
   <div class="sub">
     <button class="ss" data-tab="list" type="button">목록</button>
     <button class="ss" data-tab="cal" type="button">구매 캘린더</button>
-    <button class="ss" data-tab="month" type="button">정산</button>
   </div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
@@ -575,7 +574,6 @@
     <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
       <button data-tab="list">목록 <span id="cnt"></span></button>
       <button data-tab="cal">구매 캘린더</button>
-      <button data-tab="month">정산</button>
     </div>
     <div class="filters" id="wfNav" style="display:none;margin:0;padding:2px 0 8px">
       <button data-tab="welfare">연차</button>
@@ -671,7 +669,7 @@
     <div class="filters" id="filters">
       <button data-f="open" class="on">진행 중</button>
       <button data-f="requested">요청됨</button>
-      <button data-f="approved">결제 대기</button>
+      <button data-f="approved">구매 대기</button>
       <button data-f="purchased">구매완료</button>
       <button data-f="hold">보류</button>
       <button data-f="mine">내 요청</button>
@@ -734,7 +732,7 @@
       <div class="note" id="pushStatus">확인 중…</div>
       <div class="actions" id="pushActions"></div>
     </div>
-    <div class="card" id="payCard" style="display:none">
+    <div class="card" id="payCard" style="display:none" data-off="1">
       <h3 style="margin:0 0 6px;font-size:16px">쿠팡 결제내역 <span class="note" id="payCnt"></span></h3>
       <div class="note">abbange1026@gmail.com 의 쿠팡 주문 메일에서 자동으로 가져옵니다. 원장님에게만 보입니다.</div>
       <div id="payList" style="margin-top:8px"></div>
@@ -781,7 +779,7 @@
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
     for (const k of kids) if (k != null) n.append(k); return n; };
-  const STATUS = { requested:'요청됨', approved:'승인·결제 대기', hold:'보류', rejected:'반려', purchased:'구매완료', settled:'정산완료' };
+  const STATUS = { requested:'요청됨', approved:'승인·구매 대기', hold:'보류', rejected:'반려', purchased:'구매완료', settled:'정산완료' };
   const URG = { normal:'일반', week:'이번 주', urgent:'급함' };
   const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
   const fmtDate = s => s ? String(s).slice(0, 10).replace(/-/g, '.') : '';
@@ -881,7 +879,7 @@
   function enterApp() {
     $('#login').style.display = 'none'; $('#app').style.display = '';
     $('#who').textContent = me.name + (isOwner() ? ' · 원장' : '');
-    ['staffCard', 'payCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
+    ['staffCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
@@ -949,7 +947,7 @@
   }
 
   // ---------- tabs ----------
-  const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
+  const BUY = ['new', 'list', 'cal']; let lastBuy = 'list';
   document.querySelectorAll('#mainNav button, #subNav button, #wfNav button, #admNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   // 좌측 바 하위 그룹 펼치기/접기 (현재 보고 있는 그룹은 자동으로 펼침)
   let sideOpen = {}; try { sideOpen = JSON.parse(localStorage.getItem('kt_side') || '{}'); } catch (e) {}
@@ -1057,7 +1055,7 @@
       const tile = el('div', { class: 'fq' + (g.pin ? ' pin' : '') + (inCart ? ' sel' : '') + (!g.open && g.left != null && g.left <= 7 ? ' due' : ''), title: g.every ? `지난 구매 ${fmtDate(g.lastDay)} · 보통 ${g.every}일 간격 → 다음 ${fmtDate(g.next)}쯤` : `지난 구매 ${fmtDate(g.lastDay)}`,
         onclick: () => { if (fqMulti) { if (fqCart[g.k]) delete fqCart[g.k]; else fqCart[g.k] = { g, qty: i.qty || 1 }; renderRecent(); } else fillForm(i, false); } },
         fqMulti ? el('span', { class: 'fq-ck', text: inCart ? '✓' : '' }) : el('span', { class: 'fq-ic', text: CATI[i.category] || '🏷' }),
-        el('div', { class: 'fq-tx' }, el('b', { text: g.k }), el('small', { text: [`${g.n}번`, pr ? won(pr) : '', fmtDate(g.lastDay).slice(5)].filter(Boolean).join(' · ') }), due(g)),
+        el('div', { class: 'fq-tx' }, el('b', { text: g.k }), el('small', { text: [`${g.n}번 구매`, fmtDate(g.lastDay).slice(5)].filter(Boolean).join(' · ') }), due(g)),
         fqMulti ? null : el('span', { class: 'fq-tools' },
           el('button', { type: 'button', class: 'fq-pin' + (g.pin ? ' on' : ''), title: g.pin ? '고정 풀기' : '맨 앞에 고정', text: '📌', onclick: e => { e.stopPropagation(); pin(g.k, !g.pin); } }),
           el('button', { type: 'button', class: 'fq-x', title: '자주 산 물품에서 빼기', text: '×', onclick: e => { e.stopPropagation(); hide(g.k, true); } })));
@@ -1083,16 +1081,15 @@
     const est = todo.reduce((s, i) => s + (i.est_price || 0) * 1, 0);
     const np = L.filter(i => i.status === 'purchased' && !i.actual_price);
     const m = today().slice(0, 7);
-    const mon = L.filter(i => ['purchased', 'settled'].includes(i.status) && (i.purchased_at || '').startsWith(m)).reduce((s, i) => s + (i.actual_price || i.est_price || 0), 0);
+    const monN = L.filter(i => ['purchased', 'settled'].includes(i.status) && (i.purchased_at || '').startsWith(m)).length;
     const rq = L.filter(i => i.status === 'requested'), ap = L.filter(i => i.status === 'approved');
     const tile = (ic, n, label, sub, fn, tone) => el('button', { type: 'button', class: 'kp' + (tone ? ' ' + tone : ''), onclick: fn }, el('span', { class: 'kp-ic', text: ic }), el('div', {}, el('b', { text: n }), el('span', { text: label }), sub ? el('small', { text: sub }) : null));
     $('#dash').replaceChildren(
-      tile('📝', String(rq.length), isOwner() ? '승인할 요청' : '요청됨', rq.reduce((s, i) => s + (i.est_price || 0), 0) ? '예상 ' + won(rq.reduce((s, i) => s + (i.est_price || 0), 0)) : '', () => setFilter('requested'), rq.length ? 'warn' : ''),
-      tile('💳', String(ap.length), '결제 대기', ap.reduce((s, i) => s + (i.est_price || 0), 0) ? '예상 ' + won(ap.reduce((s, i) => s + (i.est_price || 0), 0)) : '', () => setFilter('approved'), ap.length ? 'blue' : ''),
-      tile('🧾', String(np.length), '금액 미입력', '구매완료인데 금액 없음', () => setFilter('noprice'), np.length ? 'gray' : ''),
-      tile('📅', won(mon), '이번 달 구매', m.slice(5) + '월 · 눌러서 월별 보기', () => { $('#m-month').value = m; showTab('month'); renderMonth(); }, 'green'));
+      tile('📝', String(rq.length), isOwner() ? '승인할 요청' : '요청됨', '', () => setFilter('requested'), rq.length ? 'warn' : ''),
+      tile('💳', String(ap.length), '구매 대기', '승인됨 · 아직 안 삼', () => setFilter('approved'), ap.length ? 'blue' : ''),
+      tile('📅', String(monN), '이번 달 구매', m.slice(5) + '월 · 눌러서 달력 보기', () => showTab('cal'), 'green'));
     // 필터 칩에 개수
-    const cnt = { open: todo.length + L.filter(i => i.status === 'hold').length, requested: rq.length, approved: ap.length, purchased: L.filter(i => i.status === 'purchased').length, hold: L.filter(i => i.status === 'hold').length, mine: L.filter(i => i.requester_id === me.id).length, all: L.length };
+    const cnt = { open: todo.length + L.filter(i => i.status === 'hold').length, requested: rq.length, approved: ap.length, purchased: L.filter(i => ['purchased', 'settled'].includes(i.status)).length, hold: L.filter(i => i.status === 'hold').length, mine: L.filter(i => i.requester_id === me.id).length, all: L.length };
     document.querySelectorAll('#filters button').forEach(b => { const k = b.dataset.f; if (!b.dataset.t) b.dataset.t = b.textContent; b.replaceChildren(b.dataset.t, cnt[k] ? el('i', { class: 'fc', text: String(cnt[k]) }) : ''); });
   }
   function setFilter(f) { filter = f; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x.dataset.f === f)); renderList(); showTab('list'); }
@@ -1100,8 +1097,8 @@
   function renderList() {
     let rows = live();
     if (filter === 'open') rows = rows.filter(i => ['requested', 'approved', 'hold'].includes(i.status));
-    else if (filter === 'noprice') rows = rows.filter(i => i.status === 'purchased' && !i.actual_price);
     else if (filter === 'mine') rows = rows.filter(i => i.requester_id === me.id);
+    else if (filter === 'purchased') rows = rows.filter(i => ['purchased', 'settled'].includes(i.status));
     else if (filter !== 'all') rows = rows.filter(i => i.status === filter);
     const order = { urgent: 0, week: 1, normal: 2 };
     if (filter === 'open') rows = rows.slice().sort((a, b) => (order[a.urgency] - order[b.urgency]) || b.created_at.localeCompare(a.created_at));
@@ -1114,8 +1111,6 @@
     if (isOwner()) {
       if (S === 'requested' || S === 'hold') { act.append(btn('승인', 'ok', () => setStatus(i, 'approved'))); if (S !== 'hold') act.append(btn('보류', '', () => askNote(i, 'hold', '보류 사유 (직원에게 보입니다)'))); act.append(btn('반려', 'danger', () => askNote(i, 'rejected', '반려 사유'))); }
       if (S === 'approved' || S === 'requested') { if (i.url && /^https?:\/\//i.test(i.url)) act.append(el('a', { class: 'btn primary sm', href: i.url, target: '_blank', rel: 'noopener', text: '결제하러 가기 ↗' })); act.append(btn('구매완료', 'ok', () => purchaseDialog(i))); }
-      if (S === 'purchased') act.append(btn('정산완료', '', () => setStatus(i, 'settled')));
-      if (S === 'settled') act.append(btn('구매완료로 되돌리기', '', () => setStatus(i, 'purchased')));
     }
     if (S === 'requested' && (mine || isOwner())) act.append(btn('수정', '', () => fillForm(i, true)));
     if (['purchased', 'settled', 'rejected'].includes(S)) act.append(btn('다시 요청', '', () => fillForm(i, false)));
@@ -1128,9 +1123,8 @@
           (i.qty || 1) > 1 ? el('span', { class: 'bl-q', text: '×' + i.qty }) : null,
           i.urgency !== 'normal' ? el('span', { class: 'pill ' + i.urgency, text: URG[i.urgency] }) : null),
         el('div', { class: 'bl-s' }, el('span', { text: `${staffName(i.requester_id)} · ${fmtDate(i.created_at).slice(5)}` }), i.purchased_at ? el('span', { text: '구매 ' + fmtDate(i.purchased_at).slice(5) }) : null,
-          i.payment_id ? el('span', { text: '쿠팡 연동' }) : null, i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.owner_note ? el('span', { class: 'bl-why o', text: '원장: ' + i.owner_note }) : null)),
-      el('div', { class: 'bl-p' }, pr ? el('b', { text: won(pr) }) : el('span', { class: 'note', text: '금액 —' }), el('small', { text: i.actual_price ? '결제' : pr ? '예상' : '' })),
-      el('span', { class: 'pill ' + S + ' bl-st', text: STATUS[S] || S }),
+i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.owner_note ? el('span', { class: 'bl-why o', text: '원장: ' + i.owner_note }) : null)),
+      el('span', { class: 'pill ' + (S === 'settled' ? 'purchased' : S) + ' bl-st', text: S === 'settled' ? '구매완료' : (STATUS[S] || S) }),
       act);
   }
   async function setStatus(i, status, p = {}) { try { await rpc('req_set_status', { p_id: i.id, p_status: status, p }); toast(STATUS[status]); refresh(true); } catch (e) { toast(errMsg(e)); } }
@@ -1153,18 +1147,10 @@
   }
   const payLabel = p => `${fmtDate(p.ordered_at)} · ${won(p.total_amount)} · ` + (p.items || []).map(it => it.name).join(' / ').slice(0, 60);
   function purchaseDialog(i) {
-    const price = el('input', { type: 'number', inputmode: 'numeric', placeholder: '모르면 비워 두고 나중에 정산에서 입력', value: i.actual_price || i.est_price || '' });
     const date = el('input', { type: 'date', value: i.purchased_at || today() });
-    let picked = null;
-    const sug = suggestPayments(i), sugBox = el('div', { class: 'chips' });
-    sug.forEach(({ p, score }) => { const b = el('button', { type: 'button', text: (score >= 0.5 ? '★ ' : '') + payLabel(p), style: 'text-align:left;white-space:normal' });
-      b.addEventListener('click', () => { picked = picked === p ? null : p; sugBox.querySelectorAll('button').forEach(x => x.style.background = ''); if (picked) { b.style.background = 'var(--brand-soft)'; price.value = p.total_amount; date.value = p.ordered_at || date.value; } }); sugBox.append(b); });
-    openModal(el('div', {}, el('h3', { text: '구매완료 처리' }), el('div', { class: 'note', text: i.name }),
-      sug.length ? el('label', { text: '쿠팡 결제내역에서 고르기 (★ 상품명 비슷함)' }) : null, sug.length ? sugBox : null,
-      el('div', { class: 'row' }, el('div', {}, el('label', { text: `결제금액(원)${!i.actual_price && i.est_price ? ' · 요청 때 가격으로 채움' : ''}` }), price), el('div', {}, el('label', { text: '구매일' }), date)),
-      el('div', { class: 'actions' }, btn('구매완료로 저장', 'primary', async () => { closeModal();
-        if (picked) { try { await rpc('payment_match', { p_payment: picked.id, p_request: i.id, p_amount: Number(price.value) || null }); toast('결제내역과 연결됨'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } return; }
-        const p = { purchased_at: date.value }; if (price.value) p.actual_price = Number(price.value); setStatus(i, 'purchased', p); }), btn('취소', '', closeModal))));
+    openModal(el('div', {}, el('h3', { text: '구매완료 처리' }), el('div', { class: 'note', text: i.name + ((i.qty || 1) > 1 ? ` · ×${i.qty}` : '') }),
+      el('label', { text: '구매일' }), date,
+      el('div', { class: 'actions' }, btn('구매완료로 저장', 'primary', () => { closeModal(); setStatus(i, 'purchased', { purchased_at: date.value }); }), btn('취소', '', closeModal))));
   }
   // 결제내역 ↔ 요청: 이름 유사도 + 날짜(요청일 이후·가까울수록) 점수
   const payCands = () => live().filter(i => ['approved', 'requested', 'purchased'].includes(i.status) && !i.payment_id);
@@ -1784,7 +1770,7 @@
     pool.forEach(i => { const k = dateKey(i); if (k && k.startsWith(ym)) (byDay[k] = byDay[k] || []).push(i); });
     const monthItems = Object.values(byDay).flat();
     const total = monthItems.reduce((s, i) => s + (i.actual_price || 0), 0), missN = monthItems.filter(i => !i.actual_price).length;
-    $('#calSum').textContent = calMode === 'purchased' ? `${monthItems.length}건 · ${won(total)}` : `${monthItems.length}건 요청`;
+    $('#calSum').textContent = calMode === 'purchased' ? `${monthItems.length}건 구매` : `${monthItems.length}건 요청`;
     const first = new Date(calY, calM, 1), start = first.getDay(), days = new Date(calY, calM + 1, 0).getDate();
     const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
     for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
@@ -1793,7 +1779,7 @@
       const k = `${ym}-${String(d).padStart(2, '0')}`, list = byDay[k] || [];
       const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === calSel ? ' sel' : ''), onclick: () => { calSel = calSel === k ? null : k; renderCal(); } }, el('div', { class: 'd', text: String(d) }));
       if (list.length) {
-        if (calMode === 'purchased') { const sum = list.reduce((s, i) => s + (i.actual_price || 0), 0), miss = list.filter(i => !i.actual_price).length; cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'a', text: (sum ? won(sum) : '') + '' })); }
+        if (calMode === 'purchased') { cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'dotrow' }, ...list.slice(0, 8).map(i => el('i', { style: 'background:' + colorOf('purchased') })))); }
         else cell.append(el('div', { class: 'n', text: list.length + '건' }), el('div', { class: 'dotrow' }, ...list.slice(0, 8).map(i => el('i', { style: 'background:' + colorOf(i.status) }))));
       }
       cells.push(cell);
@@ -3146,7 +3132,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
