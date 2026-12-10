@@ -260,7 +260,9 @@
   .cal .day.off{opacity:.35}.cal .day.today{border-color:var(--brand)}.cal .day.sel{background:var(--brand-soft);border-color:var(--brand)}
   .cal .day .d{font-weight:700}.cal .day .n{color:var(--brand);font-weight:700}.cal .day .a{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal .day .dotrow{display:flex;gap:2px;flex-wrap:wrap}.cal .day .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
-  .tseg-wrap{margin-bottom:10px}.tseg button{padding:7px 16px;font-size:14px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tseg .on .tsc{color:#a7f3d0}
+.tk-note{font-size:13px;padding:6px 9px;border-radius:8px;background:#f3f4f6;color:#374151}.tk-note.ask{background:#fef3c7;color:#92400e}.tk-note.rep{background:#ecfdf5;color:#065f46}
+  .card.task.waiting{border-color:#fcd34d}
+  .tseg-wrap{margin-bottom:10px}.tseg button{padding:7px 16px;font-size:14px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tseg .on .tsc{color:#a7f3d0}.tsc.red{color:#dc2626 !important}
 .my-add{display:grid;grid-template-columns:1fr 150px auto auto;gap:8px;align-items:center}
   .my-shr{display:flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer;margin:0}.my-shr input{width:auto;margin:0}
   .my-tag.sh{background:#e0f2fe;color:#075985}.my-av{flex:0 0 28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
@@ -957,7 +959,8 @@
   function renderMyTodo() {
     if (!me) return;
     const v = todoView || (isOwner() ? 'ask' : 'mine');
-    $('#askSegBtn').textContent = isOwner() ? '직원 요청' : '원장님께 부탁';
+    { const n = isOwner() ? tasks.filter(x => x.status === 'open').length : tasks.filter(x => x.status === 'reply').length;
+      $('#askSegBtn').replaceChildren(isOwner() ? '직원 요청' : '원장님께 부탁', n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
     const open = mytodos.filter(t => !t.done), done = mytodos.filter(t => t.done);
     $('#myCnt').textContent = open.length ? open.length : '';
     document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -1028,21 +1031,25 @@
     catch (e) { toast(errMsg(e)); } finally { $('#tAddBtn').disabled = false; }
   });
   function renderTasks() {
-    const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done');
-    const b = $('#todoCnt'); b.textContent = open.length; b.style.display = open.length ? '' : 'none';
+    const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done'), wait = tasks.filter(t => t.status === 'reply');
+    const badge = isOwner() ? open.length : wait.length;
+    const b = $('#todoCnt'); b.textContent = badge; b.style.display = badge ? '' : 'none';
     try { document.title = (isOwner() && open.length ? `(${open.length}) ` : '') + '키탑 워크스페이스'; } catch (e) {}
     $('#todoHint').textContent = isOwner() ? '직원들이 보낸 할일입니다. 끝나면 네모를 눌러 완료하세요. (직접 메모도 남길 수 있어요)' : '원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다';
     const kids = [];
+    if (!isOwner() && wait.length) kids.push(el('div', { class: 'tgroup', style: 'color:#b45309', text: `원장님 회신 요청 · ${wait.length}` }), ...wait.map(taskCard));
     if (!open.length) kids.push(el('div', { class: 'empty', text: isOwner() ? '남은 할일이 없습니다 👍' : '보낸 할일이 모두 처리됐습니다' }));
     ['now', 'after', 'today', 'week'].forEach(d => {
       const g = open.filter(t => t.due === d).sort((a, b) => a.created_at.localeCompare(b.created_at));
       if (g.length) kids.push(el('div', { class: 'tgroup', text: `${DUE[d]} · ${g.length}` }), ...g.map(taskCard));
     });
+    if (isOwner() && wait.length) kids.push(el('div', { class: 'tgroup', text: `직원 회신 기다리는 중 · ${wait.length}` }), ...wait.map(taskCard));
     if (done.length) {
       kids.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:12px', text: (showDone ? '▾' : '▸') + ` 완료된 일 ${done.length}건 (30일 보관)`, onclick: () => { showDone = !showDone; renderTasks(); } }));
       if (showDone) kids.push(...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(taskCard));
     }
     $('#todoList').replaceChildren(...kids);
+    if (typeof renderMyTodo === 'function' && me) try { renderMyTodo(); } catch (e) {}
   }
   const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.round(m / 60); if (h < 24) return h + '시간 전'; return fmtDate(iso); };
   function taskCard(t) {
@@ -1054,18 +1061,28 @@
     const meta = el('div', { class: 'meta' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : 'week'), text: DUE[t.due] }), el('span', { text: t.kind }),
       el('span', { text: `${staffName(t.from_id)} · ${ago(t.created_at)}` }), isDone ? el('span', { text: '완료 ' + ago(t.done_at) }) : null);
     const right = el('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px' }, body, meta);
-    if (t.owner_note) right.append(el('div', { class: 'note', text: '원장: ' + t.owner_note }));
+    const isWait = t.status === 'reply';
+    if (t.owner_note) right.append(el('div', { class: 'tk-note' + (isWait ? ' ask' : ''), text: (isWait ? '💬 원장님 회신 요청: ' : '원장: ') + t.owner_note }));
+    if (t.staff_reply) right.append(el('div', { class: 'tk-note rep', text: `↩ ${staffName(t.from_id)} 회신: ${t.staff_reply}` + (t.replied_at ? ` · ${ago(t.replied_at)}` : '') }));
     const act = el('div', { class: 'actions', style: 'margin-top:2px' });
-    if (isOwner() && !isDone) act.append(btn('메모 남기고 완료', '', () => noteTask(t)));
+    if (isOwner() && !isDone && !isWait) act.append(btn('메모 남기고 완료', '', () => noteTask(t)), btn('메모 남기고 회신 요망', '', () => noteTask(t, 'reply')));
+    if (isOwner() && isWait) act.append(btn('회신 없이 완료', '', () => setTask(t, 'done')));
+    if (!isOwner() && isWait && t.from_id === me.id) {
+      const ta = el('textarea', { placeholder: '원장님께 회신 (예: 수령증 오늘 올렸습니다)', style: 'min-height:48px' });
+      act.append(ta, btn('회신 보내기', 'primary', async () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } try { await rpc('task_reply', { p_id: t.id, p_text: v }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { toast(errMsg(e)); } }));
+      act.style.flexWrap = 'wrap'; ta.style.flex = '1 1 100%';
+    }
     if (isOwner() || (t.from_id === me.id && !isDone)) act.append(btn('삭제', 'danger', async () => { try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }));
     if (act.children.length) right.append(act);
-    return el('div', { class: 'card task' + (isDone ? ' done' : '') + (t.due === 'now' && !isDone ? ' now' : '') }, chk, right);
+    return el('div', { class: 'card task' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, chk, right);
   }
-  async function setTask(t, status, note) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); } catch (e) { toast(errMsg(e)); } }
-  function noteTask(t) {
-    const ta = el('textarea', { placeholder: '예: 전화드림, 다음 주 재검 예정' });
-    openModal(el('div', {}, el('h3', { text: '완료 메모' }), el('div', { class: 'note', text: (t.patient ? t.patient + ' · ' : '') + t.body }), ta,
-      el('div', { class: 'actions' }, btn('완료', 'primary', () => { closeModal(); setTask(t, 'done', ta.value.trim()); }), btn('취소', '', closeModal))));
+  async function setTask(t, status, note) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); if (status === 'reply') toast('회신을 요청했어요'); } catch (e) { toast(errMsg(e)); } }
+  function noteTask(t, mode) {
+    const ask = mode === 'reply';
+    const ta = el('textarea', { placeholder: ask ? '예: 수령증 출력해서 몇 장인지 알려 주세요' : '예: 전화드림, 다음 주 재검 예정' });
+    openModal(el('div', {}, el('h3', { text: ask ? '메모 남기고 회신 요청' : '완료 메모' }), el('div', { class: 'note', text: (t.patient ? t.patient + ' · ' : '') + t.body }), ta,
+      ask ? el('div', { class: 'note', text: `${staffName(t.from_id) || '직원'}에게 알림이 가고, 회신하면 다시 원장님 할일로 돌아옵니다` }) : null,
+      el('div', { class: 'actions' }, btn(ask ? '회신 요청 보내기' : '완료', 'primary', () => { const v = ta.value.trim(); if (ask && !v) { ta.focus(); return; } closeModal(); setTask(t, ask ? 'reply' : 'done', v); }), btn('취소', '', closeModal))));
     setTimeout(() => ta.focus(), 50);
   }
 
@@ -1487,6 +1504,8 @@
       wf.staff.filter(s => s.role !== 'owner' && s.hire_date).forEach(s => periods(s, t).forEach(p => { const rem = p.entitled + p.adjust - p.used - p.paid; if (rem > 0 && !p.pre && p.end <= t) add('danger', '💰', `${s.name} 미사용 연차 ${nf(rem)}일 수당 정산 필요`, `${p.label} · ${fmtDate(p.lastDay)} 만료`, 'welfare', 1); }));
       if (typeof bkLog !== 'undefined' && !(bkLog || []).length) add('info', '💾', '자동 백업이 아직 한 번도 안 됐어요', '더보기 → 백업', 'more', 1);
     } else {
+      const rq = tasks.filter(x => x.status === 'reply' && x.from_id === me.id);
+      if (rq.length) add('danger', '💬', `원장님 회신 요청 ${rq.length}건`, rq.map(x => x.owner_note || '').slice(0, 2).join(', '), 'todo', rq.length, () => { todoView = 'ask'; try { localStorage.setItem('kt_todoview', 'ask'); } catch (e) {} showTab('todo'); renderMyTodo(); });
       const mine = live().filter(i => i.requester_id === me.id);
       const rj = mine.filter(i => i.status === 'rejected' && ago(i.updated_at || i.created_at) <= 7);
       if (rj.length) add('warn', '🛒', `구매 요청 ${rj.length}건 반려됨`, rj.map(i => i.name).slice(0, 3).join(', '), 'list', rj.length);
