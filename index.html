@@ -179,6 +179,12 @@
   .hm-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
   .hm-upi{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hm-upic{font-size:22px}.hm-upi > div{flex:1;min-width:0}
   .hm-upn{font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:3px 9px}
+.pd-box{background:#fff;border:1.5px solid #f59e0b;border-radius:12px;margin-bottom:12px;overflow:hidden;animation:pdIn .5s ease}
+  @keyframes pdIn{from{box-shadow:0 0 0 6px #fde68a}to{box-shadow:0 0 0 0 transparent}}
+  .pd-h{display:flex;gap:10px;align-items:baseline;padding:8px 12px;background:#fffbeb;border-bottom:1px solid #fde68a}.pd-h b{font-size:14px;color:#92400e}
+  .pd-r{display:grid;grid-template-columns:70px 190px 1fr auto;gap:10px;align-items:center;padding:6px 12px;font-size:13px;border-top:1px solid #f1f2f4}.pd-r:first-of-type{border-top:0}
+  .pd-m{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-m em{font-style:normal;color:#b45309}.pd-b{display:flex;gap:4px}
+  @media (max-width:760px){.pd-r{grid-template-columns:1fr auto}.pd-d{grid-column:1}.pd-m{grid-column:1/-1}.pd-b{grid-row:1;grid-column:2}}
   .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .wfrows>.wfr{border:0;border-radius:0;border-top:1px solid var(--line)}.wfrows>.wfr:first-child{border-top:0}.wfrows>.wfr.mine{box-shadow:inset 3px 0 0 var(--brand)}
   .clist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
@@ -699,7 +705,7 @@
   const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
   document.querySelectorAll('#mainNav button, #subNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   function showTab(name) {
-    if (name === 'buy') name = lastBuy;
+    if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
     document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -1708,6 +1714,7 @@
     const pend = wf.leaves.filter(l => l.status === 'requested');
     const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
     const kids = [];
+    if (own && pend.length) kids.push(pendPanel(pend));
     const ov = leaveOverview(); if (ov) kids.push(ov);
     const aws = awardSection(); if (aws) kids.push(aws);
     // 알림
@@ -1716,7 +1723,6 @@
       if (al.length) kids.push(el('div', { class: 'tgroup', text: `챙길 것 · ${al.length}` }), el('div', { class: 'clist' },
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
           a.act ? el('button', { type: 'button', class: 'cl-a', text: '처리 ›', onclick: a.act }) : null))));
-      if (own && pend.length) kids.push(el('div', { class: 'tgroup', text: `휴가 신청 대기 · ${pend.length}` }), ...pend.map(l => leaveRow(l, true)));
     }
     // 신청 폼
     const wfForm = leaveForm();
@@ -1729,6 +1735,23 @@
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. 연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
     box.replaceChildren(...kids);
+  }
+  // 배지(숫자)가 가리키는 것 = 승인 대기 휴가 → 탭 맨 위에 한 줄씩
+  function pendPanel(pend) {
+    const dow = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
+    const rows = pend.slice().sort((a, b) => a.leave_date.localeCompare(b.leave_date)).map(l => {
+      const s = wf.staff.find(x => x.id === l.staff_id) || {}, p = s.hire_date && ANNUAL_KINDS.includes(l.kind) ? curPeriod(s, l.leave_date) : null;
+      const others = wf.leaves.filter(o => o.id !== l.id && o.leave_date === l.leave_date && ['approved', 'requested'].includes(o.status)).map(o => (wf.staff.find(x => x.id === o.staff_id) || {}).name).filter(Boolean);
+      const range = l.end_date && l.end_date !== l.leave_date ? `${fmtDate(l.leave_date).slice(5)}(${dow(l.leave_date)})~${fmtDate(l.end_date).slice(5)}(${dow(l.end_date)})` : `${fmtDate(l.leave_date).slice(5)}(${dow(l.leave_date)})`;
+      const reject = () => { const ta = el('textarea', { placeholder: '사유 (선택)' }); openModal(el('div', {}, el('h3', { text: `${s.name} 휴가 반려` }), ta, el('div', { class: 'actions' }, btn('반려', 'danger', () => { closeModal(); decideLeave(l, 'rejected', ta.value.trim()); }), btn('취소', '', closeModal)))); };
+      return el('div', { class: 'pd-r' },
+        el('b', { class: 'pd-n', text: s.name || '' }),
+        el('span', { class: 'pd-d', text: `${range} · ${LK[l.kind] ? LK[l.kind][0] : l.kind}` + (+l.days && +l.days !== 1 ? ` ${nf(+l.days)}일` : '') }),
+        el('span', { class: 'pd-m' }, p ? `승인 후 연차 ${nf(p.remain - p.pending)}일` : '', others.length ? el('em', { text: ` · 같은 날 ${others.join(', ')}` }) : null, l.note ? ` · ${l.note}` : ''),
+        el('span', { class: 'pd-b' }, btn('승인', 'ok sm', () => decideLeave(l, 'approved')), btn('반려', 'ghost sm', reject)));
+    });
+    const box = el('div', { class: 'pd-box' }, el('div', { class: 'pd-h' }, el('b', { text: `승인 기다리는 휴가 ${pend.length}건` }), el('span', { class: 'note', text: '메뉴의 빨간 숫자 = 이 목록' })), ...rows);
+    return box;
   }
   function leaveRow(l, decide) {
     const mine = l.staff_id === me.id, past = l.leave_date < today();
