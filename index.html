@@ -261,7 +261,11 @@
   .cal .day .d{font-weight:700}.cal .day .n{color:var(--brand);font-weight:700}.cal .day .a{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal .day .dotrow{display:flex;gap:2px;flex-wrap:wrap}.cal .day .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
   .tseg-wrap{margin-bottom:10px}.tseg button{padding:7px 16px;font-size:14px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tseg .on .tsc{color:#a7f3d0}
-  .my-add{display:grid;grid-template-columns:1fr 150px auto;gap:8px;align-items:center}.my-add input{margin:0}
+.my-add{display:grid;grid-template-columns:1fr 150px auto auto;gap:8px;align-items:center}
+  .my-shr{display:flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer;margin:0}.my-shr input{width:auto;margin:0}
+  .my-tag.sh{background:#e0f2fe;color:#075985}.my-av{flex:0 0 28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
+  .my-who-n{font-size:12px;font-weight:700;color:#374151}.my-who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .my-who button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}.my-who button.on{background:var(--brand);border-color:var(--brand);color:#fff}.my-add input{margin:0}
   .my-h{display:flex;align-items:center;gap:10px;margin:14px 0 6px}.my-h b{font-size:15px}.my-h .my-sort{margin-left:auto;width:auto;padding:4px 8px;font-size:13px}
   .my-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .my-r{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-top:1px solid #f1f2f4}.my-r:first-child{border-top:0}
@@ -270,7 +274,7 @@
   .my-tx{flex:1;min-width:0;cursor:pointer}.my-b{font-size:14px;white-space:pre-wrap;word-break:break-word}.is-done .my-b{color:#9ca3af;text-decoration:line-through}
   .my-m{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:2px;flex-wrap:wrap}.my-tag{background:#f3f4f6;border-radius:5px;padding:0 5px}
   .my-d{flex:0 0 auto;font-size:12px;font-weight:700;color:#4b5563;background:#f3f4f6;border-radius:6px;padding:2px 7px;margin-top:2px}.my-d.soon{color:#b45309;background:#fef3c7}.my-d.over{color:#b91c1c;background:#fee2e2}
-  @media (max-width:640px){.my-add{grid-template-columns:1fr auto}.my-add input[type=date]{grid-column:1/-1;grid-row:2}}
+  @media (max-width:640px){.my-add{grid-template-columns:1fr auto}.my-add input[type=date]{grid-column:1;grid-row:2}.my-shr{grid-column:2;grid-row:2}}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--ink);color:#fff}
   @media (min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}.cal .day{min-height:58px}}
   #side{display:none}
@@ -384,8 +388,9 @@
   <section id="tab-home"><div id="homeBody"></div></section>
 
   <section id="tab-todo" style="display:none">
-    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">📝 내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button></div></div>
+    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">📝 내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">👥 팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button></div></div>
     <div id="myTodo"></div>
+    <div id="teamTodo"></div>
     <div id="askWrap">
     <div class="card">
       <div class="note" style="margin-bottom:4px" id="todoHint">원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다</div>
@@ -943,9 +948,9 @@
   let tasks = [], tKind = '기타', showDone = false;
   $('#tKinds').replaceChildren(...KINDS.map(k => el('button', { type: 'button', text: k, class: k === tKind ? 'on' : '', onclick: () => { tKind = k; document.querySelectorAll('#tKinds button').forEach(b => b.classList.toggle('on', b.textContent === k)); } })));
   // ----- 📝 내 할 일 (본인만 보임) -----
-  let mytodos = [], todoView = 'mine', myShowDone = false, mySort = 'due';
+  let teamtodos = [], teamWho = 'all', mytodos = [], todoView = 'mine', myShowDone = false, mySort = 'due';
   try { todoView = localStorage.getItem('kt_todoview') || ''; mySort = localStorage.getItem('kt_mysort') || 'due'; } catch (e) {}
-  async function loadMyTodos() { try { mytodos = await rpc('mytodo_list') || []; } catch (e) { console.error(e); } }
+  async function loadMyTodos() { try { const [a, b] = await Promise.all([rpc('mytodo_list'), rpc('team_todo_list')]); mytodos = a || []; teamtodos = b || []; } catch (e) { console.error(e); } }
   function setTodoView(v) { todoView = v; try { localStorage.setItem('kt_todoview', v); } catch (e) {} renderMyTodo(); }
   document.querySelectorAll('#todoSeg button').forEach(b => b.addEventListener('click', () => setTodoView(b.dataset.v)));
   function myDue(d) { if (!d) return null; const n = dayDiff(d); return { n, text: n === 0 ? 'D-day' : n > 0 ? `D-${n}` : `D+${-n}`, cls: n < 0 ? 'over' : n <= 2 ? 'soon' : '' }; }
@@ -956,24 +961,45 @@
     const open = mytodos.filter(t => !t.done), done = mytodos.filter(t => t.done);
     $('#myCnt').textContent = open.length ? open.length : '';
     document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none';
+    $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none';
+    const tOpen = teamtodos.filter(t => !t.done); $('#teamCnt').textContent = tOpen.length ? tOpen.length : '';
+    if (v === 'team') return renderTeamTodo();
     if (v !== 'mine') return;
     const inp = el('input', { placeholder: '할 일을 적고 Enter (예: 유나쌤 3주년 챙길 준비)', maxlength: 500 }), due = el('input', { type: 'date' });
-    const add = async () => { const body = inp.value.trim(); if (!body) { inp.focus(); return; } try { await rpc('mytodo_save', { p: { body, due: due.value } }); inp.value = ''; due.value = ''; await loadMyTodos(); renderMyTodo(); $('#myTodo input')?.focus(); } catch (e) { toast(errMsg(e)); } };
+    const shr = el('input', { type: 'checkbox' }); try { shr.checked = localStorage.getItem('kt_myshare') === '1'; } catch (e) {}
+    shr.addEventListener('change', () => { try { localStorage.setItem('kt_myshare', shr.checked ? '1' : '0'); } catch (e) {} });
+    const add = async () => { const body = inp.value.trim(); if (!body) { inp.focus(); return; } try { await rpc('mytodo_save', { p: { body, due: due.value, shared: shr.checked } }); inp.value = ''; due.value = ''; await loadMyTodos(); renderMyTodo(); $('#myTodo input')?.focus(); } catch (e) { toast(errMsg(e)); } };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
     const sortSel = el('select', { class: 'my-sort' }, ...[['due', '마감순'], ['new', '최신순'], ['old', '오래된순']].map(([k, t]) => { const o = el('option', { value: k, text: t }); if (k === mySort) o.selected = true; return o; }));
     sortSel.addEventListener('change', () => { mySort = sortSel.value; try { localStorage.setItem('kt_mysort', mySort); } catch (e) {} renderMyTodo(); });
     const sorted = open.slice().sort(mySort === 'new' ? (a, b) => b.created_at.localeCompare(a.created_at) : mySort === 'old' ? (a, b) => a.created_at.localeCompare(b.created_at)
       : (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at));
     const kids = [
-      el('div', { class: 'my-add' }, inp, due, btn('추가', 'primary', add)),
-      el('div', { class: 'my-h' }, el('b', { text: `진행 중 ${open.length}` }), el('span', { class: 'note', text: '🔒 나만 보여요' }), sortSel),
+      el('div', { class: 'my-add' }, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add)),
+      el('div', { class: 'my-h' }, el('b', { text: `진행 중 ${open.length}` }), el('span', { class: 'note', text: '🔒 나만 보여요 · 👥 표시한 것만 팀에 공유' }), sortSel),
       open.length ? el('div', { class: 'my-list' }, ...sorted.map(myRow)) : el('div', { class: 'empty', text: '할 일이 없어요. 위에 적어 보세요' })];
     if (done.length) {
       kids.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:10px', text: (myShowDone ? '▾' : '▸') + ` 완료 ${done.length} (60일 보관)`, onclick: () => { myShowDone = !myShowDone; renderMyTodo(); } }));
       if (myShowDone) kids.push(el('div', { class: 'my-list done' }, ...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(myRow)));
     }
     $('#myTodo').replaceChildren(el('div', { class: 'card my-card' }, ...kids));
+  }
+  function renderTeamTodo() {
+    const names = [...new Map(teamtodos.map(t => [t.staff_id, t.name])).entries()];
+    if (teamWho !== 'all' && !names.some(([id]) => id === teamWho)) teamWho = 'all';
+    const list = teamtodos.filter(t => teamWho === 'all' || t.staff_id === teamWho);
+    const open = list.filter(t => !t.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at)), done = list.filter(t => t.done);
+    const chips = el('div', { class: 'my-who' }, ...[['all', '전체'], ...names].map(([id, nm]) => el('button', { type: 'button', class: teamWho === id ? 'on' : '', text: nm, onclick: () => { teamWho = id; renderTeamTodo(); } })));
+    const row = t => { const d = !t.done && myDue(t.due), when = new Date(t.created_at);
+      return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
+        el('span', { class: 'my-av', style: `--c:${staffColor(wf.staff.find(x => x.id === t.staff_id) || { name: t.name })}`, text: t.name.slice(-2) }),
+        el('div', { class: 'my-tx', style: 'cursor:default' }, el('div', { class: 'my-who-n', text: t.name }), el('div', { class: 'my-b', text: t.body }),
+          el('div', { class: 'my-m' }, t.done ? el('span', { class: 'my-tag', text: '완료' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: `${when.getMonth() + 1}월 ${when.getDate()}일` }), t.due ? el('span', { text: `· ${fmtDate(t.due)}까지` }) : null)),
+        d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null); };
+    $('#teamTodo').replaceChildren(el('div', { class: 'card my-card' },
+      el('div', { class: 'my-h', style: 'margin-top:0' }, el('b', { text: `팀 할 일 ${open.length}` }), el('span', { class: 'note', text: '팀원이 👥 팀 공유로 올린 것 · 보기만 가능 · 완료 후 7일 보임' })),
+      names.length > 1 ? chips : null,
+      open.length || done.length ? el('div', { class: 'my-list' }, ...open.map(row), ...done.map(row)) : el('div', { class: 'empty', text: '아직 공유된 할 일이 없어요. 내 할 일에서 "👥 팀 공유"를 켜고 추가하면 여기에 보여요' })));
   }
   function myRow(t) {
     const d = !t.done && myDue(t.due);
@@ -982,13 +1008,15 @@
     return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
       el('button', { type: 'button', class: 'my-chk', title: t.done ? '완료 취소' : '완료', text: t.done ? '✓' : '', onclick: toggle }),
       el('div', { class: 'my-tx', onclick: () => myEdit(t) }, el('div', { class: 'my-b', text: t.body }),
-        el('div', { class: 'my-m' }, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), t.due ? el('span', { text: `· ${fmtDate(t.due)}까지` }) : null)),
+        el('div', { class: 'my-m' }, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), t.due ? el('span', { text: `· ${fmtDate(t.due)}까지` }) : null)),
       d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null);
   }
   function myEdit(t) {
     const ta = el('textarea', { maxlength: 500 }); ta.value = t.body; const due = el('input', { type: 'date', value: t.due || '' });
+    const shr = el('input', { type: 'checkbox' }); shr.checked = !!t.shared;
     openModal(el('div', {}, el('h3', { text: '할 일 수정' }), ta, el('label', { text: '마감일 (선택)' }), due,
-      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!ta.value.trim()) return; closeModal(); try { await rpc('mytodo_save', { p: { id: t.id, body: ta.value.trim(), due: due.value } }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } }),
+      el('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, shr, el('span', { text: '👥 팀 공유 (팀원 모두 볼 수 있음, 보기만 가능)' })),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!ta.value.trim()) return; closeModal(); try { await rpc('mytodo_save', { p: { id: t.id, body: ta.value.trim(), due: due.value, shared: shr.checked } }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } }),
         btn('삭제', 'danger', async () => { closeModal(); try { await rpc('mytodo_delete', { p_id: t.id }); await loadMyTodos(); renderMyTodo(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
   }
   async function loadTasks() { try { tasks = await rpc('task_list') || []; } catch (e) { console.error(e); } }
