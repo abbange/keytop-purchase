@@ -2592,8 +2592,7 @@
           info('🎖', '근속', (lastSvc ? `${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '✓' : '포상 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : ''}다음 ${nextSvc.m}주년 D-${dayDiff(nextSvc.date)}` : '')),
           info('🏨', '숙박', lod.length ? `${yr} ✓ ${fm(lod[0].ev_date)}` : `${yr} 아직`),
           exN ? info('⏸', '제외', `근속 제외 ${exN}일`) : null)),
-      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')],
-        own && cur && cur.remain > 0 ? ['수당 정산', () => payoutForm(s, cur, cur.remain)] : null].filter(Boolean).map(([t0, f]) => el('button', { type: 'button', text: t0, onclick: f }))) : null,
+      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')]].filter(Boolean).map(([t0, f]) => el('button', { type: 'button', text: t0, onclick: f }))) : null,
       myLeaves.length ? el('details', { class: 'sd-more' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
       (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
         if (!evs.length && !adj.length) return null;
