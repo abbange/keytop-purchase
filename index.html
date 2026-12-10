@@ -433,6 +433,7 @@
     #side .sn:hover{background:rgba(23,32,46,.05)}
     #side .sn.on{background:#fff;border-color:var(--line);color:var(--ink);font-weight:650;box-shadow:var(--sh)}
     #side .sn.on svg{stroke:var(--brand);opacity:1}
+    #side .sn-r{display:flex;align-items:center;gap:6px}#side .sn-c{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:var(--muted);position:relative;transition:transform .15s}#side .sn-c:hover{background:rgba(0,0,0,.06);color:var(--ink)}#side .sn-c svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2}#side .sn.open .sn-c{transform:rotate(90deg)}#side .sn-c.dot::after{content:'';position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--danger)}#side .sub.shut{display:none}
     #side .sub{display:flex;flex-direction:column;margin:3px 0 6px 19px;border-left:1px solid var(--line);padding-left:8px}
     #side .ss{display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;font-size:13px;padding:5px 8px;border-radius:7px;cursor:pointer;color:var(--muted);text-align:left;width:100%}
     #side .ss:hover{background:rgba(23,32,46,.05);color:var(--ink)}
@@ -920,6 +921,16 @@
   // ---------- tabs ----------
   const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
   document.querySelectorAll('#mainNav button, #subNav button, #wfNav button, #admNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  // 좌측 바 하위 그룹 펼치기/접기 (현재 보고 있는 그룹은 자동으로 펼침)
+  let sideOpen = {}; try { sideOpen = JSON.parse(localStorage.getItem('kt_side') || '{}'); } catch (e) {}
+  const SG = []; document.querySelectorAll('#side .sn').forEach(sn => { const subs = []; let n = sn.nextElementSibling; while (n && n.classList.contains('sub')) { subs.push(n); n = n.nextElementSibling; } if (!subs.length) return;
+    const k = sn.dataset.tab, c = document.createElement('span'); c.className = 'sn-c'; c.title = '펼치기/접기'; c.innerHTML = '<svg viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+    c.addEventListener('click', e => { e.stopPropagation(); sideOpen[k] = !sn.classList.contains('open'); try { localStorage.setItem('kt_side', JSON.stringify(sideOpen)); } catch (er) {} sideGroups(); });
+    const sb = sn.querySelector(':scope > .sb'), r = document.createElement('span'); r.className = 'sn-r'; if (sb) r.append(sb); r.append(c); sn.append(r); sn.addEventListener('click', () => { if (sideOpen[k] === false) { delete sideOpen[k]; try { localStorage.setItem('kt_side', JSON.stringify(sideOpen)); } catch (er) {} } }, true); SG.push({ k, sn, subs, c }); });
+  function sideGroups() { SG.forEach(g => { const cur = g.sn.classList.contains('on') || g.subs.some(x => x.querySelector('.on')), open = cur ? sideOpen[g.k] !== false : !!sideOpen[g.k];
+    g.sn.classList.toggle('open', open); g.subs.forEach(x => x.classList.toggle('shut', !open));
+    g.c.classList.toggle('dot', !open && g.subs.some(x => [...x.querySelectorAll('.sb')].some(b => b.style.display !== 'none' && b.textContent.trim()))); }); }
+  new MutationObserver(() => sideGroups()).observe($('#side'), { subtree: true, attributes: true, attributeFilter: ['style'] });
   const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy'], ADM = ['edu', 'health', 'rad'];
   function showTab(name) {
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
@@ -938,6 +949,7 @@
     if (name === 'lodging' && me) renderLodging();
     if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); renderPolicy(); }
     if (ADM.includes(name) && me) renderEdu();
+    sideGroups();
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
