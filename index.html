@@ -496,6 +496,10 @@
   .fq-tools{position:absolute;top:3px;right:3px;display:flex;gap:1px}.fq-tools .fq-x{position:static}.fq-pin{border:0;background:none;font-size:11px;cursor:pointer;width:20px;height:20px;border-radius:6px;opacity:0;filter:grayscale(1)}.fq-pin.on{opacity:1;filter:none}.fq:hover .fq-pin{opacity:1}.fq-pin:hover{background:#f1f2f1}@media (hover:none){.fq-pin{opacity:.6}}
   .fq-ck{width:22px;height:22px;flex:0 0 22px;border:1.5px solid #c8cdd3;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}.fq.sel .fq-ck{background:var(--brand);border-color:var(--brand)}
   .fq-cart{margin-top:10px;padding:10px;border:1px dashed var(--brand);border-radius:12px;background:#fbfdfc}.fq-cart-l{display:flex;flex-direction:column;gap:4px}.fq-cr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;font-size:13px}.fq-qw{display:flex;align-items:center;gap:4px;color:var(--muted)}.fq-q{width:56px !important;padding:3px 6px !important;margin:0 !important}.fq-cart-a{display:flex;gap:6px;margin-top:8px}
+  .qa{padding:10px 12px !important;margin-bottom:10px}.qa-row{display:flex;gap:6px;align-items:center}.qa-ic{font-size:18px;color:var(--brand);font-weight:700;width:18px;text-align:center}
+  .qa-row #paste{flex:1;min-width:0;margin:0}.qa-row #f-qty{width:64px;margin:0;text-align:center}.qa-row .btn{margin:0;white-space:nowrap}
+  #qaMore summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin:6px 0 0 24px}#qaMore[open] summary{margin-bottom:4px}.qa-more{padding:0 0 0 24px}
+  #tab-list .buy-freq{margin-bottom:10px;padding:10px 12px}#tab-list .buy-freq .buy-h{font-size:15px;margin-bottom:6px}.fq-more{border:0;background:none;font:inherit;font-size:12.5px;color:var(--brand);cursor:pointer;padding:6px 2px 0}
 </style>
 </head>
 <body>
@@ -532,7 +536,6 @@
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="buy" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8.5h11.6l.9 11H5.3z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="sn-t">구매</span></span><span class="sb" id="sBuy" style="display:none"></span></button>
   <div class="sub">
-    <button class="ss" data-tab="new" type="button">＋ 요청</button>
     <button class="ss" data-tab="list" type="button">목록</button>
     <button class="ss" data-tab="cal" type="button">구매 캘린더</button>
     <button class="ss" data-tab="month" type="button">정산</button>
@@ -567,7 +570,6 @@
       <button data-tab="more">더보기</button>
     </nav>
     <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
-      <button data-tab="new">＋ 요청</button>
       <button data-tab="list">목록 <span id="cnt"></span></button>
       <button data-tab="cal">구매 캘린더</button>
       <button data-tab="month">정산</button>
@@ -629,30 +631,30 @@
     <div id="postLists"></div>
   </section>
 
-  <section id="tab-new" style="display:none">
-    <div class="buy-new">
-    <div class="card buy-form">
-      <div class="buy-h">구매 요청</div>
-      <label style="margin-top:0">쿠팡 "공유하기" 텍스트나 링크를 여기 붙여넣으면 자동으로 채워집니다</label>
-      <textarea id="paste" placeholder="예: [쿠팡] 알코올솜 100매 ×5  https://link.coupang.com/…" style="min-height:48px"></textarea>
-      <form id="form">
-        <label>상품명 *</label>
-        <input id="f-name" required placeholder="예: 알코올솜 100매 ×5박스">
-        <label>상품 링크</label>
-        <input id="f-url" type="url" inputmode="url" placeholder="https://…">
-        <div class="row">
-          <div><label>수량</label><input id="f-qty" type="number" min="1" value="1" inputmode="numeric"></div>
-          <div><label>분류</label><select id="f-cat"><option>소모품</option><option>의료용품</option><option>사무용품</option><option>청소/위생</option><option>식음료</option><option>기타</option></select></div>
+  <section id="tab-new" style="display:none"></section>
+
+  <section id="tab-list" style="display:none">
+    <div class="card qa" id="qaCard">
+      <form id="form" autocomplete="off">
+        <div class="qa-row">
+          <span class="qa-ic">＋</span>
+          <input id="paste" placeholder="구매 요청: 물품 이름, 또는 쿠팡 링크·공유 문구 붙여넣기">
+          <input id="f-qty" type="number" min="1" value="1" inputmode="numeric" title="수량" aria-label="수량">
+          <button class="btn primary" type="submit" id="submitBtn">요청</button>
         </div>
-        <input id="f-price" type="hidden">
-        <label>필요 시점</label><select id="f-urg"><option value="normal">일반</option><option value="week">이번 주 안에</option><option value="urgent">급함(오늘·내일)</option></select>
-        <label>용도 / 메모</label>
-        <textarea id="f-reason" placeholder="예: 채혈실 재고 거의 없음"></textarea>
-        <input type="hidden" id="f-id">
-        <div class="actions">
-          <button class="btn primary" type="submit" id="submitBtn">요청 보내기</button>
-          <button class="btn ghost" type="button" id="clearBtn">지우기</button>
-        </div>
+        <details id="qaMore"><summary>자세히 · 링크 · 분류 · 필요 시점 · 메모</summary>
+          <div class="qa-more">
+            <div class="row"><div><label>상품명</label><input id="f-name" placeholder="예: 알코올솜 100매 ×5박스"></div><div><label>상품 링크</label><input id="f-url" type="url" inputmode="url" placeholder="https://…"></div></div>
+            <div class="row">
+              <div><label>분류</label><select id="f-cat"><option>소모품</option><option>의료용품</option><option>사무용품</option><option>청소/위생</option><option>식음료</option><option>기타</option></select></div>
+              <div><label>필요 시점</label><select id="f-urg"><option value="normal">일반</option><option value="week">이번 주 안에</option><option value="urgent">급함(오늘·내일)</option></select></div>
+            </div>
+            <label>용도 / 메모</label>
+            <textarea id="f-reason" placeholder="예: 채혈실 재고 거의 없음" style="min-height:44px"></textarea>
+            <input id="f-price" type="hidden"><input type="hidden" id="f-id">
+            <div class="actions"><button class="btn ghost sm" type="button" id="clearBtn">지우기</button></div>
+          </div>
+        </details>
       </form>
     </div>
     <div class="card buy-freq" id="recentCard" style="display:none">
@@ -662,10 +664,6 @@
       <div class="fq-cart" id="fqCart" style="display:none"></div>
       <div id="fqHidden"></div>
     </div>
-    </div>
-  </section>
-
-  <section id="tab-list" style="display:none">
     <div class="dash" id="dash"></div>
     <div class="filters" id="filters">
       <button data-f="open" class="on">진행 중</button>
@@ -963,6 +961,7 @@
   const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy'], ADM = ['edu', 'health', 'rad'];
   function showTab(name) {
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
+    let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
     document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
@@ -980,6 +979,7 @@
     if (ADM.includes(name) && me) renderEdu();
     sideGroups();
     window.scrollTo({ top: 0 });
+    if (qaFocus) setTimeout(() => $('#paste').focus(), 50);
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -987,34 +987,36 @@
 
   // ---------- paste parser ----------
   $('#paste').addEventListener('input', () => {
-    const t = $('#paste').value; if (!t.trim()) return;
-    const m = t.match(/https?:\/\/\S+/); if (m) $('#f-url').value = m[0];
-    const price = t.match(/([\d,]{4,})\s*원/); if (price && !$('#f-price').value) $('#f-price').value = price[1].replace(/,/g, '');
-    let name = t.replace(/https?:\/\/\S+/g, '').replace(/[\d,]{4,}\s*원/g, '').replace(/\[쿠팡\]|쿠팡에서 확인하세요|쿠팡/g, '').replace(/\s+/g, ' ').trim();
-    if (name && !$('#f-name').value) $('#f-name').value = name.slice(0, 80);
+    const t = $('#paste').value, set = (id, v) => { const f = $(id); if (!f.value || f.dataset.auto) { f.value = v; f.dataset.auto = v ? '1' : ''; } };
+    const m = t.match(/https?:\/\/\S+/); set('#f-url', m ? m[0] : '');
+    const price = t.match(/([\d,]{4,})\s*원/); set('#f-price', price ? price[1].replace(/,/g, '') : '');
+    const name = t.replace(/https?:\/\/\S+/g, '').replace(/[\d,]{4,}\s*원/g, '').replace(/\[쿠팡\]|쿠팡에서 확인하세요|쿠팡/g, '').replace(/\s+/g, ' ').trim();
+    set('#f-name', name.slice(0, 80));
   });
+  ['#f-name', '#f-url'].forEach(id => $(id).addEventListener('input', () => { $(id).dataset.auto = ''; }));
 
   // ---------- create / edit ----------
   $('#form').addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('#f-name').value.trim(); if (!name) { $('#f-name').focus(); return; }
+    const name = $('#f-name').value.trim(); if (!name) { $('#paste').focus(); toast('물품 이름을 적어 주세요'); return; }
     const url = $('#f-url').value.trim(); if (url && !/^https?:\/\//i.test(url)) { toast('링크는 http(s)로 시작해야 합니다'); return; }
     const p = { id: $('#f-id').value || null, name, url, qty: Number($('#f-qty').value) || 1, est_price: Number($('#f-price').value) || 0,
       category: $('#f-cat').value, urgency: $('#f-urg').value, reason: $('#f-reason').value.trim() };
     $('#submitBtn').disabled = true;
-    try { await rpc('req_save', { p }); clearForm(); toast(p.id ? '수정했습니다' : '요청을 보냈습니다'); await refresh(); showTab('list'); }
+    try { await rpc('req_save', { p }); clearForm(); toast(p.id ? '수정했습니다' : '요청을 보냈습니다'); await refresh(); }
     catch (err) { toast('저장 실패: ' + errMsg(err)); } finally { $('#submitBtn').disabled = false; }
   });
-  function clearForm() { $('#form').reset(); $('#f-qty').value = 1; $('#f-id').value = ''; $('#paste').value = ''; $('#submitBtn').textContent = '요청 보내기'; }
+  function clearForm() { $('#form').reset(); $('#f-qty').value = 1; $('#f-id').value = ''; $('#paste').value = ''; ['#f-name', '#f-url', '#f-price'].forEach(id => { $(id).value = ''; $(id).dataset.auto = ''; }); $('#qaMore').open = false; $('#submitBtn').textContent = '요청'; }
   $('#clearBtn').addEventListener('click', clearForm);
   function fillForm(i, edit) {
     $('#f-url').value = i.url || ''; $('#f-name').value = i.name; $('#f-qty').value = i.qty || 1;
     $('#f-price').value = i.actual_price || i.est_price || ''; $('#f-cat').value = i.category || '소모품'; $('#f-urg').value = edit ? i.urgency : 'normal';
-    $('#f-reason').value = edit ? (i.reason || '') : ''; $('#f-id').value = edit ? i.id : ''; $('#submitBtn').textContent = edit ? '수정 저장' : '요청 보내기';
-    showTab('new'); toast(edit ? '수정 중' : '폼에 채웠습니다');
+    $('#f-reason').value = edit ? (i.reason || '') : ''; $('#f-id').value = edit ? i.id : ''; $('#submitBtn').textContent = edit ? '수정 저장' : '요청';
+    $('#paste').value = i.name; ['#f-name', '#f-url', '#f-price'].forEach(id => $(id).dataset.auto = ''); if (edit) $('#qaMore').open = true;
+    showTab('list'); setTimeout(() => { $('#qaCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#f-qty').focus(); $('#f-qty').select(); }, 80); toast(edit ? '위 칸에서 고친 뒤 "수정 저장"' : '위 칸에 채웠어요 · 수량 확인 후 요청');
   }
   const CATI = { '소모품': '📦', '의료용품': '💉', '사무용품': '📎', '청소/위생': '🧽', '식음료': '☕', '기타': '🏷' };
-  let freqHidden = [], freqPins = [], fqCat = 'all', fqMulti = false, fqCart = {};
+  let freqHidden = [], freqPins = [], fqCat = 'all', fqMulti = false, fqCart = {}, fqAll = false;
   async function loadFreqHidden() { try { [freqHidden, freqPins] = await Promise.all([rpc('freq_hidden_list'), rpc('freq_pins_list').catch(() => [])]); freqHidden = freqHidden || []; freqPins = freqPins || []; } catch (e) { freqHidden = []; } }
   // 자주 산 물품: 구매 간격으로 다음 구매 시점 추정
   function freqGroups() {
@@ -1041,7 +1043,9 @@
       el('button', { type: 'button', class: (fqCat === v ? 'on' : '') + (v === 'soon' ? ' soon' : ''), text: tx, onclick: () => { fqCat = v; renderRecent(); } })));
     let list = vis.filter(g => fqCat === 'all' || (fqCat === 'soon' ? g.left != null && g.left <= 7 && !g.open : (g.last.category || '기타') === fqCat));
     if (fqCat === 'soon') list.sort((a, b) => a.left - b.left);
-    list = list.slice(0, fqCat === 'all' ? 16 : 40);
+    const soonFirst = (a, b) => (b.pin - a.pin) || ((a.left != null && a.left <= 7 && !a.open ? 0 : 1) - (b.left != null && b.left <= 7 && !b.open ? 0 : 1));
+    const more = fqCat === 'all' && !fqAll && !fqMulti ? Math.max(0, list.length - 6) : 0;
+    list = fqCat === 'all' && !fqAll && !fqMulti ? list.slice().sort(soonFirst).slice(0, 6) : list.slice(0, 40);
     const hide = async (k, on) => { try { await rpc('freq_hide', { p_name: k, p_hide: on }); freqHidden = on ? [...freqHidden, k] : freqHidden.filter(x => x !== k); renderRecent(); if (on) toast('목록에서 뺐어요 (아래 "숨긴 물품"에서 되돌릴 수 있어요)'); } catch (e) { toast(errMsg(e)); } };
     const pin = async (k, on) => { try { await rpc('freq_pin', { p_name: k, p_on: on }); freqPins = on ? [...freqPins, k] : freqPins.filter(x => x !== k); renderRecent(); } catch (e) { toast(errMsg(e)); } };
     const due = g => g.open ? el('span', { class: 'fq-due req', text: '요청 중' }) : g.left == null ? null : g.left < 0 ? el('span', { class: 'fq-due over', text: `살 때 지남 ${-g.left}일` }) : g.left <= 7 ? el('span', { class: 'fq-due soon', text: g.left === 0 ? '오늘쯤 살 때' : `${g.left}일 뒤 살 때` }) : el('span', { class: 'fq-due', text: `약 ${g.every}일마다` });
@@ -1063,7 +1067,7 @@
         let ok = 0; for (const c of cart) { const i = c.g.last; try { await rpc('req_save', { p: { name: c.g.k, url: i.url || '', qty: c.qty, est_price: i.actual_price || i.est_price || 0, category: i.category || '소모품', urgency: 'normal', reason: '자주 산 물품에서 함께 요청' } }); ok++; } catch (e) { toast(errMsg(e)); } }
         fqCart = {}; fqMulti = false; toast(`${ok}개 요청을 보냈어요`); await refresh(); showTab('list'); }), btn('취소', 'sm', () => { fqCart = {}; fqMulti = false; renderRecent(); })));
     $('#fqMultiBtn').textContent = fqMulti ? '담기 끝내기' : '☑ 여러 개 담기'; $('#fqMultiBtn').classList.toggle('on', fqMulti);
-    $('#fqHidden').replaceChildren(...(hid.length ? [el('details', { class: 'fq-hid' }, el('summary', { text: `숨긴 물품 ${hid.length}` }),
+    $('#fqHidden').replaceChildren(...(more || fqAll ? [el('button', { type: 'button', class: 'fq-more', text: fqAll ? '접기 ▴' : `자주 산 물품 더 보기 (${more}) ▾`, onclick: () => { fqAll = !fqAll; renderRecent(); } })] : []), ...(hid.length ? [el('details', { class: 'fq-hid' }, el('summary', { text: `숨긴 물품 ${hid.length}` }),
       el('div', { class: 'chips' }, ...hid.map(g => el('button', { type: 'button', text: '↺ ' + g.k, onclick: () => hide(g.k, false) }))))] : []));
   }
   $('#fqMultiBtn').addEventListener('click', () => { fqMulti = !fqMulti; if (!fqMulti) fqCart = {}; renderRecent(); });
@@ -1869,7 +1873,7 @@
     const staffName = id => (wf.staff.find(x => x.id === id) || {}).name || '';
     const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
     { const sn = (typeof freqGroups === 'function' ? freqGroups() : []).filter(g => !freqHidden.includes(g.k) && !g.open && g.left != null && g.left <= 3).sort((a, b) => a.left - b.left);
-      if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'new', sn.length, () => { fqCat = 'soon'; showTab('new'); renderRecent(); }); }
+      if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'list', sn.length, () => { fqCat = 'soon'; showTab('list'); renderRecent(); }); }
     if (own) {
       const ot = tasks.filter(x => x.status === 'open'), old = ot.filter(x => ago(x.created_at) >= 1);
       if (ot.length) add(old.length ? 'warn' : 'info', '✅', `할일 ${ot.length}건 처리 전`, old.length ? `${old.length}건은 하루 넘게 지남 · ${ot.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0].body.slice(0, 26)}…` : ot[0].body.slice(0, 30), 'todo', ot.length);
