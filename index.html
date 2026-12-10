@@ -1319,10 +1319,31 @@
 
 
   // ----- 장기근속 포상 -----
+  const exclDays = e => dayDiff(e.end) - dayDiff(e.start) + 1;
+  function svcDate(s, m) {  // 근속 제외 기간(육아휴직 등)만큼 주년 도래일을 뒤로 미룸
+    let d = addYears(s.hire_date, m);
+    (s.service_excl || []).filter(e => e.start && e.end).slice().sort((a, b) => a.start.localeCompare(b.start)).forEach(e => { if (e.start < d) d = addDays(d, exclDays(e)); });
+    return d;
+  }
+  function exclForm(s) {
+    let rows = (s.service_excl || []).map(e => ({ ...e }));
+    const list = el('div', {});
+    const draw = () => list.replaceChildren(...rows.map((r, i) => { const a = el('input', { type: 'date', value: r.start || '' }), b = el('input', { type: 'date', value: r.end || '' }), why = el('select', {}, ...['육아휴직', '휴직', '정직', '기타'].map(x => el('option', { value: x, text: x })));
+      why.value = r.reason || '육아휴직'; a.onchange = () => r.start = a.value; b.onchange = () => r.end = b.value; why.onchange = () => r.reason = why.value;
+      return el('div', { class: 'row', style: 'align-items:end;margin-bottom:6px' }, el('div', {}, el('label', { text: '사유' }), why), el('div', {}, el('label', { text: '시작' }), a), el('div', {}, el('label', { text: '끝' }), b),
+        el('div', { style: 'flex:0 0 auto' }, btn('삭제', 'ghost', () => { rows.splice(i, 1); draw(); }))); }));
+    draw();
+    openModal(el('div', {}, el('h3', { text: `${s.name} · 근속 제외 기간` }),
+      el('div', { class: 'note', style: 'line-height:1.6', text: '규정 제3조 ②: 육아휴직·휴직·정직 기간은 근속연수에서 빼고, 출산휴가는 근속에 넣습니다. 여기 넣은 기간만큼 3·5·7·10주년 도래일이 뒤로 밀립니다. 연차 계산에는 영향 없음 (육아휴직 기간은 연차 산정 시 출근으로 봄).' }),
+      list, btn('＋ 기간 추가', '', () => { rows.push({ reason: '육아휴직' }); draw(); }),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => {
+        const clean = rows.filter(r => r.start && r.end && r.end >= r.start).map(r => ({ start: r.start, end: r.end, reason: r.reason || '육아휴직' }));
+        try { await rpc('staff_service_excl_set', { p_id: s.id, p: clean }); closeModal(); toast('저장했습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
   function svcList(s, t) {
     t = t || today(); if (!s.hire_date) return [];
     return [3, 5, 7, 10].map(m => {
-      const date = addYears(s.hire_date, m), aw = (wf.awards || []).find(a => a.staff_id === s.id && a.milestone === m) || null, cfg = SVC[m];
+      const date = svcDate(s, m), aw = (wf.awards || []).find(a => a.staff_id === s.id && a.milestone === m) || null, cfg = SVC[m];
       const retro = date < SVC_START, until = aw && aw.use_until ? aw.use_until : addDays(addYears(retro ? '2026-08-06' : date, 1), -1);
       const choice = aw ? aw.leave_choice : 'paid', total = choice === 'unpaid' ? 28 : cfg.days, kind = choice === 'unpaid' ? 'unpaid' : 'special';
       const ls = wf.leaves.filter(l => l.staff_id === s.id && l.kind === kind && l.leave_date >= date && l.leave_date <= until);
@@ -1488,7 +1509,7 @@
     const ym = `${wfY}-${String(wfM + 1).padStart(2, '0')}`, t = today();
     const byDay = {}; wf.leaves.filter(l => l.status === 'approved' || (l.status === 'requested' && (isOwner() || l.staff_id === me.id))).forEach(l => { if (l.leave_date.startsWith(ym)) (byDay[l.leave_date] = byDay[l.leave_date] || []).push(l); });
     const bd = {}; wf.staff.forEach(s => { if (s.birthday && s.birthday.startsWith(ym.slice(5))) (bd[`${ym}-${s.birthday.slice(3)}`] = bd[`${ym}-${s.birthday.slice(3)}`] || []).push(s.name); });
-    const an = {}; wf.staff.forEach(s => { if (!s.hire_date) return; [3, 5].forEach(y => { const d = addYears(s.hire_date, y); if (d.startsWith(ym)) (an[d] = an[d] || []).push(`${s.name} ${y}년`); }); });
+    const an = {}; wf.staff.forEach(s => { if (!s.hire_date) return; [3, 5, 7, 10].forEach(y => { const d = svcDate(s, y); if (d.startsWith(ym)) (an[d] = an[d] || []).push(`${s.name} ${y}년`); }); });
     const start = new Date(wfY, wfM, 1).getDay(), days = new Date(wfY, wfM + 1, 0).getDate();
     const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
     for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
@@ -1522,7 +1543,8 @@
         p.pre ? null : el('b', { style: 'color:var(--brand)', text: `남음 ${nf(p.remain)}일` })));
     const ev = k => wf.events.filter(e => e.staff_id === s.id && e.kind === k);
     const svcs = svcList(s, t), nextSvc = svcs.find(x => !x.reached), lastSvc = svcs.filter(x => x.reached).pop();
-    const svcSpan = () => el('span', { text: (lastSvc ? `🎖 ${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '포상 ✓' : '포상 지급 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : '🎖 '}다음 ${nextSvc.m}주년 ${fmtDate(nextSvc.date)} (D-${dayDiff(nextSvc.date)})` : '') });
+    const exN = (s.service_excl || []).reduce((a, e) => a + (e.start && e.end ? exclDays(e) : 0), 0);
+    const svcSpan = () => el('span', { text: (exN ? `⏸ 근속 제외 ${exN}일 · ` : '') + (lastSvc ? `🎖 ${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '포상 ✓' : '포상 지급 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : '🎖 '}다음 ${nextSvc.m}주년 ${fmtDate(nextSvc.date)} (D-${dayDiff(nextSvc.date)})` : '') });
     const yr = t.slice(0, 4), lod = ev('lodging').filter(e => e.ev_date.startsWith(yr));
     const myLeaves = wf.leaves.filter(l => l.staff_id === s.id && l.status !== 'cancelled').sort((a, b) => b.leave_date.localeCompare(a.leave_date)).slice(0, 8);
     const open = !!grpClosed['wf' + s.id] === false;
@@ -1533,7 +1555,7 @@
       el('div', { class: 'meta', style: 'margin-top:8px' }, svcSpan(), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
       ...ps.slice().reverse().slice(0, open ? 3 : 1).map(pRow),
       ps.length > 1 ? el('button', { type: 'button', class: 'btn ghost sm', text: open ? '접기' : '지난 기간 보기', onclick: () => { grpClosed['wf' + s.id] = open; renderWelfare(); } }) : null,
-      ed ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
+      ed ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('근속 제외 기간', '', () => exclForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
         own && cur && cur.remain > 0 ? btn('수당 정산', '', () => payoutForm(s, cur, cur.remain)) : null) : null,
       myLeaves.length ? el('details', { style: 'margin-top:8px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
       (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
