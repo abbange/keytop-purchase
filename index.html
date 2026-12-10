@@ -129,6 +129,14 @@
   .svc-badge{display:inline-block;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px}
   .svc-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
   .svc-chk{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid #d1d5db;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}.svc-chk.on{background:var(--brand);border-color:var(--brand)}
+  .svc-steps{display:flex;flex-direction:column;gap:6px}
+  .svc-step{display:flex;gap:10px;align-items:flex-start;opacity:.6}.svc-step.ok,.svc-step.now{opacity:1}
+  .svc-dot{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #d1d5db;display:grid;place-items:center;font-size:11px;font-weight:800;color:#9ca3af;background:#fff}
+  .svc-step.ok .svc-dot{background:var(--brand);border-color:var(--brand);color:#fff}.svc-step.now .svc-dot{border-color:#f59e0b;color:#b45309;box-shadow:0 0 0 3px #fef3c7}
+  .svc-step b{font-size:13px}.svc-step .note{font-size:12px}
+  .svc-opts{display:grid;gap:6px}.svc-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}
+  .svc-opt:disabled{cursor:default}.svc-opt.on{border-color:var(--brand);background:var(--brand-soft)}
+  .svc-radio{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid #9ca3af;margin-top:2px}.svc-opt.on .svc-radio{border:5px solid var(--brand)}
   .svc-big{font-size:26px;line-height:1}.svcseg button{padding:6px 12px}.svcseg button:disabled{cursor:default;opacity:.85}
   #homeBody{max-width:1360px;margin:0 auto}
   .login-logo{display:block;width:min(280px,80%);margin:4px auto 6px}
@@ -153,6 +161,12 @@
   .hm-spark{opacity:.8;filter:drop-shadow(0 0 3px #fff)}.hm-bud{opacity:.95}
   .hm-journey{background-image:radial-gradient(circle at 100% 0,#fdf2f8 0,transparent 28%),radial-gradient(circle at 0 100%,#ecfdf5 0,transparent 28%)}
   @media (prefers-reduced-motion:reduce){.hm-spark{display:none}}
+  .hm-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+  .hm-ri{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-left:4px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .hm-ri:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .hm-ri.warn{border-left-color:#f59e0b;background:linear-gradient(90deg,#fffbeb,#fff 40%)}.hm-ri.danger{border-left-color:#ef4444;background:linear-gradient(90deg,#fef2f2,#fff 40%)}
+  .hm-ric{font-size:20px}.hm-rtx{flex:1;min-width:0}.hm-rtx b{font-size:14px}.hm-rtx .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-rgo{color:var(--muted);font-size:20px}
+  .hm-allclear{display:flex;gap:12px;align-items:center;padding:6px 2px}.hm-allclear span{font-size:28px}
   .hm-upi.bday{background:linear-gradient(135deg,#fdf2f8,#fff);border-color:#fbcfe8}.hm-upi.bday .hm-upn{background:#fce7f3;color:#be185d}
   .hm-upi.svc{background:linear-gradient(135deg,#fffbeb,#fff);border-color:#fde68a}.hm-upi.svc .hm-upn{background:#fef3c7;color:#b45309}
   .hm-jh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.hm-jh b{font-size:16px}
@@ -1332,6 +1346,52 @@
   const stintDays = s => (s.prior_stints || []).reduce((a, p) => a + (p.start && p.end ? dayDiff(p.end) - dayDiff(p.start) + 1 : 0), 0);
   const staffColor = s => { const order = wf.staff.filter(x => x.role !== 'owner' && x.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); const i = order.findIndex(x => x.id === s.id); return HCOL[(i < 0 ? order.length : i) % HCOL.length]; };
   const HCOL = ['#1f6f5f', '#0ea5e9', '#a855f7', '#f97316', '#e11d48', '#ca8a04', '#14b8a6', '#6366f1'];
+  // ----- 🔔 리마인드: 놓친 일 한곳에 -----
+  function remindItems() {
+    const own = isOwner(), t = today(), out = [], ago = d => d ? Math.floor((Date.now() - new Date(d)) / 86400000) : 0;
+    const staffName = id => (wf.staff.find(x => x.id === id) || {}).name || '';
+    const add = (lv, ic, title, sub, tab, n) => out.push({ lv, ic, title, sub, tab, n });
+    if (own) {
+      const ot = tasks.filter(x => x.status === 'open'), old = ot.filter(x => ago(x.created_at) >= 1);
+      if (ot.length) add(old.length ? 'warn' : 'info', '✅', `할일 ${ot.length}건 처리 전`, old.length ? `${old.length}건은 하루 넘게 지남 · ${ot.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0].body.slice(0, 26)}…` : ot[0].body.slice(0, 30), 'todo', ot.length);
+      const rq = live().filter(i => i.status === 'requested'), rqOld = rq.filter(i => ago(i.created_at) >= 2);
+      if (rq.length) add(rqOld.length ? 'warn' : 'info', '🛒', `구매 요청 ${rq.length}건 승인 전`, rqOld.length ? `${rqOld.length}건은 2일 넘게 기다리는 중 · ${rqOld[0].name}` : rq.map(i => i.name).slice(0, 3).join(', '), 'list', rq.length);
+      const ap = live().filter(i => i.status === 'approved');
+      if (ap.length) add(ap.some(i => ago(i.updated_at || i.created_at) >= 2) ? 'warn' : 'info', '💳', `결제 대기 ${ap.length}건`, ap.map(i => i.name).slice(0, 3).join(', '), 'list', ap.length);
+      const hd = live().filter(i => i.status === 'hold' && ago(i.updated_at || i.created_at) >= 7);
+      if (hd.length) add('info', '⏸', `보류 ${hd.length}건이 일주일 넘게 그대로`, hd.map(i => i.name).slice(0, 3).join(', '), 'list', hd.length);
+      const used = new Set(live().map(x => x.payment_id).filter(Boolean)), um = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden);
+      if (um.length) add('info', '🧾', `쿠팡 결제내역 ${um.length}건 정리 전`, '요청에 연결하거나 개인 구매로 숨기기', 'more', um.length);
+      const rv = posts.filter(p => p.review === 'requested'), over = rv.filter(p => (dueInfo(p) || {}).over);
+      if (rv.length) add(over.length ? 'danger' : 'warn', '🎬', `콘텐츠 검토 ${rv.length}건`, over.length ? `${over.length}건은 검토 마감 지남` : rv.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', rv.length);
+      const lv = wf.leaves.filter(l => l.status === 'requested');
+      if (lv.length) add('warn', '🌿', `휴가 신청 ${lv.length}건 승인 전`, lv.slice(0, 3).map(l => `${staffName(l.staff_id)} ${fmtDate(l.leave_date).slice(5)}`).join(', '), 'welfare', lv.length);
+      wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if (x.active && !(x.aw && x.aw.bonus_paid)) add('warn', '🎖', `${s.name} ${x.m}주년 포상금 지급 전`, `${won(x.cfg.bonus)} · 도래 다음 달 급여일`, 'welfare', 1); }));
+      wf.staff.filter(s => s.role !== 'owner' && s.hire_date).forEach(s => periods(s, t).forEach(p => { const rem = p.entitled + p.adjust - p.used - p.paid; if (rem > 0 && !p.pre && p.end <= t) add('danger', '💰', `${s.name} 미사용 연차 ${nf(rem)}일 수당 정산 필요`, `${p.label} · ${fmtDate(p.lastDay)} 만료`, 'welfare', 1); }));
+      if (typeof bkLog !== 'undefined' && !(bkLog || []).length) add('info', '💾', '자동 백업이 아직 한 번도 안 됐어요', '더보기 → 백업', 'more', 1);
+    } else {
+      const mine = live().filter(i => i.requester_id === me.id);
+      const rj = mine.filter(i => i.status === 'rejected' && ago(i.updated_at || i.created_at) <= 7);
+      if (rj.length) add('warn', '🛒', `구매 요청 ${rj.length}건 반려됨`, rj.map(i => i.name).slice(0, 3).join(', '), 'list', rj.length);
+      const hd = mine.filter(i => i.status === 'hold');
+      if (hd.length) add('info', '⏸', `구매 요청 ${hd.length}건 보류 중`, hd.map(i => i.name).slice(0, 3).join(', '), 'list', hd.length);
+      const ch = posts.filter(p => p.review === 'changes' && p.created_by === me.id);
+      if (ch.length) add('warn', '🎬', `수정 요청 받은 콘텐츠 ${ch.length}건`, ch.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', ch.length);
+      const s = wf.staff.find(x => x.id === me.id);
+      if (s) svcList(s, t).forEach(x => { if ((x.reached || x.soon) && x.cfg.unpaid && !(x.aw && x.aw.choice_confirmed)) add('warn', '🎖', `${x.m}주년 휴가 종류를 골라 주세요`, `유급 ${x.cfg.days}일 또는 무급 28일 · 복지 탭`, 'welfare', 1);
+        if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
+      if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
+    }
+    const rank = { danger: 0, warn: 1, info: 2 };
+    return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
+  }
+  function remindCard() {
+    const items = remindItems();
+    const head = el('div', { class: 'hm-jh' }, el('b', { text: isOwner() ? '🔔 원장님이 챙길 것' : '🔔 나에게 온 알림' }), el('span', { class: 'note', text: items.length ? `${items.length}가지 · 누르면 바로 이동` : '' }));
+    if (!items.length) return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-allclear' }, el('span', { text: '🌸' }), el('div', {}, el('b', { text: '놓친 일이 없어요' }), el('div', { class: 'note', text: '할일·구매·검토·휴가 모두 정리돼 있어요' }))));
+    return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => showTab(it.tab) },
+      el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', { text: it.title }), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
+  }
   function renderHome() {
     const box = $('#homeBody'); if (!box || !me) return;
     const t = today(), team = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name));
@@ -1349,7 +1409,7 @@
         el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })),
         el('div', {}, el('b', { text: team.filter(s => firstJoin(s) <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' })))),
       el('div', { class: 'hm-bq-wrap' }, bouquetSvg(team), el('div', { class: 'hm-bq-cap', text: `우리 키탑 꽃다발 · ${team.length + 1}송이` }))));
-    box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '🌿 함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
+    box.replaceChildren(hero, remindCard(), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '🌿 함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
   }
 
@@ -1543,9 +1603,24 @@
       const pct = x.total ? Math.max(0, Math.min(100, (x.remain - x.pend) / x.total * 100)) : 0, ppct = x.total ? Math.min(100 - pct, x.pend / x.total * 100) : 0, left = dayDiff(x.until);
       const paid = x.aw && x.aw.bonus_paid;
       const saveAw = async patch => { try { await rpc('service_award_set', { p: { staff_id: s.id, milestone: x.m, bonus_amount: x.cfg.bonus, bonus_paid: paid, leave_choice: x.choice, use_until: x.aw && x.aw.use_until || '', note: x.aw && x.aw.note || '', ...(x.aw || {}), ...patch } }); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } };
-      const choiceSeg = x.cfg.unpaid ? el('div', { class: 'seg svcseg' }, ...[['paid', `유급 특별휴가 ${x.cfg.days}일`], ['unpaid', '무급 28일']].map(([k, tx]) =>
-        el('button', { type: 'button', class: x.choice === k ? 'on' : '', text: tx, onclick: ed && !(x.used + x.pend) ? () => saveAw({ leave_choice: k }) : null }))) : null;
-      if (choiceSeg) choiceSeg.querySelectorAll('button').forEach(b => { if (!ed || x.used + x.pend) b.disabled = true; });
+      const self = s.id === me.id, locked = x.used + x.pend > 0, confirmed = x.m === 3 ? true : !!(x.aw && x.aw.choice_confirmed);
+      const canPick = (self || ed) && !locked && x.cfg.unpaid;
+      const pick = async k => { try { if (self) await rpc('service_award_choose', { p_milestone: x.m, p_choice: k }); else { await saveAw({ leave_choice: k }); return; } toast('선택을 확정했어요 · 원장님께 알렸습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } };
+      const opt = (k, title, sub) => el('button', { type: 'button', class: 'svc-opt' + (x.choice === k && (confirmed || !self) ? ' on' : ''), onclick: canPick ? () => pick(k) : null },
+        el('span', { class: 'svc-radio' }), el('div', {}, el('b', { text: title }), el('div', { class: 'note', text: sub })));
+      const choiceSeg = x.cfg.unpaid ? el('div', { class: 'svc-opts' },
+        opt('paid', `유급 특별휴가 ${x.cfg.days}일`, `연차와 별도 · 급여 그대로 · 최소 ${x.cfg.notice}개월 전 신청`),
+        opt('unpaid', '무급 장기휴가 28일', '4대보험료(본인분 포함) 클리닉 부담 · 화요일 시작 4주 후 월요일 종료 · 최소 3개월 전 신청')) : null;
+      if (choiceSeg && !canPick) choiceSeg.querySelectorAll('button').forEach(b => b.disabled = true);
+      const applied = x.used + x.pend > 0, doneAll = x.reached && x.remain <= 0;
+      const steps = [
+        [true, `${x.m}주년 ${x.reached ? '도래' : '도래 예정'}`, fmtDate(x.date)],
+        [paid, '포상금 지급', paid ? '완료' : '도래 다음 달 급여일'],
+        [confirmed, x.m === 3 ? '휴가: 유급 특별휴가 3일' : '휴가 종류 선택', x.m === 3 ? '3주년은 선택 사항 없음 (규정 제4조)' : confirmed ? (x.choice === 'unpaid' ? '무급 28일로 확정' : `유급 ${x.cfg.days}일로 확정`) : (self ? '아래에서 골라 주세요' : '직원 선택 대기')],
+        [applied, '사용 일정 신청', `최소 ${x.choice === 'unpaid' ? 3 : x.cfg.notice}개월 전 · 원장님과 협의 (제8조)`],
+        [doneAll, '휴가 사용 완료', `사용기한 ${fmtDate(x.until)}`]];
+      const stepper = el('div', { class: 'svc-steps' }, ...steps.map(([ok, t1, t2], k) => el('div', { class: 'svc-step' + (ok ? ' ok' : '') + (!ok && steps.slice(0, k).every(s0 => s0[0]) ? ' now' : '') },
+        el('span', { class: 'svc-dot', text: ok ? '✓' : String(k + 1) }), el('div', {}, el('b', { text: t1 }), el('div', { class: 'note', text: t2 })))));
       return el('div', { class: 'svccard' + (x.soon ? ' soon' : '') },
         el('div', { class: 'svc-h' }, el('div', {}, el('span', { class: 'svc-badge', text: `${x.m}주년` }), el('b', { text: ' ' + s.name })),
           el('span', { class: 'note', text: x.soon ? `${fmtDate(x.date)} 도래 · D-${dayDiff(x.date)}` : `${fmtDate(x.date)} 도래` })),
@@ -1553,8 +1628,8 @@
           el('span', { class: 'svc-chk' + (paid ? ' on' : ''), text: paid ? '✓' : '' }),
           el('div', { style: 'flex:1' }, el('b', { text: `포상금 ${won(x.cfg.bonus)}` }), el('div', { class: 'note', text: paid ? '지급 완료' : x.reached ? '도래 다음 달 급여일에 지급' : '도래 다음 달 급여일 지급 예정' })),
           ed && x.reached ? btn(paid ? '지급 취소' : '지급 완료 체크', paid ? 'ghost' : 'primary', () => saveAw({ bonus_paid: !paid, bonus_paid_on: paid ? '' : today() })) : null),
-        choiceSeg ? el('div', { class: 'svc-row', style: 'display:block' }, el('div', { class: 'note', style: 'margin-bottom:4px', text: '휴가 선택 (둘 중 하나)' }), choiceSeg,
-          x.choice === 'unpaid' ? el('div', { class: 'note', style: 'margin-top:4px', text: '무급 기간 4대보험료(본인분 포함)는 클리닉 부담 · 화요일 시작 4주 후 월요일 종료 원칙' }) : null) : null,
+        el('div', { class: 'svc-row', style: 'display:block' }, stepper),
+        choiceSeg ? el('div', { class: 'svc-row', style: 'display:block' }, el('div', { class: 'note', style: 'margin-bottom:6px;font-weight:700;color:' + (self && !confirmed ? 'var(--danger)' : 'inherit'), text: self && !confirmed ? '👉 둘 중 하나를 골라 주세요 (중복 사용 불가, 쓰기 시작하면 바꿀 수 없어요)' : '휴가 선택 (둘 중 하나 · 규정 제7조)' }), choiceSeg) : null,
         el('div', { class: 'svc-row', style: 'display:block' },
           el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline' }, el('span', {}, el('b', { class: 'svc-big', text: nf(Math.max(0, x.remain - x.pend)) }), el('span', { class: 'note', text: ` / ${x.total}일 ${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 남음` })),
             el('span', { class: 'npd ' + (x.reached && left <= 60 && x.remain > 0 ? 'down' : 'up'), style: 'margin:0', text: x.reached ? `사용기한 ${fmtDate(x.until).slice(2)} · D-${left}` : `사용기한 ${fmtDate(x.until).slice(2)}` })),
