@@ -231,7 +231,7 @@
   .pol-p{display:grid;grid-template-columns:20px 64px 1fr;gap:8px;align-items:baseline;padding:6px 10px;font-size:13px;border-top:1px solid #f1f2f4}.pol-p:first-child{border-top:0}.pol-p .note{font-size:12.5px;color:#4b5563}
   .pol-full summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brand);padding:4px 0}.pol-a{margin:8px 0;font-size:12.5px;line-height:1.6}.pol-a b{display:block;font-size:13px}.pol-a p{margin:0;color:#374151}
 .pol-bar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(90deg,#eef6f1,#fff);border:1px solid #cfe3d6;border-radius:12px;padding:9px 14px;margin-bottom:12px}
-  .pol-bar:hover{border-color:var(--brand)}#tab-policy{max-width:860px}@media (min-width:900px){.edu-link{display:none !important}}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
+  .pol-bar:hover{border-color:var(--brand)}#tab-policy,#tab-lodging,#tab-receipt{max-width:860px}@media (min-width:900px){.edu-link{display:none !important}}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
   .pol-go{font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:4px 12px;font-size:12.5px;white-space:nowrap}
   @media (max-width:760px){.pol-tx{flex-direction:column;gap:0;white-space:normal}}
   .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -421,7 +421,7 @@
     #app > header, #app > main{margin-left:236px}
     #app > header{display:none}
     main{padding-top:22px}
-    #mainNav, #subNav{display:none !important}
+    #mainNav, #subNav, #wfNav{display:none !important}
     .wrap{max-width:1240px;padding:0 28px}
     main.wrap{padding-top:24px}
     .pjbar{display:none !important}
@@ -464,6 +464,7 @@
   .sig-keep{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);margin:8px 0 0;cursor:pointer}.sig-keep input{width:auto;margin:0}
   .sig-saved img{display:block;height:84px;max-width:100%;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;padding:6px 10px;margin:4px 0}
   details.wf-reg{margin:16px 0 4px}details.wf-reg>.card{max-width:440px}details.wf-reg>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 2px;list-style:none}details.wf-reg>summary::before{content:"＋ "}details.wf-reg[open]>summary::before{content:"－ "}
+  .lg .lg-r{display:grid;grid-template-columns:32px 72px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.lg .lg-r:first-child{border-top:0}.lg-r.mine{box-shadow:inset 3px 0 0 var(--brand)}.lg-n{font-size:14px}.lg-s{font-size:13px;color:var(--ok);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-s.no{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -498,9 +499,6 @@
   <div class="brand"><img src="logo.png" alt="키탑소아청소년과의원" class="side-logo"><small>워크스페이스</small></div>
   <button class="sn" data-tab="home" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="sn-t">홈</span></span></button>
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
-  <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
-  <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
-  <div class="sub" id="sProj"></div>
   <button class="sn" data-tab="buy" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8.5h11.6l.9 11H5.3z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="sn-t">구매</span></span><span class="sb" id="sBuy" style="display:none"></span></button>
   <div class="sub">
     <button class="ss" data-tab="new" type="button">＋ 요청</button>
@@ -509,10 +507,12 @@
     <button class="ss" data-tab="month" type="button">정산</button>
   </div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
-  <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지 · 연차</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육 · 검진<span class="sb" id="sEdu" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
+  <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="edu" type="button">의무교육 · 검진<span class="sb" id="sEdu" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
+  <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
+  <div class="sub" id="sProj"></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
-  <button class="sn" data-tab="receipt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span class="sn-t">수령증</span></span><span class="sb" id="sRc" style="display:none"></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
 </aside>
@@ -525,12 +525,11 @@
     <nav id="mainNav">
       <button data-tab="home" class="on">홈</button>
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
-      <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
-      <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span></button>
+      <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
+      <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="vault" style="display:none">금고</button>
-      <button data-tab="receipt">수령증<span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="more">더보기</button>
     </nav>
     <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
@@ -538,6 +537,13 @@
       <button data-tab="list">목록 <span id="cnt"></span></button>
       <button data-tab="cal">구매 캘린더</button>
       <button data-tab="month">정산</button>
+    </div>
+    <div class="filters" id="wfNav" style="display:none;margin:0;padding:2px 0 8px">
+      <button data-tab="welfare">연차</button>
+      <button data-tab="receipt">수령증</button>
+      <button data-tab="lodging">숙박 지원</button>
+      <button data-tab="edu">의무교육</button>
+      <button data-tab="policy">장기근속</button>
     </div>
   </div>
 </header>
@@ -674,6 +680,7 @@
   <section id="tab-edu" style="display:none"><div id="eduBody"></div></section>
   <section id="tab-policy" style="display:none"><div id="polBody"></div></section>
   <section id="tab-receipt" style="display:none"><div id="rcBody"></div></section>
+  <section id="tab-lodging" style="display:none"><div id="lgBody"></div></section>
 
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
@@ -904,17 +911,21 @@
 
   // ---------- tabs ----------
   const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
-  document.querySelectorAll('#mainNav button, #subNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.querySelectorAll('#mainNav button, #subNav button, #wfNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  const WF_SUB = ['welfare', 'receipt', 'lodging', 'edu', 'policy'];
   function showTab(name) {
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
     document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
+    $('#wfNav').style.display = WF_SUB.includes(name) ? 'flex' : 'none'; document.querySelectorAll('#wfNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
+    if (name === 'lodging' && me) renderLodging();
     if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); renderPolicy(); }
     if (name === 'edu') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); if (me) renderEdu(); }
     window.scrollTo({ top: 0 });
@@ -1931,23 +1942,40 @@
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => c.addEventListener(k, () => drawing = false));
     return { el: c, clear: () => { x.clearRect(0, 0, c.width, c.height); any = false; }, empty: () => !any, data: () => c.toDataURL('image/png') };
   }
-  async function signDialog(r) {
+  // 서명 칸: 저장된 서명이 있으면 그걸로, 없으면 그려서 (저장 선택)
+  async function sigSection(onSubmit, label) {
     let saved = null; try { saved = await rpc('my_signature_get', {}); } catch (e) {}
     const pad = signPad(), keep = el('input', { type: 'checkbox' });
-    const done = async () => { closeModal(); toast('제출했어요'); await loadReceipts(); renderReceipts(); renderHome(); };
-    const submitSaved = async () => { try { await rpc('receipt_sign', { p_id: r.id, p_sig: null, p_ua: navigator.userAgent, p_saved: true }); await done(); } catch (e) { toast(errMsg(e)); } };
-    const submitDrawn = async () => { if (pad.empty()) return toast('서명을 해 주세요'); const sig = pad.data();
-      try { if (keep.checked) await rpc('my_signature_set', { p_sig: sig }); await rpc('receipt_sign', { p_id: r.id, p_sig: sig, p_ua: navigator.userAgent, p_saved: false }); await done(); } catch (e) { toast(errMsg(e)); } };
+    const drawn = async () => { if (pad.empty()) return toast('서명을 해 주세요'); const sig = pad.data();
+      try { if (keep.checked) await rpc('my_signature_set', { p_sig: sig }); } catch (e) { return toast(errMsg(e)); } await onSubmit(sig, false); };
     const drawBox = el('div', {}, el('label', { text: '아래 칸에 손가락이나 마우스로 서명해 주세요' }), pad.el,
       el('label', { class: 'sig-keep' }, keep, el('span', { text: saved ? '이 서명으로 저장된 서명 바꾸기' : '이 서명 저장해 두기 (다음부터 누르기만 하면 돼요)' })),
-      el('div', { class: 'actions' }, btn('서명하고 제출', 'primary', submitDrawn), btn('다시 쓰기', '', pad.clear), btn('닫기', 'ghost', closeModal)));
+      el('div', { class: 'actions' }, btn(label || '서명하고 제출', 'primary', drawn), btn('다시 쓰기', '', pad.clear), btn('닫기', 'ghost', closeModal)));
+    const box = el('div', {});
     const savedBox = saved ? el('div', { class: 'sig-saved' }, el('label', { text: '저장된 내 서명' }), el('img', { src: saved, alt: '저장된 서명' }),
-      el('div', { class: 'actions' }, btn('저장된 서명으로 제출', 'primary', submitSaved),
+      el('div', { class: 'actions' }, btn('저장된 서명으로 ' + (label ? '제출' : '제출'), 'primary', () => onSubmit(null, true)),
         btn('새로 그리기', '', () => { savedBox.style.display = 'none'; drawBox.style.display = ''; }),
-        btn('저장된 서명 지우기', 'ghost', async () => { if (!confirm('저장된 서명을 지울까요?')) return; try { await rpc('my_signature_set', { p_sig: null }); toast('지웠어요'); closeModal(); signDialog(r); } catch (e) { toast(errMsg(e)); } }))) : null;
+        btn('저장된 서명 지우기', 'ghost', async () => { if (!confirm('저장된 서명을 지울까요?')) return; try { await rpc('my_signature_set', { p_sig: null }); toast('지웠어요'); savedBox.remove(); drawBox.style.display = ''; } catch (e) { toast(errMsg(e)); } }))) : null;
     if (saved) drawBox.style.display = 'none';
-    openModal(el('div', {}, el('h3', { text: '수령증 서명' }), rcDoc(r), savedBox, drawBox,
+    box.append(...[savedBox, drawBox].filter(Boolean));
+    return box;
+  }
+  const rcDone = async msg => { closeModal(); toast(msg || '제출했어요'); await loadReceipts(); renderReceipts(); renderHome(); };
+  async function signDialog(r) {
+    const sec = await sigSection(async (sig, saved) => { try { await rpc('receipt_sign', { p_id: r.id, p_sig: sig, p_ua: navigator.userAgent, p_saved: saved }); await rcDone(); } catch (e) { toast(errMsg(e)); } });
+    openModal(el('div', {}, el('h3', { text: '수령증 서명' }), rcDoc(r), sec,
       el('div', { class: 'note', text: '제출하면 내용(금액·날짜)이 고정되고 원장님께만 전달됩니다. 제출 후에는 고칠 수 없어요. 저장된 서명은 본인만 쓸 수 있어요.' })));
+  }
+  // 직원이 직접 작성해 원장님께 제출
+  async function rcStaffForm() {
+    let kind = 'cash'; const kinds = el('div', { class: 'seg' }, ...Object.entries(RK).map(([k, t]) => { const b = el('button', { type: 'button', class: k === kind ? 'on' : '', text: t }); b.addEventListener('click', () => { kind = k; kinds.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); return b; }));
+    const content = el('input', { placeholder: '예: 병원 환경미화 / 명절 상품권' }), amount = el('input', { type: 'number', inputmode: 'numeric', placeholder: '300000' }), date = el('input', { type: 'date', value: today() });
+    const sec = await sigSection(async (sig, saved) => {
+      if (!content.value.trim()) return content.focus(); if (!(+amount.value > 0)) return amount.focus();
+      try { await rpc('receipt_submit', { p: { kind, content: content.value, amount: +amount.value, issued_on: date.value }, p_sig: sig, p_ua: navigator.userAgent, p_saved: saved }); await rcDone('원장님께 제출했어요'); } catch (e) { toast(errMsg(e)); } }, '서명하고 제출');
+    openModal(el('div', {}, el('h3', { text: '수령증 작성' }), el('div', { class: 'note', text: '받은 돈이나 상품권을 적고 서명하면 원장님께만 전달됩니다. 제출 후에는 고칠 수 없어요(잘못 냈으면 원장님께 무효 처리를 부탁하세요).' }),
+      el('label', { text: '종류' }), kinds, el('div', { class: 'row' }, el('div', {}, el('label', { text: '받은 날짜' }), date), el('div', {}, el('label', { text: '금액(원)' }), amount)),
+      el('label', { text: '내용' }), content, sec));
   }
   function rcPrint(list, title) {
     const w = window.open('', '_blank'); if (!w) return toast('팝업이 막혀 있어요. 허용 후 다시 눌러 주세요');
@@ -1980,17 +2008,17 @@
     const months = [...new Set(list.map(r => r.issued_on.slice(0, 7)))].sort().reverse();
     const row = r => el('div', { class: 'rc-r ' + r.status, onclick: () => r.status === 'requested' && r.staff_id === me.id ? signDialog(r) : rcView(r) },
       el('span', { class: 'rc-k', text: RK[r.kind] }),
-      el('div', { class: 'rc-m' }, el('b', { text: r.content }), el('small', { text: (own ? rcName(r) + ' · ' : '') + fmtDate(r.issued_on) })),
+      el('div', { class: 'rc-m' }, el('b', { text: r.content }), el('small', { text: (own ? rcName(r) + ' · ' : '') + fmtDate(r.issued_on) + (r.origin === 'staff' ? ' · 직원 작성' : '') })),
       el('b', { class: 'rc-a', text: won(r.amount) }),
       r.status === 'signed' ? el('span', { class: 'pill purchased', text: '서명 완료' }) : r.staff_id === me.id ? el('span', { class: 'btn primary sm', text: '서명하기' }) : el('span', { class: 'pill hold', text: '서명 대기' }));
-    const kids = [el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '수령증' }), el('div', { class: 'note', text: own ? '직원별 수령증 · 서명은 본인과 원장님만 볼 수 있어요' : '나에게 온 수령증 · 원장님과 나만 볼 수 있어요' })),
-      own ? el('div', { style: 'display:flex;gap:6px' }, btn('＋ 수령증 보내기', 'primary sm', rcForm)) : null)];
+    const kids = [el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '수령증' }), el('div', { class: 'note', text: own ? '직원별 수령증 · 서명은 본인과 원장님만 볼 수 있어요 · 직원이 직접 작성해 낼 수도 있어요' : '원장님이 보낸 수령증에 서명하거나, 직접 작성해 낼 수 있어요 · 원장님과 나만 봐요' })),
+      el('div', { style: 'display:flex;gap:6px' }, own ? btn('＋ 수령증 보내기', 'primary sm', rcForm) : btn('＋ 수령증 작성', 'primary sm', rcStaffForm)))];
     if (own) kids.push(el('div', { class: 'kinds', style: 'margin-bottom:10px' }, ...[['all', '전체'], ...wf.staff.filter(s => s.role !== 'owner' && s.active !== false).map(s => [s.id, s.name])].map(([id, n]) => el('button', { type: 'button', class: rcFilter === id ? 'on' : '', text: n, onclick: () => { rcFilter = id; renderReceipts(); } }))));
     if (pend.length) kids.push(el('div', { class: 'tgroup', style: 'color:var(--warn)', text: own ? `서명 기다리는 중 · ${pend.length}` : `서명해 주세요 · ${pend.length}` }), el('div', { class: 'bl' }, ...pend.map(row)));
     months.forEach(m => { const g = list.filter(r => r.status === 'signed' && r.issued_on.startsWith(m)); if (!g.length) return;
       kids.push(el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: `${m.replace('-', '년 ')}월 · ${g.length}건 · ${won(g.reduce((a, r) => a + r.amount, 0))}` }),
         own ? el('button', { type: 'button', class: 'cl-a', text: '세무사용 인쇄·PDF ›', onclick: () => rcPrint(g, `수령증 ${m}`) }) : null), el('div', { class: 'bl' }, ...g.map(row))); });
-    if (kids.length === 1 + (own ? 1 : 0)) kids.push(el('div', { class: 'empty', text: own ? '아직 수령증이 없어요. "수령증 보내기"로 직원에게 서명을 요청하세요' : '받은 수령증이 없어요' }));
+    if (kids.length === 1 + (own ? 1 : 0)) kids.push(el('div', { class: 'empty', text: own ? '아직 수령증이 없어요. "수령증 보내기"로 직원에게 서명을 요청하세요' : '아직 수령증이 없어요. 받은 것이 있으면 "수령증 작성"으로 내 주세요' }));
     $('#rcBody').replaceChildren(...kids);
   }
   function rcView(r) {
@@ -2359,7 +2387,6 @@
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
           a.act ? el('button', { type: 'button', class: 'cl-a', text: '처리 ›', onclick: a.act }) : null))));
     }
-    kids.push(el('button', { type: 'button', class: 'pol-bar edu-link', onclick: () => showTab('edu') }, el('span', { class: 'pol-ic', text: '📚' }), el('span', { class: 'pol-tx' }, el('b', { text: '의무교육 · 검진 · 면허 신고' }), el('span', { text: '매년 법정 교육·검진, 3년마다 면허 신고를 직원별로 체크' })), el('span', { class: 'pol-go', text: '열기' })));
     // 1 팀 휴가 달력 → 2 휴가 신청
     if (own) kids.push(wfCalendar()); else kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
     // 3 직원별 현황 + 남은 연차
@@ -2545,7 +2572,27 @@
     openModal(el('div', {}, el('h3', { text: `${s.name} · 연차수당 정산` }),
       el('div', { class: 'note', style: 'line-height:1.6', text: `${p.label}(${fmtDate(p.start)} ~ ${fmtDate(p.lastDay)}) 미사용 ${nf(rem)}일. 사용 기간이 끝난 다음 날 수당 청구권이 생기므로, 만료 후 첫 급여에 "1일 통상임금 × 일수"를 연차수당으로 넣고 여기서 정산 완료로 표시하세요. 정산한 일수는 남은 연차에서 빠집니다.` }),
       el('label', { text: '정산 일수' }), d, el('label', { text: '메모' }), n,
-      el('div', { class: 'actions' }, btn('정산 완료로 표시', 'primary', async () => { try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.start, kind: 'payout', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+      el('div', { class: 'actions' }, btn('정산 완료로 표시', 'primary', async () => { try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.start, kind: 'payout', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); if ($('#tab-lodging').style.display !== 'none') renderLodging(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+  function renderLodging() {
+    const box = $('#lgBody'); if (!box) return;
+    if (!wf.staff.length) { loadWelfare().then(() => wf.staff.length && renderLodging()); }
+    const yr = today().slice(0, 4), ed = isWfEditor();
+    const ppl = wf.staff.filter(s => s.role !== 'owner' && s.active !== false).sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9'));
+    const lod = (wf.events || []).filter(e => e.kind === 'lodging');
+    const mine = s => lod.filter(e => e.staff_id === s.id && e.ev_date.startsWith(yr)).sort((a, b) => b.ev_date.localeCompare(a.ev_date));
+    const used = ppl.filter(s => mine(s).length).length;
+    const row = s => { const m = mine(s), e = m[0];
+      return el('div', { class: 'lg-r' + (e ? ' done' : '') + (s.id === me.id ? ' mine' : '') },
+        el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('b', { class: 'lg-n', text: s.name }),
+        e ? el('span', { class: 'lg-s', text: `✓ ${fmtDate(e.ev_date)}` + (e.note ? ' · ' + e.note : '') + (e.amount ? ' · ' + won(e.amount) : '') }) : el('span', { class: 'lg-s no', text: '아직 안 씀' }),
+        ed ? el('button', { type: 'button', class: 'cl-a', text: e ? '추가 기록' : '기록', onclick: () => eventForm(s, 'lodging') }) : null); };
+    const past = lod.filter(e => !e.ev_date.startsWith(yr)).sort((a, b) => b.ev_date.localeCompare(a.ev_date));
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '숙박 지원' }), el('div', { class: 'note', text: `1년에 한 번 · ${yr}년 ${ppl.length}명 중 ${used}명 사용` }))),
+      el('div', { class: 'bl lg' }, ...ppl.map(row)),
+      past.length ? el('details', { style: 'margin-top:10px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `지난 기록 ${past.length}건` }),
+        ...past.map(e => el('div', { class: 'note', style: 'margin:4px 2px', text: `${fmtDate(e.ev_date)} · ${staffName(e.staff_id)}${e.note ? ' · ' + e.note : ''}${e.amount ? ' · ' + won(e.amount) : ''}` }))) : null,
+      el('div', { class: 'note', style: 'margin:12px 2px', text: ed ? '사용한 날짜와 장소를 "기록"으로 남겨 두면 올해 누가 아직 안 썼는지 바로 보여요.' : '사용 기록은 실장님이 남겨요.' }));
   }
   function eventForm(s, kind, date) {
     const k = el('select', {}, ...Object.entries(WK).map(([a, b]) => el('option', { value: a, text: b }))); k.value = kind || 'lodging';
@@ -2933,7 +2980,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more', 'receipt', 'edu'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more', 'receipt', 'edu', 'lodging', 'policy'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
