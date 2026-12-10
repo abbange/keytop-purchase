@@ -89,6 +89,7 @@
     .npday label{flex:1;font-size:12px}.npday input{font-size:16px;padding:6px 8px}
     .npweek{flex-direction:row;justify-content:flex-end;gap:12px;padding:6px 12px;margin-bottom:6px}.npweek .wd{display:inline;margin-right:auto}.npweek.empty{display:none}
   }
+  .npweek.legacy{background:#eef2ff;color:#4338ca}.npweek small{font-size:10px;font-weight:600;opacity:.75}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -516,6 +517,7 @@
     ['staffCard', 'payCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
+    const npS = $('#side [data-tab=newpt] span'); if (npS) npS.textContent = isOwner() ? '📈 초진 현황' : '📝 초진 입력';
     refresh(); startPolling(); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
   }
 
@@ -1415,6 +1417,7 @@
     try { const d = await rpc('newpt_get'); NP.daily = {}; (d.daily || []).forEach(r => NP.daily[r.day] = r); NP.months = {}; (d.months || []).forEach(r => NP.months[r.ym] = r); NP.loaded = true; }
     catch (e) { console.error(e); }
   }
+  const minYm = () => { const n = new Date(); return ymOf(n.getMonth() ? n.getFullYear() : n.getFullYear() - 1, n.getMonth() ? n.getMonth() - 1 : 11); };
   const dAdd = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}`;
   function monthVal(ym) {  // 월 합계: 직접 입력/엑셀 기록이 있으면 그것, 없으면 일별 합계
@@ -1431,12 +1434,12 @@
     if (!NP.loaded) { box.replaceChildren(el('div', { class: 'empty', text: '불러오는 중…' })); await loadNewpt(); }
     const y = NP.y, m = NP.m, ym = ymOf(y, m), cur = monthVal(ym), ly = monthVal(ymOf(y - 1, m)), pm = monthVal(ymOf(m ? y : y - 1, m ? m - 1 : 11));
     const wrap = el('div', {}), ongoing = ym === today().slice(0, 7);
-    wrap.append(el('div', { class: 'dash np-dash' },
+    if (isOwner()) wrap.append(el('div', { class: 'dash np-dash' },
       el('div', {}, el('b', { text: fmtN(cur.booked) }), el('span', { text: '이번 달 예약 접수' })),
       el('div', {}, el('b', { text: fmtN(cur.seen) }), el('span', { text: '이번 달 신환' })),
       el('div', {}, el('b', { text: ongoing ? fmtN(pm.seen) : pctTxt(cur.seen, pm.seen) }), el('span', { text: ongoing ? '지난달 신환 (이번 달은 진행 중)' : `신환 전월 대비 (${fmtN(pm.seen)})` })),
       el('div', {}, el('b', { text: ongoing ? fmtN(ly.seen) : pctTxt(cur.seen, ly.seen) }), el('span', { text: ongoing ? `작년 ${m + 1}월 신환` : `신환 작년 ${m + 1}월 대비 (${fmtN(ly.seen)})` }))));
-    if (cur.src !== 'daily') wrap.append(el('div', { class: 'banner', style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' },
+    if (isOwner() && cur.src !== 'daily') wrap.append(el('div', { class: 'banner', style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' },
       el('span', { text: cur.src === 'excel' && cur.weeks ? `이 달은 엑셀 '기존 기록'(주별 ${cur.weeks.map(v => v ?? '-').join(' · ')})으로 집계돼요.` : `이 달은 월 합계가 직접 입력돼 있어요 (예약 ${fmtN(cur.booked)} · 신환 ${fmtN(cur.seen)}). 아래 일별 입력 합계: 예약 ${fmtN(cur.daily.booked)} · 신환 ${fmtN(cur.daily.seen)}` }),
       !cur.weeks ? btn('일별 합계로 집계', 'ghost', async () => { try { await rpc('newpt_set_month', { p_ym: ym, p_booked: null, p_seen: null, p_note: cur.note || '', p_clear: true }); await loadNewpt(); renderNewpt(); } catch (e) { toast(errMsg(e)); } }) : null));
     // 달력
@@ -1454,13 +1457,16 @@
           el('div', { class: 'd' }, String(dt.getDate()), el('i', { class: 'wd', text: ' ' + '일월화수목금토'[d] + '요일' })), el('label', {}, el('span', { text: '예약' }), inp('booked', '예약')), el('label', {}, el('span', { text: '신환' }), inp('seen', '신환')));
         cal.append(cell);
       }
-      cal.append(el('div', { class: 'npweek' + (wk.any ? '' : ' empty') }, el('i', { class: 'wd', text: `${w + 1}주 합계` }), el('div', { text: wk.any ? `예약 ${wk.booked}` : '' }), el('div', { text: wk.any ? `신환 ${wk.seen}` : '' })));
+      const lw = isOwner() && cur.weeks && cur.weeks[w] != null ? cur.weeks[w] : null;
+      cal.append(lw != null && !wk.any ? el('div', { class: 'npweek legacy', title: `엑셀 기존 기록 ${w + 1}주` }, el('i', { class: 'wd', text: `${w + 1}주` }), el('small', { text: `엑셀 ${w + 1}주` }), el('div', { text: `신환 ${lw}` }))
+        : el('div', { class: 'npweek' + (wk.any ? '' : ' empty') }, el('i', { class: 'wd', text: `${w + 1}주 합계` }), el('div', { text: wk.any ? `예약 ${wk.booked}` : '' }), el('div', { text: wk.any ? `신환 ${wk.seen}` : '' })));
     }
     wrap.append(el('div', { class: 'card' },
-      el('div', { class: 'calhead' }, btn('‹', '', () => { if (--NP.m < 0) { NP.m = 11; NP.y--; } renderNewpt(); }), el('b', { text: `${y}년 ${m + 1}월 초진` }), btn('›', '', () => { if (++NP.m > 11) { NP.m = 0; NP.y++; } renderNewpt(); })),
+      el('div', { class: 'calhead' }, (isOwner() || ym > minYm()) ? btn('‹', '', () => { if (--NP.m < 0) { NP.m = 11; NP.y--; } renderNewpt(); }) : el('span', { style: 'width:42px' }), el('b', { text: `${y}년 ${m + 1}월 초진` + (isOwner() ? '' : ' 입력') }), btn('›', '', () => { if (++NP.m > 11) { NP.m = 0; NP.y++; } renderNewpt(); })),
       el('div', { style: 'overflow-x:auto' }, cal),
       el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6', text: '예약 접수: 그날 새로 받은 초진 예약 건수(방문일과 상관없이 받은 날에 적기). 신환: 그날 실제로 진료한 신환 수. 숫자를 넣으면 바로 저장돼요.' }),
-      el('div', { class: 'actions' }, btn('월 합계 직접 입력', 'ghost', () => monthDialog(ym)), btn('오늘로', 'ghost', () => { const n = new Date(); NP.y = n.getFullYear(); NP.m = n.getMonth(); renderNewpt(); }))));
+      el('div', { class: 'actions' }, isOwner() ? btn('월 합계 직접 입력', 'ghost', () => monthDialog(ym)) : null, btn('오늘로', 'ghost', () => { const n = new Date(); NP.y = n.getFullYear(); NP.m = n.getMonth(); renderNewpt(); }))));
+    if (!isOwner()) { box.replaceChildren(wrap); return; }
     // 연도별 비교
     const years = [...new Set([...Object.keys(NP.months), ...Object.keys(NP.daily)].map(s => +s.slice(0, 4)))].filter(v => v).sort();
     const seg = el('div', { class: 'seg', style: 'margin:0' }, ...[['seen', '신환'], ['booked', '예약 접수']].map(([k, tx]) => el('button', { type: 'button', class: NP.metric === k ? 'on' : '', text: tx, onclick: () => { NP.metric = k; renderNewpt(); } })));
