@@ -98,6 +98,11 @@
   .npd{margin-left:auto;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px}.npd.up{color:#047857;background:#ecfdf5}.npd.down{color:#dc2626;background:#fef2f2}
   .npsum-c{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:3px 0}.npsum-c b{color:var(--text,#111827)}
   .npbar{height:6px;border-radius:999px;background:#eef2f0;overflow:hidden;margin:2px 0 4px}.npbar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+  .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,46%),1fr));gap:10px;margin-bottom:12px}
+  .lvsum{cursor:pointer}@media (max-width:640px){.lvsum{padding:12px}.lvsum .npsum-v b{font-size:28px}.lvsum .npsum-v small{font-size:12px}.lvlegend span:last-child{display:none}}.lvsum.hurry{border-color:#fca5a5}.lvsum.none .npsum-v b{color:var(--muted)}
+  .lvbar{display:flex;height:10px;border-radius:999px;background:#e7efe9;overflow:hidden;margin:2px 0 6px}.lvbar i{display:block;height:100%}
+  .lvbar .r,.lvlegend .r{background:var(--brand)}.lvlegend .x{background:#e7efe9;border:1px solid #cfdcd3}.lvbar .p,.lvlegend .p{background:repeating-linear-gradient(45deg,#f59e0b,#f59e0b 4px,#fcd34d 4px,#fcd34d 8px)}
+  .lvlegend{display:flex;gap:10px;white-space:nowrap;font-size:12px;color:var(--muted);align-items:center}.lvlegend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -1255,11 +1260,31 @@
     return out;
   }
 
+  // 연차 현황 카드 (남은 일수 한눈에)
+  function leaveOverview() {
+    const own = isOwner(), people = own ? wf.staff.filter(s => s.role !== 'owner') : wf.staff.filter(s => s.id === me.id);
+    const cards = people.map(s => {
+      if (!s.hire_date) return el('div', { class: 'npsum lvsum' }, el('div', { class: 'npsum-h' }, el('span', { text: s.name })), el('div', { class: 'note', style: 'margin-top:10px', text: own ? '입사일을 넣으면 연차가 계산돼요' : '원장님이 입사일을 넣으면 표시돼요' }));
+      const p = curPeriod(s); if (!p) return null;
+      const total = Math.max(0, p.entitled + p.adjust - p.paid), used = p.used, pend = p.pending, rem = total - used;
+      const left = dayDiff(p.lastDay), free = Math.max(0, rem - pend), pf = total ? Math.min(100, free / total * 100) : 0, pp = total ? Math.min(100 - pf, Math.min(pend, Math.max(0, rem)) / total * 100) : 0;
+      const tone = rem <= 0 ? 'none' : left <= 45 && rem > 0 ? 'hurry' : 'ok';
+      return el('div', { class: 'npsum lvsum ' + tone, onclick: own ? () => { const c = document.querySelector(`[data-staffcard="${s.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } : null },
+        el('div', { class: 'npsum-h' }, el('span', { text: s.name }), tone === 'hurry' ? el('span', { class: 'npd down', style: 'margin:0', text: `만료 D-${left}` }) : el('span', { class: 'note', text: p.n === 0 ? '입사 1년 차' : `${p.n + 1}년 차` })),
+        el('div', { class: 'npsum-v' }, el('b', { text: nf(rem) }), el('small', { text: `일 남음 / ${nf(total)}일` })),
+        el('div', { class: 'lvbar', title: `남음 ${nf(free)}일 · 신청 대기 ${nf(pend)}일 · 사용 ${nf(used)}일` }, el('i', { class: 'r', style: `width:${pf}%` }), el('i', { class: 'p', style: `width:${pp}%` })),
+        el('div', { class: 'lvlegend' }, el('span', {}, el('i', { class: 'r' }), `남음`), pend ? el('span', {}, el('i', { class: 'p' }), `대기 ${nf(pend)}`) : null, el('span', {}, el('i', { class: 'x' }), `사용 ${nf(used)}`), el('span', { style: 'margin-left:auto', text: `${fmtDate(p.lastDay).slice(2)}까지` })),
+        p.n === 0 && p.entitled < p.max ? el('div', { class: 'note', style: 'margin-top:4px;font-size:12px', text: `한 달 개근마다 1일씩 생겨요 (최대 ${p.max}일)` }) : null);
+    }).filter(Boolean);
+    if (!cards.length) return null;
+    return el('div', {}, el('div', { class: 'tgroup', text: own ? '연차 남은 일수' : '내 연차' }), el('div', { class: 'lvgrid' }, ...cards));
+  }
   function renderWelfare() {
     const own = isOwner(), box = $('#wfBody'); if (!box) return;
     const pend = wf.leaves.filter(l => l.status === 'requested');
     const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
     const kids = [];
+    const ov = leaveOverview(); if (ov) kids.push(ov);
     // 알림
     if (own) {
       const al = welfareAlerts();
@@ -1274,7 +1299,7 @@
     kids.push(wfCalendar());
     // 직원 카드
     const people = own ? wf.staff.filter(s => s.role !== 'owner') : wf.staff.filter(s => s.id === me.id);
-    kids.push(el('div', { class: 'tgroup', text: own ? '직원별 현황' : '내 연차 · 복지' }), ...people.map(staffCard));
+    kids.push(el('div', { class: 'tgroup', text: own ? '직원별 현황' : '내 연차 · 복지' }), ...people.map(s => { const c = staffCard(s); c.dataset.staffcard = s.id; return c; }));
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. 연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
