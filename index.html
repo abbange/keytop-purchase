@@ -136,6 +136,21 @@
   .hm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.hm-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
   .hm-stats b{display:block;font-size:20px}.hm-stats span{font-size:12px;opacity:.85}
   @media (max-width:640px){.hm-stats{grid-template-columns:1fr}.hm-hero{padding:20px}}
+  .hm-hero{background:radial-gradient(circle at 92% 10%,rgba(244,114,182,.42),transparent 38%),radial-gradient(circle at 70% 120%,rgba(251,207,232,.35),transparent 45%),radial-gradient(circle at 5% 110%,rgba(14,165,233,.3),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72) !important}
+  .hm-hero-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:center}
+  .hm-bq-wrap{text-align:center}.hm-bq{width:100%;max-width:300px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.18))}.hm-bq-cap{font-size:12px;opacity:.9;margin-top:-6px;letter-spacing:.5px}
+  .hm-sway{transform-origin:170px 250px;animation:hmsway 6s ease-in-out infinite}@keyframes hmsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+  .hm-bloom{animation:hmbloom .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}@keyframes hmbloom{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
+  .hm-petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .hm-petals i{position:absolute;top:-20px;width:12px;height:9px;border-radius:12px 0 12px 0;background:linear-gradient(135deg,#fbcfe8,#f9a8d4);opacity:.75;scale:var(--s);animation:hmfall linear infinite}
+  @keyframes hmfall{0%{transform:translate(0,-10px) rotate(0)}50%{transform:translate(30px,170px) rotate(160deg)}100%{transform:translate(-10px,360px) rotate(320deg);opacity:0}}
+  @media (max-width:760px){.hm-hero-in{grid-template-columns:1fr}.hm-bq-wrap{order:-1}.hm-bq{max-width:210px}}
+  @media (prefers-reduced-motion:reduce){.hm-sway,.hm-bloom,.hm-petals i{animation:none}}
+  .hm-spark{opacity:.8;filter:drop-shadow(0 0 3px #fff)}.hm-bud{opacity:.95}
+  .hm-journey{background-image:radial-gradient(circle at 100% 0,#fdf2f8 0,transparent 28%),radial-gradient(circle at 0 100%,#ecfdf5 0,transparent 28%)}
+  @media (prefers-reduced-motion:reduce){.hm-spark{display:none}}
+  .hm-upi.bday{background:linear-gradient(135deg,#fdf2f8,#fff);border-color:#fbcfe8}.hm-upi.bday .hm-upn{background:#fce7f3;color:#be185d}
+  .hm-upi.svc{background:linear-gradient(135deg,#fffbeb,#fff);border-color:#fde68a}.hm-upi.svc .hm-upn{background:#fef3c7;color:#b45309}
   .hm-jh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.hm-jh b{font-size:16px}
   .hm-svgwrap{overflow-x:auto}#mainNav button{white-space:nowrap}.hm-svg{width:100%;min-width:760px;display:block}
   .hm-draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:hmdraw 1.4s ease-out forwards}
@@ -1317,16 +1332,54 @@
     const togetherDays = team.reduce((a, s) => a + Math.max(0, dayDiff(t) - dayDiff(s.hire_date)), 0);
     const ty = Math.floor(togetherDays / 365), tm = Math.floor((togetherDays % 365) / 30.4);
     const hello = (() => { const hr = new Date().getHours(); return hr < 11 ? '좋은 아침이에요' : hr < 17 ? '오늘도 수고 많아요' : '오늘 하루 고생했어요'; })();
-    const hero = el('div', { class: 'hm-hero' },
-      el('div', { class: 'hm-hello', text: `${me.name}님, ${hello} 👋` }),
+    const petals = el('div', { class: 'hm-petals', 'aria-hidden': 'true' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `left:${(i * 83) % 100}%;animation-delay:${(i * 1.7) % 9}s;animation-duration:${9 + (i % 5) * 2}s;--s:${.6 + (i % 4) * .2}` })));
+    const hero = el('div', { class: 'hm-hero' }, petals, el('div', { class: 'hm-hero-in' }, el('div', { class: 'hm-hero-txt' },
+      el('div', { class: 'hm-hello', text: `${me.name}님, ${hello} 🌷` }),
       el('div', { class: 'hm-d' }, el('span', { text: '키탑과 함께한 지' }), el('b', { text: `D+${dPlus.toLocaleString()}` })),
       el('div', { class: 'hm-sub', text: `2023년 5월 16일 개원 · 지금 ${team.length + 1}명이 함께 걷고 있어요` }),
       el('div', { class: 'hm-stats' },
         el('div', {}, el('b', { text: `${ty}년 ${tm}개월` }), el('span', { text: '팀이 함께 쌓은 시간 (모두의 근속 합)' })),
         el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })),
-        el('div', {}, el('b', { text: team.filter(s => s.hire_date <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' }))));
-    box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 명씩 합류해 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
+        el('div', {}, el('b', { text: team.filter(s => s.hire_date <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' })))),
+      el('div', { class: 'hm-bq-wrap' }, bouquetSvg(team), el('div', { class: 'hm-bq-cap', text: `우리 키탑 꽃다발 · ${team.length + 1}송이` }))));
+    box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '🌿 함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
+  }
+
+  // 꽃 그리기 (SVG): 꽃잎 n장 + 가운데 이름 글자
+  function blossom(add, parent, cx, cy, r, color, label, opts = {}) {
+    const g = add('g', { transform: `translate(${cx} ${cy})`, class: opts.cls || '' }, null, parent);
+    if (opts.title) { const tt = document.createElementNS('http://www.w3.org/2000/svg', 'title'); tt.textContent = opts.title; g.append(tt); }
+    const n = opts.petals || 6;
+    for (let k = 0; k < n; k++) add('ellipse', { cx: 0, cy: -r * .62, rx: r * .42, ry: r * .62, fill: color, 'fill-opacity': k % 2 ? .78 : .92, transform: `rotate(${k * 360 / n + (opts.rot || 0)})` }, null, g);
+    add('circle', { r: r * .46, fill: '#fff' }, null, g);
+    add('circle', { r: r * .46, fill: color, 'fill-opacity': .12 }, null, g);
+    if (label) add('text', { y: r * .17, 'text-anchor': 'middle', 'font-size': r * .5, 'font-weight': 800, fill: color }, label, g);
+    return g;
+  }
+  function bouquetSvg(team) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 340 330'); svg.setAttribute('class', 'hm-bq');
+    const add = (tag, at, txt, parent) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; (parent || svg).append(n); return n; };
+    const sway = add('g', { class: 'hm-sway' });
+    const tie = [170, 250], all = [{ name: '키탑', c: '#f472b6', owner: true }, ...team.map(s => ({ name: s.name, c: staffColor(s), s }))];
+    const n = all.length, pos = all.map((f, i) => {
+      if (f.owner) return [170, 112, 34];
+      const k = i - 1, m = n - 1, ang = (-62 + (m > 1 ? 124 * k / (m - 1) : 0)) * Math.PI / 180, rr = k % 2 ? 92 : 118;
+      return [170 + Math.sin(ang) * rr, 150 - Math.cos(ang) * rr * .82, 26]; });
+    // 줄기·잎
+    pos.forEach(([x, y], i) => { const mx = (x + tie[0]) / 2 + (x - tie[0]) * .15; add('path', { d: `M${tie[0]} ${tie[1]} Q ${mx} ${(y + tie[1]) / 2 + 20} ${x} ${y}`, stroke: '#3f8f6b', 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round' }, null, sway);
+      if (i % 2 === 0) add('ellipse', { cx: (mx + tie[0]) / 2 + (i % 4 ? 8 : -8), cy: (y + tie[1]) / 2 + 34, rx: 9, ry: 4.5, fill: '#5fbf8f', transform: `rotate(${i % 4 ? -35 : 35} ${(mx + tie[0]) / 2} ${(y + tie[1]) / 2 + 34})` }, null, sway); });
+    // 작은 안개꽃
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = 70 + (k % 3) * 30; add('circle', { cx: 170 + Math.cos(a) * rr * 1.1, cy: 150 + Math.sin(a) * rr * .7, r: 2.6, fill: '#fff', 'fill-opacity': .9 }, null, sway); }
+    // 꽃
+    all.forEach((f, i) => { const [x, y, r] = pos[i]; blossom(add, sway, x, y, r, f.c, f.owner ? '🏥' : f.name.slice(-1), { petals: f.owner ? 8 : (i % 2 ? 5 : 6), rot: i * 17, title: f.owner ? '키탑 · 원장' : f.name, cls: 'hm-bloom' }).style.animationDelay = `${.12 * i}s`; });
+    // 리본
+    add('path', { d: 'M170 250 C 140 232, 128 262, 150 268 Z', fill: '#f9a8d4' });
+    add('path', { d: 'M170 250 C 200 232, 212 262, 190 268 Z', fill: '#f9a8d4' });
+    add('path', { d: 'M166 254 L 150 300 L 160 296 L 168 304 Z', fill: '#f472b6' });
+    add('path', { d: 'M174 254 L 190 300 L 180 296 L 172 304 Z', fill: '#f472b6' });
+    add('circle', { cx: 170, cy: 253, r: 7, fill: '#ec4899' });
+    return svg;
   }
   function journeySvg(team, t) {
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
@@ -1348,8 +1401,7 @@
     const yT = T + 14;
     add('text', { x: 16, y: yT + 5, 'font-size': 14, 'font-weight': 800, fill: '#0f3d33' }, '키탑 · 원장');
     add('path', { d: `M${x(OPEN_DATE)} ${yT} L${x(t)} ${yT}`, stroke: 'url(#hmTrunk)', 'stroke-width': 8, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:2000' });
-    add('circle', { cx: x(OPEN_DATE), cy: yT, r: 11, fill: '#0f3d33' });
-    add('text', { x: x(OPEN_DATE), y: yT + 4.5, 'text-anchor': 'middle', 'font-size': 11 }, '🏥');
+    blossom(add, svg, x(OPEN_DATE), yT, 20, '#f472b6', '🏥', { petals: 8, title: '2023.05.16 키탑 개원' });
     add('text', { x: x(OPEN_DATE) + 16, y: yT - 14, 'font-size': 12, 'font-weight': 700, fill: '#0f3d33' }, '2023.05.16 개원');
     // 직원 물줄기
     team.forEach((s, i) => {
@@ -1357,22 +1409,25 @@
       const join = Math.max(x0, x(OPEN_DATE));
       const g = add('g', { class: 'hm-lane', style: `animation-delay:${0.15 * i + 0.3}s` });
       add('path', { d: `M${join} ${yT} C ${join + 26} ${yT}, ${x0 - 4} ${y}, ${x0 + 30} ${y}`, stroke: c, 'stroke-width': 2, 'stroke-opacity': .35, fill: 'none', 'stroke-dasharray': '3 4' }, null, g);
+      add('path', { d: `M${x0} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 14, 'stroke-opacity': .14, 'stroke-linecap': 'round', fill: 'none' }, null, g);
       add('path', { d: `M${x0} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:1500' }, null, g);
+      { const sp = add('circle', { r: 3, fill: '#fff', class: 'hm-spark' }, null, g); add('animateMotion', { dur: `${10 + (i % 3) * 2}s`, begin: `${2.5 + i * 0.8}s`, repeatCount: 'indefinite', path: `M${x0} ${y} L${xt} ${y}` }, null, sp); }
+      blossom(add, g, xt, y, 9, c, '', { petals: 5, rot: i * 31, cls: 'hm-bloom hm-bud' }).style.animationDelay = `${1.6 + i * 0.12}s`;
       add('text', { x: 16, y: y - 1, 'font-size': 14, 'font-weight': 700, fill: '#111827' }, s.name);
       { const tn0 = tenure(s.hire_date, t); add('text', { x: 16, y: y + 16, 'font-size': 11, 'font-weight': 600, fill: c }, tn0.y ? `함께한 지 ${tn0.y}년 ${tn0.m}개월` : `함께한 지 ${tn0.m}개월`); }
       if (s.manager) add('text', { x: 16 + s.name.length * 15 + 6, y: y - 2, 'font-size': 10, 'font-weight': 700, fill: c }, '실장');
-      add('circle', { cx: x0, cy: y, r: 15, fill: '#fff', stroke: c, 'stroke-width': 3 }, null, g);
-      add('text', { x: x0, y: y + 4.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: c }, s.name.slice(-1), g);
-      add('text', { x: x0 + 22, y: y - 12, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(s.hire_date).slice(2)} 합류${s.hire_date <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
+      blossom(add, g, x0, y, 22, c, s.name.slice(-1), { petals: i % 2 ? 5 : 6, rot: i * 23, title: `${s.name} · ${fmtDate(s.hire_date)} 합류` });
+      add('text', { x: x0 + 26, y: y - 14, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(s.hire_date).slice(2)} 합류${s.hire_date <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
       svcList(s, t).forEach(m => { if (m.date > end) return; const mx = x(m.date);
+        if (m.reached) blossom(add, g, mx, y, 15, '#fbbf24', '', { petals: 6, cls: 'hm-bloom' }).style.animationDelay = `${1.2 + i * 0.12}s`;
         add('circle', { cx: mx, cy: y, r: m.reached ? 9 : 8, fill: m.reached ? '#f59e0b' : '#fff', stroke: '#f59e0b', 'stroke-width': 2.5, 'stroke-dasharray': m.reached ? '' : '3 2' }, null, g);
         add('text', { x: mx, y: y + 3.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: m.reached ? '#fff' : '#b45309' }, String(m.m), g);
         add('text', { x: mx, y: y + 24, 'text-anchor': 'middle', 'font-size': 10, fill: '#b45309' }, m.reached ? `${m.m}주년` : `${m.m}주년 D-${dayDiff(m.date)}`, g); });
     });
     // 오늘
-    add('line', { x1: x(t), x2: x(t), y1: T - 26, y2: H - 10, stroke: '#111827', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
-    add('rect', { x: x(t) - 24, y: T - 44, width: 48, height: 20, rx: 10, fill: '#111827' });
-    add('text', { x: x(t), y: T - 30, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' }, '오늘');
+    add('line', { x1: x(t), x2: x(t), y1: T - 26, y2: H - 10, stroke: '#ec4899', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+    add('rect', { x: x(t) - 40, y: T - 44, width: 80, height: 20, rx: 10, fill: '#ec4899' });
+    add('text', { x: x(t), y: T - 30, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' }, '🌸 함께, 오늘');
     return svg;
   }
   function homeUpcoming(team, t) {
@@ -1384,7 +1439,7 @@
     Object.values(byP).forEach(g => { g.ds.sort(); items.push({ d: g.ds[0], ic: '🌿', tx: `${staffName(g.s)} ${LK_SHORT[g.k] || '휴가'}${g.ds.length > 1 ? ` ${g.ds.length}일` : ''}`, n: dayDiff(g.ds[0]) }); });
     items.sort((a, b) => a.d.localeCompare(b.d));
     return el('div', { class: 'card' }, el('div', { class: 'hm-jh' }, el('b', { text: '다가오는 날' }), el('span', { class: 'note', text: '생일 · 근속 주년 · 이번 주 휴가' })),
-      items.length ? el('div', { class: 'hm-up' }, ...items.slice(0, 10).map(it => el('div', { class: 'hm-upi' }, el('span', { class: 'hm-upic', text: it.ic }), el('div', {}, el('b', { text: it.tx }), el('div', { class: 'note', text: `${fmtDate(it.d).slice(5)} (${'일월화수목금토'[new Date(it.d + 'T00:00:00').getDay()]})` })),
+      items.length ? el('div', { class: 'hm-up' }, ...items.slice(0, 10).map(it => el('div', { class: 'hm-upi' + (it.ic === '🎂' ? ' bday' : it.ic === '🎖' ? ' svc' : '') }, el('span', { class: 'hm-upic', text: it.ic }), el('div', {}, el('b', { text: it.tx }), el('div', { class: 'note', text: `${fmtDate(it.d).slice(5)} (${'일월화수목금토'[new Date(it.d + 'T00:00:00').getDay()]})` })),
         el('span', { class: 'hm-upn', text: it.n === 0 ? '오늘' : `D-${it.n}` }))))
         : el('div', { class: 'note', text: '한 달 안에 예정된 날이 없어요' }));
   }
