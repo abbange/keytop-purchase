@@ -1231,9 +1231,9 @@
       $('#pcGuides').replaceChildren(...(gs.length ? [el('div', { class: 'pg-strip' }, el('span', { class: 'pg-h', text: `📌 자료·가이드 ${gs.length}` }), el('span', { class: 'pg-sub', text: '날짜가 없어 달력에는 안 나와요' }),
         ...gs.map(g => el('button', { type: 'button', class: 'pg-chip' + (['requested', 'changes'].includes(g.review) ? ' rv' : ''), title: g.title, onclick: () => postDetail(g.id) }, ['requested', 'changes'].includes(g.review) ? '🟡 ' : '', g.title)))] : [])); }
 
-    const kids = [], grp = (title, arr, style) => {
+    const kids = [], grp = (title, arr, style, defClosed) => {
       if (!arr.length) return;
-      const key = title.replace(/[^가-힣a-z]/gi, ''), closed = !!grpClosed[key];
+      const key = title.replace(/[^가-힣a-z]/gi, ''), closed = key in grpClosed ? !!grpClosed[key] : !!defClosed;
       kids.push(el('div', { class: 'tgroup', style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
         onclick: () => { grpClosed[key] = !closed; try { localStorage.setItem('kt_grp', JSON.stringify(grpClosed)); } catch (e) {} renderPosts(); } },
         el('span', { text: `${title} · ${arr.length}` }), el('span', { style: 'font-weight:400;font-size:12px', text: closed ? '펼치기 ▾' : '접기 ▴' })));
@@ -1251,17 +1251,23 @@
     }
     if (UP) { renderSchedule(list0, kids, grp, t); return; }
     const open = p => p.status !== 'published';
-    grp('📌 자료 · 가이드', list0.filter(p => isGuide(p) && !['requested', 'changes'].includes(p.review)), 'color:#475569');
+    // 볼 일이 있는 것만 위에. 승인 끝난 것은 맨 아래 접힌 묶음으로
+    const appr = p => p.review === 'approved';
     const overdue = list0.filter(p => (dueInfo(p) || {}).over).sort((a, b) => a.review_due.localeCompare(b.review_due));
     grp('⚠️ 검토 마감 지남', overdue, 'color:var(--danger)');
     const byDue = (a, b) => (a.review_due || '9999').localeCompare(b.review_due || '9999');
-    grp(isOwner() ? '검토해 주세요' : '원장님 검토 대기', list0.filter(p => p.review === 'requested' && !overdue.includes(p)).sort(byDue));
+    const reqs = list0.filter(p => p.review === 'requested' && !overdue.includes(p)).sort(byDue);
+    grp(isOwner() ? '검토해 주세요' : '원장님 검토 대기', reqs, 'color:#b45309');
     grp('수정 요청 받음', list0.filter(p => p.review === 'changes' && !overdue.includes(p)).sort(byDue));
-    const rest = list0.filter(p => !['requested', 'changes', 'hold'].includes(p.review) && !overdue.includes(p) && !isGuide(p));
-    grp('다가오는 업로드', rest.filter(p => p.planned_date && p.planned_date >= t && open(p)).sort((a, b) => a.planned_date.localeCompare(b.planned_date)));
+    const rest = list0.filter(p => !['requested', 'changes', 'hold', 'approved'].includes(p.review) && !overdue.includes(p) && !isGuide(p));
+    grp('다가오는 업로드 · 검토 전', rest.filter(p => p.planned_date && p.planned_date >= t && open(p)).sort((a, b) => a.planned_date.localeCompare(b.planned_date)));
     grp('업로드일 미정 · 문구', rest.filter(p => !p.planned_date && open(p)));
-    grp('⏸ 보류', list0.filter(p => p.review === 'hold' && !isGuide(p) && p.status !== 'published'), 'color:var(--muted)');
-    grp('지난 것 · 업로드 완료', rest.filter(p => !open(p) || (p.planned_date && p.planned_date < t)).sort((a, b) => (b.planned_date || '').localeCompare(a.planned_date || '')).slice(0, 30));
+    grp('📌 자료 · 가이드', list0.filter(p => isGuide(p) && !['requested', 'changes', 'approved'].includes(p.review)), 'color:#475569');
+    grp('⏸ 보류', list0.filter(p => p.review === 'hold' && !isGuide(p) && p.status !== 'published'), 'color:var(--muted)', true);
+    const done = list0.filter(p => appr(p) && !overdue.includes(p) && (isGuide(p) || open(p)));
+    grp('✓ 승인 완료', done.sort((a, b) => (a.planned_date || '9999').localeCompare(b.planned_date || '9999')), 'color:#15803d', true);
+    grp('지난 것 · 업로드 완료', rest.concat(list0.filter(p => appr(p) && !isGuide(p))).filter(p => !open(p) || (p.planned_date && p.planned_date < t && !done.includes(p))).sort((a, b) => (b.planned_date || '').localeCompare(a.planned_date || '')).slice(0, 30), 'color:var(--muted)', true);
+    if (!reqs.length && !overdue.length && list0.length) kids.unshift(el('div', { class: 'empty', style: 'padding:14px', text: '🌸 검토할 것이 없어요' }));
     if (!list0.length) kids.push(el('div', { class: 'empty', text: posts.length ? '이 프로젝트에 등록된 콘텐츠가 없습니다.' : '아직 등록된 콘텐츠가 없습니다. 업로드 일정이나 검토받을 문구를 올려보세요.' }));
     $('#postLists').replaceChildren(...kids);
   }
