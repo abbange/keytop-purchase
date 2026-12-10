@@ -1393,9 +1393,17 @@
           box.append(el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;margin-top:2px;font-size:12px', text: '수정', onclick: () => {
             const ed = el('textarea', { style: 'min-height:52px;margin-top:4px' }); ed.value = e.body || '';
             const done = async () => { try { await rpc('post_comment_edit', { p_event: e.id, p_body: ed.value }); toast('댓글을 수정했습니다'); postDetail(id); } catch (x) { toast(errMsg(x)); } };
-            box.replaceChildren(box.firstChild, ed, el('div', { class: 'actions', style: 'margin-top:4px' }, btn('저장', 'primary', done), btn('취소', '', () => postDetail(id))));
+            box.replaceChildren(box.firstChild, ed, el('div', { class: 'actions', style: 'margin-top:4px' }, btn('저장', 'primary', done), btn('취소', '', () => postDetail(id)), delBtn()));
             ed.focus(); } }));
         }
+        function delBtn() {
+          const dec = e.kind !== 'comment';
+          return el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;margin-top:2px;font-size:12px;color:var(--danger)', text: dec ? '의견 지우기' : '삭제', onclick: async ev => {
+            ev.stopPropagation(); const b = ev.currentTarget;
+            if (!b._sure) { b._sure = 1; b.textContent = dec ? '정말 지울까요?' : '정말 삭제할까요?'; setTimeout(() => { b._sure = 0; b.textContent = dec ? '의견 지우기' : '삭제'; }, 3000); return; }
+            try { await rpc('post_comment_delete', { p_event: e.id }); toast(dec ? '의견을 지웠습니다 (승인 기록은 남아요)' : '댓글을 삭제했습니다'); await loadPosts(); renderPosts(); postDetail(id); } catch (x) { toast(errMsg(x)); } } });
+        }
+        if ((e.staff_id === me.id && ['comment', 'approved', 'changes', 'hold'].includes(e.kind) && (e.kind === 'comment' || e.body)) || (isOwner() && e.kind === 'comment' && e.staff_id !== me.id)) box.append(delBtn());
         if (e.snapshot && Array.isArray(e.snapshot.prev) && e.snapshot.prev.length) box.append(el('details', {}, el('summary', { text: `이전 댓글 ${e.snapshot.prev.length}개 보기` }),
           ...e.snapshot.prev.slice().reverse().map(v => el('div', { class: 'pbody', style: 'max-height:20vh;margin-top:4px', text: `${fmtDT(v.at)}\n${v.body || '(내용 없음)'}` }))));
         if (e.snapshot && e.kind === 'edit') { const s = e.snapshot; box.append(el('details', {}, el('summary', { text: '수정 전 내용 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px', text: `[${s.title}] 업로드 ${s.planned_date || '미정'}${s.review_due ? ' · 검토마감 ' + s.review_due : ''}\n\n${s.body || ''}` }))); }
