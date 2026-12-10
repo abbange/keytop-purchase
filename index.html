@@ -270,7 +270,21 @@
   .prow-ch{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--c)}.prow-s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
   .cal .day.hl{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
 .tk-note{font-size:13px;padding:6px 9px;border-radius:8px;background:#f3f4f6;color:#374151}.tk-note.ask{background:#fef3c7;color:#92400e}.tk-note.rep{background:#ecfdf5;color:#065f46}
-  .card.task.waiting{border-color:#fcd34d}
+  #tab-todo{max-width:820px}
+  .tk{position:relative;padding:12px 14px}.tk.waiting{border-color:#fcd34d}.tk.now{border-color:#fca5a5}.tk.done{opacity:.6}
+  .tk-h{display:flex;align-items:center;gap:10px}.tk-hm{flex:1;min-width:0}.tk-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
+  .tk-kind{color:var(--muted)}.tk-pt{background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 7px;font-weight:700}
+  .tk-chk{flex:0 0 24px;height:24px;border-radius:7px;border:2px solid var(--brand);background:#fff;color:#fff;font-weight:800;cursor:pointer}.tk-chk.on{background:var(--brand)}.tk-chk:disabled{opacity:.35;cursor:default}
+  .tk-st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}.tk-st.wait{background:#fef3c7;color:#92400e}.tk-st.new{background:#dcfce7;color:#166534}.tk-st.done{background:#f3f4f6;color:#6b7280}
+  .tk-conv{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
+  .tb-row{display:flex}.tb-row.r{justify-content:flex-end}
+  .tb{max-width:82%;background:#f3f4f6;border-radius:14px 14px 14px 4px;padding:7px 11px}.tb-row.r .tb{border-radius:14px 14px 4px 14px}
+  .tb.o{background:#e6f4ec}.tb.f{background:#fff;border:1px solid var(--line)}.tb-who{font-size:11px;color:var(--muted);margin-bottom:1px}.tb-tx{font-size:14px;white-space:pre-wrap;word-break:break-word}
+  .tk-comp{display:flex;gap:6px;align-items:flex-end;margin-top:8px}.tk-in{flex:1;min-height:36px;resize:none;margin:0;padding:7px 10px;font-size:14px}
+  .tk-btns{display:flex;gap:4px}.tk-btns.end{justify-content:flex-end;margin-top:6px}
+  .tk-del{position:absolute;top:10px;right:12px;border:0;background:none;color:#9ca3af;font:inherit;font-size:11.5px;cursor:pointer;display:none}.tk:hover .tk-del{display:block}
+  .tk .tk-st{margin-right:34px}
+  @media (max-width:640px){.tk-comp{flex-direction:column;align-items:stretch}.tk-btns{justify-content:flex-end}.tk-del{display:block}}
   .tseg-wrap{margin-bottom:10px}.tseg button{padding:7px 16px;font-size:14px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tseg .on .tsc{color:#a7f3d0}.tsc.red{color:#dc2626 !important}
 .my-add{display:grid;grid-template-columns:1fr 150px auto auto;gap:8px;align-items:center}
   .my-shr{display:flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer;margin:0}.my-shr input{width:auto;margin:0}
@@ -403,7 +417,8 @@
     <div id="myTodo"></div>
     <div id="teamTodo"></div>
     <div id="askWrap">
-    <div class="card">
+    <button type="button" class="btn ghost sm" id="askFormToggle" style="margin-bottom:8px;display:none">＋ 직접 메모 남기기</button>
+    <div class="card" id="askForm">
       <div class="note" style="margin-bottom:4px" id="todoHint">원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다</div>
       <div class="kinds" id="tKinds"></div>
       <div class="row">
@@ -1045,6 +1060,9 @@
     const badge = isOwner() ? open.length : wait.length;
     const b = $('#todoCnt'); b.textContent = badge; b.style.display = badge ? '' : 'none';
     try { document.title = (isOwner() && open.length ? `(${open.length}) ` : '') + '키탑 워크스페이스'; } catch (e) {}
+    { const own = isOwner(), tg = $('#askFormToggle'); tg.style.display = own ? '' : 'none';
+      if (own && !tg._b) { tg._b = 1; tg.addEventListener('click', () => { const f = $('#askForm'); f.style.display = f.style.display === 'none' ? '' : 'none'; }); }
+      if (own && !$('#askForm')._init) { $('#askForm')._init = 1; $('#askForm').style.display = 'none'; } }
     $('#todoHint').textContent = isOwner() ? '직원들이 보낸 할일입니다. 끝나면 네모를 눌러 완료하세요. (직접 메모도 남길 수 있어요)' : '원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다';
     const kids = [];
     if (!isOwner() && wait.length) kids.push(el('div', { class: 'tgroup', style: 'color:#b45309', text: `원장님 회신 요청 · ${wait.length}` }), ...wait.map(taskCard));
@@ -1062,29 +1080,38 @@
     if (typeof renderMyTodo === 'function' && me) try { renderMyTodo(); } catch (e) {}
   }
   const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.round(m / 60); if (h < 24) return h + '시간 전'; return fmtDate(iso); };
+  // 대화형 카드: 요청(직원) → 원장 메모 → 직원 회신 … 말풍선으로
   function taskCard(t) {
-    const isDone = t.status === 'done';
-    const chk = el('button', { type: 'button', class: 'chk', text: isDone ? '✓' : '', title: isDone ? '완료 취소' : '완료' });
-    if (isOwner()) chk.addEventListener('click', () => isDone ? setTask(t, 'open') : setTask(t, 'done'));
-    else { chk.disabled = true; chk.style.cursor = 'default'; }
-    const body = el('div', { class: 'tbody' }, t.patient ? el('span', { class: 'pt', text: t.patient + '  ' }) : null, t.body);
-    const meta = el('div', { class: 'meta' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : 'week'), text: DUE[t.due] }), el('span', { text: t.kind }),
-      el('span', { text: `${staffName(t.from_id)} · ${ago(t.created_at)}` }), isDone ? el('span', { text: '완료 ' + ago(t.done_at) }) : null);
-    const right = el('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px' }, body, meta);
-    const isWait = t.status === 'reply';
-    if (t.owner_note) right.append(el('div', { class: 'tk-note' + (isWait ? ' ask' : ''), text: (isWait ? '💬 원장님 회신 요청: ' : '원장: ') + t.owner_note }));
-    if (t.staff_reply) right.append(el('div', { class: 'tk-note rep', text: `↩ ${staffName(t.from_id)} 회신: ${t.staff_reply}` + (t.replied_at ? ` · ${ago(t.replied_at)}` : '') }));
-    const act = el('div', { class: 'actions', style: 'margin-top:2px' });
-    if (isOwner() && !isDone && !isWait) act.append(btn('메모 남기고 완료', '', () => noteTask(t)), btn('메모 남기고 회신 요망', '', () => noteTask(t, 'reply')));
-    if (isOwner() && isWait) act.append(btn('회신 없이 완료', '', () => setTask(t, 'done')));
-    if (!isOwner() && isWait && t.from_id === me.id) {
-      const ta = el('textarea', { placeholder: '원장님께 회신 (예: 수령증 오늘 올렸습니다)', style: 'min-height:48px' });
-      act.append(ta, btn('회신 보내기', 'primary', async () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } try { await rpc('task_reply', { p_id: t.id, p_text: v }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { toast(errMsg(e)); } }));
-      act.style.flexWrap = 'wrap'; ta.style.flex = '1 1 100%';
+    const isDone = t.status === 'done', isWait = t.status === 'reply', own = isOwner(), mine = t.from_id === me.id;
+    const who = id => id === me.id ? '나' : (staffName(id) || (id && wf.staff.find(x => x.id === id && x.role === 'owner') ? '원장' : '원장'));
+    const ownerId = (wf.staff.find(x => x.role === 'owner') || {}).id;
+    const th = Array.isArray(t.thread) && t.thread.length ? t.thread
+      : [t.owner_note ? { by: ownerId, text: t.owner_note, at: t.done_at || t.created_at } : null, t.staff_reply ? { by: t.from_id, text: t.staff_reply, at: t.replied_at } : null].filter(Boolean);
+    const bub = (by, text, at, first) => { const right = by === me.id, isOwn = by === ownerId;
+      return el('div', { class: 'tb-row' + (right ? ' r' : '') },
+        el('div', { class: 'tb' + (isOwn ? ' o' : '') + (first ? ' f' : '') }, el('div', { class: 'tb-who', text: (first ? '' : '') + who(by) + (at ? ' · ' + ago(at) : '') }), el('div', { class: 'tb-tx', text: text }))); };
+    const chk = el('button', { type: 'button', class: 'tk-chk' + (isDone ? ' on' : ''), text: isDone ? '✓' : '', title: own ? (isDone ? '완료 취소' : '완료') : '' });
+    if (own) chk.addEventListener('click', () => isDone ? setTask(t, 'open') : setTask(t, 'done')); else chk.disabled = true;
+    const status = isDone ? el('span', { class: 'tk-st done', text: '완료' }) : isWait ? el('span', { class: 'tk-st wait', text: own ? '직원 회신 대기' : '회신해 주세요' }) : (th.length && th[th.length - 1].by !== ownerId && own ? el('span', { class: 'tk-st new', text: '회신 도착' }) : null);
+    const head = el('div', { class: 'tk-h' }, chk,
+      el('div', { class: 'tk-hm' }, el('div', { class: 'tk-tags' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : 'week'), text: DUE[t.due] }), el('span', { class: 'tk-kind', text: t.kind }), t.patient ? el('span', { class: 'tk-pt', text: t.patient }) : null)),
+      status);
+    const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true), ...th.map(m => bub(m.by, m.text, m.at)));
+    const box = el('div', { class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
+    // 입력창
+    if (own && !isDone && !isWait) {
+      const ta = el('textarea', { class: 'tk-in', placeholder: '메모 (비워도 완료할 수 있어요)', rows: 1 });
+      box.append(el('div', { class: 'tk-comp' }, ta, el('div', { class: 'tk-btns' },
+        btn('✓ 완료', 'primary sm', () => setTask(t, 'done', ta.value.trim())),
+        btn('💬 회신 요청', 'sm', () => { const v = ta.value.trim(); if (!v) { ta.focus(); ta.placeholder = '무엇을 회신받을지 적어 주세요'; return; } setTask(t, 'reply', v); }))));
+    } else if (own && isWait) box.append(el('div', { class: 'tk-btns end' }, btn('회신 없이 완료', 'ghost sm', () => setTask(t, 'done'))));
+    else if (!own && isWait && mine) {
+      const ta = el('textarea', { class: 'tk-in', placeholder: '원장님께 회신', rows: 1 });
+      box.append(el('div', { class: 'tk-comp' }, ta, el('div', { class: 'tk-btns' }, btn('회신 보내기', 'primary sm', async () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } try { await rpc('task_reply', { p_id: t.id, p_text: v }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { toast(errMsg(e)); } }))));
     }
-    if (isOwner() || (t.from_id === me.id && !isDone)) act.append(btn('삭제', 'danger', async () => { try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }));
-    if (act.children.length) right.append(act);
-    return el('div', { class: 'card task' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, chk, right);
+    if (own || (mine && !isDone)) box.append(el('button', { type: 'button', class: 'tk-del', title: '삭제', text: '삭제', onclick: async () => { try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } } }));
+    box.querySelectorAll('textarea.tk-in').forEach(a => a.addEventListener('input', () => { a.style.height = 'auto'; a.style.height = Math.min(160, a.scrollHeight) + 'px'; }));
+    return box;
   }
   async function setTask(t, status, note) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); if (status === 'reply') toast('회신을 요청했어요'); } catch (e) { toast(errMsg(e)); } }
   function noteTask(t, mode) {
