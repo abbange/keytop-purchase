@@ -231,7 +231,7 @@
   .pol-p{display:grid;grid-template-columns:20px 64px 1fr;gap:8px;align-items:baseline;padding:6px 10px;font-size:13px;border-top:1px solid #f1f2f4}.pol-p:first-child{border-top:0}.pol-p .note{font-size:12.5px;color:#4b5563}
   .pol-full summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brand);padding:4px 0}.pol-a{margin:8px 0;font-size:12.5px;line-height:1.6}.pol-a b{display:block;font-size:13px}.pol-a p{margin:0;color:#374151}
 .pol-bar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(90deg,#eef6f1,#fff);border:1px solid #cfe3d6;border-radius:12px;padding:9px 14px;margin-bottom:12px}
-  .pol-bar:hover{border-color:var(--brand)}@media (min-width:900px){.edu-link{display:none !important}}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
+  .pol-bar:hover{border-color:var(--brand)}#tab-policy{max-width:860px}@media (min-width:900px){.edu-link{display:none !important}}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
   .pol-go{font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:4px 12px;font-size:12.5px;white-space:nowrap}
   @media (max-width:760px){.pol-tx{flex-direction:column;gap:0;white-space:normal}}
   .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -499,7 +499,7 @@
   </div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지 · 연차</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육 · 검진<span class="sb" id="sEdu" style="display:none;margin-left:auto"></span></button><button class="ss" id="sPolicy" type="button">장기근속 제도</button></div>
+  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육 · 검진<span class="sb" id="sEdu" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
@@ -659,6 +659,7 @@
   <section id="tab-newpt" style="display:none"><div id="npBody"></div></section>
   <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
   <section id="tab-edu" style="display:none"><div id="eduBody"></div></section>
+  <section id="tab-policy" style="display:none"><div id="polBody"></div></section>
 
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
@@ -898,7 +899,8 @@
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); renderPolicy(); }
     if (name === 'edu') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); if (me) renderEdu(); }
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
@@ -1294,7 +1296,7 @@
   const setView = v => { pcView = v; pcSel = null; try { localStorage.setItem('kt_pcview', v); } catch (e) {} showTab('content'); renderPosts(); };
   document.querySelectorAll('#pcViewSeg button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
   $('#sUpload').addEventListener('click', () => setView('upload'));
-  $('#sPolicy').addEventListener('click', () => { showTab('welfare'); policyDialog(); });
+
   let grpClosed = {}; try { grpClosed = JSON.parse(localStorage.getItem('kt_grp') || '{}') || {}; } catch (e) {}
   try { pjSel = localStorage.getItem('kt_pj') || 'all'; pjOpen = localStorage.getItem('kt_pj_open') !== '0'; } catch (e) {}
   { const d = new Date(); pcY = d.getFullYear(); pcM = d.getMonth(); }
@@ -2103,7 +2105,8 @@
     ['제10조 퇴직 시 처리', '① 포상금 수령 후 퇴직하더라도 수령한 포상금은 반환하지 아니한다.\n② 특별휴가를 일부 사용한 후 퇴직하는 경우, 잔여 특별휴가에 대한 금전 보상은 하지 아니한다.'],
     ['제11조 규정의 개정', '이 규정은 클리닉의 경영 상황 및 관련 법령의 변동에 따라 개정될 수 있으며, 개정 시 직원에게 사전 공지한다. 단, 이미 도래한 근속 마일스톤에 대한 포상은 도래 시점의 규정에 따른다.'],
     ['부칙', '① (시행일) 2026년 5월 6일부터 시행한다.\n② (경과조치) 시행일 이전에 입사한 직원의 근속연수는 입사일을 기준으로 소급하여 산정한다.\n③ (소급 적용) 시행일 이전에 이미 3·5·7·10주년이 도래하였으나 별도 포상을 받지 아니한 직원에게는 2026년 8월 6일까지 해당 포상을 지급한다. 소급 지급 대상자의 휴가 사용기한은 포상금 지급일로부터 1년 이내로 한다.']];
-  function policyDialog() {
+  function policyDialog() { showTab('policy'); }
+  function renderPolicy() {
     const me0 = wf.staff.find(x => x.id === me.id), mine = me0 && me0.role !== 'owner' && me0.hire_date ? svcList(me0, today()) : [];
     const row = (cells, head) => el('tr', {}, ...cells.map(c => el(head ? 'th' : 'td', { text: c })));
     const tbl = el('table', { class: 'pol-t' }, row(['근속', '포상금(세전)', '특별휴가', '또는 무급', '특별휴가 신청'], true),
@@ -2116,14 +2119,14 @@
       ['🧳', '무급 28일', '5·7·10주년에 특별휴가 대신 선택 가능(둘 중 하나). 화요일 시작 → 4주 뒤 월요일까지. 4대보험료는 본인분까지 클리닉 부담.'],
       ['🗓', '신청', '유급 특별휴가는 표의 기한, 무급 28일은 3개월 전까지 앱에서 신청 → 원장님과 시기 협의.']];
     const my = mine.filter(x => x.active || (!x.reached && dayDiff(x.date) <= 400)).map(x => el('div', { class: 'cl-r' }, el('span', { class: 'cl-t', text: `${x.m}주년 · ${fmtDate(x.date)}${x.reached ? ' 도래' : ` (D-${dayDiff(x.date)})`}${x.reached ? ` · 휴가 ${nf(Math.max(0, x.remain))}일 남음, ${fmtDate(x.until)}까지` : ''}` })));
-    openModal(el('div', { class: 'pol' },
-      el('h3', { text: '📘 장기근속 복지 제도' }), el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '키탑성장클리닉 장기근속 복지 규정 · 2026년 5월 6일 시행 · 정규직 대상(수습·계약직·시간제 제외)' }),
+    if (!me || !$('#polBody')) return;
+    $('#polBody').replaceChildren(el('div', { class: 'card pol' },
+      el('h2', { class: 'edu-t', style: 'margin-bottom:4px', text: '장기근속 복지 제도' }), el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '키탑성장클리닉 장기근속 복지 규정 · 2026년 5월 6일 시행 · 정규직 대상(수습·계약직·시간제 제외)' }),
       my.length ? el('div', { class: 'clist', style: 'margin-bottom:10px' }, el('div', { class: 'cl-r', style: 'background:var(--brand-soft);font-weight:700' }, el('span', { text: '나의 근속' })), ...my) : null,
       tbl,
       el('div', { class: 'pol-pts' }, ...pts.map(([i, t, d]) => el('div', { class: 'pol-p' }, el('span', { text: i }), el('b', { text: t }), el('span', { class: 'note', text: d })))),
       el('details', { class: 'pol-full' }, el('summary', { text: '규정 전문 보기 (제1조~부칙)' }),
-        ...POLICY_ARTS.map(([t, b]) => el('div', { class: 'pol-a' }, el('b', { text: t }), ...b.split('\n').map(s0 => el('p', { text: s0 }))))),
-      el('div', { class: 'actions' }, btn('닫기', '', closeModal))));
+        ...POLICY_ARTS.map(([t, b]) => el('div', { class: 'pol-a' }, el('b', { text: t }), ...b.split('\n').map(s0 => el('p', { text: s0 })))))));
   }
   function awardSection() {
     const ed = isWfEditor(), t = today(), items = [];
