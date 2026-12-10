@@ -516,7 +516,10 @@
   });
 
   async function loadStaff() { const { data } = await sb.rpc('staff_list'); staff = data || []; }
-  async function logout() { lockVault(); me = null; try { await sb.auth.signOut(); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+  async function logout() { lockVault();
+    // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
+    try { const sub = me && pushSupported() ? await currentSub() : null; if (sub) await rpc('push_unsubscribe', { p_endpoint: sub.endpoint }); } catch (e) {}
+    me = null; try { await sb.auth.signOut(); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   $('#logoutBtn').addEventListener('click', logout);
 
   async function boot() {
