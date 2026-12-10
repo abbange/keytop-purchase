@@ -130,6 +130,33 @@
   .svc-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
   .svc-chk{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid #d1d5db;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}.svc-chk.on{background:var(--brand);border-color:var(--brand)}
   .svc-big{font-size:26px;line-height:1}.svcseg button{padding:6px 12px}.svcseg button:disabled{cursor:default;opacity:.85}
+  .hm-hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 28px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,rgba(52,211,153,.45),transparent 45%),radial-gradient(circle at 10% 110%,rgba(14,165,233,.35),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72)}
+  .hm-hello{font-size:15px;opacity:.85}.hm-d{display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap}.hm-d span{font-size:18px;opacity:.9}.hm-d b{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-1px}
+  .hm-sub{margin-top:6px;opacity:.85;font-size:14px}
+  .hm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.hm-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
+  .hm-stats b{display:block;font-size:20px}.hm-stats span{font-size:12px;opacity:.85}
+  @media (max-width:640px){.hm-stats{grid-template-columns:1fr}.hm-hero{padding:20px}}
+  .hm-jh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.hm-jh b{font-size:16px}
+  .hm-svgwrap{overflow-x:auto}#mainNav button{white-space:nowrap}.hm-svg{width:100%;min-width:760px;display:block}
+  .hm-draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:hmdraw 1.4s ease-out forwards}
+  .hm-lane{opacity:0;animation:hmfade .6s ease-out forwards}
+  @keyframes hmdraw{to{stroke-dashoffset:0}}@keyframes hmfade{to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.hm-draw{animation:none;stroke-dashoffset:0}.hm-lane{animation:none;opacity:1}}
+  .hm-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+  .hm-upi{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hm-upic{font-size:22px}.hm-upi > div{flex:1;min-width:0}
+  .hm-upn{font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:3px 9px}
+  .wfrows{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .wfr{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.wfr.open{box-shadow:0 4px 18px rgba(0,0,0,.06)}.wfr.mine{border-color:var(--brand)}
+  .wfr-h{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;font:inherit;padding:10px 14px;cursor:pointer;text-align:left}
+  .wfr-h:hover{background:#f9fafb}
+  .wfr-av{flex:0 0 36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .wfr-name{flex:0 0 120px;display:flex;align-items:center;gap:6px}.wfr-name b{font-size:15px}
+  .wfr-tag{font-style:normal;font-size:10px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:1px 6px}
+  .wfr-col{flex:1;font-size:13px;color:#374151;white-space:nowrap}.wfr-lv{display:flex;align-items:center;gap:8px}
+  .wfr-mini{display:inline-block;width:70px;height:6px;border-radius:999px;background:#e7efe9;overflow:hidden}.wfr-mini i{display:block;height:100%;background:var(--brand)}
+  .wfr-chev{color:var(--muted)}
+  .wfr-body{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;box-shadow:none}
+  @media (max-width:760px){.wfr-hide{display:none}.wfr-name{flex-basis:auto}}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -239,6 +266,7 @@
 <div id="app" style="display:none">
 <aside id="side">
   <div class="brand"><span>키탑</span> 워크스페이스</div>
+  <button class="sn" data-tab="home" type="button"><span>🏠 홈</span></button>
   <button class="sn" data-tab="todo" type="button"><span>✅ 할일</span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="content" type="button"><span>🎬 콘텐츠</span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">📅 업로드 일정</button></div>
@@ -263,7 +291,8 @@
       <div class="who"><span id="who"></span><button id="logoutBtn" type="button">나가기</button></div>
     </div>
     <nav id="mainNav">
-      <button data-tab="todo" class="on">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
+      <button data-tab="home" class="on">홈</button>
+      <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
@@ -283,7 +312,9 @@
 <main class="wrap">
   <div id="banner"></div>
 
-  <section id="tab-todo">
+  <section id="tab-home"><div id="homeBody"></div></section>
+
+  <section id="tab-todo" style="display:none">
     <div class="card">
       <div class="note" style="margin-bottom:4px" id="todoHint">원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다</div>
       <div class="kinds" id="tKinds"></div>
@@ -615,7 +646,7 @@
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     $('#cnt').textContent = open ? `(${open})` : '';
     const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
-    renderPosts(); renderWelfare();
+    renderPosts(); renderWelfare(); renderHome();
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
     syncSide();
   }
@@ -635,7 +666,7 @@
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['todo', 'content', 'newpt', 'welfare', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['home', 'todo', 'content', 'newpt', 'welfare', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
@@ -1275,6 +1306,89 @@
         try { await callAccount(body); closeModal(); toast('저장했습니다'); await loadStaff(); renderStaff(); } catch (e) { toast(e.message); } }), btn('취소', '', closeModal))));
   }
 
+  // ---------- 🏠 홈: 키탑이 함께 걸어온 길 ----------
+  const OPEN_DATE = '2023-05-16';
+  const staffColor = s => { const order = wf.staff.filter(x => x.role !== 'owner' && x.hire_date).sort((a, b) => a.hire_date.localeCompare(b.hire_date) || a.name.localeCompare(b.name)); const i = order.findIndex(x => x.id === s.id); return HCOL[(i < 0 ? order.length : i) % HCOL.length]; };
+  const HCOL = ['#1f6f5f', '#0ea5e9', '#a855f7', '#f97316', '#e11d48', '#ca8a04', '#14b8a6', '#6366f1'];
+  function renderHome() {
+    const box = $('#homeBody'); if (!box || !me) return;
+    const t = today(), team = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => a.hire_date.localeCompare(b.hire_date) || a.name.localeCompare(b.name));
+    const dPlus = dayDiff(t) - dayDiff(OPEN_DATE) + 1;
+    const togetherDays = team.reduce((a, s) => a + Math.max(0, dayDiff(t) - dayDiff(s.hire_date)), 0);
+    const ty = Math.floor(togetherDays / 365), tm = Math.floor((togetherDays % 365) / 30.4);
+    const hello = (() => { const hr = new Date().getHours(); return hr < 11 ? '좋은 아침이에요' : hr < 17 ? '오늘도 수고 많아요' : '오늘 하루 고생했어요'; })();
+    const hero = el('div', { class: 'hm-hero' },
+      el('div', { class: 'hm-hello', text: `${me.name}님, ${hello} 👋` }),
+      el('div', { class: 'hm-d' }, el('span', { text: '키탑과 함께한 지' }), el('b', { text: `D+${dPlus.toLocaleString()}` })),
+      el('div', { class: 'hm-sub', text: `2023년 5월 16일 개원 · 지금 ${team.length + 1}명이 함께 걷고 있어요` }),
+      el('div', { class: 'hm-stats' },
+        el('div', {}, el('b', { text: `${ty}년 ${tm}개월` }), el('span', { text: '팀이 함께 쌓은 시간 (모두의 근속 합)' })),
+        el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })),
+        el('div', {}, el('b', { text: team.filter(s => s.hire_date <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' }))));
+    box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 명씩 합류해 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
+    const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
+  }
+  function journeySvg(team, t) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    const start = addMonths(team.length && team[0].hire_date < OPEN_DATE ? team[0].hire_date : OPEN_DATE, -2), end = addMonths(t, 5);
+    const L = 150, R = 40, T = 56, gap = 54, W = 1200, H = T + 40 + (team.length + 1) * gap;
+    const x = d => L + (W - L - R) * (dayDiff(d) - dayDiff(start)) / (dayDiff(end) - dayDiff(start));
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'hm-svg');
+    const add = (tag, at, txt, parent) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; (parent || svg).append(n); return n; };
+    const defs = add('defs', {});
+    const g0 = add('linearGradient', { id: 'hmTrunk', x1: '0', x2: '1' }, null, defs); add('stop', { offset: '0', 'stop-color': '#0f3d33' }, null, g0); add('stop', { offset: '1', 'stop-color': '#34d399' }, null, g0);
+    // 연도 띠
+    for (let y = +start.slice(0, 4); y <= +end.slice(0, 4); y++) {
+      const a = `${y}-01-01` < start ? start : `${y}-01-01`, b = `${y + 1}-01-01` > end ? end : `${y + 1}-01-01`;
+      if (a >= b) continue;
+      if (y % 2) add('rect', { x: x(a), y: T - 30, width: x(b) - x(a), height: H - T + 14, fill: '#f8faf9' });
+      add('text', { x: x(a) + 8, y: T - 12, 'font-size': 13, 'font-weight': 700, fill: '#9ca3af' }, String(y));
+    }
+    // 키탑 줄기 (개원)
+    const yT = T + 14;
+    add('text', { x: 16, y: yT + 5, 'font-size': 14, 'font-weight': 800, fill: '#0f3d33' }, '키탑 · 원장');
+    add('path', { d: `M${x(OPEN_DATE)} ${yT} L${x(t)} ${yT}`, stroke: 'url(#hmTrunk)', 'stroke-width': 8, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:2000' });
+    add('circle', { cx: x(OPEN_DATE), cy: yT, r: 11, fill: '#0f3d33' });
+    add('text', { x: x(OPEN_DATE), y: yT + 4.5, 'text-anchor': 'middle', 'font-size': 11 }, '🏥');
+    add('text', { x: x(OPEN_DATE) + 16, y: yT - 14, 'font-size': 12, 'font-weight': 700, fill: '#0f3d33' }, '2023.05.16 개원');
+    // 직원 물줄기
+    team.forEach((s, i) => {
+      const y = T + 14 + (i + 1) * gap, c = staffColor(s), x0 = x(s.hire_date), xt = x(t);
+      const join = Math.max(x0, x(OPEN_DATE));
+      const g = add('g', { class: 'hm-lane', style: `animation-delay:${0.15 * i + 0.3}s` });
+      add('path', { d: `M${join} ${yT} C ${join + 26} ${yT}, ${x0 - 4} ${y}, ${x0 + 30} ${y}`, stroke: c, 'stroke-width': 2, 'stroke-opacity': .35, fill: 'none', 'stroke-dasharray': '3 4' }, null, g);
+      add('path', { d: `M${x0} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:1500' }, null, g);
+      add('text', { x: 16, y: y - 1, 'font-size': 14, 'font-weight': 700, fill: '#111827' }, s.name);
+      { const tn0 = tenure(s.hire_date, t); add('text', { x: 16, y: y + 16, 'font-size': 11, 'font-weight': 600, fill: c }, tn0.y ? `함께한 지 ${tn0.y}년 ${tn0.m}개월` : `함께한 지 ${tn0.m}개월`); }
+      if (s.manager) add('text', { x: 16 + s.name.length * 15 + 6, y: y - 2, 'font-size': 10, 'font-weight': 700, fill: c }, '실장');
+      add('circle', { cx: x0, cy: y, r: 15, fill: '#fff', stroke: c, 'stroke-width': 3 }, null, g);
+      add('text', { x: x0, y: y + 4.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: c }, s.name.slice(-1), g);
+      add('text', { x: x0 + 22, y: y - 12, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(s.hire_date).slice(2)} 합류${s.hire_date <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
+      svcList(s, t).forEach(m => { if (m.date > end) return; const mx = x(m.date);
+        add('circle', { cx: mx, cy: y, r: m.reached ? 9 : 8, fill: m.reached ? '#f59e0b' : '#fff', stroke: '#f59e0b', 'stroke-width': 2.5, 'stroke-dasharray': m.reached ? '' : '3 2' }, null, g);
+        add('text', { x: mx, y: y + 3.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: m.reached ? '#fff' : '#b45309' }, String(m.m), g);
+        add('text', { x: mx, y: y + 24, 'text-anchor': 'middle', 'font-size': 10, fill: '#b45309' }, m.reached ? `${m.m}주년` : `${m.m}주년 D-${dayDiff(m.date)}`, g); });
+    });
+    // 오늘
+    add('line', { x1: x(t), x2: x(t), y1: T - 26, y2: H - 10, stroke: '#111827', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+    add('rect', { x: x(t) - 24, y: T - 44, width: 48, height: 20, rx: 10, fill: '#111827' });
+    add('text', { x: x(t), y: T - 30, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' }, '오늘');
+    return svg;
+  }
+  function homeUpcoming(team, t) {
+    const items = [], wk = addDays(t, 7);
+    wf.staff.forEach(s => { if (!s.birthday) return; let d = `${t.slice(0, 4)}-${s.birthday}`; if (d < t) d = `${+t.slice(0, 4) + 1}-${s.birthday}`; const n = dayDiff(d); if (n <= 30) items.push({ d, ic: '🎂', tx: `${s.name} 생일`, n }); });
+    team.forEach(s => svcList(s, t).forEach(m => { const n = dayDiff(m.date); if (n >= 0 && n <= 60) items.push({ d: m.date, ic: '🎖', tx: `${s.name} ${m.m}주년`, n }); }));
+    const lv = wf.leaves.filter(l => l.status === 'approved' && l.leave_date >= t && l.leave_date <= wk);
+    const byP = {}; lv.forEach(l => { const k = l.staff_id + l.kind; (byP[k] = byP[k] || { s: l.staff_id, k: l.kind, ds: [] }).ds.push(l.leave_date); });
+    Object.values(byP).forEach(g => { g.ds.sort(); items.push({ d: g.ds[0], ic: '🌿', tx: `${staffName(g.s)} ${LK_SHORT[g.k] || '휴가'}${g.ds.length > 1 ? ` ${g.ds.length}일` : ''}`, n: dayDiff(g.ds[0]) }); });
+    items.sort((a, b) => a.d.localeCompare(b.d));
+    return el('div', { class: 'card' }, el('div', { class: 'hm-jh' }, el('b', { text: '다가오는 날' }), el('span', { class: 'note', text: '생일 · 근속 주년 · 이번 주 휴가' })),
+      items.length ? el('div', { class: 'hm-up' }, ...items.slice(0, 10).map(it => el('div', { class: 'hm-upi' }, el('span', { class: 'hm-upic', text: it.ic }), el('div', {}, el('b', { text: it.tx }), el('div', { class: 'note', text: `${fmtDate(it.d).slice(5)} (${'일월화수목금토'[new Date(it.d + 'T00:00:00').getDay()]})` })),
+        el('span', { class: 'hm-upn', text: it.n === 0 ? '오늘' : `D-${it.n}` }))))
+        : el('div', { class: 'note', text: '한 달 안에 예정된 날이 없어요' }));
+  }
+
   // ---------- 복지 · 연차 ----------
   // 연차 계산: 근로기준법 제60조 (입사일 기준). 1년 미만: 1개월 개근마다 1일(최대 11일, 입사 1년까지 사용),
   // 1년 이상: 15일 + 최초 1년 초과 매 2년마다 1일 가산(최대 25일). 출근율·개근 여부는 '조정'으로 반영.
@@ -1423,7 +1537,7 @@
       const total = Math.max(0, p.entitled + p.adjust - p.paid), used = p.used, pend = p.pending, rem = total - used;
       const left = dayDiff(p.lastDay), free = Math.max(0, rem - pend), pf = total ? Math.min(100, free / total * 100) : 0, pp = total ? Math.min(100 - pf, Math.min(pend, Math.max(0, rem)) / total * 100) : 0;
       const tone = rem <= 0 ? 'none' : left <= 45 && rem > 0 ? 'hurry' : 'ok';
-      return el('div', { class: 'npsum lvsum ' + tone + (s.id === me.id ? ' mine' : ''), onclick: () => { const c = document.querySelector(`[data-staffcard="${s.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+      return el('div', { class: 'npsum lvsum ' + tone + (s.id === me.id ? ' mine' : ''), onclick: () => { grpClosed['wfo' + s.id] = true; renderWelfare(); setTimeout(() => { const c = document.querySelector(`[data-staffcard="${s.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } },
         el('div', { class: 'npsum-h' }, el('span', { text: s.name }), tone === 'hurry' ? el('span', { class: 'npd down', style: 'margin:0', text: `만료 D-${left}` }) : el('span', { class: 'note', text: p.n === 0 ? '입사 1년 차' : `${p.n + 1}년 차` })),
         el('div', { class: 'npsum-v' }, el('b', { text: nf(rem) }), el('small', { text: `일 남음 / ${nf(total)}일` })),
         el('div', { class: 'lvbar', title: `남음 ${nf(free)}일 · 신청 대기 ${nf(pend)}일 · 사용 ${nf(used)}일` }, el('i', { class: 'r', style: `width:${pf}%` }), el('i', { class: 'p', style: `width:${pp}%` })),
@@ -1454,7 +1568,7 @@
     kids.push(el('div', { class: 'wfpair' }, wfForm, wfCalendar()));
     // 직원 카드
     const people = wf.staff.filter(s => s.role !== 'owner');
-    kids.push(el('div', { class: 'tgroup', text: '직원별 현황' }), el('div', { class: 'wfcards' }, ...people.map(s => { const c = staffCard(s); c.dataset.staffcard = s.id; return c; })));
+    kids.push(el('div', { class: 'tgroup', text: '직원별 현황' }), el('div', { class: 'wfrows' }, ...people.slice().sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9')).map(staffRow)));
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. 연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
@@ -1525,6 +1639,23 @@
       el('div', { class: 'cal' }, ...cells),
       el('div', { class: 'note', style: 'margin-top:6px', text: '초록 = 승인된 휴가 · 점선 = 신청 대기 · 날짜를 누르면 그 날짜로 신청 칸이 맞춰집니다' }),
       wfSel ? el('div', { style: 'margin-top:8px' }, ...(sel.length ? sel.map(l => leaveRow(l, isOwner())) : [el('div', { class: 'note', text: fmtDate(wfSel) + ' 휴가 없음' })])) : null);
+  }
+  function staffRow(s) {
+    const t = today(), open = !!grpClosed['wfo' + s.id], cur = s.hire_date ? curPeriod(s) : null, tn = s.hire_date ? tenure(s.hire_date, t) : null;
+    const nextSvc = s.hire_date ? svcList(s, t).find(x => !x.reached) : null, c = staffColor(s);
+    const rem = cur ? cur.remain - cur.pending : null, tot = cur ? Math.max(0.01, cur.entitled + cur.adjust - cur.paid) : 1;
+    const head = el('button', { type: 'button', class: 'wfr-h', onclick: () => { grpClosed['wfo' + s.id] = !open; renderWelfare(); } },
+      el('span', { class: 'wfr-av', style: `--c:${c}`, text: s.name.slice(-2) }),
+      el('span', { class: 'wfr-name' }, el('b', { text: s.name }), s.manager ? el('i', { class: 'wfr-tag', text: '실장' }) : null),
+      el('span', { class: 'wfr-col', text: tn ? `${tn.y ? tn.y + '년 ' : ''}${tn.m}개월` : '입사일 미입력' }),
+      el('span', { class: 'wfr-col wfr-lv' }, cur ? el('span', { class: 'wfr-mini' }, el('i', { style: `width:${Math.max(0, Math.min(100, rem / tot * 100))}%` })) : null, el('span', { text: cur ? `연차 ${nf(rem)}일` : '' })),
+      el('span', { class: 'wfr-col wfr-hide', text: nextSvc ? `🎖 ${nextSvc.m}주년 D-${dayDiff(nextSvc.date)}` : '' }),
+      el('span', { class: 'wfr-col wfr-hide', text: s.birthday ? `🎂 ${+s.birthday.slice(0, 2)}/${+s.birthday.slice(3)}` : '' }),
+      el('span', { class: 'wfr-chev', text: open ? '▴' : '▾' }));
+    const wrap = el('div', { class: 'wfr' + (open ? ' open' : '') + (s.id === me.id ? ' mine' : '') }, head);
+    wrap.dataset.staffcard = s.id;
+    if (open) { const card = staffCard(s); card.classList.add('wfr-body'); wrap.append(card); }
+    return wrap;
   }
   function staffCard(s) {
     const own = isOwner(), ed = isWfEditor(), t = today();
@@ -1974,7 +2105,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
