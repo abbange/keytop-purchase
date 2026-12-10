@@ -322,7 +322,8 @@
   .tb-col{display:flex;flex-direction:column;max-width:82%}.tb-row.r .tb-col{align-items:flex-end}.tb-col .tb{max-width:100%}
 .pjbar1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:8px 12px;margin-bottom:10px}
   .pjb-n{display:flex;align-items:baseline;gap:4px}.pjb-n b{font-size:16px}.pjb-par{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:0}
-  .pjb-st{display:flex;gap:6px}.pjs{font-size:12px;background:#f3f4f6;border-radius:999px;padding:2px 8px;color:#4b5563}.pjs.warn{background:#fef3c7;color:#92400e}
+  .pjb-st{display:flex;gap:6px}.pjs{font-size:12px;background:#f3f4f6;border-radius:999px;padding:2px 8px;color:#4b5563;border:1px solid transparent;font-family:inherit;cursor:pointer}.pjs:hover{border-color:currentColor}
+  .tgroup.flash{background:#fef3c7;border-radius:6px;transition:background .6s}.pjs.warn{background:#fef3c7;color:#92400e}
   .pjb-kids{display:flex;gap:4px;flex-wrap:wrap}.pjb-kids button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font:inherit;font-size:12.5px;cursor:pointer}
   .pjb-act{margin-left:auto;display:flex;gap:4px}.ss-ov{font-size:12.5px;color:#4b5563;gap:6px}
 .ssrow{position:relative;display:flex;align-items:center}.ssrow>.ss{flex:1;min-width:0}
@@ -1312,11 +1313,14 @@
   function projectCard(j) {
     const fam = pjFamily(j.id), mine = posts.filter(p => fam.has(p.project_id));
     const par = projects.find(x => x.id === j.parent_id), kids = pjKids(j.id);
-    const st = (t, n, cls) => el('span', { class: 'pjs' + (cls ? ' ' + cls : ''), text: `${t} ${n}` });
-    const rq = mine.filter(p => p.review === 'requested').length;
+    const go = (key, list) => () => { if (list.length === 1) return postDetail(list[0].id); pcSel = null;
+      if (key) grpClosed[key] = false; if (pcView !== 'all') setView('all'); else renderPosts();
+      if (key) setTimeout(() => { const g = document.querySelector(`#postLists [data-g="${key}"]`); if (g) { g.scrollIntoView({ behavior: 'smooth', block: 'center' }); g.classList.add('flash'); setTimeout(() => g.classList.remove('flash'), 1400); } }, 80); };
+    const st = (t, n, cls, fn) => el('button', { type: 'button', class: 'pjs' + (cls ? ' ' + cls : ''), text: `${t} ${n}`, onclick: fn });
+    const rqL = mine.filter(p => p.review === 'requested'), rq = rqL.length;
     return el('div', { class: 'pjbar1', style: `--c:${j.color}` },
       el('div', { class: 'pjb-n' }, par ? el('button', { type: 'button', class: 'pjb-par', text: par.name + ' ›', onclick: () => { pjSel = par.id; renderPosts(); } }) : null, el('b', { text: j.name })),
-      el('div', { class: 'pjb-st' }, st('진행', mine.filter(p => p.status !== 'published').length), rq ? st('검토 대기', rq, 'warn') : null, st('업로드 완료', mine.filter(p => p.status === 'published').length)),
+      el('div', { class: 'pjb-st' }, st('진행', mine.filter(p => p.status !== 'published').length, '', go(null, [])), rq ? st('검토 대기', rq, 'warn', go(isOwner() ? '검토해주세요' : '원장님검토대기', rqL)) : null, st('업로드 완료', mine.filter(p => p.status === 'published').length, '', go('지난것업로드완료', []))),
       kids.length ? el('div', { class: 'pjb-kids' }, ...kids.map(k => el('button', { type: 'button', text: '📁 ' + k.name, onclick: () => { pjSel = k.id; renderPosts(); } }))) : null,
       el('div', { class: 'pjb-act' }, btn('📋 개요', 'ghost sm', () => projectOverview(j)), btn('📁 하위 폴더', 'ghost sm', () => folderQuick(j))));
   }
@@ -1387,7 +1391,7 @@
     const kids = [], grp = (title, arr, style, defClosed) => {
       if (!arr.length) return;
       const key = title.replace(/[^가-힣a-z]/gi, ''), closed = key in grpClosed ? !!grpClosed[key] : !!defClosed;
-      kids.push(el('div', { class: 'tgroup', style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
+      kids.push(el('div', { class: 'tgroup', 'data-g': key, style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
         onclick: () => { grpClosed[key] = !closed; try { localStorage.setItem('kt_grp', JSON.stringify(grpClosed)); } catch (e) {} renderPosts(); } },
         el('span', { text: `${title} · ${arr.length}` }), el('span', { style: 'font-weight:400;font-size:12px', text: closed ? '펼치기 ▾' : '접기 ▴' })));
       if (!closed) kids.push(el('div', { class: 'prows' }, ...arr.map(postRow)));
@@ -1443,7 +1447,7 @@
           done ? el('span', { class: 'pill purchased', text: '✓ 업로드' }) : el('span', { class: 'pill ' + (n === 0 ? 'urgent' : n <= 3 ? 'week' : 'approved'), text: n === 0 ? '오늘' : 'D-' + n })));
     };
     const g = (title, arr, style) => { if (!arr.length) return; const key = 'up' + title.replace(/[^가-힣a-z]/gi, ''), closed = !!grpClosed[key];
-      kids.push(el('div', { class: 'tgroup', style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
+      kids.push(el('div', { class: 'tgroup', 'data-g': key, style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
         onclick: () => { grpClosed[key] = !closed; try { localStorage.setItem('kt_grp', JSON.stringify(grpClosed)); } catch (e) {} renderPosts(); } },
         el('span', { text: `${title} · ${arr.length}` }), el('span', { style: 'font-weight:400;font-size:12px', text: closed ? '펼치기 ▾' : '접기 ▴' })));
       if (!closed) kids.push(...arr.map(row)); };
