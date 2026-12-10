@@ -99,7 +99,7 @@
   .npsum-c{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:3px 0}.npsum-c b{color:var(--text,#111827)}
   .npbar{height:6px;border-radius:999px;background:#eef2f0;overflow:hidden;margin:2px 0 4px}.npbar i{display:block;height:100%;background:var(--brand);border-radius:999px}
   .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,46%),1fr));gap:10px;margin-bottom:12px}
-  .lvsum{cursor:pointer}@media (max-width:640px){.lvsum{padding:12px}.lvsum .npsum-v b{font-size:28px}.lvsum .npsum-v small{font-size:12px}.lvlegend span:last-child{display:none}}.lvsum.hurry{border-color:#fca5a5}.lvsum.none .npsum-v b{color:var(--muted)}
+  .lvsum{cursor:pointer}.lvsum.mine{box-shadow:0 0 0 2px var(--brand-soft);border-color:var(--brand)}@media (max-width:640px){.lvsum{padding:12px}.lvsum .npsum-v b{font-size:28px}.lvsum .npsum-v small{font-size:12px}.lvlegend span:last-child{display:none}}.lvsum.hurry{border-color:#fca5a5}.lvsum.none .npsum-v b{color:var(--muted)}
   .lvbar{display:flex;height:10px;border-radius:999px;background:#e7efe9;overflow:hidden;margin:2px 0 6px}.lvbar i{display:block;height:100%}
   .lvbar .r,.lvlegend .r{background:var(--brand)}.lvlegend .x{background:#e7efe9;border:1px solid #cfdcd3}.lvbar .p,.lvlegend .p{background:repeating-linear-gradient(45deg,#f59e0b,#f59e0b 4px,#fcd34d 4px,#fcd34d 8px)}
   .lvlegend{display:flex;gap:10px;white-space:nowrap;font-size:12px;color:var(--muted);align-items:center}.lvlegend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -1268,6 +1268,7 @@
   const WF_START = '2026-12-01'; // 앱으로 연차 관리를 시작한 날. 이전에 끝난 기간은 기록이 없으므로 계산·알림에서 제외
   let wf = { staff: [], leaves: [], adjusts: [], events: [] }, wfY, wfM, wfSel = null, wfFor = null;
   { const d = new Date(); wfY = d.getFullYear(); wfM = d.getMonth(); }
+  const isWfEditor = () => isOwner() || !!(wf && wf.me_manager);
   async function loadWelfare() { try { wf = await rpc('welfare_data') || wf; } catch (e) { console.error(e); } }
   const addYears = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setFullYear(x.getFullYear() + n); return localISO(x); };
   const addMonths = (d, n) => { const x = new Date(d + 'T00:00:00'); const day = x.getDate(); x.setMonth(x.getMonth() + n); if (x.getDate() < day) x.setDate(0); return localISO(x); };
@@ -1304,14 +1305,14 @@
       periods(s, t).forEach(p => {
         const left = dayDiff(p.lastDay), rem = Math.max(0, p.entitled + p.adjust - p.used - p.paid);
         if (rem <= 0 || p.pre) return;
-        if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차수당 정산이 필요합니다`, act: () => payoutForm(s, p, rem) });
-        else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: () => payoutForm(s, p, rem) });
+        if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차수당 정산이 필요합니다`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
+        else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
       });
       [3, 5].forEach(y => { const d = addYears(s.hire_date, y), n = dayDiff(d), got = wf.events.some(e => e.staff_id === s.id && e.kind === 'service' + y);
         if (!got && n <= 30 && n >= -60) out.push({ lv: n < 0 ? 'warn' : 'info', text: `${s.name} · ${y}년 근속상 ${n < 0 ? '지급 전 (' + fmtDate(d) + ' 도래)' : fmtDate(d) + ' (D-' + n + ')'}`, act: () => eventForm(s, 'service' + y) }); });
     });
     wf.staff.forEach(s => { if (!s.birthday) return; const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
-      if (n <= 14) out.push({ lv: 'info', text: `🎂 ${s.name} 생일 ${n === 0 ? '오늘!' : fmtDate(d).slice(5) + ' (D-' + n + ')'}`, act: isOwner() && s.role !== 'owner' ? () => eventForm(s, 'birthday', d) : null }); });
+      if (n <= 14) out.push({ lv: 'info', text: `🎂 ${s.name} 생일 ${n === 0 ? '오늘!' : fmtDate(d).slice(5) + ' (D-' + n + ')'}`, act: isWfEditor() && s.role !== 'owner' ? () => eventForm(s, 'birthday', d) : null }); });
     const mo = +t.slice(5, 7);
     if (mo >= 10) wf.staff.filter(s => s.role !== 'owner' && s.hire_date).forEach(s => { if (!wf.events.some(e => e.staff_id === s.id && e.kind === 'lodging' && e.ev_date.startsWith(t.slice(0, 4))))
       out.push({ lv: 'info', text: `🏨 ${s.name} 올해 숙박 지원 아직 사용 안 함`, act: () => eventForm(s, 'lodging') }); });
@@ -1320,14 +1321,14 @@
 
   // 연차 현황 카드 (남은 일수 한눈에)
   function leaveOverview() {
-    const own = isOwner(), people = own ? wf.staff.filter(s => s.role !== 'owner') : wf.staff.filter(s => s.id === me.id);
+    const own = isOwner(), ed = isWfEditor(), people = wf.staff.filter(s => s.role !== 'owner');
     const cards = people.map(s => {
-      if (!s.hire_date) return el('div', { class: 'npsum lvsum' }, el('div', { class: 'npsum-h' }, el('span', { text: s.name })), el('div', { class: 'note', style: 'margin-top:10px', text: own ? '입사일을 넣으면 연차가 계산돼요' : '원장님이 입사일을 넣으면 표시돼요' }));
+      if (!s.hire_date) return el('div', { class: 'npsum lvsum' }, el('div', { class: 'npsum-h' }, el('span', { text: s.name })), el('div', { class: 'note', style: 'margin-top:10px', text: ed ? '입사일을 넣으면 연차가 계산돼요' : '입사일이 입력되면 표시돼요' }));
       const p = curPeriod(s); if (!p) return null;
       const total = Math.max(0, p.entitled + p.adjust - p.paid), used = p.used, pend = p.pending, rem = total - used;
       const left = dayDiff(p.lastDay), free = Math.max(0, rem - pend), pf = total ? Math.min(100, free / total * 100) : 0, pp = total ? Math.min(100 - pf, Math.min(pend, Math.max(0, rem)) / total * 100) : 0;
       const tone = rem <= 0 ? 'none' : left <= 45 && rem > 0 ? 'hurry' : 'ok';
-      return el('div', { class: 'npsum lvsum ' + tone, onclick: own ? () => { const c = document.querySelector(`[data-staffcard="${s.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } : null },
+      return el('div', { class: 'npsum lvsum ' + tone + (s.id === me.id ? ' mine' : ''), onclick: () => { const c = document.querySelector(`[data-staffcard="${s.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
         el('div', { class: 'npsum-h' }, el('span', { text: s.name }), tone === 'hurry' ? el('span', { class: 'npd down', style: 'margin:0', text: `만료 D-${left}` }) : el('span', { class: 'note', text: p.n === 0 ? '입사 1년 차' : `${p.n + 1}년 차` })),
         el('div', { class: 'npsum-v' }, el('b', { text: nf(rem) }), el('small', { text: `일 남음 / ${nf(total)}일` })),
         el('div', { class: 'lvbar', title: `남음 ${nf(free)}일 · 신청 대기 ${nf(pend)}일 · 사용 ${nf(used)}일` }, el('i', { class: 'r', style: `width:${pf}%` }), el('i', { class: 'p', style: `width:${pp}%` })),
@@ -1335,7 +1336,7 @@
         p.n === 0 && p.entitled < p.max ? el('div', { class: 'note', style: 'margin-top:4px;font-size:12px', text: `한 달 개근마다 1일씩 생겨요 (최대 ${p.max}일)` }) : null);
     }).filter(Boolean);
     if (!cards.length) return null;
-    return el('div', {}, el('div', { class: 'tgroup', text: own ? '연차 남은 일수' : '내 연차' }), el('div', { class: 'lvgrid' }, ...cards));
+    return el('div', {}, el('div', { class: 'tgroup', text: '연차 남은 일수' }), el('div', { class: 'lvgrid' }, ...cards));
   }
   function renderWelfare() {
     const own = isOwner(), box = $('#wfBody'); if (!box) return;
@@ -1344,20 +1345,20 @@
     const kids = [];
     const ov = leaveOverview(); if (ov) kids.push(ov);
     // 알림
-    if (own) {
+    if (isWfEditor()) {
       const al = welfareAlerts();
       if (al.length) kids.push(el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 6px', text: '챙길 것' }),
         ...al.map(a => el('div', { style: `display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:9px;margin-bottom:5px;font-size:14px;background:${a.lv === 'danger' ? 'var(--danger-soft)' : a.lv === 'warn' ? 'var(--warn-soft)' : '#f3f4f6'}` },
           el('span', { text: a.text }), a.act ? btn('처리', '', a.act) : null))));
-      if (pend.length) kids.push(el('div', { class: 'tgroup', text: `휴가 신청 대기 · ${pend.length}` }), ...pend.map(l => leaveRow(l, true)));
+      if (own && pend.length) kids.push(el('div', { class: 'tgroup', text: `휴가 신청 대기 · ${pend.length}` }), ...pend.map(l => leaveRow(l, true)));
     }
     // 신청 폼
     kids.push(leaveForm());
     // 팀 달력
     kids.push(wfCalendar());
     // 직원 카드
-    const people = own ? wf.staff.filter(s => s.role !== 'owner') : wf.staff.filter(s => s.id === me.id);
-    kids.push(el('div', { class: 'tgroup', text: own ? '직원별 현황' : '내 연차 · 복지' }), ...people.map(s => { const c = staffCard(s); c.dataset.staffcard = s.id; return c; }));
+    const people = wf.staff.filter(s => s.role !== 'owner');
+    kids.push(el('div', { class: 'tgroup', text: '직원별 현황' }), ...people.map(s => { const c = staffCard(s); c.dataset.staffcard = s.id; return c; }));
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. 연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
@@ -1416,8 +1417,8 @@
       wfSel ? el('div', { style: 'margin-top:8px' }, ...(sel.length ? sel.map(l => leaveRow(l, isOwner())) : [el('div', { class: 'note', text: fmtDate(wfSel) + ' 휴가 없음' })])) : null);
   }
   function staffCard(s) {
-    const own = isOwner(), t = today();
-    if (!s.hire_date) return el('div', { class: 'card' }, el('b', { text: s.name }), el('div', { class: 'note', text: '입사일이 아직 입력되지 않았어요' }), own ? el('div', { class: 'actions' }, btn('입사일·생일 입력', 'primary', () => profileForm(s))) : null);
+    const own = isOwner(), ed = isWfEditor(), t = today();
+    if (!s.hire_date) return el('div', { class: 'card' }, el('b', { text: s.name }), el('div', { class: 'note', text: '입사일이 아직 입력되지 않았어요' }), ed ? el('div', { class: 'actions' }, btn('입사일·생일 입력', 'primary', () => profileForm(s))) : null);
     const tn = tenure(s.hire_date, t), ps = periods(s, t), cur = ps.find(p => t >= p.start && t < p.end);
     const bar = p => { const tot = Math.max(p.max + p.adjust, 0.01), w = x => Math.max(0, Math.min(100, x / tot * 100)) + '%';
       return el('div', { style: 'height:10px;border-radius:99px;background:#e5e7eb;overflow:hidden;display:flex;margin:6px 0' },
@@ -1442,16 +1443,16 @@
       el('div', { class: 'meta', style: 'margin-top:8px' }, svc(3), svc(5), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
       ...ps.slice().reverse().slice(0, open ? 3 : 1).map(pRow),
       ps.length > 1 ? el('button', { type: 'button', class: 'btn ghost sm', text: open ? '접기' : '지난 기간 보기', onclick: () => { grpClosed['wf' + s.id] = open; renderWelfare(); } }) : null,
-      own ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
-        cur && cur.remain > 0 ? btn('수당 정산', '', () => payoutForm(s, cur, cur.remain)) : null) : null,
+      ed ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
+        own && cur && cur.remain > 0 ? btn('수당 정산', '', () => payoutForm(s, cur, cur.remain)) : null) : null,
       myLeaves.length ? el('details', { style: 'margin-top:8px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
       (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
         if (!evs.length && !adj.length) return null;
         return el('details', { style: 'margin-top:4px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `복지·조정 기록 ${evs.length + adj.length}건` }),
           ...evs.map(e => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(e.ev_date)} · ${WK[e.kind]}${e.amount ? ' · ' + won(e.amount) : ''}` }), e.note ? el('div', { text: e.note }) : null,
-            own ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('welfare_event_add', { p: { void_id: e.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null)),
+            ed ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('welfare_event_add', { p: { void_id: e.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null)),
           ...adj.map(a => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(localISO(a.created_at))} · ${a.label} · ${a.kind === 'payout' ? '연차수당 정산' : '연차 조정'} ${a.kind === 'payout' ? '' : (+a.days > 0 ? '+' : '')}${nf(+a.days)}일` }), a.note ? el('div', { text: a.note }) : null,
-            own ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('leave_adjust_add', { p: { void_id: a.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null))); })());
+            (own || (ed && a.kind !== 'payout')) ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('leave_adjust_add', { p: { void_id: a.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null))); })());
   }
   function profileForm(s) {
     const h = el('input', { type: 'date', value: s.hire_date || '' }), b = el('input', { placeholder: 'MM-DD (예: 03-15)', value: s.birthday || '' });
