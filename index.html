@@ -500,6 +500,8 @@
   .qa-row #paste{flex:1;min-width:0;margin:0}.qa-row #f-qty{width:64px;margin:0;text-align:center}.qa-row .btn{margin:0;white-space:nowrap}
   #qaMore summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin:6px 0 0 24px}#qaMore[open] summary{margin-bottom:4px}.qa-more{padding:0 0 0 24px}
   #tab-list .buy-freq{margin-bottom:10px;padding:10px 12px}#tab-list .buy-freq .buy-h{font-size:15px;margin-bottom:6px}.fq-more{border:0;background:none;font:inherit;font-size:12.5px;color:var(--brand);cursor:pointer;padding:6px 2px 0}
+  .rc-mact{display:flex;align-items:center;gap:8px}.rc-mact .cl-a.ghost{color:var(--muted)}.rc-sent{font-size:12px;color:var(--ok);font-weight:600}.rc-sent.part{color:#b45309}
+  .rcs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:46vh;overflow:auto}.rcs-th{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.rcs-th img{display:block;width:100%}
 </style>
 </head>
 <body>
@@ -2081,6 +2083,42 @@
       el('label', { text: '종류' }), kinds, el('div', { class: 'row' }, el('div', {}, el('label', { text: '받은 날짜' }), date), el('div', {}, el('label', { text: '금액(원)' }), amount)),
       el('label', { text: '내용' }), content, sec));
   }
+  // 수령증 → 사진(PNG). 세무사에게 카톡·문자 등으로 바로 공유
+  const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  async function rcImage(r) {
+    const W = 1000, H = 1300, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    try { await document.fonts.ready; } catch (e) {}
+    const F = (w, px) => `${w} ${px}px "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#111'; x.lineWidth = 3; x.strokeRect(50, 50, W - 100, H - 100);
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const title = `${RK[r.kind] || ''}수령증`.split('').join('  '); x.font = F(700, 54); x.fillText(title, W / 2, 170);
+    const rows = [['수령인', rcName(r)], ['내용', r.content], ['수령금액', `금 ${Number(r.amount).toLocaleString()}원`]], tx = 100, tw = W - 200, rh = 92, ty = 270, lw = 200;
+    x.lineWidth = 2;
+    rows.forEach(([k, v], i) => { const y = ty + i * rh; x.fillStyle = '#e9e9e9'; x.fillRect(tx, y, lw, rh); x.strokeRect(tx, y, lw, rh); x.strokeRect(tx + lw, y, tw - lw, rh);
+      x.fillStyle = '#111'; x.textAlign = 'center'; x.font = F(600, 32); x.fillText(k, tx + lw / 2, y + rh / 2);
+      x.textAlign = 'left'; x.font = F(i === 2 ? 700 : 500, 34); let t = String(v || ''); while (x.measureText(t).width > tw - lw - 50 && t.length > 1) t = t.slice(0, -2) + '…'; x.fillText(t, tx + lw + 26, y + rh / 2); });
+    x.textAlign = 'center'; x.font = F(500, 32); x.fillText('상기 본인은 위의 금액을 수령하였음을 확인합니다.', W / 2, 640);
+    const d = new Date(r.issued_on + 'T00:00:00'); x.font = F(500, 34); x.fillText(`${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`, W / 2, 730);
+    x.textAlign = 'right'; x.font = F(600, 34); x.fillText(`영수인   ${rcName(r)}`, 640, 850);
+    const sig = r.signature ? await loadImg(r.signature) : null;
+    if (sig) { const sh = 120, sw = Math.min(260, sig.width * sh / sig.height); x.drawImage(sig, 660, 850 - sh / 2, sw, sh); } else { x.textAlign = 'left'; x.font = F(400, 30); x.fillStyle = '#888'; x.fillText('(서명)', 670, 850); x.fillStyle = '#111'; }
+    x.textAlign = 'center'; x.font = F(700, 40); x.fillText('키탑소아청소년과의원 귀중', W / 2, 1010);
+    if (r.signed_at) { x.font = F(400, 20); x.fillStyle = '#666'; x.fillText(`전자서명${r.sig_method === 'saved' ? '(저장 서명)' : ''} ${fmtDT(r.signed_at)} · 확인값 ${String(r.doc_hash || '').slice(0, 16)}`, W / 2, 1180); }
+    return new Promise(res => c.toBlob(b => res(b), 'image/png'));
+  }
+  const rcFile = r => `수령증_${r.issued_on}_${rcName(r)}_${RK[r.kind] || ''}_${r.amount}.png`.replace(/[^\w가-힣.\-]/g, '_');
+  async function rcSend(list, title) {
+    const body = el('div', { class: 'rcs-grid' }, el('div', { class: 'note', text: '사진 만드는 중…' }));
+    const st = el('div', { class: 'note', style: 'margin-top:6px' });
+    openModal(el('div', {}, el('h3', { text: title }), el('div', { class: 'note', style: 'margin:-4px 0 10px', text: `${list.length}장 · 합계 ${won(list.reduce((a, r) => a + r.amount, 0))} · 휴대폰에서 "공유"를 누르면 카카오톡 등으로 세무사님께 바로 보낼 수 있어요` }), body, st,
+      el('div', { class: 'actions' }, btn('공유하기 (카톡·문자·메일)', 'primary', () => share()), btn('사진 저장', '', () => save()),
+        btn('보냈어요 표시', 'ok', async () => { try { await rpc('receipt_mark_sent', { p_ids: list.map(r => r.id), p_on: true }); toast('세무사 전송 완료로 표시했어요'); closeModal(); await loadReceipts(); renderReceipts(); } catch (e) { toast(errMsg(e)); } }))));
+    const files = [];
+    for (const r of list) { const b = await rcImage(r); if (!b) continue; const f = new File([b], rcFile(r), { type: 'image/png' }); files.push(f); }
+    body.replaceChildren(...files.map(f => { const u = URL.createObjectURL(f); return el('a', { class: 'rcs-th', href: u, download: f.name, title: f.name }, el('img', { src: u, alt: f.name })); }));
+    const share = async () => { try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title }); st.textContent = '공유했어요. 세무사님께 보냈으면 "보냈어요 표시"를 눌러 주세요.'; } else { st.textContent = '이 기기는 사진 공유를 지원하지 않아요. "사진 저장" 후 보내 주세요.'; save(); } } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요'); } };
+    const save = () => { files.forEach((f, i) => setTimeout(() => { const a = el('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); }, i * 350)); st.textContent = `사진 ${files.length}장을 내려받았어요.`; };
+  }
   function rcPrint(list, title) {
     const w = window.open('', '_blank'); if (!w) return toast('팝업이 막혀 있어요. 허용 후 다시 눌러 주세요');
     const css = `@page{size:A5;margin:12mm}body{font-family:"Pretendard Variable","Malgun Gothic",sans-serif;margin:0}.rcdoc{page-break-after:always;border:1.5px solid #111;padding:22px 24px;max-width:520px;margin:0 auto 18px}
@@ -2114,20 +2152,22 @@
       el('span', { class: 'rc-k', text: RK[r.kind] }),
       el('div', { class: 'rc-m' }, el('b', { text: r.content }), el('small', { text: (own ? rcName(r) + ' · ' : '') + fmtDate(r.issued_on) + (r.origin === 'staff' ? ' · 직원 작성' : '') })),
       el('b', { class: 'rc-a', text: won(r.amount) }),
-      r.status === 'signed' ? el('span', { class: 'pill purchased', text: '서명 완료' }) : r.staff_id === me.id ? el('span', { class: 'btn primary sm', text: '서명하기' }) : el('span', { class: 'pill hold', text: '서명 대기' }));
+      r.status === 'signed' ? el('span', { class: 'pill purchased', text: own && r.sent_tax_at ? '전송 ✓' : '서명 완료' }) : r.staff_id === me.id ? el('span', { class: 'btn primary sm', text: '서명하기' }) : el('span', { class: 'pill hold', text: '서명 대기' }));
     const kids = [el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '수령증' }), el('div', { class: 'note', text: own ? '직원별 수령증 · 서명은 본인과 원장님만 볼 수 있어요 · 직원이 직접 작성해 낼 수도 있어요' : '원장님이 보낸 수령증에 서명하거나, 직접 작성해 낼 수 있어요 · 원장님과 나만 봐요' })),
       el('div', { style: 'display:flex;gap:6px' }, own ? btn('＋ 수령증 보내기', 'primary sm', rcForm) : btn('＋ 수령증 작성', 'primary sm', rcStaffForm)))];
     if (own) kids.push(el('div', { class: 'kinds', style: 'margin-bottom:10px' }, ...[['all', '전체'], ...wf.staff.filter(s => s.role !== 'owner' && s.active !== false).map(s => [s.id, s.name])].map(([id, n]) => el('button', { type: 'button', class: rcFilter === id ? 'on' : '', text: n, onclick: () => { rcFilter = id; renderReceipts(); } }))));
     if (pend.length) kids.push(el('div', { class: 'tgroup', style: 'color:var(--warn)', text: own ? `서명 기다리는 중 · ${pend.length}` : `서명해 주세요 · ${pend.length}` }), el('div', { class: 'bl' }, ...pend.map(row)));
     months.forEach(m => { const g = list.filter(r => r.status === 'signed' && r.issued_on.startsWith(m)); if (!g.length) return;
       kids.push(el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: `${m.replace('-', '년 ')}월 · ${g.length}건 · ${won(g.reduce((a, r) => a + r.amount, 0))}` }),
-        own ? el('button', { type: 'button', class: 'cl-a', text: '세무사용 인쇄·PDF ›', onclick: () => rcPrint(g, `수령증 ${m}`) }) : null), el('div', { class: 'bl' }, ...g.map(row))); });
+        own ? el('span', { class: 'rc-mact' }, g.every(r => r.sent_tax_at) ? el('span', { class: 'rc-sent', text: `✓ 세무사 전송 ${fmtDate(g.map(r => r.sent_tax_at).sort().pop()).slice(5)}` }) : g.some(r => r.sent_tax_at) ? el('span', { class: 'rc-sent part', text: `${g.filter(r => !r.sent_tax_at).length}건 미전송` }) : null,
+          el('button', { type: 'button', class: 'cl-a', text: '📤 세무사에게 보내기', onclick: () => rcSend(g.filter(r => !r.sent_tax_at).length ? g.filter(r => !r.sent_tax_at) : g, `${m.replace('-', '년 ')}월 수령증`) }), el('button', { type: 'button', class: 'cl-a ghost', text: '인쇄·PDF', onclick: () => rcPrint(g, `수령증 ${m}`) })) : null), el('div', { class: 'bl' }, ...g.map(row))); });
     if (kids.length === 1 + (own ? 1 : 0)) kids.push(el('div', { class: 'empty', text: own ? '아직 수령증이 없어요. "수령증 보내기"로 직원에게 서명을 요청하세요' : '아직 수령증이 없어요. 받은 것이 있으면 "수령증 작성"으로 내 주세요' }));
     $('#rcBody').replaceChildren(...kids);
   }
   function rcView(r) {
     openModal(el('div', {}, rcDoc(r), el('div', { class: 'actions' },
-      r.status === 'signed' ? btn('인쇄·PDF', 'primary', () => rcPrint([r], `수령증 ${rcName(r)} ${r.issued_on}`)) : null,
+      r.status === 'signed' && isOwner() ? btn('📤 사진으로 보내기', 'primary', () => rcSend([r], `수령증 · ${rcName(r)}`)) : null,
+      r.status === 'signed' ? btn('인쇄·PDF', isOwner() ? '' : 'primary', () => rcPrint([r], `수령증 ${rcName(r)} ${r.issued_on}`)) : null,
       isOwner() ? btn(r.status === 'signed' ? '무효 처리' : '요청 취소', 'danger', async ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말요?'; return; } try { await rpc('receipt_void', { p_id: r.id }); closeModal(); await loadReceipts(); renderReceipts(); } catch (e) { toast(errMsg(e)); } }) : null,
       btn('닫기', '', closeModal))));
   }
