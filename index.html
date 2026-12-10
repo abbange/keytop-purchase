@@ -1511,7 +1511,6 @@
       blossom(add, g, xt, y, 9, c, '', { petals: 5, rot: i * 31, cls: 'hm-bloom hm-bud' }).style.animationDelay = `${1.6 + i * 0.12}s`;
       add('text', { x: 16, y: y - 1, 'font-size': 14, 'font-weight': 700, fill: '#111827' }, s.name);
       { const dd = Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), yy = Math.floor(dd / 365), mm = Math.floor((dd % 365) / 30.4); add('text', { x: 16, y: y + 16, 'font-size': 11, 'font-weight': 600, fill: c }, yy ? `함께한 지 ${yy}년 ${mm}개월` : `함께한 지 ${mm}개월`); }
-      if (s.manager) add('text', { x: 16 + s.name.length * 15 + 6, y: y - 2, 'font-size': 10, 'font-weight': 700, fill: c }, '실장');
       blossom(add, g, x0, y, 22, c, s.name.slice(-1), { petals: i % 2 ? 5 : 6, rot: i * 23, title: `${s.name} · ${fmtDate(firstJoin(s))} 합류` });
       add('text', { x: x0 + 26, y: y - 14, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(firstJoin(s)).slice(2)} 합류${firstJoin(s) <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
       svcList(s, t).forEach(m => { if (m.date > end) return; const mx = x(m.date);
@@ -1879,7 +1878,7 @@
       return { total, used, pre, pend: cur.pending, rem: rem0, free, left, pf: total ? Math.min(100, free / total * 100) : 0, pp: total ? Math.min(100 - (total ? free / total * 100 : 0), Math.min(cur.pending, Math.max(0, rem0)) / total * 100) : 0 }; })() : null;
     const head = el('button', { type: 'button', class: 'wfr-h', onclick: () => { grpClosed['wfo' + s.id] = !open; renderWelfare(); } },
       el('span', { class: 'wfr-av', style: `--c:${c}`, text: s.name.slice(-2) }),
-      el('span', { class: 'wfr-name' }, el('b', { text: s.name }), s.manager ? el('i', { class: 'wfr-tag', text: '실장' }) : null),
+      el('span', { class: 'wfr-name' }, el('b', { text: s.name })),
       el('span', { class: 'wfr-col', text: tn ? `${tn.y ? tn.y + '년 ' : ''}${tn.m}개월` : '입사일 미입력' }),
       lv ? el('span', { class: 'wfr-lv' }, el('b', { class: 'wfr-big' + (lv.rem <= 0 ? ' zero' : ''), text: nf(lv.rem) }), el('small', { text: `/ ${nf(lv.total)}일` }),
         el('span', { class: 'lvbar wfr-bar', title: `남음 ${nf(lv.free)} · 대기 ${nf(lv.pend)} · 사용 ${nf(lv.used)}${lv.pre ? ` (앱 도입 전 ${nf(lv.pre)})` : ''}` }, el('i', { class: 'r', style: `width:${lv.pf}%` }), el('i', { class: 'p', style: `width:${lv.pp}%` })),
