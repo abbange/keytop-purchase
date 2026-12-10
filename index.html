@@ -122,7 +122,7 @@
     .npgrid.own .np-cal-area .npday{min-height:96px}
     .wfcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:0 14px;align-items:start}
   }
-  @media (min-width:1200px){.wfpair{display:grid;grid-template-columns:minmax(320px,.75fr) minmax(0,1.6fr);gap:0 14px;align-items:start}}
+  @media (min-width:1200px){.wfpair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,.75fr);gap:0 14px;align-items:start}}
   .svcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:10px;margin-bottom:12px}
   .svccard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background-image:linear-gradient(135deg,#fffbeb 0,#fff 45%)}.svccard.soon{border-style:dashed}
   .svc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.svc-h b{font-size:15px}
@@ -200,7 +200,7 @@
   .cl-dot{flex:0 0 7px;height:7px;border-radius:50%;background:#cbd5e1}.cl-r.warn .cl-dot{background:#f59e0b}.cl-r.danger .cl-dot{background:#ef4444}
   .cl-t{flex:1;min-width:0;color:#374151}.cl-a{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px 4px}
   .wfr{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.wfr.open{box-shadow:0 4px 18px rgba(0,0,0,.06)}.wfr.mine{border-color:var(--brand)}
-  .wfr-h{display:grid;grid-template-columns:26px 120px 90px 150px 130px 70px 1fr;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;padding:6px 12px;cursor:pointer;text-align:left}
+  .wfr-h{display:grid;grid-template-columns:26px 110px 84px minmax(260px,1.4fr) 96px 120px 64px 1fr;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;padding:6px 12px;cursor:pointer;text-align:left}
   .wfr-h:hover{background:#f9fafb}
   .wfr-av{width:26px;height:26px;font-size:10px !important;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
   .wfr-name{display:flex;align-items:center;gap:6px}.wfr-name b{font-size:14px}
@@ -208,8 +208,11 @@
   .wfr-col{font-size:13px;color:#374151;white-space:nowrap}.wfr-lv{display:flex;align-items:center;gap:8px}
   .wfr-mini{display:inline-block;width:44px;height:6px;border-radius:999px;background:#e7efe9;overflow:hidden}.wfr-mini i{display:block;height:100%;background:var(--brand)}
   .wfr-chev{color:var(--muted);justify-self:end}
+  .wfr-lv{display:flex;align-items:center;gap:6px;font-size:13px}.wfr-big{font-size:18px;line-height:1;min-width:34px;text-align:right}.wfr-big.zero{color:#9ca3af}.wfr-lv small{color:var(--muted)}
+  .wfr-bar{flex:1;min-width:60px;max-width:180px;margin:0 4px !important;height:7px !important}.wfr-sub{white-space:nowrap}
+  .wfr-hurry{color:var(--danger);font-weight:700}.wfr-mute{color:var(--muted)}
   .wfr-body{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;box-shadow:none}
-  @media (max-width:760px){.wfr-hide{display:none}.wfr-h{grid-template-columns:26px 1fr auto auto 14px}.hm-rgrid{grid-template-columns:1fr}}
+  @media (max-width:760px){.wfr-hide{display:none}.wfr-h{grid-template-columns:26px 70px 1fr 14px}.wfr-h>.wfr-col:not(.wfr-hurry){display:none}.wfr-h>.wfr-hurry{grid-column:2/4}.wfr-bar{max-width:none}.hm-rgrid{grid-template-columns:1fr}}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -1698,7 +1701,7 @@
           ed ? btn('수정', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('수정', 'ghost', () => awardForm(s, x, saveAw))) : null),
         x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
     });
-    return el('div', {}, el('div', { class: 'tgroup', text: '장기근속 포상' }), el('div', { class: 'svcgrid' }, ...cards));
+    return el('div', { class: 'svcgrid' }, ...cards);
   }
   function awardForm(s, x, saveAw) {
     const paid0 = !!(x.aw && x.aw.bonus_paid);
@@ -1763,26 +1766,24 @@
     const pend = wf.leaves.filter(l => l.status === 'requested');
     const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
     const kids = [];
+    // 처리할 것 (원장·실장)
     if (own && pend.length) kids.push(pendPanel(pend));
-    kids.push(el('button', { type: 'button', class: 'pol-bar', onclick: policyDialog }, el('span', { class: 'pol-ic', text: '📘' }),
-      el('span', { class: 'pol-tx' }, el('b', { text: '장기근속 복지 제도' }), el('span', { text: '3주년 150만원·3일 · 5주년 300만원·5일 · 7주년 500만원·7일 · 10주년 1,000만원·10일 · 포상금은 도래 전날 지급' })),
-      el('span', { class: 'pol-go', text: '제도 보기 ›' })));
-    const ov = leaveOverview(); if (ov) kids.push(ov);
-    const aws = awardSection(); if (aws) kids.push(aws);
-    // 알림
     if (isWfEditor()) {
       const al = welfareAlerts();
       if (al.length) kids.push(el('div', { class: 'tgroup', text: `챙길 것 · ${al.length}` }), el('div', { class: 'clist' },
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
           a.act ? el('button', { type: 'button', class: 'cl-a', text: '처리 ›', onclick: a.act }) : null))));
     }
-    // 신청 폼
-    const wfForm = leaveForm();
-    // 팀 달력
-    kids.push(el('div', { class: 'wfpair' }, wfForm, wfCalendar()));
-    // 직원 카드
+    // 1 팀 휴가 달력 → 2 휴가 신청
+    kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
+    // 3 직원별 현황 + 남은 연차
     const people = wf.staff.filter(s => s.role !== 'owner');
-    kids.push(el('div', { class: 'tgroup', text: '직원별 현황' }), el('div', { class: 'wfrows' }, ...people.slice().sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9')).map(staffRow)));
+    kids.push(el('div', { class: 'tgroup', text: '직원별 현황 · 남은 연차' }), el('div', { class: 'wfrows' }, ...people.slice().sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9')).map(staffRow)));
+    // 4 장기근속
+    kids.push(el('div', { class: 'tgroup', text: '장기근속' }), el('button', { type: 'button', class: 'pol-bar', onclick: policyDialog }, el('span', { class: 'pol-ic', text: '📘' }),
+      el('span', { class: 'pol-tx' }, el('b', { text: '장기근속 복지 제도' }), el('span', { text: '3주년 150만원·3일 · 5주년 300만원·5일 · 7주년 500만원·7일 · 10주년 1,000만원·10일 · 포상금은 도래 전날 지급' })),
+      el('span', { class: 'pol-go', text: '제도 보기 ›' })));
+    const aws = awardSection(); if (aws) kids.push(aws);
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       (isWfEditor() ? '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. ' : '앱 도입(2026.12) 전에 쓴 연차는 실장님이 "사용"에 반영해 두었어요. ') + '연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
@@ -1874,12 +1875,17 @@
   function staffRow(s) {
     const t = today(), open = !!grpClosed['wfo' + s.id], cur = s.hire_date ? curPeriod(s) : null, tn = s.hire_date ? tenure(s.hire_date, t) : null;
     const nextSvc = s.hire_date ? svcList(s, t).find(x => !x.reached) : null, c = staffColor(s);
-    const rem = cur ? cur.remain - cur.pending : null, tot = cur ? Math.max(0.01, cur.entitled + (cur.adjList || []).filter(a => a.kind === 'adjust' && +a.days > 0).reduce((s0, a) => s0 + +a.days, 0) - cur.paid) : 1;
+    const lv = cur ? (() => { const adjs = cur.adjList || [], plus = adjs.filter(a => a.kind === 'adjust' && +a.days > 0).reduce((s0, a) => s0 + +a.days, 0), pre = -adjs.filter(a => a.kind === 'adjust' && +a.days < 0).reduce((s0, a) => s0 + +a.days, 0);
+      const total = Math.max(0, cur.entitled + plus - cur.paid), used = cur.used + pre, rem0 = total - used, free = Math.max(0, rem0 - cur.pending), left = dayDiff(cur.lastDay);
+      return { total, used, pre, pend: cur.pending, rem: rem0, free, left, pf: total ? Math.min(100, free / total * 100) : 0, pp: total ? Math.min(100 - (total ? free / total * 100 : 0), Math.min(cur.pending, Math.max(0, rem0)) / total * 100) : 0 }; })() : null;
     const head = el('button', { type: 'button', class: 'wfr-h', onclick: () => { grpClosed['wfo' + s.id] = !open; renderWelfare(); } },
       el('span', { class: 'wfr-av', style: `--c:${c}`, text: s.name.slice(-2) }),
       el('span', { class: 'wfr-name' }, el('b', { text: s.name }), s.manager ? el('i', { class: 'wfr-tag', text: '실장' }) : null),
       el('span', { class: 'wfr-col', text: tn ? `${tn.y ? tn.y + '년 ' : ''}${tn.m}개월` : '입사일 미입력' }),
-      el('span', { class: 'wfr-col wfr-lv' }, cur ? el('span', { class: 'wfr-mini' }, el('i', { style: `width:${Math.max(0, Math.min(100, rem / tot * 100))}%` })) : null, el('span', { text: cur ? `연차 ${nf(rem)}일` : '' })),
+      lv ? el('span', { class: 'wfr-lv' }, el('b', { class: 'wfr-big' + (lv.rem <= 0 ? ' zero' : ''), text: nf(lv.rem) }), el('small', { text: `/ ${nf(lv.total)}일` }),
+        el('span', { class: 'lvbar wfr-bar', title: `남음 ${nf(lv.free)} · 대기 ${nf(lv.pend)} · 사용 ${nf(lv.used)}${lv.pre ? ` (앱 도입 전 ${nf(lv.pre)})` : ''}` }, el('i', { class: 'r', style: `width:${lv.pf}%` }), el('i', { class: 'p', style: `width:${lv.pp}%` })),
+        el('small', { class: 'wfr-sub', text: `사용 ${nf(lv.used)}` + (lv.pend ? ` · 대기 ${nf(lv.pend)}` : '') })) : el('span', { class: 'wfr-col', text: s.hire_date ? '' : '입사일 미입력' }),
+      lv ? el('span', { class: 'wfr-col ' + (lv.left <= 45 && lv.rem > 0 ? 'wfr-hurry' : 'wfr-mute'), text: lv.left <= 45 && lv.rem > 0 ? `만료 D-${lv.left}` : `${fmtDate(cur.lastDay).slice(2)}까지` }) : el('span', {}),
       el('span', { class: 'wfr-col wfr-hide', text: nextSvc ? `🎖 ${nextSvc.m}주년 D-${dayDiff(nextSvc.date)}` : '' }),
       el('span', { class: 'wfr-col wfr-hide', text: s.birthday ? `🎂 ${+s.birthday.slice(0, 2)}/${+s.birthday.slice(3)}` : '' }),
       el('span', { class: 'wfr-chev', text: open ? '▴' : '▾' }));
