@@ -189,6 +189,10 @@
   .pol-pts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
   .pol-p{display:grid;grid-template-columns:20px 64px 1fr;gap:8px;align-items:baseline;padding:6px 10px;font-size:13px;border-top:1px solid #f1f2f4}.pol-p:first-child{border-top:0}.pol-p .note{font-size:12.5px;color:#4b5563}
   .pol-full summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brand);padding:4px 0}.pol-a{margin:8px 0;font-size:12.5px;line-height:1.6}.pol-a b{display:block;font-size:13px}.pol-a p{margin:0;color:#374151}
+.pol-bar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(90deg,#eef6f1,#fff);border:1px solid #cfe3d6;border-radius:12px;padding:9px 14px;margin-bottom:12px}
+  .pol-bar:hover{border-color:var(--brand)}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
+  .pol-go{font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:4px 12px;font-size:12.5px;white-space:nowrap}
+  @media (max-width:760px){.pol-tx{flex-direction:column;gap:0;white-space:normal}}
   .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .wfrows>.wfr{border:0;border-radius:0;border-top:1px solid var(--line)}.wfrows>.wfr:first-child{border-top:0}.wfrows>.wfr.mine{box-shadow:inset 3px 0 0 var(--brand)}
   .clist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
@@ -330,6 +334,7 @@
   </div>
   <button class="sn" data-tab="newpt" type="button"><span>📈 초진 현황</span></button>
   <button class="sn" data-tab="welfare" type="button"><span>🌿 복지 · 연차</span><span class="sb" id="sWf" style="display:none"></span></button>
+  <div class="sub"><button class="ss" id="sPolicy" type="button">📘 장기근속 제도</button></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span>🔒 원장 금고</span></button>
   <button class="sn" data-tab="more" type="button"><span>⚙️ 더보기</span></button>
   <div class="foot" id="sWho"></div>
@@ -980,6 +985,7 @@
   const setView = v => { pcView = v; pcSel = null; try { localStorage.setItem('kt_pcview', v); } catch (e) {} showTab('content'); renderPosts(); };
   document.querySelectorAll('#pcViewSeg button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
   $('#sUpload').addEventListener('click', () => setView('upload'));
+  $('#sPolicy').addEventListener('click', () => { showTab('welfare'); policyDialog(); });
   let grpClosed = {}; try { grpClosed = JSON.parse(localStorage.getItem('kt_grp') || '{}') || {}; } catch (e) {}
   try { pjSel = localStorage.getItem('kt_pj') || 'all'; pjOpen = localStorage.getItem('kt_pj_open') !== '0'; } catch (e) {}
   { const d = new Date(); pcY = d.getFullYear(); pcM = d.getMonth(); }
@@ -1382,7 +1388,7 @@
       if (rv.length) add(over.length ? 'danger' : 'warn', '🎬', `콘텐츠 검토 ${rv.length}건`, over.length ? `${over.length}건은 검토 마감 지남` : rv.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', rv.length);
       const lv = wf.leaves.filter(l => l.status === 'requested');
       if (lv.length) add('warn', '🌿', `휴가 신청 ${lv.length}건 승인 전`, lv.slice(0, 3).map(l => `${staffName(l.staff_id)} ${fmtDate(l.leave_date).slice(5)}`).join(', '), 'welfare', lv.length);
-      wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if (x.active && !(x.aw && x.aw.bonus_paid)) add('warn', '🎖', `${s.name} ${x.m}주년 포상금 지급 전`, `${won(x.cfg.bonus)} · 도래 다음 달 급여일`, 'welfare', 1); }));
+      wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if ((x.active || (!x.reached && dayDiff(x.date) <= 14)) && !(x.aw && x.aw.bonus_paid)) add(x.payDay && dayDiff(x.payDay) < 0 ? 'danger' : 'warn', '🎖', `${s.name} ${x.m}주년 포상금 ${x.payDay && dayDiff(x.payDay) < 0 ? '지급일 지남' : '지급 예정'}`, `${won(x.cfg.bonus)} · ${x.payDay ? fmtDate(x.payDay) + ' (도래 전날)' : '소급 지급'}`, 'welfare', 1); }));
       wf.staff.filter(s => s.role !== 'owner' && s.hire_date).forEach(s => periods(s, t).forEach(p => { const rem = p.entitled + p.adjust - p.used - p.paid; if (rem > 0 && !p.pre && p.end <= t) add('danger', '💰', `${s.name} 미사용 연차 ${nf(rem)}일 수당 정산 필요`, `${p.label} · ${fmtDate(p.lastDay)} 만료`, 'welfare', 1); }));
       if (typeof bkLog !== 'undefined' && !(bkLog || []).length) add('info', '💾', '자동 백업이 아직 한 번도 안 됐어요', '더보기 → 백업', 'more', 1);
     } else {
@@ -1606,7 +1612,8 @@
       const choice = aw ? aw.leave_choice : 'paid', total = choice === 'unpaid' ? 28 : cfg.days, kind = choice === 'unpaid' ? 'unpaid' : 'special';
       const ls = wf.leaves.filter(l => l.staff_id === s.id && l.kind === kind && l.leave_date >= date && l.leave_date <= until);
       const used = ls.filter(l => l.status === 'approved').reduce((a, l) => a + +l.days, 0), pend = ls.filter(l => l.status === 'requested').reduce((a, l) => a + +l.days, 0);
-      return { m, date, aw, cfg, until, choice, total, kind, used, pend, remain: total - used, reached: date <= t, active: date <= t && t <= until, soon: date > t && dayDiff(date) <= 90 };
+      const payDay = retro ? null : addDays(date, -1);
+      return { m, date, payDay, aw, cfg, until, choice, total, kind, used, pend, remain: total - used, reached: date <= t, active: date <= t && t <= until, soon: date > t && dayDiff(date) <= 90 };
     });
   }
   const activeSvc = (s, d) => svcList(s, d).find(x => x.active);
@@ -1616,7 +1623,7 @@
     ['제2조 적용 범위', '정규직으로 채용되어 근무하는 모든 직원에게 적용한다. 단, 수습기간 중인 자, 계약직, 시간제 근무자에게는 적용하지 아니한다.'],
     ['제3조 근속 기준일', '① 근속연수는 입사일을 기준으로 산정한다.\n② 휴직, 정직 등 근로를 제공하지 아니한 기간은 근속연수에 산입하지 아니한다. 출산휴가는 근속연수에 산입하되 육아휴직은 제외한다.\n③ 근속 마일스톤(3·5·7·10주년) 도래일은 매년 입사일과 동일한 월일로 한다.'],
     ['제4조 장기근속 포상', '근속연수에 따라 포상한다. (위 표 참고)'],
-    ['제5조 포상금', '① 포상금은 해당 근속 마일스톤이 도래한 달의 익월 급여 지급일에 일시금으로 지급한다.\n② 포상금 지급에 따른 제세공과금은 관계 법령에 따라 처리한다.'],
+    ['제5조 포상금', '① 포상금은 해당 근속 마일스톤 도래일 전날 일시금으로 지급한다. (2026년 12월 개정)\n② 포상금 지급에 따른 제세공과금은 관계 법령에 따라 처리한다.'],
     ['제6조 특별휴가', '① 특별휴가는 「근로기준법」상 연차유급휴가와 별도로 부여되는 추가 휴가이며, 연차에서 차감하지 아니한다.\n② 특별휴가는 해당 근속 마일스톤 도래일로부터 1년 이내에 사용하여야 하며, 미사용분은 소멸된다. 단, 부득이한 사유로 클리닉이 인정하는 경우 사용기한을 연장할 수 있다.\n③ 특별휴가는 연속하여 사용함을 원칙으로 한다.\n④ 특별휴가 미사용분에 대한 금전 보상은 하지 아니한다.'],
     ['제7조 무급 장기휴가', '① 5·7·10주년 도래자는 유급 특별휴가 대신 무급 28일 휴가를 선택할 수 있다. 두 휴가는 중복 사용할 수 없다.\n② 무급 장기휴가는 연속하여 사용하며, 화요일에 시작하여 4주 후 월요일에 종료함을 원칙으로 한다. 해당 근속 마일스톤 도래일로부터 1년 이내에 사용하여야 한다.\n③ 무급 장기휴가 기간 중 발생하는 4대보험료(건강보험·국민연금·고용보험·산재보험)는 본인부담분을 포함하여 클리닉이 전액 부담한다.'],
     ['제8조 휴가 사용 협의', '① 3·5주년 유급 특별휴가는 최소 1개월 전, 7·10주년 유급 특별휴가는 최소 2개월 전, 무급 28일 장기휴가는 최소 3개월 전에 신청한다.\n② 클리닉은 진료 일정, 인력 운영 상황, 업무 인수인계 가능 여부 등을 고려하여 직원과 사용 시기를 협의한다. 클리닉 운영에 중대한 지장이 예상되는 경우 사용 시기 조정을 요청할 수 있다.'],
@@ -1632,7 +1639,7 @@
       row(['7주년', '500만원', '유급 7일', '무급 28일', '2개월 전']), row(['10주년', '1,000만원', '유급 10일', '무급 28일', '2개월 전']));
     const pts = [
       ['📅', '도래일', '입사일과 같은 날. 육아휴직 기간은 빼고 셉니다(출산휴가는 포함).'],
-      ['💰', '포상금', '도래한 달의 다음 달 급여일에 한 번에. 퇴직해도 돌려받지 않아요.'],
+      ['💰', '포상금', '도래일 전날 한 번에 지급. 퇴직해도 돌려받지 않아요.'],
       ['🌴', '특별휴가', '연차와 별도. 도래일부터 1년 안에 이어서 사용. 못 쓰면 소멸, 돈으로 바꿔 주지 않아요.'],
       ['🧳', '무급 28일', '5·7·10주년에 특별휴가 대신 선택 가능(둘 중 하나). 화요일 시작 → 4주 뒤 월요일까지. 4대보험료는 본인분까지 클리닉 부담.'],
       ['🗓', '신청', '유급 특별휴가는 표의 기한, 무급 28일은 3개월 전까지 앱에서 신청 → 원장님과 시기 협의.']];
@@ -1666,8 +1673,8 @@
       if (choiceSeg && !canPick) choiceSeg.querySelectorAll('button').forEach(b => b.disabled = true);
       const applied = x.used + x.pend > 0, doneAll = x.reached && x.remain <= 0;
       const steps = [
-        [true, `${x.m}주년 ${x.reached ? '도래' : '도래 예정'}`, fmtDate(x.date)],
-        [paid, '포상금 지급', paid ? '완료' : '도래 다음 달 급여일'],
+        [paid, '포상금 지급', paid ? '완료' : x.payDay ? `${fmtDate(x.payDay)} (도래 전날)` : '소급 지급'],
+        [x.reached, `${x.m}주년 ${x.reached ? '도래' : '도래 예정'}`, fmtDate(x.date)],
         [confirmed, x.m === 3 ? '휴가: 유급 특별휴가 3일' : '휴가 종류 선택', x.m === 3 ? '3주년은 선택 사항 없음 (규정 제4조)' : confirmed ? (x.choice === 'unpaid' ? '무급 28일로 확정' : `유급 ${x.cfg.days}일로 확정`) : (self ? '아래에서 골라 주세요' : '직원 선택 대기')],
         [applied, '사용 일정 신청', `최소 ${x.choice === 'unpaid' ? 3 : x.cfg.notice}개월 전 · 원장님과 협의 (제8조)`],
         [doneAll, '휴가 사용 완료', `사용기한 ${fmtDate(x.until)}`]];
@@ -1678,8 +1685,8 @@
           el('span', { class: 'note', text: x.soon ? `${fmtDate(x.date)} 도래 · D-${dayDiff(x.date)}` : `${fmtDate(x.date)} 도래` })),
         el('div', { class: 'svc-row' },
           el('span', { class: 'svc-chk' + (paid ? ' on' : ''), text: paid ? '✓' : '' }),
-          el('div', { style: 'flex:1' }, el('b', { text: `포상금 ${won(x.cfg.bonus)}` }), el('div', { class: 'note', text: paid ? '지급 완료' : x.reached ? '도래 다음 달 급여일에 지급' : '도래 다음 달 급여일 지급 예정' })),
-          ed && x.reached && !paid ? btn('지급 완료 체크', 'primary', () => saveAw({ bonus_paid: true, bonus_paid_on: today() })) : null),
+          el('div', { style: 'flex:1' }, el('b', { text: `포상금 ${won(x.cfg.bonus)}` }), el('div', { class: 'note', text: paid ? '지급 완료' : x.payDay ? `${fmtDate(x.payDay)} 지급 (도래 전날)` + (dayDiff(x.payDay) < 0 ? ' · 지난 날짜' : dayDiff(x.payDay) <= 14 ? ` · D-${dayDiff(x.payDay)}` : '') : '소급 지급 대상' })),
+          ed && !paid && (x.reached || dayDiff(x.date) <= 14) ? btn('지급 완료 체크', 'primary', () => saveAw({ bonus_paid: true, bonus_paid_on: today() })) : null),
         el('div', { class: 'svc-row', style: 'display:block' }, stepper),
         choiceSeg ? el('div', { class: 'svc-row', style: 'display:block' }, el('div', { class: 'note', style: 'margin-bottom:6px;font-weight:700;color:' + (self && !confirmed ? 'var(--danger)' : 'inherit'), text: self && !confirmed ? '👉 둘 중 하나를 골라 주세요 (중복 사용 불가, 쓰기 시작하면 바꿀 수 없어요)' : '휴가 선택 (둘 중 하나 · 규정 제7조)' }), choiceSeg) : null,
         el('div', { class: 'svc-row', style: 'display:block' },
@@ -1691,7 +1698,7 @@
           ed ? btn('수정', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('수정', 'ghost', () => awardForm(s, x, saveAw))) : null),
         x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
     });
-    return el('div', {}, el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: '장기근속 포상' }), el('button', { type: 'button', class: 'cl-a', text: '📘 제도 보기 ›', onclick: policyDialog })), el('div', { class: 'svcgrid' }, ...cards));
+    return el('div', {}, el('div', { class: 'tgroup', text: '장기근속 포상' }), el('div', { class: 'svcgrid' }, ...cards));
   }
   function awardForm(s, x, saveAw) {
     const paid0 = !!(x.aw && x.aw.bonus_paid);
@@ -1718,8 +1725,8 @@
         else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
       });
       svcList(s, t).forEach(x => { const n = dayDiff(x.date), paid = x.aw && x.aw.bonus_paid;
-        if (!x.reached && n <= 45) out.push({ lv: 'info', text: `🎖 ${s.name} ${x.m}주년 ${fmtDate(x.date)} (D-${n}) — 포상금 ${won(x.cfg.bonus)}, 특별휴가 ${x.cfg.days}일${x.cfg.unpaid ? ' 또는 무급 28일' : ''}` });
-        else if (x.active && !paid) out.push({ lv: 'warn', text: `🎖 ${s.name} ${x.m}주년 포상금 ${won(x.cfg.bonus)} 지급 전 — 도래 다음 달 급여일 지급 (제5조)` });
+        if (!x.reached && n <= 45) out.push({ lv: !paid && n <= 14 ? 'warn' : 'info', text: `🎖 ${s.name} ${x.m}주년 ${fmtDate(x.date)} (D-${n}) — 포상금 ${won(x.cfg.bonus)} ${paid ? '지급 완료' : x.payDay + ' 지급'}, 특별휴가 ${x.cfg.days}일${x.cfg.unpaid ? ' 또는 무급 28일' : ''}` });
+        else if (x.active && !paid) out.push({ lv: 'danger', text: `🎖 ${s.name} ${x.m}주년 포상금 ${won(x.cfg.bonus)} 미지급 — ${x.payDay ? fmtDate(x.payDay) + ' (도래 전날) 지급 예정이었음' : '소급 지급 대상'}` });
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 60) out.push({ lv: 'warn', text: `🎖 ${s.name} ${x.m}주년 ${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} ${nf(x.remain)}일 남음 — ${fmtDate(x.until)} 소멸 (D-${dayDiff(x.until)})` }); });
     });
     wf.staff.forEach(s => { if (!s.birthday) return; const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
@@ -1755,8 +1762,11 @@
     const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
     const kids = [];
     if (own && pend.length) kids.push(pendPanel(pend));
+    kids.push(el('button', { type: 'button', class: 'pol-bar', onclick: policyDialog }, el('span', { class: 'pol-ic', text: '📘' }),
+      el('span', { class: 'pol-tx' }, el('b', { text: '장기근속 복지 제도' }), el('span', { text: '3주년 150만원·3일 · 5주년 300만원·5일 · 7주년 500만원·7일 · 10주년 1,000만원·10일 · 포상금은 도래 전날 지급' })),
+      el('span', { class: 'pol-go', text: '제도 보기 ›' })));
     const ov = leaveOverview(); if (ov) kids.push(ov);
-    const aws = awardSection(); if (aws) kids.push(aws); else kids.push(el('div', { class: 'clist' }, el('div', { class: 'cl-r' }, el('span', { class: 'cl-t', text: '📘 장기근속 복지 제도 — 3·5·7·10주년 포상금과 특별휴가' }), el('button', { type: 'button', class: 'cl-a', text: '보기 ›', onclick: policyDialog }))));
+    const aws = awardSection(); if (aws) kids.push(aws);
     // 알림
     if (isWfEditor()) {
       const al = welfareAlerts();
