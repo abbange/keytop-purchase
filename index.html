@@ -185,6 +185,10 @@
   .pd-r{display:grid;grid-template-columns:70px 190px 1fr auto;gap:10px;align-items:center;padding:6px 12px;font-size:13px;border-top:1px solid #f1f2f4}.pd-r:first-of-type{border-top:0}
   .pd-m{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-m em{font-style:normal;color:#b45309}.pd-b{display:flex;gap:4px}
   @media (max-width:760px){.pd-r{grid-template-columns:1fr auto}.pd-d{grid-column:1}.pd-m{grid-column:1/-1}.pd-b{grid-row:1;grid-column:2}}
+.pol-t{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}.pol-t th,.pol-t td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;white-space:nowrap}.pol-t th{font-size:12px;color:var(--muted);font-weight:600}
+  .pol-pts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+  .pol-p{display:grid;grid-template-columns:20px 64px 1fr;gap:8px;align-items:baseline;padding:6px 10px;font-size:13px;border-top:1px solid #f1f2f4}.pol-p:first-child{border-top:0}.pol-p .note{font-size:12.5px;color:#4b5563}
+  .pol-full summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brand);padding:4px 0}.pol-a{margin:8px 0;font-size:12.5px;line-height:1.6}.pol-a b{display:block;font-size:13px}.pol-a p{margin:0;color:#374151}
   .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .wfrows>.wfr{border:0;border-radius:0;border-top:1px solid var(--line)}.wfrows>.wfr:first-child{border-top:0}.wfrows>.wfr.mine{box-shadow:inset 3px 0 0 var(--brand)}
   .clist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
@@ -1606,6 +1610,42 @@
     });
   }
   const activeSvc = (s, d) => svcList(s, d).find(x => x.active);
+  // ----- 장기근속 복지 규정 (2026.5.6 시행) — 직원 공개 -----
+  const POLICY_ARTS = [
+    ['제1조 목적', '장기간 근속한 직원의 헌신과 기여에 감사를 표하고, 직원의 사기 진작과 안정적인 근무환경 조성을 통해 클리닉의 지속적 발전에 이바지함을 목적으로 한다.'],
+    ['제2조 적용 범위', '정규직으로 채용되어 근무하는 모든 직원에게 적용한다. 단, 수습기간 중인 자, 계약직, 시간제 근무자에게는 적용하지 아니한다.'],
+    ['제3조 근속 기준일', '① 근속연수는 입사일을 기준으로 산정한다.\n② 휴직, 정직 등 근로를 제공하지 아니한 기간은 근속연수에 산입하지 아니한다. 출산휴가는 근속연수에 산입하되 육아휴직은 제외한다.\n③ 근속 마일스톤(3·5·7·10주년) 도래일은 매년 입사일과 동일한 월일로 한다.'],
+    ['제4조 장기근속 포상', '근속연수에 따라 포상한다. (위 표 참고)'],
+    ['제5조 포상금', '① 포상금은 해당 근속 마일스톤이 도래한 달의 익월 급여 지급일에 일시금으로 지급한다.\n② 포상금 지급에 따른 제세공과금은 관계 법령에 따라 처리한다.'],
+    ['제6조 특별휴가', '① 특별휴가는 「근로기준법」상 연차유급휴가와 별도로 부여되는 추가 휴가이며, 연차에서 차감하지 아니한다.\n② 특별휴가는 해당 근속 마일스톤 도래일로부터 1년 이내에 사용하여야 하며, 미사용분은 소멸된다. 단, 부득이한 사유로 클리닉이 인정하는 경우 사용기한을 연장할 수 있다.\n③ 특별휴가는 연속하여 사용함을 원칙으로 한다.\n④ 특별휴가 미사용분에 대한 금전 보상은 하지 아니한다.'],
+    ['제7조 무급 장기휴가', '① 5·7·10주년 도래자는 유급 특별휴가 대신 무급 28일 휴가를 선택할 수 있다. 두 휴가는 중복 사용할 수 없다.\n② 무급 장기휴가는 연속하여 사용하며, 화요일에 시작하여 4주 후 월요일에 종료함을 원칙으로 한다. 해당 근속 마일스톤 도래일로부터 1년 이내에 사용하여야 한다.\n③ 무급 장기휴가 기간 중 발생하는 4대보험료(건강보험·국민연금·고용보험·산재보험)는 본인부담분을 포함하여 클리닉이 전액 부담한다.'],
+    ['제8조 휴가 사용 협의', '① 3·5주년 유급 특별휴가는 최소 1개월 전, 7·10주년 유급 특별휴가는 최소 2개월 전, 무급 28일 장기휴가는 최소 3개월 전에 신청한다.\n② 클리닉은 진료 일정, 인력 운영 상황, 업무 인수인계 가능 여부 등을 고려하여 직원과 사용 시기를 협의한다. 클리닉 운영에 중대한 지장이 예상되는 경우 사용 시기 조정을 요청할 수 있다.'],
+    ['제9조 지급 대상', '근속 마일스톤 도래일에 재직 중이 아닌 직원은 포상 지급 대상에서 제외한다.'],
+    ['제10조 퇴직 시 처리', '① 포상금 수령 후 퇴직하더라도 수령한 포상금은 반환하지 아니한다.\n② 특별휴가를 일부 사용한 후 퇴직하는 경우, 잔여 특별휴가에 대한 금전 보상은 하지 아니한다.'],
+    ['제11조 규정의 개정', '이 규정은 클리닉의 경영 상황 및 관련 법령의 변동에 따라 개정될 수 있으며, 개정 시 직원에게 사전 공지한다. 단, 이미 도래한 근속 마일스톤에 대한 포상은 도래 시점의 규정에 따른다.'],
+    ['부칙', '① (시행일) 2026년 5월 6일부터 시행한다.\n② (경과조치) 시행일 이전에 입사한 직원의 근속연수는 입사일을 기준으로 소급하여 산정한다.\n③ (소급 적용) 시행일 이전에 이미 3·5·7·10주년이 도래하였으나 별도 포상을 받지 아니한 직원에게는 2026년 8월 6일까지 해당 포상을 지급한다. 소급 지급 대상자의 휴가 사용기한은 포상금 지급일로부터 1년 이내로 한다.']];
+  function policyDialog() {
+    const me0 = wf.staff.find(x => x.id === me.id), mine = me0 && me0.role !== 'owner' && me0.hire_date ? svcList(me0, today()) : [];
+    const row = (cells, head) => el('tr', {}, ...cells.map(c => el(head ? 'th' : 'td', { text: c })));
+    const tbl = el('table', { class: 'pol-t' }, row(['근속', '포상금(세전)', '특별휴가', '또는 무급', '특별휴가 신청'], true),
+      row(['3주년', '150만원', '유급 3일', '—', '1개월 전']), row(['5주년', '300만원', '유급 5일', '무급 28일', '1개월 전']),
+      row(['7주년', '500만원', '유급 7일', '무급 28일', '2개월 전']), row(['10주년', '1,000만원', '유급 10일', '무급 28일', '2개월 전']));
+    const pts = [
+      ['📅', '도래일', '입사일과 같은 날. 육아휴직 기간은 빼고 셉니다(출산휴가는 포함).'],
+      ['💰', '포상금', '도래한 달의 다음 달 급여일에 한 번에. 퇴직해도 돌려받지 않아요.'],
+      ['🌴', '특별휴가', '연차와 별도. 도래일부터 1년 안에 이어서 사용. 못 쓰면 소멸, 돈으로 바꿔 주지 않아요.'],
+      ['🧳', '무급 28일', '5·7·10주년에 특별휴가 대신 선택 가능(둘 중 하나). 화요일 시작 → 4주 뒤 월요일까지. 4대보험료는 본인분까지 클리닉 부담.'],
+      ['🗓', '신청', '유급 특별휴가는 표의 기한, 무급 28일은 3개월 전까지 앱에서 신청 → 원장님과 시기 협의.']];
+    const my = mine.filter(x => x.active || (!x.reached && dayDiff(x.date) <= 400)).map(x => el('div', { class: 'cl-r' }, el('span', { class: 'cl-t', text: `${x.m}주년 · ${fmtDate(x.date)}${x.reached ? ' 도래' : ` (D-${dayDiff(x.date)})`}${x.reached ? ` · 휴가 ${nf(Math.max(0, x.remain))}일 남음, ${fmtDate(x.until)}까지` : ''}` })));
+    openModal(el('div', { class: 'pol' },
+      el('h3', { text: '📘 장기근속 복지 제도' }), el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '키탑성장클리닉 장기근속 복지 규정 · 2026년 5월 6일 시행 · 정규직 대상(수습·계약직·시간제 제외)' }),
+      my.length ? el('div', { class: 'clist', style: 'margin-bottom:10px' }, el('div', { class: 'cl-r', style: 'background:var(--brand-soft);font-weight:700' }, el('span', { text: '나의 근속' })), ...my) : null,
+      tbl,
+      el('div', { class: 'pol-pts' }, ...pts.map(([i, t, d]) => el('div', { class: 'pol-p' }, el('span', { text: i }), el('b', { text: t }), el('span', { class: 'note', text: d })))),
+      el('details', { class: 'pol-full' }, el('summary', { text: '규정 전문 보기 (제1조~부칙)' }),
+        ...POLICY_ARTS.map(([t, b]) => el('div', { class: 'pol-a' }, el('b', { text: t }), ...b.split('\n').map(s0 => el('p', { text: s0 }))))),
+      el('div', { class: 'actions' }, btn('닫기', '', closeModal))));
+  }
   function awardSection() {
     const ed = isWfEditor(), t = today(), items = [];
     wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if (x.active || x.soon || (x.reached && x.aw && !x.aw.bonus_paid && dayDiff(x.date) > -400)) items.push({ s, x }); }));
@@ -1651,7 +1691,7 @@
           ed ? btn('수정', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('수정', 'ghost', () => awardForm(s, x, saveAw))) : null),
         x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
     });
-    return el('div', {}, el('div', { class: 'tgroup', text: '장기근속 포상' }), el('div', { class: 'svcgrid' }, ...cards));
+    return el('div', {}, el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: '장기근속 포상' }), el('button', { type: 'button', class: 'cl-a', text: '📘 제도 보기 ›', onclick: policyDialog })), el('div', { class: 'svcgrid' }, ...cards));
   }
   function awardForm(s, x, saveAw) {
     const paid0 = !!(x.aw && x.aw.bonus_paid);
@@ -1716,7 +1756,7 @@
     const kids = [];
     if (own && pend.length) kids.push(pendPanel(pend));
     const ov = leaveOverview(); if (ov) kids.push(ov);
-    const aws = awardSection(); if (aws) kids.push(aws);
+    const aws = awardSection(); if (aws) kids.push(aws); else kids.push(el('div', { class: 'clist' }, el('div', { class: 'cl-r' }, el('span', { class: 'cl-t', text: '📘 장기근속 복지 제도 — 3·5·7·10주년 포상금과 특별휴가' }), el('button', { type: 'button', class: 'cl-a', text: '보기 ›', onclick: policyDialog }))));
     // 알림
     if (isWfEditor()) {
       const al = welfareAlerts();
