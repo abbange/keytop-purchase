@@ -130,7 +130,11 @@
   .svc-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
   .svc-chk{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid #d1d5db;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}.svc-chk.on{background:var(--brand);border-color:var(--brand)}
   .svc-big{font-size:26px;line-height:1}.svcseg button{padding:6px 12px}.svcseg button:disabled{cursor:default;opacity:.85}
-  .hm-hero{position:relative;overflow:hidden;border-radius:20px;padding:26px 28px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,rgba(52,211,153,.45),transparent 45%),radial-gradient(circle at 10% 110%,rgba(14,165,233,.35),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72)}
+  #homeBody{max-width:1360px;margin:0 auto}
+  .login-logo{display:block;width:min(280px,80%);margin:4px auto 6px}
+  .side-logo{display:block;width:100%;max-width:190px;margin:0 0 2px}#side .brand small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:2px;margin-left:2px}
+  .hdr-logo{display:flex;align-items:center;gap:8px;margin:0}.hdr-logo img{height:26px;width:auto}.hdr-logo small{font-size:12px;color:var(--muted);font-weight:600}
+  .hm-hero{position:relative;overflow:hidden;border-radius:20px;padding:22px 26px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,rgba(52,211,153,.45),transparent 45%),radial-gradient(circle at 10% 110%,rgba(14,165,233,.35),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72)}
   .hm-hello{font-size:15px;opacity:.85}.hm-d{display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap}.hm-d span{font-size:18px;opacity:.9}.hm-d b{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-1px}
   .hm-sub{margin-top:6px;opacity:.85;font-size:14px}
   .hm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.hm-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
@@ -255,7 +259,8 @@
 <body>
 
 <div id="login" style="display:none">
-  <h1 style="font-size:22px;margin:0 0 14px"><span style="color:var(--brand)">키탑</span> 워크스페이스</h1>
+  <img src="logo.png" alt="키탑소아청소년과의원" class="login-logo">
+  <h1 style="font-size:20px;margin:0 0 14px;text-align:center">워크스페이스</h1>
   <form id="loginForm" autocomplete="on">
     <label>아이디</label><input id="li-id" autocomplete="username" autocapitalize="off" spellcheck="false">
     <label>비밀번호</label><input id="li-pw" type="password" autocomplete="current-password">
@@ -280,7 +285,7 @@
 
 <div id="app" style="display:none">
 <aside id="side">
-  <div class="brand"><span>키탑</span> 워크스페이스</div>
+  <div class="brand"><img src="logo.png" alt="키탑소아청소년과의원" class="side-logo"><small>워크스페이스</small></div>
   <button class="sn" data-tab="home" type="button"><span>🏠 홈</span></button>
   <button class="sn" data-tab="todo" type="button"><span>✅ 할일</span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="content" type="button"><span>🎬 콘텐츠</span><span class="sb" id="sPost" style="display:none"></span></button>
@@ -302,7 +307,7 @@
 <header>
   <div class="wrap">
     <div class="top">
-      <h1><span>키탑</span> 워크스페이스</h1>
+      <h1 class="hdr-logo"><img src="logo.png" alt="키탑소아청소년과의원"><small>워크스페이스</small></h1>
       <div class="who"><span id="who"></span><button id="logoutBtn" type="button">나가기</button></div>
     </div>
     <nav id="mainNav">
@@ -1323,13 +1328,15 @@
 
   // ---------- 🏠 홈: 키탑이 함께 걸어온 길 ----------
   const OPEN_DATE = '2023-05-16';
-  const staffColor = s => { const order = wf.staff.filter(x => x.role !== 'owner' && x.hire_date).sort((a, b) => a.hire_date.localeCompare(b.hire_date) || a.name.localeCompare(b.name)); const i = order.findIndex(x => x.id === s.id); return HCOL[(i < 0 ? order.length : i) % HCOL.length]; };
+  const firstJoin = s => [s.hire_date, ...(s.prior_stints || []).map(p => p.start)].filter(Boolean).sort()[0];
+  const stintDays = s => (s.prior_stints || []).reduce((a, p) => a + (p.start && p.end ? dayDiff(p.end) - dayDiff(p.start) + 1 : 0), 0);
+  const staffColor = s => { const order = wf.staff.filter(x => x.role !== 'owner' && x.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); const i = order.findIndex(x => x.id === s.id); return HCOL[(i < 0 ? order.length : i) % HCOL.length]; };
   const HCOL = ['#1f6f5f', '#0ea5e9', '#a855f7', '#f97316', '#e11d48', '#ca8a04', '#14b8a6', '#6366f1'];
   function renderHome() {
     const box = $('#homeBody'); if (!box || !me) return;
-    const t = today(), team = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => a.hire_date.localeCompare(b.hire_date) || a.name.localeCompare(b.name));
+    const t = today(), team = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name));
     const dPlus = dayDiff(t) - dayDiff(OPEN_DATE) + 1;
-    const togetherDays = team.reduce((a, s) => a + Math.max(0, dayDiff(t) - dayDiff(s.hire_date)), 0);
+    const togetherDays = team.reduce((a, s) => a + Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), 0);
     const ty = Math.floor(togetherDays / 365), tm = Math.floor((togetherDays % 365) / 30.4);
     const hello = (() => { const hr = new Date().getHours(); return hr < 11 ? '좋은 아침이에요' : hr < 17 ? '오늘도 수고 많아요' : '오늘 하루 고생했어요'; })();
     const petals = el('div', { class: 'hm-petals', 'aria-hidden': 'true' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `left:${(i * 83) % 100}%;animation-delay:${(i * 1.7) % 9}s;animation-duration:${9 + (i % 5) * 2}s;--s:${.6 + (i % 4) * .2}` })));
@@ -1340,7 +1347,7 @@
       el('div', { class: 'hm-stats' },
         el('div', {}, el('b', { text: `${ty}년 ${tm}개월` }), el('span', { text: '팀이 함께 쌓은 시간 (모두의 근속 합)' })),
         el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })),
-        el('div', {}, el('b', { text: team.filter(s => s.hire_date <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' })))),
+        el('div', {}, el('b', { text: team.filter(s => firstJoin(s) <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' })))),
       el('div', { class: 'hm-bq-wrap' }, bouquetSvg(team), el('div', { class: 'hm-bq-cap', text: `우리 키탑 꽃다발 · ${team.length + 1}송이` }))));
     box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '🌿 함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
@@ -1383,7 +1390,7 @@
   }
   function journeySvg(team, t) {
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    const start = addMonths(team.length && team[0].hire_date < OPEN_DATE ? team[0].hire_date : OPEN_DATE, -2), end = addMonths(t, 5);
+    const start = addMonths(team.length && firstJoin(team[0]) < OPEN_DATE ? firstJoin(team[0]) : OPEN_DATE, -2), end = addMonths(t, 5);
     const L = 150, R = 40, T = 56, gap = 54, W = 1200, H = T + 40 + (team.length + 1) * gap;
     const x = d => L + (W - L - R) * (dayDiff(d) - dayDiff(start)) / (dayDiff(end) - dayDiff(start));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'hm-svg');
@@ -1405,19 +1412,24 @@
     add('text', { x: x(OPEN_DATE) + 16, y: yT - 14, 'font-size': 12, 'font-weight': 700, fill: '#0f3d33' }, '2023.05.16 개원');
     // 직원 물줄기
     team.forEach((s, i) => {
-      const y = T + 14 + (i + 1) * gap, c = staffColor(s), x0 = x(s.hire_date), xt = x(t);
+      const y = T + 14 + (i + 1) * gap, c = staffColor(s), x0 = x(firstJoin(s)), xh = x(s.hire_date), xt = x(t), back = (s.prior_stints || []).length > 0;
       const join = Math.max(x0, x(OPEN_DATE));
       const g = add('g', { class: 'hm-lane', style: `animation-delay:${0.15 * i + 0.3}s` });
       add('path', { d: `M${join} ${yT} C ${join + 26} ${yT}, ${x0 - 4} ${y}, ${x0 + 30} ${y}`, stroke: c, 'stroke-width': 2, 'stroke-opacity': .35, fill: 'none', 'stroke-dasharray': '3 4' }, null, g);
-      add('path', { d: `M${x0} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 14, 'stroke-opacity': .14, 'stroke-linecap': 'round', fill: 'none' }, null, g);
-      add('path', { d: `M${x0} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:1500' }, null, g);
-      { const sp = add('circle', { r: 3, fill: '#fff', class: 'hm-spark' }, null, g); add('animateMotion', { dur: `${10 + (i % 3) * 2}s`, begin: `${2.5 + i * 0.8}s`, repeatCount: 'indefinite', path: `M${x0} ${y} L${xt} ${y}` }, null, sp); }
+      (s.prior_stints || []).forEach(p => { if (!p.start || !p.end) return;
+        add('path', { d: `M${x(p.start)} ${y} L${x(p.end)} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-opacity': .55, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:800' }, null, g);
+        add('path', { d: `M${x(p.end) + 6} ${y} L${xh - 6} ${y}`, stroke: c, 'stroke-width': 2, 'stroke-opacity': .35, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round', fill: 'none' }, null, g); });
+      add('path', { d: `M${xh} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 14, 'stroke-opacity': .14, 'stroke-linecap': 'round', fill: 'none' }, null, g);
+      add('path', { d: `M${xh} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:1500' }, null, g);
+      { const sp = add('circle', { r: 3, fill: '#fff', class: 'hm-spark' }, null, g); add('animateMotion', { dur: `${10 + (i % 3) * 2}s`, begin: `${2.5 + i * 0.8}s`, repeatCount: 'indefinite', path: `M${xh} ${y} L${xt} ${y}` }, null, sp); }
+      if (back) { blossom(add, g, xh, y, 16, c, '', { petals: 6, rot: 15, cls: 'hm-bloom', title: `${s.name} · ${fmtDate(s.hire_date)} 다시 함께` }).style.animationDelay = `${1.4 + i * 0.12}s`;
+        add('text', { x: xh + 20, y: y - 14, 'font-size': 11, 'font-weight': 700, fill: c }, `${fmtDate(s.hire_date).slice(2)} 다시 함께 🌱`, g); }
       blossom(add, g, xt, y, 9, c, '', { petals: 5, rot: i * 31, cls: 'hm-bloom hm-bud' }).style.animationDelay = `${1.6 + i * 0.12}s`;
       add('text', { x: 16, y: y - 1, 'font-size': 14, 'font-weight': 700, fill: '#111827' }, s.name);
-      { const tn0 = tenure(s.hire_date, t); add('text', { x: 16, y: y + 16, 'font-size': 11, 'font-weight': 600, fill: c }, tn0.y ? `함께한 지 ${tn0.y}년 ${tn0.m}개월` : `함께한 지 ${tn0.m}개월`); }
+      { const dd = Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), yy = Math.floor(dd / 365), mm = Math.floor((dd % 365) / 30.4); add('text', { x: 16, y: y + 16, 'font-size': 11, 'font-weight': 600, fill: c }, yy ? `함께한 지 ${yy}년 ${mm}개월` : `함께한 지 ${mm}개월`); }
       if (s.manager) add('text', { x: 16 + s.name.length * 15 + 6, y: y - 2, 'font-size': 10, 'font-weight': 700, fill: c }, '실장');
-      blossom(add, g, x0, y, 22, c, s.name.slice(-1), { petals: i % 2 ? 5 : 6, rot: i * 23, title: `${s.name} · ${fmtDate(s.hire_date)} 합류` });
-      add('text', { x: x0 + 26, y: y - 14, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(s.hire_date).slice(2)} 합류${s.hire_date <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
+      blossom(add, g, x0, y, 22, c, s.name.slice(-1), { petals: i % 2 ? 5 : 6, rot: i * 23, title: `${s.name} · ${fmtDate(firstJoin(s))} 합류` });
+      add('text', { x: x0 + 26, y: y - 14, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(firstJoin(s)).slice(2)} 합류${firstJoin(s) <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
       svcList(s, t).forEach(m => { if (m.date > end) return; const mx = x(m.date);
         if (m.reached) blossom(add, g, mx, y, 15, '#fbbf24', '', { petals: 6, cls: 'hm-bloom' }).style.animationDelay = `${1.2 + i * 0.12}s`;
         add('circle', { cx: mx, cy: y, r: m.reached ? 9 : 8, fill: m.reached ? '#f59e0b' : '#fff', stroke: '#f59e0b', 'stroke-width': 2.5, 'stroke-dasharray': m.reached ? '' : '3 2' }, null, g);
@@ -1489,7 +1501,8 @@
 
   // ----- 장기근속 포상 -----
   const exclDays = e => dayDiff(e.end) - dayDiff(e.start) + 1;
-  function svcDate(s, m) {  // 근속 제외 기간(육아휴직 등)만큼 주년 도래일을 뒤로 미룸
+  function svcDate(s, m) {  // 근속 제외 기간(육아휴직 등)만큼 주년 도래일을 뒤로 미룸 (원장이 지정한 도래일이 있으면 그 날짜)
+    const ov = (wf.awards || []).find(a => a.staff_id === s.id && a.milestone === m && a.due_date); if (ov) return ov.due_date;
     let d = addYears(s.hire_date, m);
     (s.service_excl || []).filter(e => e.start && e.end).slice().sort((a, b) => a.start.localeCompare(b.start)).forEach(e => { if (e.start < d) d = addDays(d, exclDays(e)); });
     return d;
