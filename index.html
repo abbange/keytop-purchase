@@ -260,6 +260,15 @@
   .cal .day.off{opacity:.35}.cal .day.today{border-color:var(--brand)}.cal .day.sel{background:var(--brand-soft);border-color:var(--brand)}
   .cal .day .d{font-weight:700}.cal .day .n{color:var(--brand);font-weight:700}.cal .day .a{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal .day .dotrow{display:flex;gap:2px;flex-wrap:wrap}.cal .day .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
+.pg-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding:8px 10px;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc}
+  .pg-h{font-size:13px;font-weight:700;color:#475569}.pg-sub{font-size:11.5px;color:var(--muted);margin-right:4px}
+  .pg-chip{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pg-chip.rv{border-color:#f59e0b;background:#fffbeb}
+  .prows{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+  .prow{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 0;border-top:1px solid #f1f2f4;cursor:pointer;box-shadow:inset 4px 0 0 var(--c)}.prow:first-child{border-top:0}.prow:hover{background:#f9fafb}.prow.over{background:#fef2f2}
+  .prow-d{flex:0 0 54px;text-align:center;line-height:1.1}.prow-d b{display:block;font-size:15px}.prow-d small{font-size:11px;color:var(--muted)}.prow-d.tbd b{color:#9ca3af}.prow-d.g span{font-size:16px}
+  .prow-m{flex:1;min-width:0}.prow-t{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.prow-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  .prow-ch{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--c)}.prow-s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
+  .cal .day.hl{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
 .tk-note{font-size:13px;padding:6px 9px;border-radius:8px;background:#f3f4f6;color:#374151}.tk-note.ask{background:#fef3c7;color:#92400e}.tk-note.rep{background:#ecfdf5;color:#065f46}
   .card.task.waiting{border-color:#fcd34d}
   .tseg-wrap{margin-bottom:10px}.tseg button{padding:7px 16px;font-size:14px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tseg .on .tsc{color:#a7f3d0}.tsc.red{color:#dc2626 !important}
@@ -420,6 +429,7 @@
         <button class="btn" id="pcNext" type="button">›</button>
       </div>
       <div class="cal" id="pcal"></div>
+      <div id="pcGuides"></div>
       <div class="actions"><button class="btn primary" id="postAddBtn" type="button">＋ 새 콘텐츠·문구</button><span class="note" id="pcLegend" style="align-self:center"></span></div>
     </div>
     <div id="postLists"></div>
@@ -1210,13 +1220,16 @@
     for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
     for (let d = 1; d <= days; d++) {
       const k = `${ym}-${String(d).padStart(2, '0')}`, list = byDay[k] || [], dues = dueDay[k] || [];
-      const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === pcSel ? ' sel' : ''), onclick: () => { pcSel = pcSel === k ? null : k; renderPosts(); if (pcSel) setTimeout(() => $('#postLists').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); } }, el('div', { class: 'd', text: String(d) }));
+      const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === pcSel ? ' sel' : ''), 'data-day': k, onclick: () => { pcSel = pcSel === k ? null : k; renderPosts(); if (pcSel) setTimeout(() => $('#postLists').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); } }, el('div', { class: 'd', text: String(d) }));
       if (dues.length) cell.append(el('div', { class: 'pt', style: `background:${k < t ? 'var(--danger)' : '#fff'};color:${k < t ? '#fff' : 'var(--danger)'};border:1px solid var(--danger)`, text: '⏰' + (dues.length > 1 ? dues.length : '') + ' 마감', title: dues.map(x => x.title).join(', ') }));
       list.slice(0, dues.length ? 2 : 3).forEach(p => { const c = CH[p.channel] || CH['기타']; cell.append(el('div', { class: 'pt', style: p.planned_date ? 'background:' + c + (p.status === 'published' ? ';opacity:.45' : '') : `background:#fff;color:${c};border:1px dashed ${c}`, text: (p.planned_date ? '' : '✎ ') + p.title })); });
       const shown = dues.length ? 2 : 3; if (list.length > shown) cell.append(el('div', { class: 'a', text: '+' + (list.length - shown) }));
       cells.push(cell);
     }
     $('#pcal').replaceChildren(...cells);
+    { const gs = list0.filter(isGuide);
+      $('#pcGuides').replaceChildren(...(gs.length ? [el('div', { class: 'pg-strip' }, el('span', { class: 'pg-h', text: `📌 자료·가이드 ${gs.length}` }), el('span', { class: 'pg-sub', text: '날짜가 없어 달력에는 안 나와요' }),
+        ...gs.map(g => el('button', { type: 'button', class: 'pg-chip' + (['requested', 'changes'].includes(g.review) ? ' rv' : ''), title: g.title, onclick: () => postDetail(g.id) }, ['requested', 'changes'].includes(g.review) ? '🟡 ' : '', g.title)))] : [])); }
 
     const kids = [], grp = (title, arr, style) => {
       if (!arr.length) return;
@@ -1224,7 +1237,7 @@
       kids.push(el('div', { class: 'tgroup', style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
         onclick: () => { grpClosed[key] = !closed; try { localStorage.setItem('kt_grp', JSON.stringify(grpClosed)); } catch (e) {} renderPosts(); } },
         el('span', { text: `${title} · ${arr.length}` }), el('span', { style: 'font-weight:400;font-size:12px', text: closed ? '펼치기 ▾' : '접기 ▴' })));
-      if (!closed) kids.push(...arr.map(postCard));
+      if (!closed) kids.push(el('div', { class: 'prows' }, ...arr.map(postRow)));
     };
     if (pcSel) {
       // 선택한 날짜에 해당하는 것만
@@ -1286,6 +1299,19 @@
     const undated = posts.filter(p => inProject(p) && !p.planned_date && !isGuide(p) && p.status !== 'published').length;
     if (undated) kids.push(el('div', { class: 'note', style: 'margin:10px 2px', text: `업로드일 미정 ${undated}건은 "📋 작업 · 검토"에서 볼 수 있어요.` }));
     $('#postLists').replaceChildren(...kids);
+  }
+  // 한 줄 목록: 왼쪽 날짜(달력 칸과 같은 날) · 채널 색 띠 · 제목 · 상태
+  function postRow(p) {
+    const rv = RV[p.review], du = dueInfo(p), g = isGuide(p), c = CH[p.channel] || CH['기타'];
+    const k = g ? null : (p.planned_date || localISO(p.created_at)), dt = k ? new Date(k + 'T00:00:00') : null;
+    const hi = on => { if (!k) return; const cell = document.querySelector(`#pcal .day[data-day="${k}"]`); if (cell) cell.classList.toggle('hl', on); };
+    return el('div', { class: 'prow' + (du && du.over ? ' over' : ''), style: `--c:${c}`, onclick: () => postDetail(p.id), onmouseenter: () => hi(true), onmouseleave: () => hi(false) },
+      el('div', { class: 'prow-d' + (g ? ' g' : '') + (k && !p.planned_date ? ' tbd' : '') }, g ? el('span', { text: '📌' }) : el('b', { text: `${dt.getMonth() + 1}.${dt.getDate()}` }), el('small', { text: g ? '자료' : p.planned_date ? '일월화수목금토'[dt.getDay()] : '작성일' })),
+      el('div', { class: 'prow-m' },
+        el('div', { class: 'prow-t' }, el('span', { class: 'prow-ch', text: p.channel }), el('b', { text: p.title })),
+        el('div', { class: 'prow-s' }, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null, pjSel === 'all' ? pjTag(p) : null,
+          g ? null : el('span', { text: PST[p.status] }), el('span', { text: staffName(p.created_by) }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null)),
+      rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null);
   }
   function postCard(p) {
     const rv = RV[p.review], du = dueInfo(p);
