@@ -642,12 +642,10 @@
         <input id="f-url" type="url" inputmode="url" placeholder="https://…">
         <div class="row">
           <div><label>수량</label><input id="f-qty" type="number" min="1" value="1" inputmode="numeric"></div>
-          <div><label>예상 금액(원)</label><input id="f-price" type="number" min="0" step="100" inputmode="numeric" placeholder="선택"></div>
-        </div>
-        <div class="row">
           <div><label>분류</label><select id="f-cat"><option>소모품</option><option>의료용품</option><option>사무용품</option><option>청소/위생</option><option>식음료</option><option>기타</option></select></div>
-          <div><label>필요 시점</label><select id="f-urg"><option value="normal">일반</option><option value="week">이번 주 안에</option><option value="urgent">급함(오늘·내일)</option></select></div>
         </div>
+        <input id="f-price" type="hidden">
+        <label>필요 시점</label><select id="f-urg"><option value="normal">일반</option><option value="week">이번 주 안에</option><option value="urgent">급함(오늘·내일)</option></select>
         <label>용도 / 메모</label>
         <textarea id="f-reason" placeholder="예: 채혈실 재고 거의 없음"></textarea>
         <input type="hidden" id="f-id">
