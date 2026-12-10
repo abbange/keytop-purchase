@@ -461,6 +461,9 @@
   #login{max-width:400px;margin:56px auto;padding:28px 24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
   #login h1{font-family:var(--serif);font-weight:600;letter-spacing:-.03em}
   @media (max-width:480px){#login{margin:24px 14px}}
+  .sig-keep{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);margin:8px 0 0;cursor:pointer}.sig-keep input{width:auto;margin:0}
+  .sig-saved img{display:block;height:84px;max-width:100%;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;padding:6px 10px;margin:4px 0}
+  details.wf-reg{margin:16px 0 4px}details.wf-reg>.card{max-width:440px}details.wf-reg>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 2px;list-style:none}details.wf-reg>summary::before{content:"＋ "}details.wf-reg[open]>summary::before{content:"－ "}
 </style>
 </head>
 <body>
@@ -1917,7 +1920,7 @@
       el('p', { class: 'rc-dt', text: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일` }),
       el('div', { class: 'rc-sig' }, el('span', { text: `영수인  ${rcName(r)}` }), r.signature ? el('img', { src: r.signature, alt: '서명' }) : el('i', { text: '(서명)' })),
       el('p', { class: 'rc-to', text: '키탑소아청소년과의원 귀중' }),
-      r.signed_at ? el('p', { class: 'rc-meta', text: `전자서명 ${fmtDT(r.signed_at)} · 확인값 ${String(r.doc_hash || '').slice(0, 16)}` }) : null);
+      r.signed_at ? el('p', { class: 'rc-meta', text: `전자서명${r.sig_method === 'saved' ? '(저장 서명 사용)' : ''} ${fmtDT(r.signed_at)} · 확인값 ${String(r.doc_hash || '').slice(0, 16)}` }) : null);
   }
   function signPad() {
     const c = el('canvas', { class: 'sigpad', width: 640, height: 220 }), x = c.getContext('2d'); let drawing = false, any = false, last;
@@ -1928,14 +1931,23 @@
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => c.addEventListener(k, () => drawing = false));
     return { el: c, clear: () => { x.clearRect(0, 0, c.width, c.height); any = false; }, empty: () => !any, data: () => c.toDataURL('image/png') };
   }
-  function signDialog(r) {
-    const pad = signPad();
-    openModal(el('div', {}, el('h3', { text: '수령증 서명' }), rcDoc(r),
-      el('label', { text: '아래 칸에 손가락이나 마우스로 서명해 주세요' }), pad.el,
-      el('div', { class: 'note', text: '서명하면 내용(금액·날짜)이 고정되고 원장님께만 전달됩니다. 서명 후에는 고칠 수 없어요.' }),
-      el('div', { class: 'actions' }, btn('서명하고 제출', 'primary', async () => { if (pad.empty()) return toast('서명을 해 주세요');
-        try { await rpc('receipt_sign', { p_id: r.id, p_sig: pad.data(), p_ua: navigator.userAgent }); closeModal(); toast('제출했어요'); await loadReceipts(); renderReceipts(); renderHome(); } catch (e) { toast(errMsg(e)); } }),
-        btn('다시 쓰기', '', pad.clear), btn('닫기', 'ghost', closeModal))));
+  async function signDialog(r) {
+    let saved = null; try { saved = await rpc('my_signature_get', {}); } catch (e) {}
+    const pad = signPad(), keep = el('input', { type: 'checkbox' });
+    const done = async () => { closeModal(); toast('제출했어요'); await loadReceipts(); renderReceipts(); renderHome(); };
+    const submitSaved = async () => { try { await rpc('receipt_sign', { p_id: r.id, p_sig: null, p_ua: navigator.userAgent, p_saved: true }); await done(); } catch (e) { toast(errMsg(e)); } };
+    const submitDrawn = async () => { if (pad.empty()) return toast('서명을 해 주세요'); const sig = pad.data();
+      try { if (keep.checked) await rpc('my_signature_set', { p_sig: sig }); await rpc('receipt_sign', { p_id: r.id, p_sig: sig, p_ua: navigator.userAgent, p_saved: false }); await done(); } catch (e) { toast(errMsg(e)); } };
+    const drawBox = el('div', {}, el('label', { text: '아래 칸에 손가락이나 마우스로 서명해 주세요' }), pad.el,
+      el('label', { class: 'sig-keep' }, keep, el('span', { text: saved ? '이 서명으로 저장된 서명 바꾸기' : '이 서명 저장해 두기 (다음부터 누르기만 하면 돼요)' })),
+      el('div', { class: 'actions' }, btn('서명하고 제출', 'primary', submitDrawn), btn('다시 쓰기', '', pad.clear), btn('닫기', 'ghost', closeModal)));
+    const savedBox = saved ? el('div', { class: 'sig-saved' }, el('label', { text: '저장된 내 서명' }), el('img', { src: saved, alt: '저장된 서명' }),
+      el('div', { class: 'actions' }, btn('저장된 서명으로 제출', 'primary', submitSaved),
+        btn('새로 그리기', '', () => { savedBox.style.display = 'none'; drawBox.style.display = ''; }),
+        btn('저장된 서명 지우기', 'ghost', async () => { if (!confirm('저장된 서명을 지울까요?')) return; try { await rpc('my_signature_set', { p_sig: null }); toast('지웠어요'); closeModal(); signDialog(r); } catch (e) { toast(errMsg(e)); } }))) : null;
+    if (saved) drawBox.style.display = 'none';
+    openModal(el('div', {}, el('h3', { text: '수령증 서명' }), rcDoc(r), savedBox, drawBox,
+      el('div', { class: 'note', text: '제출하면 내용(금액·날짜)이 고정되고 원장님께만 전달됩니다. 제출 후에는 고칠 수 없어요. 저장된 서명은 본인만 쓸 수 있어요.' })));
   }
   function rcPrint(list, title) {
     const w = window.open('', '_blank'); if (!w) return toast('팝업이 막혀 있어요. 허용 후 다시 눌러 주세요');
@@ -2269,7 +2281,7 @@
             el('span', { class: 'npd ' + (x.reached && left <= 60 && x.remain > 0 ? 'down' : 'up'), style: 'margin:0', text: x.reached ? `사용기한 ${fmtDate(x.until).slice(2)} · D-${left}` : `사용기한 ${fmtDate(x.until).slice(2)}` })),
           el('div', { class: 'lvbar' }, el('i', { class: 'r', style: `width:${pct}%` }), el('i', { class: 'p', style: `width:${ppct}%` })),
           el('div', { class: 'note', text: `연차와 별도 · 연속 사용 원칙 · 최소 ${x.choice === 'unpaid' ? 3 : x.cfg.notice}개월 전 신청 · 미사용분 소멸(금전 보상 없음)` + (x.pend ? ` · 승인 대기 ${nf(x.pend)}일` : '') })),
-        x.reached && x.remain - x.pend > 0 && (ed || s.id === me.id) ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn(`${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 신청`, '', () => { wfFor = s.id; wfKind = x.kind; renderWelfare(); setTimeout(() => document.querySelector('.wfpair')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }),
+        x.reached && x.remain - x.pend > 0 && (ed || s.id === me.id) ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn(`${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 신청`, '', () => { wfFor = s.id; wfKind = x.kind; renderWelfare(); setTimeout(() => (document.querySelector('#wfReg') || document.querySelector('.wfpair'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }),
           ed ? btn('수정', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('수정', 'ghost', () => awardForm(s, x, saveAw))) : null),
         x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
     });
@@ -2349,7 +2361,7 @@
     }
     kids.push(el('button', { type: 'button', class: 'pol-bar edu-link', onclick: () => showTab('edu') }, el('span', { class: 'pol-ic', text: '📚' }), el('span', { class: 'pol-tx' }, el('b', { text: '의무교육 · 검진 · 면허 신고' }), el('span', { text: '매년 법정 교육·검진, 3년마다 면허 신고를 직원별로 체크' })), el('span', { class: 'pol-go', text: '열기' })));
     // 1 팀 휴가 달력 → 2 휴가 신청
-    kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
+    if (own) kids.push(wfCalendar()); else kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
     // 3 직원별 현황 + 남은 연차
     const people = wf.staff.filter(s => s.role !== 'owner');
     kids.push(el('div', { class: 'tgroup', text: '직원별 현황 · 남은 연차' }), el('div', { class: 'wfrows' }, ...people.slice().sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9')).map(staffRow)));
@@ -2358,6 +2370,7 @@
       el('span', { class: 'pol-tx' }, el('b', { text: '장기근속 복지 제도' }), el('span', { text: '3주년 150만원·3일 · 5주년 300만원·5일 · 7주년 500만원·7일 · 10주년 1,000만원·10일 · 포상금은 도래 전날 지급' })),
       el('span', { class: 'pol-go', text: '제도 보기 ›' })));
     const aws = awardSection(); if (aws) kids.push(aws);
+    if (own && people.length) { const d = el('details', { class: 'wf-reg', id: 'wfReg' }, el('summary', { text: '휴가 직접 등록 (원장)' }), leaveForm()); if (wfFor || wfKind) d.open = true; kids.push(d); }
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       (isWfEditor() ? '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. ' : '앱 도입(2026.12) 전에 쓴 연차는 실장님이 "사용"에 반영해 두었어요. ') + '연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
