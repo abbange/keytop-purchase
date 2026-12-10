@@ -143,7 +143,7 @@
   .side-logo{display:block;width:100%;max-width:190px;margin:0 0 2px}#side .brand small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:2px;margin-left:2px}
   .hdr-logo{display:flex;align-items:center;gap:8px;margin:0}.hdr-logo img{height:26px;width:auto}.hdr-logo small{font-size:12px;color:var(--muted);font-weight:600}
   .hm-hero{position:relative;overflow:hidden;border-radius:20px;padding:22px 26px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,rgba(52,211,153,.45),transparent 45%),radial-gradient(circle at 10% 110%,rgba(14,165,233,.35),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72)}
-  .hm-hello{font-size:15px;opacity:.85}.hm-d{display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap}.hm-d span{font-size:18px;opacity:.9}.hm-d b{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-1px}
+  .hm-hello{font-size:15px;opacity:.85}.hm-d{display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap}.hm-d span{font-size:18px;opacity:.9}.hm-d b{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-1px}.hm-d b .hm-n{font-size:inherit;opacity:1}.hm-d b .hm-u{font-size:.45em;opacity:.85;letter-spacing:0;margin-left:2px}.hm-dp{font-size:14px;opacity:.7}
   .hm-sub{margin-top:6px;opacity:.85;font-size:14px}
   .hm-stats{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:10px;margin-top:18px}.hm-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
   .hm-stats b{display:block;font-size:20px}.hm-stats span{font-size:12px;opacity:.85}
@@ -1427,7 +1427,8 @@
     const petals = el('div', { class: 'hm-petals', 'aria-hidden': 'true' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `left:${(i * 83) % 100}%;animation-delay:${(i * 1.7) % 9}s;animation-duration:${9 + (i % 5) * 2}s;--s:${.6 + (i % 4) * .2}` })));
     const hero = el('div', { class: 'hm-hero' }, petals, el('div', { class: 'hm-hero-in' }, el('div', { class: 'hm-hero-txt' },
       el('div', { class: 'hm-hello', text: `${me.name}님, ${hello} 🌷` }),
-      el('div', { class: 'hm-d' }, el('span', { text: '키탑과 함께한 지' }), el('b', { text: `D+${dPlus.toLocaleString()}` })),
+      (() => { let yy = 0; while (addYears(OPEN_DATE, yy + 1) <= t) yy++; const dd = dayDiff(t) - dayDiff(addYears(OPEN_DATE, yy));
+        return el('div', { class: 'hm-d' }, el('span', { text: '키탑과 함께한 지' }), el('b', {}, yy ? el('span', { class: 'hm-n', text: String(yy) }) : null, yy ? el('span', { class: 'hm-u', text: '년 ' }) : null, el('span', { class: 'hm-n', text: String(dd) }), el('span', { class: 'hm-u', text: '일' })), el('small', { class: 'hm-dp', text: `D+${dPlus.toLocaleString()}` })); })(),
       el('div', { class: 'hm-sub', text: `2023년 5월 16일 개원 · 지금 ${team.length + 1}명이 함께 걷고 있어요` }),
       el('div', { class: 'hm-stats' },
         el('div', {}, el('b', { text: `${ty}년 ${tm}개월` }), el('span', { text: '팀이 함께 쌓은 시간 (모두의 근속 합)' })),
