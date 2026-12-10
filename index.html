@@ -467,6 +467,17 @@
   details.wf-reg{margin:16px 0 4px}details.wf-reg>.card{max-width:440px}details.wf-reg>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 2px;list-style:none}details.wf-reg>summary::before{content:"＋ "}details.wf-reg[open]>summary::before{content:"－ "}
   .lg .lg-r{display:grid;grid-template-columns:32px 72px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.lg .lg-r:first-child{border-top:0}.lg-r.mine{box-shadow:inset 3px 0 0 var(--brand)}.lg-n{font-size:14px}.lg-s{font-size:13px;color:var(--ok);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-s.no{color:var(--muted)}
 .ec-b.prev{background:#eef6f2;color:var(--ok);font-size:10.5px;border-style:dashed}
+  .sd{padding:14px 16px 12px 50px !important;background:#fbfcfb !important}
+  .sd-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,300px);gap:28px;align-items:start}
+  .sd-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.sd-h b{font-size:14px}.sd-h span{font-size:12.5px;color:var(--muted)}.sd-h em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted)}.sd-h em.hot{color:var(--danger);font-weight:700}
+  .sd-eq{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}.sd-eq span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .sd-eq small{font-size:10.5px;color:var(--muted)}.sd-eq b{font-size:15px;font-variant-numeric:tabular-nums}.sd-eq .sd-eq-r{margin-left:auto;background:var(--brand-soft);border-color:transparent;min-width:76px}.sd-eq .sd-eq-r b{color:var(--brand);font-size:18px}
+  .sd-past{margin-top:6px}.sd-past summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.sd-bar{display:flex;height:6px;border-radius:99px;background:#e9ece9;overflow:hidden;margin:8px 0 2px}.sd-bar i{background:var(--brand)}.sd-bar i.p{background:#9fd8bd}
+  .sd-pr{display:grid;grid-template-columns:max-content 120px 1fr;gap:8px;font-size:12.5px;padding:4px 0;border-top:1px dashed var(--line);color:var(--ink-2)}
+  .sd-side{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line);padding-left:16px}.sd-i{display:grid;grid-template-columns:20px 34px 1fr;align-items:center;gap:4px;font-size:13px;padding:3px 0}.sd-i small{color:var(--muted);font-size:11.5px}.sd-ic{font-size:13px}
+  .sd-act{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sd-act button{border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}.sd-act button:hover{border-color:var(--brand);color:var(--brand)}
+  .sd-more{margin-top:6px;display:inline-block;margin-right:14px;vertical-align:top}.sd-more[open]{display:block}
+  @media (max-width:760px){.sd{padding:12px !important}.sd-grid{grid-template-columns:1fr;gap:10px}.sd-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.sd-pr{grid-template-columns:max-content 1fr;row-gap:0}.sd-pr b{white-space:nowrap}.sd-pr span:last-child{grid-column:2}}
 </style>
 </head>
 <body>
@@ -2557,20 +2568,36 @@
     const svcSpan = () => el('span', { text: (exN ? `⏸ 근속 제외 ${exN}일 · ` : '') + (lastSvc ? `🎖 ${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '포상 ✓' : '포상 지급 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : '🎖 '}다음 ${nextSvc.m}주년 ${fmtDate(nextSvc.date)} (D-${dayDiff(nextSvc.date)})` : '') });
     const yr = t.slice(0, 4), lod = ev('lodging').filter(e => e.ev_date.startsWith(yr));
     const myLeaves = wf.leaves.filter(l => l.staff_id === s.id && l.status !== 'cancelled').sort((a, b) => b.leave_date.localeCompare(a.leave_date)).slice(0, 8);
-    const open = !!grpClosed['wf' + s.id] === false;
-    return el('div', { class: 'card' },
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px' },
-        el('div', {}, el('b', { style: 'font-size:17px', text: s.name }), el('div', { class: 'note', text: `입사 ${fmtDate(s.hire_date)} · 근속 ${tn.y}년 ${tn.m}개월${tn.ex ? ` (육아휴직 등 ${tn.ex}일 제외)` : ''}` + (s.birthday ? ` · 생일 ${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일` : '') })),
-        cur ? el('div', { style: 'text-align:right' }, el('div', { style: 'font-size:22px;font-weight:700;color:var(--brand)', text: nf(cur.remain - cur.pending) + '일' }), el('div', { class: 'note', text: '지금 쓸 수 있는 연차' })) : null),
-      el('div', { class: 'meta', style: 'margin-top:8px' }, svcSpan(), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
-      ...ps.slice().reverse().slice(0, open ? 3 : 1).map(pRow),
-      ps.length > 1 ? el('button', { type: 'button', class: 'btn ghost sm', text: open ? '접기' : '지난 기간 보기', onclick: () => { grpClosed['wf' + s.id] = open; renderWelfare(); } }) : null,
-      ed ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('근속 제외 기간', '', () => exclForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
-        own && cur && cur.remain > 0 ? btn('수당 정산', '', () => payoutForm(s, cur, cur.remain)) : null) : null,
-      myLeaves.length ? el('details', { style: 'margin-top:8px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
+    const fm = d => fmtDate(d).slice(2);
+    const eq = cur && !cur.pre ? el('div', { class: 'sd-eq' },
+      el('span', {}, el('small', { text: '발생' }), el('b', { text: nf(cur.entitled) })),
+      cur.adjust ? el('span', {}, el('small', { text: '조정' }), el('b', { text: (cur.adjust > 0 ? '+' : '') + nf(cur.adjust) })) : null,
+      el('span', {}, el('small', { text: '사용' }), el('b', { text: cur.used ? '−' + nf(cur.used) : '0' })),
+      cur.pending ? el('span', {}, el('small', { text: '대기' }), el('b', { text: '−' + nf(cur.pending) })) : null,
+      cur.paid ? el('span', {}, el('small', { text: '수당' }), el('b', { text: '−' + nf(cur.paid) })) : null,
+      el('span', { class: 'sd-eq-r' }, el('small', { text: '남음' }), el('b', { text: nf(cur.remain - cur.pending) + '일' }))) : null;
+    const info = (ic, k, v) => el('div', { class: 'sd-i' }, el('span', { class: 'sd-ic', text: ic }), el('small', { text: k }), el('span', { text: v }));
+    const past = ps.filter(p => p !== cur).slice().reverse();
+    return el('div', { class: 'card sd' },
+      el('div', { class: 'sd-grid' },
+        el('div', { class: 'sd-main' },
+          cur ? el('div', { class: 'sd-h' }, el('b', { text: `${cur.label} 연차` }), el('span', { text: `${fm(cur.start)} ~ ${fm(cur.lastDay)}` }), el('em', { class: dayDiff(cur.lastDay) <= 45 ? 'hot' : '', text: `만료 D-${dayDiff(cur.lastDay)}` })) : null,
+          eq, cur && !cur.pre ? (() => { const tot = Math.max(cur.entitled + Math.max(0, cur.adjust), 0.01), w = x => Math.max(0, Math.min(100, x / tot * 100)) + '%'; return el('div', { class: 'sd-bar', title: '진한 초록 = 남은 연차 · 연한 = 신청 대기' }, el('i', { style: `width:${w(cur.remain - cur.pending)}` }), el('i', { class: 'p', style: `width:${w(cur.pending)}` })); })() : null,
+          past.length ? el('details', { class: 'sd-past' }, el('summary', { text: `지난 기간 ${past.length}개` }),
+            ...past.map(p => el('div', { class: 'sd-pr' }, el('b', { text: p.label.replace(/ \(.*\)/, '') }), el('span', { text: `${fm(p.start)}~${fm(p.lastDay)}` }),
+              el('span', { text: p.pre ? `발생 ${p.entitled} · 앱 도입 전` : `발생 ${p.entitled} · 사용 ${nf(p.used)}${p.paid ? ' · 수당 ' + nf(p.paid) : ''} · 남음 ${nf(p.remain)}` })))) : null),
+        el('div', { class: 'sd-side' },
+          info('📅', '입사', `${fmtDate(s.hire_date)} · ${tn.y}년 ${tn.m}개월` + (tn.ex ? ` (${tn.ex}일 제외)` : '')),
+          s.birthday ? info('🎂', '생일', `${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일`) : null,
+          info('🎖', '근속', (lastSvc ? `${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '✓' : '포상 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : ''}다음 ${nextSvc.m}주년 D-${dayDiff(nextSvc.date)}` : '')),
+          info('🏨', '숙박', lod.length ? `${yr} ✓ ${fm(lod[0].ev_date)}` : `${yr} 아직`),
+          exN ? info('⏸', '제외', `근속 제외 ${exN}일`) : null)),
+      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')],
+        own && cur && cur.remain > 0 ? ['수당 정산', () => payoutForm(s, cur, cur.remain)] : null].filter(Boolean).map(([t0, f]) => el('button', { type: 'button', text: t0, onclick: f }))) : null,
+      myLeaves.length ? el('details', { class: 'sd-more' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
       (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
         if (!evs.length && !adj.length) return null;
-        return el('details', { style: 'margin-top:4px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `복지·조정 기록 ${evs.length + adj.length}건` }),
+        return el('details', { class: 'sd-more' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `복지·조정 기록 ${evs.length + adj.length}건` }),
           ...evs.map(e => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(e.ev_date)} · ${WK[e.kind]}${e.amount ? ' · ' + won(e.amount) : ''}` }), e.note ? el('div', { text: e.note }) : null,
             ed ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('welfare_event_add', { p: { void_id: e.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null)),
           ...adj.map(a => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(localISO(a.created_at))} · ${a.label} · ${a.kind === 'payout' ? '연차수당 정산' : '연차 조정'} ${a.kind === 'payout' ? '' : (+a.days > 0 ? '+' : '')}${nf(+a.days)}일` }), a.note ? el('div', { text: a.note }) : null,
