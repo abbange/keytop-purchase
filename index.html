@@ -103,6 +103,18 @@
   .lvbar{display:flex;height:10px;border-radius:999px;background:#e7efe9;overflow:hidden;margin:2px 0 6px}.lvbar i{display:block;height:100%}
   .lvbar .r,.lvlegend .r{background:var(--brand)}.lvlegend .x{background:#e7efe9;border:1px solid #cfdcd3}.lvbar .p,.lvlegend .p{background:repeating-linear-gradient(45deg,#f59e0b,#f59e0b 4px,#fcd34d 4px,#fcd34d 8px)}
   .lvlegend{display:flex;gap:10px;white-space:nowrap;font-size:12px;color:var(--muted);align-items:center}.lvlegend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .paybar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0 8px;border-bottom:1px solid var(--line)}
+  .paychk{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600}.paychk input{width:18px;height:18px;margin:0}
+  .payrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.payrow.sug{background:linear-gradient(90deg,#f0fdf4,transparent)}
+  .paymain{flex:1;min-width:0}.paytop{display:flex;gap:8px;align-items:baseline}.paytop b{font-size:15px}
+  .payitems{font-size:13px;color:#374151;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .paysug{margin-top:4px;font-size:13px;color:var(--brand);font-weight:600}.paysug .note{font-weight:400}
+  .payact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:260px}
+  @media (max-width:640px){.payrow{flex-wrap:wrap}.payact{max-width:none;width:100%;justify-content:flex-start;padding-left:28px}}
+  .paybox{background:#f9fafb;border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+  .paycands{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:46vh;overflow:auto}
+  .paycand{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}.paycand:hover{border-color:var(--brand)}.paycand.good{border-color:#86efac;background:#f0fdf4}
+  .mfadev{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -545,21 +557,28 @@
     if (error) { toast('변경 실패: ' + error.message); return; } $('#pw-new').value = $('#pw-new2').value = ''; toast('비밀번호를 바꿨습니다');
   });
   async function refreshMfa() {
-    const { data } = await sb.auth.mfa.listFactors(); const f = (data && data.totp || []).find(x => x.status === 'verified');
-    $('#mfaStatus').textContent = f ? '✓ OTP 사용 중 — 원장 계정은 비밀번호 + 휴대폰 6자리 코드로만 들어옵니다.' : '⚠️ 아직 꺼져 있어요. 금고·급여를 지키려면 꼭 켜 주세요.';
-    $('#mfaStatus').style.color = f ? 'var(--ok)' : 'var(--warn)';
-    $('#mfaActions').replaceChildren(f ? el('span', { class: 'note', text: '휴대폰을 바꾸면 기존 OTP 앱 항목을 새 폰으로 옮기거나 개발 담당에게 초기화를 요청하세요.' }) : btn('🔐 OTP 켜기', 'primary', enrollMfa));
+    const { data } = await sb.auth.mfa.listFactors(); const vf = (data && data.totp || []).filter(x => x.status === 'verified'), f = vf[0];
+    $('#mfaStatus').textContent = !f ? '⚠️ 아직 꺼져 있어요. 금고·급여를 지키려면 꼭 켜 주세요.' : vf.length < 2 ? '✓ OTP 사용 중. ⚠️ 등록된 기기가 1대뿐이에요 — 휴대폰을 잃어버리면 들어올 수 없으니 백업 기기를 하나 더 등록해 두세요.' : `✓ OTP 사용 중 · 등록 기기 ${vf.length}대 (어느 기기 코드든 됩니다)`;
+    $('#mfaStatus').style.color = !f || vf.length < 2 ? 'var(--warn)' : 'var(--ok)';
+    $('#mfaActions').replaceChildren(...(!f ? [btn('🔐 OTP 켜기', 'primary', () => enrollMfa())] : [
+      ...vf.map(x => el('div', { class: 'mfadev' }, el('span', { text: '📱 ' + (x.friendly_name || 'OTP') + ' · ' + fmtDate(x.created_at) }),
+        vf.length > 1 ? btn('삭제', 'ghost', () => openModal(el('div', {}, el('h3', { text: 'OTP 기기 삭제' }), el('div', { class: 'note', text: `"${x.friendly_name}"을 지우면 그 기기 코드로는 더 이상 로그인할 수 없습니다. 잃어버린 휴대폰이면 지우세요.` }),
+          el('div', { class: 'actions' }, btn('삭제', 'danger', async () => { const { error } = await sb.auth.mfa.unenroll({ factorId: x.id }); closeModal(); if (error) toast(error.message); else { toast('삭제했습니다'); refreshMfa(); } }), btn('취소', '', closeModal))))) : null)),
+      btn('➕ 백업 기기 추가', vf.length < 2 ? 'primary' : '', () => enrollMfa(true))]));
     if (!f && !$('#banner').querySelector('.mfawarn')) $('#banner').append(el('div', { class: 'banner mfawarn', text: '🔐 원장 계정에 OTP(2단계 인증)를 켜 주세요 — 더보기 → 2단계 인증' }));
   }
-  async function enrollMfa() {
+  async function enrollMfa(backup) {
     const { data: old } = await sb.auth.mfa.listFactors(); for (const f of (old && old.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: '키탑 워크스페이스' });
+    const n = (old && old.totp || []).filter(x => x.status === 'verified').length;
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: n ? `백업 ${n} (${today().slice(5)})` : '키탑 워크스페이스' });
     if (error) { toast(error.message); return; }
     const code = el('input', { inputmode: 'numeric', placeholder: '앱에 뜬 6자리', maxlength: '6', autocomplete: 'one-time-code' });
     openModal(el('div', {}, el('h3', { text: 'OTP 켜기' }),
       el('div', { class: 'note', style: 'line-height:1.6', text: '1) 휴대폰에 Google Authenticator(또는 Microsoft Authenticator) 앱 설치 → 2) 앱에서 "+" → QR 스캔 → 3) 앱에 나온 6자리 코드를 아래에 입력' }),
       el('img', { src: data.totp.qr_code, alt: 'QR', style: 'width:200px;height:200px;display:block;margin:10px auto;background:#fff' }),
+      backup ? el('div', { class: 'note', style: 'line-height:1.6;margin-bottom:6px', text: '두 번째 기기(태블릿, 다른 휴대폰, 또는 1Password 같은 비밀번호 관리 앱)에서 스캔하세요. 둘 중 어느 쪽 코드로든 로그인할 수 있습니다.' }) : null,
       el('div', { class: 'note', style: 'text-align:center;word-break:break-all', text: 'QR이 안 되면 키 직접 입력: ' + data.totp.secret }),
+      el('div', { class: 'banner', style: 'font-size:13px;line-height:1.6', text: '📝 이 키(위 영문·숫자)를 종이에 적어 금고 같은 안전한 곳에 보관하세요. 휴대폰을 잃어버려도 새 휴대폰 OTP 앱에 이 키를 입력하면 그대로 복구됩니다. 사진·메모앱·카톡에는 남기지 마세요.' }),
       el('label', { text: '6자리 코드' }), code,
       el('div', { class: 'actions' }, btn('확인', 'primary', async () => {
         const { error: e2 } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: code.value.replace(/\D/g, '') });
@@ -732,24 +751,60 @@
         if (picked) { try { await rpc('payment_match', { p_payment: picked.id, p_request: i.id, p_amount: Number(price.value) || null }); toast('결제내역과 연결됨'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } return; }
         const p = { purchased_at: date.value }; if (price.value) p.actual_price = Number(price.value); setStatus(i, 'purchased', p); }), btn('취소', '', closeModal))));
   }
+  // 결제내역 ↔ 요청: 이름 유사도 + 날짜(요청일 이후·가까울수록) 점수
+  const payCands = () => live().filter(i => ['approved', 'requested', 'purchased'].includes(i.status) && !i.payment_id);
+  function payScore(p, i) {
+    const nameS = Math.max(0, ...(p.items || []).map(it => similarity(it.name, i.name)));
+    const req = localISO(i.created_at), od = p.ordered_at || '';
+    const days = od && req ? dayDiff(od) - dayDiff(req) : 99;  // 주문일 - 요청일 (일)
+    const dateS = days < -1 ? -0.3 : days <= 7 ? 0.25 : days <= 30 ? 0.1 : 0;
+    return { score: nameS + dateS, nameS, days };
+  }
+  function bestCand(p) { const r = payCands().map(i => ({ i, ...payScore(p, i) })).sort((a, b) => b.score - a.score)[0]; return r && r.nameS >= 0.34 ? r : null; }
+  const paySel = new Set();
+  async function linkPay(p, i) { try { await rpc('payment_match', { p_payment: p.id, p_request: i.id }); toast(`연결됨 — ${i.name}`); paySel.delete(p.id); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } }
+  async function hidePays(ids) { try { for (const id of ids) await rpc('payment_hide', { p_payment: id, p_hidden: true }); ids.forEach(id => paySel.delete(id)); toast(`${ids.length}건을 개인 구매로 숨겼습니다`); await loadPayments(); renderPayments(); } catch (e) { toast(errMsg(e)); } }
   function renderPayments() {
     if (!isOwner()) return;
     const used = new Set(live().map(x => x.payment_id).filter(Boolean));
-    const rows = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden).slice(0, 30);
+    const rows = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden).slice(0, 40);
+    [...paySel].forEach(id => { if (!rows.some(p => p.id === id)) paySel.delete(id); });
     $('#payCnt').textContent = rows.length ? rows.length + '건 미매칭' : '';
-    $('#payList').replaceChildren(...(rows.length ? rows.map(p => el('div', { style: 'padding:8px 0;border-bottom:1px solid var(--line)' },
-      el('div', { style: 'font-size:14px', text: payLabel(p) }),
-      el('div', { class: 'actions', style: 'margin-top:4px' }, btn('요청에 연결', 'primary', () => matchDialog(p)), btn('개인 구매(숨김)', '', async () => { try { await rpc('payment_hide', { p_payment: p.id, p_hidden: true }); await loadPayments(); renderPayments(); } catch (e) { toast(errMsg(e)); } }))))
-      : [el('div', { class: 'note', text: payments.length ? '미매칭 결제내역 없음' : '아직 동기화된 결제내역이 없습니다 (Apps Script 설정 필요)' })]));
+    if (!rows.length) { $('#payList').replaceChildren(el('div', { class: 'note', text: payments.length ? '미매칭 결제내역 없음' : '아직 동기화된 결제내역이 없습니다 (Apps Script 설정 필요)' })); return; }
+    const withSug = rows.map(p => ({ p, b: bestCand(p) }));
+    const sugN = withSug.filter(x => x.b).length;
+    const bar = el('div', { class: 'paybar' },
+      el('label', { class: 'paychk' }, (() => { const c = el('input', { type: 'checkbox' }); c.checked = paySel.size && paySel.size === rows.length; c.onchange = () => { rows.forEach(p => c.checked ? paySel.add(p.id) : paySel.delete(p.id)); renderPayments(); }; return c; })(), '전체'),
+      el('span', { class: 'note', text: sugN ? `★ 추천 연결 ${sugN}건 · 나머지는 대부분 개인 구매일 가능성이 높아요` : '연결할 만한 요청이 없어요 — 개인 구매면 골라서 숨기세요' }),
+      paySel.size ? btn(`선택 ${paySel.size}건 개인 구매로 숨김`, 'danger', () => hidePays([...paySel])) : null);
+    $('#payList').replaceChildren(bar, ...withSug.map(({ p, b }) => {
+      const chk = el('input', { type: 'checkbox' }); chk.checked = paySel.has(p.id); chk.onchange = () => { chk.checked ? paySel.add(p.id) : paySel.delete(p.id); renderPayments(); };
+      return el('div', { class: 'payrow' + (b ? ' sug' : '') },
+        el('label', { class: 'paychk' }, chk),
+        el('div', { class: 'paymain' },
+          el('div', { class: 'paytop' }, el('b', { text: won(p.total_amount) }), el('span', { class: 'note', text: fmtDate(p.ordered_at) })),
+          el('div', { class: 'payitems', text: (p.items || []).map(it => it.name).join(' / ') }),
+          b ? el('div', { class: 'paysug' }, el('span', { text: '★ ' }), el('span', { text: `${b.i.name}` }), el('span', { class: 'note', text: ` · ${staffName(b.i.requester_id)} · ${fmtDate(b.i.created_at).slice(5)} 요청 · ${STATUS[b.i.status]}` })) : null),
+        el('div', { class: 'payact' },
+          b ? btn('이걸로 연결', 'primary', () => linkPay(p, b.i)) : null,
+          btn(b ? '다른 요청' : '요청에 연결', b ? 'ghost' : '', () => matchDialog(p)),
+          btn('개인', 'ghost', () => hidePays([p.id]))));
+    }));
   }
   function matchDialog(p) {
-    const cands = live().filter(i => ['approved', 'requested', 'purchased'].includes(i.status) && !i.payment_id)
-      .map(i => ({ i, score: Math.max(0, ...(p.items || []).map(it => similarity(it.name, i.name))) })).sort((a, b) => b.score - a.score).slice(0, 8);
-    openModal(el('div', {}, el('h3', { text: '어느 요청의 결제인가요?' }), el('div', { class: 'note', text: payLabel(p) }),
-      el('div', { class: 'chips', style: 'margin-top:10px' }, ...cands.map(({ i, score }) => el('button', { type: 'button', style: 'text-align:left;white-space:normal', text: (score >= 0.5 ? '★ ' : '') + i.name + ' · ' + STATUS[i.status],
-        onclick: async () => { closeModal(); try { await rpc('payment_match', { p_payment: p.id, p_request: i.id }); toast('연결됨 — 금액·구매일 채움'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } } }))),
-      cands.length ? null : el('div', { class: 'note', style: 'margin-top:8px', text: '연결할 요청이 없습니다' }),
-      el('div', { class: 'actions' }, btn('취소', '', closeModal))));
+    const all = payCands().map(i => ({ i, ...payScore(p, i) })).sort((a, b) => b.score - a.score || Math.abs(a.days) - Math.abs(b.days));
+    const q = el('input', { placeholder: '요청 이름으로 찾기', autocomplete: 'off' }), list = el('div', { class: 'paycands' });
+    const draw = () => { const k = q.value.trim().toLowerCase(), rows = (k ? all.filter(x => x.i.name.toLowerCase().includes(k)) : all).slice(0, 12);
+      list.replaceChildren(...(rows.length ? rows.map(({ i, nameS }) => el('button', { type: 'button', class: 'paycand' + (nameS >= 0.34 ? ' good' : ''), onclick: () => { closeModal(); linkPay(p, i); } },
+        el('div', {}, el('b', { text: (nameS >= 0.34 ? '★ ' : '') + i.name }), i.qty > 1 ? el('span', { class: 'note', text: ` ×${i.qty}` }) : null),
+        el('div', { class: 'note', text: `${staffName(i.requester_id)} · ${fmtDate(i.created_at)} 요청 · ${STATUS[i.status]}` + (i.est_price ? ` · 예상 ${won(i.est_price)}` : '') })))
+        : [el('div', { class: 'note', style: 'padding:10px 0', text: '맞는 요청이 없어요' })])); };
+    q.addEventListener('input', draw); draw();
+    openModal(el('div', {}, el('h3', { text: '어느 요청의 결제인가요?' }),
+      el('div', { class: 'paybox' }, el('b', { text: `${won(p.total_amount)} · ${fmtDate(p.ordered_at)}` }), el('div', { class: 'note', text: (p.items || []).map(it => it.name).join(' / ') })),
+      q, list,
+      el('div', { class: 'actions' }, btn('개인 구매(숨김)', 'ghost', () => { closeModal(); hidePays([p.id]); }), btn('취소', '', closeModal))));
+    setTimeout(() => q.focus(), 50);
   }
   function priceDialog(i) {
     const price = el('input', { type: 'number', inputmode: 'numeric', value: i.actual_price || i.est_price || '' });
