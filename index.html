@@ -71,6 +71,25 @@
   .mk-home .av{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;border:2.5px solid #fff;display:grid;place-items:center;font-size:11px;font-weight:800;position:relative;z-index:1}
   .mk-home .lbl{background:#fff;color:#111827;font-size:12px;padding:4px 10px 4px 14px;margin-left:-10px;border-radius:0 999px 999px 0;white-space:nowrap;border-left:3px solid var(--c)}
   .mk-home .lbl b{color:var(--c)}
+  .npcal{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr)) minmax(70px,.8fr);gap:4px;min-width:640px}
+  .npcal .dow{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}.npcal .dow.sun{color:#dc2626}.npcal .dow.sat{color:#2563eb}
+  .npday{border:1px solid var(--line);border-radius:10px;padding:5px 6px;background:#fff;display:flex;flex-direction:column;gap:3px;transition:background .3s,border-color .3s}
+  .npday .d{font-size:12px;font-weight:700}.npday.sun .d{color:#dc2626}.npday.sat .d{color:#2563eb}
+  .npday label{display:flex;align-items:center;gap:4px;margin:0;font-size:11px;color:var(--muted);font-weight:500}
+  .npday label span{flex:0 0 24px}
+  .npday input{padding:3px 5px;font-size:13px;border-radius:6px;min-width:0;text-align:right}
+  .npday.off{background:#f3f4f6;opacity:.45}.npday.today{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+  .npday.saving{border-color:#f59e0b}.npday.saved{background:#ecfdf5;border-color:#10b981}
+  .npweek{border-radius:10px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+  .np-dash{grid-template-columns:repeat(4,1fr)}@media (max-width:640px){.np-dash{grid-template-columns:repeat(2,1fr)}}
+  .npday .wd,.npweek .wd{display:none;font-style:normal}
+  @media (max-width:640px){
+    .npcal{grid-template-columns:1fr;min-width:0;gap:6px}.npcal .dow{display:none}.npday.off{display:none}
+    .npday{flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.npday .d{flex:0 0 70px;font-size:14px}.npday .wd{display:inline;font-weight:500;font-size:12px;color:var(--muted)}
+    .npday label{flex:1;font-size:12px}.npday input{font-size:16px;padding:6px 8px}
+    .npweek{flex-direction:row;justify-content:flex-end;gap:12px;padding:6px 12px;margin-bottom:6px}.npweek .wd{display:inline;margin-right:auto}.npweek.empty{display:none}
+  }
+  .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
   .modal h3{margin:0 0 6px;font-size:16px}
@@ -190,6 +209,7 @@
     <button class="ss" data-tab="cal" type="button">구매 캘린더</button>
     <button class="ss" data-tab="month" type="button">정산</button>
   </div>
+  <button class="sn" data-tab="newpt" type="button"><span>📈 초진 현황</span></button>
   <button class="sn" data-tab="welfare" type="button"><span>🌿 복지 · 연차</span><span class="sb" id="sWf" style="display:none"></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span>🔒 원장 금고</span></button>
   <button class="sn" data-tab="more" type="button"><span>⚙️ 더보기</span></button>
@@ -205,6 +225,7 @@
       <button data-tab="todo" class="on">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
+      <button data-tab="newpt">초진</button>
       <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span></button>
       <button data-tab="vault" style="display:none">🔒금고</button>
       <button data-tab="more">더보기</button>
@@ -332,6 +353,7 @@
     </div>
   </section>
 
+  <section id="tab-newpt" style="display:none"><div id="npBody"></div></section>
   <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
 
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
@@ -561,10 +583,11 @@
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['todo', 'content', 'welfare', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['todo', 'content', 'newpt', 'welfare', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
+    if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
   }
 
   // ---------- paste parser ----------
@@ -1386,6 +1409,106 @@
     catch (e) { toast('백업 실패: ' + errMsg(e)); } finally { b.disabled = false; b.textContent = '⬇ 지금 백업 파일 받기'; }
   });
 
+  // ---------- 📈 초진 현황 (예약 접수 · 신환) ----------
+  const NP = { daily: {}, months: {}, y: new Date().getFullYear(), m: new Date().getMonth(), metric: 'seen', loaded: false, timers: {} };
+  async function loadNewpt() {
+    try { const d = await rpc('newpt_get'); NP.daily = {}; (d.daily || []).forEach(r => NP.daily[r.day] = r); NP.months = {}; (d.months || []).forEach(r => NP.months[r.ym] = r); NP.loaded = true; }
+    catch (e) { console.error(e); }
+  }
+  const dAdd = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const ymOf = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}`;
+  function monthVal(ym) {  // 월 합계: 직접 입력/엑셀 기록이 있으면 그것, 없으면 일별 합계
+    const o = NP.months[ym], days = Object.values(NP.daily).filter(r => r.day.startsWith(ym));
+    const dsum = k => days.some(r => r[k] != null) ? days.reduce((s, r) => s + (r[k] || 0), 0) : null;
+    if (o && (o.booked != null || o.seen != null)) return { booked: o.booked, seen: o.seen, src: o.source, note: o.note, weeks: o.weeks, daily: { booked: dsum('booked'), seen: dsum('seen') } };
+    return { booked: dsum('booked'), seen: dsum('seen'), src: 'daily', note: o && o.note, daily: { booked: dsum('booked'), seen: dsum('seen') } };
+  }
+  const fmtN = v => v == null ? '—' : v.toLocaleString();
+  const pctTxt = (a, b) => (a == null || !b) ? '—' : `${a >= b ? '▲' : '▼'} ${Math.abs((a - b) / b * 100).toFixed(0)}%`;
+
+  async function renderNewpt() {
+    const box = $('#npBody'); if (!box) return;
+    if (!NP.loaded) { box.replaceChildren(el('div', { class: 'empty', text: '불러오는 중…' })); await loadNewpt(); }
+    const y = NP.y, m = NP.m, ym = ymOf(y, m), cur = monthVal(ym), ly = monthVal(ymOf(y - 1, m)), pm = monthVal(ymOf(m ? y : y - 1, m ? m - 1 : 11));
+    const wrap = el('div', {}), ongoing = ym === today().slice(0, 7);
+    wrap.append(el('div', { class: 'dash np-dash' },
+      el('div', {}, el('b', { text: fmtN(cur.booked) }), el('span', { text: '이번 달 예약 접수' })),
+      el('div', {}, el('b', { text: fmtN(cur.seen) }), el('span', { text: '이번 달 신환' })),
+      el('div', {}, el('b', { text: ongoing ? fmtN(pm.seen) : pctTxt(cur.seen, pm.seen) }), el('span', { text: ongoing ? '지난달 신환 (이번 달은 진행 중)' : `신환 전월 대비 (${fmtN(pm.seen)})` })),
+      el('div', {}, el('b', { text: ongoing ? fmtN(ly.seen) : pctTxt(cur.seen, ly.seen) }), el('span', { text: ongoing ? `작년 ${m + 1}월 신환` : `신환 작년 ${m + 1}월 대비 (${fmtN(ly.seen)})` }))));
+    if (cur.src !== 'daily') wrap.append(el('div', { class: 'banner', style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' },
+      el('span', { text: cur.src === 'excel' && cur.weeks ? `이 달은 엑셀 '기존 기록'(주별 ${cur.weeks.map(v => v ?? '-').join(' · ')})으로 집계돼요.` : `이 달은 월 합계가 직접 입력돼 있어요 (예약 ${fmtN(cur.booked)} · 신환 ${fmtN(cur.seen)}). 아래 일별 입력 합계: 예약 ${fmtN(cur.daily.booked)} · 신환 ${fmtN(cur.daily.seen)}` }),
+      !cur.weeks ? btn('일별 합계로 집계', 'ghost', async () => { try { await rpc('newpt_set_month', { p_ym: ym, p_booked: null, p_seen: null, p_note: cur.note || '', p_clear: true }); await loadNewpt(); renderNewpt(); } catch (e) { toast(errMsg(e)); } }) : null));
+    // 달력
+    const first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), t = today();
+    const cal = el('div', { class: 'npcal' }, ...['일', '월', '화', '수', '목', '금', '토', '주 합계'].map((d, i) => el('div', { class: 'dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), text: d })));
+    for (let w = 0; w < 6; w++) {
+      const wk = { booked: 0, seen: 0, any: false };
+      const rowStart = dAdd(start, w * 7); if (w === 5 && rowStart.getMonth() !== m) break;
+      for (let d = 0; d < 7; d++) {
+        const dt = dAdd(start, w * 7 + d), k = localISO(dt), inM = dt.getMonth() === m, r = NP.daily[k] || {};
+        if (inM) { if (r.booked != null || r.seen != null) wk.any = true; wk.booked += r.booked || 0; wk.seen += r.seen || 0; }
+        const inp = (field, ph) => { const i = el('input', { type: 'number', inputmode: 'numeric', min: '0', step: '1', value: r[field] ?? '', 'aria-label': `${k} ${ph}` }); i.disabled = !inM;
+          i.addEventListener('input', () => saveDay(k, cell)); i.dataset.f = field; return i; };
+        const cell = el('div', { class: 'npday' + (inM ? '' : ' off') + (k === t ? ' today' : '') + (d === 0 ? ' sun' : d === 6 ? ' sat' : '') },
+          el('div', { class: 'd' }, String(dt.getDate()), el('i', { class: 'wd', text: ' ' + '일월화수목금토'[d] + '요일' })), el('label', {}, el('span', { text: '예약' }), inp('booked', '예약')), el('label', {}, el('span', { text: '신환' }), inp('seen', '신환')));
+        cal.append(cell);
+      }
+      cal.append(el('div', { class: 'npweek' + (wk.any ? '' : ' empty') }, el('i', { class: 'wd', text: `${w + 1}주 합계` }), el('div', { text: wk.any ? `예약 ${wk.booked}` : '' }), el('div', { text: wk.any ? `신환 ${wk.seen}` : '' })));
+    }
+    wrap.append(el('div', { class: 'card' },
+      el('div', { class: 'calhead' }, btn('‹', '', () => { if (--NP.m < 0) { NP.m = 11; NP.y--; } renderNewpt(); }), el('b', { text: `${y}년 ${m + 1}월 초진` }), btn('›', '', () => { if (++NP.m > 11) { NP.m = 0; NP.y++; } renderNewpt(); })),
+      el('div', { style: 'overflow-x:auto' }, cal),
+      el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6', text: '예약 접수: 그날 새로 받은 초진 예약 건수(방문일과 상관없이 받은 날에 적기). 신환: 그날 실제로 진료한 신환 수. 숫자를 넣으면 바로 저장돼요.' }),
+      el('div', { class: 'actions' }, btn('월 합계 직접 입력', 'ghost', () => monthDialog(ym)), btn('오늘로', 'ghost', () => { const n = new Date(); NP.y = n.getFullYear(); NP.m = n.getMonth(); renderNewpt(); }))));
+    // 연도별 비교
+    const years = [...new Set([...Object.keys(NP.months), ...Object.keys(NP.daily)].map(s => +s.slice(0, 4)))].filter(v => v).sort();
+    const seg = el('div', { class: 'seg', style: 'margin:0' }, ...[['seen', '신환'], ['booked', '예약 접수']].map(([k, tx]) => el('button', { type: 'button', class: NP.metric === k ? 'on' : '', text: tx, onclick: () => { NP.metric = k; renderNewpt(); } })));
+    const nowYm = today().slice(0, 7), grid = years.map(yy => Array.from({ length: 12 }, (_, i) => monthVal(ymOf(yy, i))[NP.metric]));
+    const chartGrid = grid.map((row, yi) => row.map((v, i) => ymOf(years[yi], i) >= nowYm ? null : v));
+    wrap.append(el('div', { class: 'card' }, el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px' }, el('div', { class: 'tgroup', style: 'margin:0', text: '연도별 같은 달 비교' }), seg),
+      npChart(years, chartGrid),
+      el('div', { style: 'overflow-x:auto;margin-top:8px' }, el('table', { class: 'nptable' },
+        el('thead', {}, el('tr', {}, el('th', { text: '연도' }), ...Array.from({ length: 12 }, (_, i) => el('th', { class: 'num', text: `${i + 1}월` })), el('th', { class: 'num', text: '합계' }))),
+        el('tbody', {}, ...years.map((yy, yi) => el('tr', {}, el('td', { text: String(yy) }), ...grid[yi].map((v, i) => { const pv = yi ? grid[yi - 1][i] : null;
+          const live = ymOf(yy, i) === nowYm; return el('td', { class: 'num' + (live ? ' live' : v != null && pv != null ? (v >= pv ? ' up' : ' down') : ''), title: NP.months[ymOf(yy, i)] && NP.months[ymOf(yy, i)].note || '', text: fmtN(v) + (NP.months[ymOf(yy, i)] && NP.months[ymOf(yy, i)].note ? ' *' : '') }); }),
+          el('td', { class: 'num', style: 'font-weight:700', text: fmtN(grid[yi].some(v => v != null) ? grid[yi].reduce((s, v) => s + (v || 0), 0) : null) })))))),
+      el('div', { class: 'note', style: 'margin-top:6px;line-height:1.6', text: `색: 전년 같은 달보다 많으면 초록, 적으면 빨강. 진행 중인 이번 달은 회색이고 그래프에서 뺐어요. * 표시는 메모(연휴·휴가)가 있는 달 — 눌러서 확인. 2026년 10월까지는 엑셀 '기존 기록'(주별 초진 수)을 신환 칸에 옮긴 값이라 그 기간의 예약 접수는 비어 있어요.` })));
+    box.replaceChildren(wrap);
+    if (NP.jump && innerWidth <= 640) { NP.jump = false; const tc = box.querySelector('.npday.today'); if (tc) tc.scrollIntoView({ block: 'center' }); }
+  }
+  function npChart(years, grid) {
+    const W = 760, H = 230, L = 40, R = 14, T = 12, B = 26, cols = ['#cbd5e1', '#94a3b8', '#1f6f5f', '#ea580c', '#7c3aed'];
+    const all = grid.flat().filter(v => v != null), max = Math.max(10, ...all) * 1.1;
+    const x = i => L + i * (W - L - R) / 11, y = v => T + (H - T - B) * (1 - v / max);
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.width = '100%';
+    const add = (tag, at, txt) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; svg.append(n); return n; };
+    for (let g = 0; g <= 4; g++) { const v = max * g / 4; add('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#eef0f2' }); add('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#9ca3af' }, Math.round(v)); }
+    for (let i = 0; i < 12; i++) add('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#6b7280' }, `${i + 1}월`);
+    years.forEach((yy, yi) => { const c = cols[Math.max(0, cols.length - years.length + yi)] || cols[yi % cols.length], last = yi === years.length - 1;
+      let seg = []; const flush = () => { if (seg.length > 1) add('polyline', { points: seg.map(p => p.join(',')).join(' '), fill: 'none', stroke: c, 'stroke-width': last ? 3 : 2, 'stroke-linejoin': 'round' }); seg = []; };
+      grid[yi].forEach((v, i) => { if (v == null) { flush(); return; } seg.push([x(i), y(v)]); }); flush();
+      grid[yi].forEach((v, i) => { if (v == null) return; const dot = add('circle', { cx: x(i), cy: y(v), r: last ? 4 : 3, fill: '#fff', stroke: c, 'stroke-width': 2 }); const tt = document.createElementNS(NS, 'title'); tt.textContent = `${yy}년 ${i + 1}월: ${v}`; dot.append(tt); });
+      const li = grid[yi].map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop(); if (li != null) add('text', { x: Math.min(x(li) + 6, W - 34), y: y(grid[yi][li]) - 6, 'font-size': 11, 'font-weight': 700, fill: c }, String(yy)); });
+    return svg;
+  }
+  function saveDay(k, cell) {
+    clearTimeout(NP.timers[k]); cell.classList.add('saving');
+    NP.timers[k] = setTimeout(async () => {
+      const get = f => { const v = cell.querySelector(`input[data-f=${f}]`).value.trim(); return v === '' ? null : Math.max(0, Math.floor(+v)); };
+      const b = get('booked'), s = get('seen');
+      try { await rpc('newpt_set_day', { p_day: k, p_booked: b, p_seen: s }); NP.daily[k] = { day: k, booked: b, seen: s }; cell.classList.remove('saving'); cell.classList.add('saved'); setTimeout(() => cell.classList.remove('saved'), 900); renderNewptSoft(); }
+      catch (e) { cell.classList.remove('saving'); toast(errMsg(e)); }
+    }, 700);
+  }
+  function renderNewptSoft() { const a = document.activeElement, id = a && a.getAttribute('aria-label'); renderNewpt().then(() => { if (id) { const n = document.querySelector(`#npBody input[aria-label="${id}"]`); if (n) { n.focus(); const v = n.value; n.value = ''; n.value = v; } } }); }
+  function monthDialog(ym) {
+    const o = NP.months[ym] || {}, b = el('input', { type: 'number', min: '0', value: o.booked ?? '' }), s = el('input', { type: 'number', min: '0', value: o.seen ?? '' }), note = el('input', { value: o.note || '', placeholder: '예: 추석 연휴 1주' });
+    openModal(el('div', {}, el('h3', { text: `${ym.replace('-', '년 ')}월 합계 직접 입력` }), el('div', { class: 'note', text: '일별로 적지 않은 달만 쓰세요. 입력하면 이 달은 일별 합계 대신 이 숫자로 집계됩니다.' }),
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '예약 접수' }), b), el('div', {}, el('label', { text: '신환' }), s)), el('label', { text: '메모' }), note,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { try { await rpc('newpt_set_month', { p_ym: ym, p_booked: b.value === '' ? null : +b.value, p_seen: s.value === '' ? null : +s.value, p_note: note.value.trim() }); closeModal(); await loadNewpt(); renderNewpt(); toast('저장했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
+
   // ---------- 🔒 원장 금고: 급여 추세 · 통근 지도 (원장 기기에서 암호화 → 서버에는 암호문만) ----------
   const VB = { key: null, meta: null, items: [], timer: null, view: 'salary', sal: null, mapReady: false, map: null, layer: null };
   const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
@@ -1624,7 +1747,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (['todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
