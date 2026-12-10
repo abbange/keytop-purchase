@@ -1585,6 +1585,8 @@
 
   // ----- 장기근속 포상 -----
   const exclDays = e => dayDiff(e.end) - dayDiff(e.start) + 1;
+  // 근속(장기근속 규정 제3조②): 육아휴직 등 제외 기간을 뺀 근속. 연차 계산에는 쓰지 않음(근로기준법상 육아휴직은 출근 간주)
+  const svcTenure = (s, t) => { const ex = (s.service_excl || []).filter(e => e.start && e.end && e.start <= t).reduce((a, e) => a + dayDiff(e.end < t ? e.end : t) - dayDiff(e.start) + 1, 0); return { ...tenure(addDays(s.hire_date, ex), t), ex }; };
   function svcDate(s, m) {  // 근속 제외 기간(육아휴직 등)만큼 주년 도래일을 뒤로 미룸 (원장이 지정한 도래일이 있으면 그 날짜)
     const ov = (wf.awards || []).find(a => a.staff_id === s.id && a.milestone === m && a.due_date); if (ov) return ov.due_date;
     let d = addYears(s.hire_date, m);
@@ -1872,7 +1874,7 @@
       wfSel ? el('div', { style: 'margin-top:8px' }, ...(sel.length ? sel.map(l => leaveRow(l, isOwner())) : [el('div', { class: 'note', text: fmtDate(wfSel) + ' 휴가 없음' })])) : null);
   }
   function staffRow(s) {
-    const t = today(), open = !!grpClosed['wfo' + s.id], cur = s.hire_date ? curPeriod(s) : null, tn = s.hire_date ? tenure(s.hire_date, t) : null;
+    const t = today(), open = !!grpClosed['wfo' + s.id], cur = s.hire_date ? curPeriod(s) : null, tn = s.hire_date ? svcTenure(s, t) : null;
     const nextSvc = s.hire_date ? svcList(s, t).find(x => !x.reached) : null, c = staffColor(s);
     const lv = cur ? (() => { const adjs = cur.adjList || [], plus = adjs.filter(a => a.kind === 'adjust' && +a.days > 0).reduce((s0, a) => s0 + +a.days, 0), pre = -adjs.filter(a => a.kind === 'adjust' && +a.days < 0).reduce((s0, a) => s0 + +a.days, 0);
       const total = Math.max(0, cur.entitled + plus - cur.paid), used = cur.used + pre, rem0 = total - used, free = Math.max(0, rem0 - cur.pending), left = dayDiff(cur.lastDay);
@@ -1880,7 +1882,7 @@
     const head = el('button', { type: 'button', class: 'wfr-h', onclick: () => { grpClosed['wfo' + s.id] = !open; renderWelfare(); } },
       el('span', { class: 'wfr-av', style: `--c:${c}`, text: s.name.slice(-2) }),
       el('span', { class: 'wfr-name' }, el('b', { text: s.name })),
-      el('span', { class: 'wfr-col', text: tn ? `${tn.y ? tn.y + '년 ' : ''}${tn.m}개월` : '입사일 미입력' }),
+      el('span', { class: 'wfr-col', title: tn && tn.ex ? `육아휴직 등 ${tn.ex}일 제외` : '', text: tn ? `${tn.y ? tn.y + '년 ' : ''}${tn.m}개월` + (tn.ex ? '*' : '') : '입사일 미입력' }),
       lv ? el('span', { class: 'wfr-lv' }, el('b', { class: 'wfr-big' + (lv.rem <= 0 ? ' zero' : ''), text: nf(lv.rem) }), el('small', { text: `/ ${nf(lv.total)}일` }),
         el('span', { class: 'lvbar wfr-bar', title: `남음 ${nf(lv.free)} · 대기 ${nf(lv.pend)} · 사용 ${nf(lv.used)}${lv.pre ? ` (앱 도입 전 ${nf(lv.pre)})` : ''}` }, el('i', { class: 'r', style: `width:${lv.pf}%` }), el('i', { class: 'p', style: `width:${lv.pp}%` })),
         el('small', { class: 'wfr-sub', text: `사용 ${nf(lv.used)}` + (lv.pend ? ` · 대기 ${nf(lv.pend)}` : '') })) : el('span', { class: 'wfr-col', text: s.hire_date ? '' : '입사일 미입력' }),
@@ -1896,7 +1898,7 @@
   function staffCard(s) {
     const own = isOwner(), ed = isWfEditor(), t = today();
     if (!s.hire_date) return el('div', { class: 'card' }, el('b', { text: s.name }), el('div', { class: 'note', text: '입사일이 아직 입력되지 않았어요' }), ed ? el('div', { class: 'actions' }, btn('입사일·생일 입력', 'primary', () => profileForm(s))) : null);
-    const tn = tenure(s.hire_date, t), ps = periods(s, t), cur = ps.find(p => t >= p.start && t < p.end);
+    const tn = svcTenure(s, t), ps = periods(s, t), cur = ps.find(p => t >= p.start && t < p.end);
     const bar = p => { const tot = Math.max(p.max + p.adjust, 0.01), w = x => Math.max(0, Math.min(100, x / tot * 100)) + '%';
       return el('div', { style: 'height:10px;border-radius:99px;background:#e5e7eb;overflow:hidden;display:flex;margin:6px 0' },
         el('div', { style: `width:${w(p.used)};background:var(--brand)` }), el('div', { style: `width:${w(p.pending)};background:#86efac` }),
@@ -1917,7 +1919,7 @@
     const open = !!grpClosed['wf' + s.id] === false;
     return el('div', { class: 'card' },
       el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px' },
-        el('div', {}, el('b', { style: 'font-size:17px', text: s.name }), el('div', { class: 'note', text: `입사 ${fmtDate(s.hire_date)} · 근속 ${tn.y}년 ${tn.m}개월` + (s.birthday ? ` · 생일 ${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일` : '') })),
+        el('div', {}, el('b', { style: 'font-size:17px', text: s.name }), el('div', { class: 'note', text: `입사 ${fmtDate(s.hire_date)} · 근속 ${tn.y}년 ${tn.m}개월${tn.ex ? ` (육아휴직 등 ${tn.ex}일 제외)` : ''}` + (s.birthday ? ` · 생일 ${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일` : '') })),
         cur ? el('div', { style: 'text-align:right' }, el('div', { style: 'font-size:22px;font-weight:700;color:var(--brand)', text: nf(cur.remain - cur.pending) + '일' }), el('div', { class: 'note', text: '지금 쓸 수 있는 연차' })) : null),
       el('div', { class: 'meta', style: 'margin-top:8px' }, svcSpan(), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
       ...ps.slice().reverse().slice(0, open ? 3 : 1).map(pRow),
