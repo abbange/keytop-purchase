@@ -502,6 +502,7 @@
   #tab-list .buy-freq{margin-bottom:10px;padding:10px 12px}#tab-list .buy-freq .buy-h{font-size:15px;margin-bottom:6px}.fq-more{border:0;background:none;font:inherit;font-size:12.5px;color:var(--brand);cursor:pointer;padding:6px 2px 0}
   .rc-mact{display:flex;align-items:center;gap:8px}.rc-mact .cl-a.ghost{color:var(--muted)}.rc-sent{font-size:12px;color:var(--ok);font-weight:600}.rc-sent.part{color:#b45309}
   .rcs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:46vh;overflow:auto}.rcs-th{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.rcs-th img{display:block;width:100%}
+  .m-in{width:110px !important;margin:0 !important;padding:4px 8px !important;text-align:right;font-size:13px !important;border-color:#f5d49a !important;background:#fffbf2 !important}.m-amt{cursor:pointer;border-bottom:1px dashed transparent}.m-amt:hover{border-bottom-color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1000,7 +1001,8 @@
   // ---------- create / edit ----------
   $('#form').addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('#f-name').value.trim(); if (!name) { $('#paste').focus(); toast('물품 이름을 적어 주세요'); return; }
+    let name = $('#f-name').value.trim(); if (!name && $('#f-url').value.trim()) name = /coupang/i.test($('#f-url').value) ? '쿠팡 상품 (링크 확인)' : '링크 상품 (링크 확인)';
+    if (!name) { $('#paste').focus(); toast('물품 이름이나 링크를 넣어 주세요'); return; }
     const url = $('#f-url').value.trim(); if (url && !/^https?:\/\//i.test(url)) { toast('링크는 http(s)로 시작해야 합니다'); return; }
     const p = { id: $('#f-id').value || null, name, url, qty: Number($('#f-qty').value) || 1, est_price: Number($('#f-price').value) || 0,
       category: $('#f-cat').value, urgency: $('#f-urg').value, reason: $('#f-reason').value.trim() };
@@ -1151,7 +1153,7 @@
   }
   const payLabel = p => `${fmtDate(p.ordered_at)} · ${won(p.total_amount)} · ` + (p.items || []).map(it => it.name).join(' / ').slice(0, 60);
   function purchaseDialog(i) {
-    const price = el('input', { type: 'number', inputmode: 'numeric', placeholder: '나중에 직원이 입력해도 됩니다', value: i.actual_price || '' });
+    const price = el('input', { type: 'number', inputmode: 'numeric', placeholder: '모르면 비워 두고 나중에 정산에서 입력', value: i.actual_price || i.est_price || '' });
     const date = el('input', { type: 'date', value: i.purchased_at || today() });
     let picked = null;
     const sug = suggestPayments(i), sugBox = el('div', { class: 'chips' });
@@ -1159,7 +1161,7 @@
       b.addEventListener('click', () => { picked = picked === p ? null : p; sugBox.querySelectorAll('button').forEach(x => x.style.background = ''); if (picked) { b.style.background = 'var(--brand-soft)'; price.value = p.total_amount; date.value = p.ordered_at || date.value; } }); sugBox.append(b); });
     openModal(el('div', {}, el('h3', { text: '구매완료 처리' }), el('div', { class: 'note', text: i.name }),
       sug.length ? el('label', { text: '쿠팡 결제내역에서 고르기 (★ 상품명 비슷함)' }) : null, sug.length ? sugBox : null,
-      el('label', { text: '구매일' }), date,
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: `결제금액(원)${!i.actual_price && i.est_price ? ' · 요청 때 가격으로 채움' : ''}` }), price), el('div', {}, el('label', { text: '구매일' }), date)),
       el('div', { class: 'actions' }, btn('구매완료로 저장', 'primary', async () => { closeModal();
         if (picked) { try { await rpc('payment_match', { p_payment: picked.id, p_request: i.id, p_amount: Number(price.value) || null }); toast('결제내역과 연결됨'); await loadPayments(); refresh(true); } catch (e) { toast(errMsg(e)); } return; }
         const p = { purchased_at: date.value }; if (price.value) p.actual_price = Number(price.value); setStatus(i, 'purchased', p); }), btn('취소', '', closeModal))));
@@ -1806,15 +1808,23 @@
   const mInput = $('#m-month'); mInput.value = today().slice(0, 7); mInput.addEventListener('change', renderMonth);
   const monthRows = () => live().filter(i => ['purchased', 'settled'].includes(i.status) && (i.purchased_at || '').startsWith(mInput.value)).sort((a, b) => (a.purchased_at || '').localeCompare(b.purchased_at || ''));
   const amt = i => Number(i.actual_price) || 0;
+  function mPriceIn(i) {
+    const inp = el('input', { type: 'number', inputmode: 'numeric', class: 'm-in', placeholder: i.est_price ? `예상 ${nf(i.est_price)}` : '금액 입력', value: i.actual_price || '' });
+    const save = async () => { const v = Number(inp.value); if (!v || v === Number(i.actual_price)) return; try { await rpc('req_set_price', { p_id: i.id, p_price: v, p_date: null }); i.actual_price = v; toast('금액 저장'); renderMonth(); renderDash && renderDash(); } catch (e) { toast(errMsg(e)); } };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } }); inp.addEventListener('blur', save); return inp;
+  }
   function renderMonth() {
     const rows = monthRows();
     $('#m-table tbody').replaceChildren(...(rows.length ? rows.map(i => el('tr', {}, el('td', { text: fmtDate(i.purchased_at) }), el('td', { text: i.name }), el('td', { class: 'num', text: String(i.qty || 1) }),
-      el('td', { class: 'num' }, amt(i) ? won(amt(i)) : '-'), el('td', { text: i.category || '' }), el('td', { text: staffName(i.requester_id) }), el('td', { text: STATUS[i.status] })))
+      el('td', { class: 'num' }, amt(i) ? el('span', { class: 'm-amt', title: '눌러서 고치기', text: won(amt(i)), onclick: ev => ev.currentTarget.replaceWith(mPriceIn(i)) }) : mPriceIn(i)), el('td', { text: i.category || '' }), el('td', { text: staffName(i.requester_id) }), el('td', { text: STATUS[i.status] })))
       : [el('tr', {}, el('td', { colspan: '7', class: 'empty', text: '이 달 구매완료 항목이 없습니다' }))]));
     $('#m-total').textContent = won(rows.reduce((s, i) => s + amt(i), 0));
     const cats = {}; rows.forEach(i => cats[i.category] = (cats[i.category] || 0) + amt(i));
     $('#m-cats').textContent = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${won(v)}`).join(' · ');
-    const miss = rows.filter(i => !amt(i)).length; const mb = $('#m-missing'); mb.style.display = 'none'; mb.textContent = `금액 미입력 ${miss}건 — 합계에 빠져 있습니다`;
+    const miss = rows.filter(i => !amt(i)), est = miss.filter(i => i.est_price > 0), mb = $('#m-missing');
+    mb.style.display = miss.length ? '' : 'none';
+    mb.replaceChildren(el('span', { text: `금액 미입력 ${miss.length}건 — 합계에서 빠져 있어요. 금액 칸에 바로 적으세요.` }),
+      est.length ? el('button', { type: 'button', class: 'cl-a', style: 'margin-left:8px', text: `요청 때 가격으로 ${est.length}건 채우기`, onclick: async ev => { ev.currentTarget.disabled = true; for (const i of est) { try { await rpc('req_set_price', { p_id: i.id, p_price: i.est_price, p_date: null }); } catch (e) { toast(errMsg(e)); } } toast(`${est.length}건 채웠어요 (실제 결제금액과 다르면 고쳐 주세요)`); refresh(true); } }) : null);
     $('#settleBtn').disabled = !rows.some(i => i.status === 'purchased');
   }
   const tsv = () => { const rows = monthRows(); const L = [['구매일', '상품명', '수량', '금액', '분류', '요청자', '상태', '링크'].join('\t')];
