@@ -478,6 +478,16 @@
   .sd-act{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sd-act button{border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}.sd-act button:hover{border-color:var(--brand);color:var(--brand)}
   .sd-more{margin-top:6px;display:inline-block;margin-right:14px;vertical-align:top}.sd-more[open]{display:block}
   @media (max-width:760px){.sd{padding:12px !important}.sd-grid{grid-template-columns:1fr;gap:10px}.sd-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.sd-pr{grid-template-columns:max-content 1fr;row-gap:0}.sd-pr b{white-space:nowrap}.sd-pr span:last-child{grid-column:2}}
+  .cv{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding:6px 4px 8px;margin-bottom:8px;background:#fafbfa;border:1px solid var(--line);border-radius:12px}
+  .cv-day{align-self:center;font-size:11.5px;color:var(--muted);background:#eef0ee;border-radius:999px;padding:2px 10px;margin:6px 0 2px}
+  .cv-sys{align-self:center;text-align:center;font-size:12px;color:var(--muted);max-width:90%}.cv-sys.ok span{color:var(--ok);font-weight:600}.cv-sys.chg span{color:#b45309;font-weight:600}.cv-sys details summary{cursor:pointer;font-size:11.5px}
+  .cv-row{padding:0 4px}.cv-meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin:0 4px 2px}.cv-meta b{color:var(--ink-2);font-size:12px}.cv-row.r .cv-meta{flex-direction:row-reverse}
+  .cv-b{font-size:14px;line-height:1.5}.cv-row.r .cv-b{background:var(--brand-soft)}.cv-b.chg{background:#fff7e6;border:1px solid #f5d49a}.cv-b.ok{background:#ecf8f1;border:1px solid #b7e3c9}.cv-b.hold{background:#f3f4f6;border:1px dashed #cfd4da}
+  .cv-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-bottom:3px}.cv-tag.chg{background:#fde7bf;color:#92400e}.cv-tag.ok{background:#cdeedd;color:#166534}.cv-tag.hold{background:#e5e7eb;color:#374151}
+  .cv-act{display:inline-flex;gap:2px;opacity:0;transition:opacity .15s}.cv-row:hover .cv-act{opacity:1}@media (hover:none){.cv-act{opacity:1}}
+  .cv-act button{border:0;background:none;font:inherit;font-size:11.5px;color:var(--muted);cursor:pointer;padding:0 4px}.cv-act button:hover{color:var(--ink)}.cv-act .del:hover{color:var(--danger)}
+  .cv .rx{margin:2px 4px 0}.cv .rx:not(:has(.rx-c)){height:0;margin:0;overflow:visible;position:relative;z-index:1}.cv-row{margin-bottom:6px}
+  .cv-prev summary{cursor:pointer;font-size:11.5px;color:var(--muted);margin:2px 4px}
 </style>
 </head>
 <body>
@@ -1630,7 +1640,7 @@
         btn('수정', '', () => postForm(p)),
         p.status !== 'published' ? btn('업로드 완료로', 'ok', async () => { try { await rpc('post_save', { p: { ...formOf(p), status: 'published' } }); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } }) : null,
         (isOwner() || p.created_by === me.id) ? btn('삭제', 'danger', async () => { closeModal(); try { await rpc('post_delete', { p_post: id }); await loadPosts(); renderPosts(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }) : null),
-      el('div', { class: 'tgroup', text: '의견 · 변경 기록' }), evBox, ta,
+      el('div', { class: 'tgroup', text: '의견 · 대화' }), evBox, ta,
       el('div', { class: 'actions' },
         isOwner() ? btn('✓ 승인', 'primary', () => send('approved')) : null,
         isOwner() ? btn('✎ 수정 요청', '', () => send('changes')) : null,
@@ -1639,30 +1649,37 @@
         btn('닫기', 'ghost', closeModal))));
     try {
       const [evs0, rx] = await Promise.all([rpc('post_events_list', { p_post: id }), rpc('reactions_list', { p_type: 'post_event' }).catch(() => [])]); const evs = evs0 || []; reacts.post_event = rx || [];
-      evBox.replaceChildren(...(evs.length ? evs.map(e => { const dec = ['approved', 'changes', 'hold'].includes(e.kind);
-        const box = el('div', { class: 'ev' + (dec ? ' dec' : '') }, el('div', { class: 'who', text: `${staffName(e.staff_id)} · ${fmtDT(e.created_at)}` + (EVL[e.kind] ? ' · ' + EVL[e.kind] : '') + (e.kind === 'edit' && e.body ? ' — ' + e.body : '') }));
-        if (e.kind !== 'edit' && e.body) box.append(el('div', { style: 'white-space:pre-wrap', text: e.body }));
-        if (['comment', 'approved', 'changes', 'hold', 'review', 'created'].includes(e.kind)) box.append(reactBar('post_event', e.id));
-        if (e.edited_at) box.firstChild.append(' · 수정됨 ' + fmtDT(e.edited_at));
-        if (e.staff_id === me.id && ['comment', 'approved', 'changes', 'hold'].includes(e.kind)) {
-          box.append(el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;margin-top:2px;font-size:12px', text: '수정', onclick: () => {
-            const ed = el('textarea', { style: 'min-height:52px;margin-top:4px' }); ed.value = e.body || '';
-            const done = async () => { try { await rpc('post_comment_edit', { p_event: e.id, p_body: ed.value }); toast('댓글을 수정했습니다'); postDetail(id); } catch (x) { toast(errMsg(x)); } };
-            box.replaceChildren(box.firstChild, ed, el('div', { class: 'actions', style: 'margin-top:4px' }, btn('저장', 'primary', done), btn('취소', '', () => postDetail(id)), delBtn()));
-            ed.focus(); } }));
-        }
-        function delBtn() {
-          const dec = e.kind !== 'comment';
-          return el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;margin-top:2px;font-size:12px;color:var(--danger)', text: dec ? '의견 지우기' : '삭제', onclick: async ev => {
-            ev.stopPropagation(); const b = ev.currentTarget;
-            if (!b._sure) { b._sure = 1; b.textContent = dec ? '정말 지울까요?' : '정말 삭제할까요?'; setTimeout(() => { b._sure = 0; b.textContent = dec ? '의견 지우기' : '삭제'; }, 3000); return; }
-            try { await rpc('post_comment_delete', { p_event: e.id }); toast(dec ? '의견을 지웠습니다 (승인 기록은 남아요)' : '댓글을 삭제했습니다'); await loadPosts(); renderPosts(); postDetail(id); } catch (x) { toast(errMsg(x)); } } });
-        }
-        if ((e.staff_id === me.id && ['comment', 'approved', 'changes', 'hold'].includes(e.kind) && (e.kind === 'comment' || e.body)) || (isOwner() && e.kind === 'comment' && e.staff_id !== me.id)) box.append(delBtn());
-        if (e.snapshot && Array.isArray(e.snapshot.prev) && e.snapshot.prev.length) box.append(el('details', {}, el('summary', { text: `이전 댓글 ${e.snapshot.prev.length}개 보기` }),
+      // 대화형: 오래된 것 → 최근 순, 날짜 구분선, 시스템 기록은 가운데 한 줄, 의견·댓글은 말풍선 (내 것은 오른쪽)
+      const hm = iso => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+      const dayK = iso => localISO(new Date(iso)), dayL = k => { const d = new Date(k + 'T00:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; };
+      const DEC = { approved: ['✓ 승인', 'ok'], changes: ['✎ 수정 요청', 'chg'], hold: ['⏸ 보류', 'hold'] };
+      const out = []; let lastDay = null, i = 0;
+      while (i < evs.length) { const e = evs[i];
+        const k = dayK(e.created_at); if (k !== lastDay) { out.push(el('div', { class: 'cv-day', text: dayL(k) })); lastDay = k; }
+        const sys = ['created', 'review', 'edit'].includes(e.kind) || (DEC[e.kind] && !e.body);
+        if (sys) { const grp = [e]; while (i + 1 < evs.length) { const n2 = evs[i + 1], s2 = ['created', 'review', 'edit'].includes(n2.kind) || (DEC[n2.kind] && !n2.body);
+            if (s2 && n2.staff_id === e.staff_id && dayK(n2.created_at) === k && new Date(n2.created_at) - new Date(e.created_at) < 600000) { grp.push(n2); i++; } else break; }
+          const line = el('div', { class: 'cv-sys' + (grp.some(x => DEC[x.kind]) ? ' ' + DEC[grp.find(x => DEC[x.kind]).kind][1] : '') },
+            el('span', { text: `${staffName(e.staff_id)} · ${grp.map(x => DEC[x.kind] ? DEC[x.kind][0] : EVL[x.kind] + (x.kind === 'edit' && x.body ? ` (${x.body})` : '')).join(' · ')} · ${hm(e.created_at)}` }));
+          grp.forEach(x => { if (x.snapshot && x.kind === 'edit') { const sn = x.snapshot; line.append(el('details', {}, el('summary', { text: '수정 전 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px;text-align:left', text: `[${sn.title}] 업로드 ${sn.planned_date || '미정'}${sn.review_due ? ' · 검토마감 ' + sn.review_due : ''}\n\n${sn.body || ''}` }))); } });
+          out.push(line); i++; continue; }
+        const mine = e.staff_id === me.id, d = DEC[e.kind];
+        const bub = el('div', { class: 'tb cv-b' + (d ? ' ' + d[1] : '') }, d ? el('span', { class: 'cv-tag ' + d[1], text: d[0] }) : null, el('div', { style: 'white-space:pre-wrap', text: e.body || '' }));
+        const acts = el('span', { class: 'cv-act' });
+        const canEdit = mine && ['comment', 'approved', 'changes', 'hold'].includes(e.kind), canDel = (mine && (e.kind === 'comment' || e.body)) || (isOwner() && e.kind === 'comment' && !mine);
+        if (canEdit) acts.append(el('button', { type: 'button', text: '수정', onclick: () => {
+          const ed = el('textarea', { style: 'min-height:52px;margin:0' }); ed.value = e.body || '';
+          bub.replaceChildren(ed, el('div', { class: 'actions', style: 'margin-top:4px' }, btn('저장', 'primary sm', async () => { try { await rpc('post_comment_edit', { p_event: e.id, p_body: ed.value }); toast('수정했습니다'); postDetail(id); } catch (x) { toast(errMsg(x)); } }), btn('취소', 'sm', () => postDetail(id)))); ed.focus(); } }));
+        if (canDel) { const dl = e.kind !== 'comment'; acts.append(el('button', { type: 'button', class: 'del', text: dl ? '의견 지우기' : '삭제', onclick: async ev => { const b0 = ev.currentTarget;
+          if (!b0._sure) { b0._sure = 1; b0.textContent = '정말요?'; setTimeout(() => { b0._sure = 0; b0.textContent = dl ? '의견 지우기' : '삭제'; }, 3000); return; }
+          try { await rpc('post_comment_delete', { p_event: e.id }); toast(dl ? '의견을 지웠습니다 (결정 기록은 남아요)' : '삭제했습니다'); await loadPosts(); renderPosts(); postDetail(id); } catch (x) { toast(errMsg(x)); } } })); }
+        const meta = el('div', { class: 'cv-meta' }, mine ? null : el('b', { text: staffName(e.staff_id) }), el('span', { text: hm(e.created_at) + (e.edited_at ? ' · 수정됨' : '') }), acts);
+        const col = el('div', { class: 'tb-col' }, meta, bub, reactBar('post_event', e.id, mine));
+        if (e.snapshot && Array.isArray(e.snapshot.prev) && e.snapshot.prev.length) col.append(el('details', { class: 'cv-prev' }, el('summary', { text: `이전 내용 ${e.snapshot.prev.length}개` }),
           ...e.snapshot.prev.slice().reverse().map(v => el('div', { class: 'pbody', style: 'max-height:20vh;margin-top:4px', text: `${fmtDT(v.at)}\n${v.body || '(내용 없음)'}` }))));
-        if (e.snapshot && e.kind === 'edit') { const s = e.snapshot; box.append(el('details', {}, el('summary', { text: '수정 전 내용 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px', text: `[${s.title}] 업로드 ${s.planned_date || '미정'}${s.review_due ? ' · 검토마감 ' + s.review_due : ''}\n\n${s.body || ''}` }))); }
-        return box; }) : [el('div', { class: 'note', text: '아직 기록이 없습니다' })]));
+        out.push(el('div', { class: 'tb-row cv-row' + (mine ? ' r' : '') }, col)); i++; }
+      evBox.className = 'cv'; evBox.replaceChildren(...(out.length ? out : [el('div', { class: 'note', text: '아직 기록이 없습니다' })]));
+      requestAnimationFrame(() => { evBox.scrollTop = evBox.scrollHeight; });
     } catch (e) { evBox.replaceChildren(el('div', { class: 'note', text: '기록을 불러오지 못했습니다' })); }
   }
   const formOf = p => ({ id: p.id, title: p.title, channel: p.channel, planned_date: p.planned_date || '', review_due: p.review_due || '', project_id: p.project_id || '', status: p.status, body: p.body || '', link: p.link || '' });
