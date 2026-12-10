@@ -1743,14 +1743,16 @@
     const cards = people.map(s => {
       if (!s.hire_date) return el('div', { class: 'npsum lvsum' }, el('div', { class: 'npsum-h' }, el('span', { text: s.name })), el('div', { class: 'note', style: 'margin-top:10px', text: ed ? '입사일을 넣으면 연차가 계산돼요' : '입사일이 입력되면 표시돼요' }));
       const p = curPeriod(s); if (!p) return null;
-      const total = Math.max(0, p.entitled + p.adjust - p.paid), used = p.used, pend = p.pending, rem = total - used;
+      // 분모 = 받은 연차(법정 + 추가 부여 − 수당 정산). 앱 도입 전 사용분(마이너스 조정)은 '사용'에 넣는다
+      const adjs = p.adjList || [], plus = adjs.filter(a => a.kind === 'adjust' && +a.days > 0).reduce((s0, a) => s0 + +a.days, 0), pre = -adjs.filter(a => a.kind === 'adjust' && +a.days < 0).reduce((s0, a) => s0 + +a.days, 0);
+      const total = Math.max(0, p.entitled + plus - p.paid), used = p.used + pre, pend = p.pending, rem = total - used;
       const left = dayDiff(p.lastDay), free = Math.max(0, rem - pend), pf = total ? Math.min(100, free / total * 100) : 0, pp = total ? Math.min(100 - pf, Math.min(pend, Math.max(0, rem)) / total * 100) : 0;
       const tone = rem <= 0 ? 'none' : left <= 45 && rem > 0 ? 'hurry' : 'ok';
       return el('div', { class: 'npsum lvsum ' + tone + (s.id === me.id ? ' mine' : ''), onclick: () => { grpClosed['wfo' + s.id] = true; renderWelfare(); setTimeout(() => { const c = document.querySelector(`[data-staffcard="${s.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } },
         el('div', { class: 'npsum-h' }, el('span', { text: s.name }), tone === 'hurry' ? el('span', { class: 'npd down', style: 'margin:0', text: `만료 D-${left}` }) : el('span', { class: 'note', text: p.n === 0 ? '입사 1년 차' : `${p.n + 1}년 차` })),
         el('div', { class: 'npsum-v' }, el('b', { text: nf(rem) }), el('small', { text: `일 남음 / ${nf(total)}일` })),
-        el('div', { class: 'lvbar', title: `남음 ${nf(free)}일 · 신청 대기 ${nf(pend)}일 · 사용 ${nf(used)}일` }, el('i', { class: 'r', style: `width:${pf}%` }), el('i', { class: 'p', style: `width:${pp}%` })),
-        el('div', { class: 'lvlegend' }, el('span', {}, el('i', { class: 'r' }), `남음`), pend ? el('span', {}, el('i', { class: 'p' }), `대기 ${nf(pend)}`) : null, el('span', {}, el('i', { class: 'x' }), `사용 ${nf(used)}`), el('span', { style: 'margin-left:auto', text: `${fmtDate(p.lastDay).slice(2)}까지` })),
+        el('div', { class: 'lvbar', title: `남음 ${nf(free)}일 · 신청 대기 ${nf(pend)}일 · 사용 ${nf(used)}일${pre ? ` (앱 도입 전 ${nf(pre)}일 포함)` : ''}` }, el('i', { class: 'r', style: `width:${pf}%` }), el('i', { class: 'p', style: `width:${pp}%` })),
+        el('div', { class: 'lvlegend' }, el('span', {}, el('i', { class: 'r' }), `남음`), pend ? el('span', {}, el('i', { class: 'p' }), `대기 ${nf(pend)}`) : null, el('span', { title: pre ? `앱 도입 전 ${nf(pre)}일 + 앱 신청 ${nf(p.used)}일` : '' }, el('i', { class: 'x' }), `사용 ${nf(used)}`), el('span', { style: 'margin-left:auto', text: `${fmtDate(p.lastDay).slice(2)}까지` })),
         p.n === 0 && p.entitled < p.max ? el('div', { class: 'note', style: 'margin-top:4px;font-size:12px', text: `한 달 개근마다 1일씩 생겨요 (최대 ${p.max}일)` }) : null);
     }).filter(Boolean);
     if (!cards.length) return null;
@@ -1872,7 +1874,7 @@
   function staffRow(s) {
     const t = today(), open = !!grpClosed['wfo' + s.id], cur = s.hire_date ? curPeriod(s) : null, tn = s.hire_date ? tenure(s.hire_date, t) : null;
     const nextSvc = s.hire_date ? svcList(s, t).find(x => !x.reached) : null, c = staffColor(s);
-    const rem = cur ? cur.remain - cur.pending : null, tot = cur ? Math.max(0.01, cur.entitled + cur.adjust - cur.paid) : 1;
+    const rem = cur ? cur.remain - cur.pending : null, tot = cur ? Math.max(0.01, cur.entitled + (cur.adjList || []).filter(a => a.kind === 'adjust' && +a.days > 0).reduce((s0, a) => s0 + +a.days, 0) - cur.paid) : 1;
     const head = el('button', { type: 'button', class: 'wfr-h', onclick: () => { grpClosed['wfo' + s.id] = !open; renderWelfare(); } },
       el('span', { class: 'wfr-av', style: `--c:${c}`, text: s.name.slice(-2) }),
       el('span', { class: 'wfr-name' }, el('b', { text: s.name }), s.manager ? el('i', { class: 'wfr-tag', text: '실장' }) : null),
