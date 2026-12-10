@@ -421,7 +421,7 @@
     #app > header, #app > main{margin-left:236px}
     #app > header{display:none}
     main{padding-top:22px}
-    #mainNav, #subNav, #wfNav{display:none !important}
+    #mainNav, #subNav, #wfNav, #admNav{display:none !important}
     .wrap{max-width:1240px;padding:0 28px}
     main.wrap{padding-top:24px}
     .pjbar{display:none !important}
@@ -465,6 +465,7 @@
   .sig-saved img{display:block;height:84px;max-width:100%;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;padding:6px 10px;margin:4px 0}
   details.wf-reg{margin:16px 0 4px}details.wf-reg>.card{max-width:440px}details.wf-reg>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 2px;list-style:none}details.wf-reg>summary::before{content:"＋ "}details.wf-reg[open]>summary::before{content:"－ "}
   .lg .lg-r{display:grid;grid-template-columns:32px 72px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.lg .lg-r:first-child{border-top:0}.lg-r.mine{box-shadow:inset 3px 0 0 var(--brand)}.lg-n{font-size:14px}.lg-s{font-size:13px;color:var(--ok);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-s.no{color:var(--muted)}
+.ec-b.prev{background:#eef6f2;color:var(--ok);font-size:10.5px;border-style:dashed}
 </style>
 </head>
 <body>
@@ -508,7 +509,9 @@
   </div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="edu" type="button">의무교육 · 검진<span class="sb" id="sEdu" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
+  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss" data-tab="rad" type="button">방사선 교육</button></div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
@@ -528,6 +531,7 @@
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
       <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
+      <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="more">더보기</button>
@@ -542,8 +546,12 @@
       <button data-tab="welfare">연차</button>
       <button data-tab="receipt">수령증</button>
       <button data-tab="lodging">숙박 지원</button>
-      <button data-tab="edu">의무교육</button>
       <button data-tab="policy">장기근속</button>
+    </div>
+    <div class="filters" id="admNav" style="display:none;margin:0;padding:2px 0 8px">
+      <button data-tab="edu">의무교육</button>
+      <button data-tab="health">검진</button>
+      <button data-tab="rad">방사선 교육</button>
     </div>
   </div>
 </header>
@@ -911,23 +919,25 @@
 
   // ---------- tabs ----------
   const BUY = ['new', 'list', 'cal', 'month']; let lastBuy = 'list';
-  document.querySelectorAll('#mainNav button, #subNav button, #wfNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
-  const WF_SUB = ['welfare', 'receipt', 'lodging', 'edu', 'policy'];
+  document.querySelectorAll('#mainNav button, #subNav button, #wfNav button, #admNav button, #side [data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy'], ADM = ['edu', 'health', 'rad'];
   function showTab(name) {
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
     document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
-    $('#wfNav').style.display = WF_SUB.includes(name) ? 'flex' : 'none'; document.querySelectorAll('#wfNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
+    $('#wfNav').style.display = WF_SUB.includes(name) ? 'flex' : 'none'; $('#admNav').style.display = ADM.includes(name) ? 'flex' : 'none'; document.querySelectorAll('#admNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); document.querySelectorAll('#wfNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+    document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : ADM.includes(name) ? 'edu' : name)));
+    document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
+    const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'lodging' && me) renderLodging();
     if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); renderPolicy(); }
-    if (name === 'edu') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); if (me) renderEdu(); }
+    if (ADM.includes(name) && me) renderEdu();
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
@@ -1813,7 +1823,7 @@
     { const y = +t.slice(0, 4), ed = edu && edu.editor, left = typeof eduTodo === 'function' ? eduTodo(y, ed ? null : me.id) : [];
       const soon = left.filter(x => dayDiff(eduDue(x.it, y)) <= 45), over = soon.filter(x => eduDue(x.it, y) < t);
       if (soon.length) { const ppl = [...new Set(soon.map(x => x.s.name))];
-        add(over.length ? 'danger' : 'warn', '📚', ed ? `의무교육·검진 ${soon.length}건 미완료` : `의무교육·검진 ${soon.length}건 남음`, (ed ? ppl.slice(0, 4).join(', ') + ' · ' : '') + [...new Set(soon.map(x => x.it.name))].slice(0, 2).join(', '), 'edu', soon.length); }
+        add(over.length ? 'danger' : 'warn', '📚', ed ? `병원 행정 ${soon.length}건 미완료` : `병원 행정 ${soon.length}건 남음`, (ed ? ppl.slice(0, 4).join(', ') + ' · ' : '') + [...new Set(soon.map(x => x.it.name))].slice(0, 2).join(', '), 'edu', soon.length); }
       (edu.licenses || []).forEach(l => { if (!l.next_due || (!ed && l.staff_id !== me.id)) return; const n = dayDiff(l.next_due); if (n <= 90) add(n < 0 ? 'danger' : 'warn', '🪪', `${staffName(l.staff_id)} 면허 신고 ${n < 0 ? '기한 지남' : 'D-' + n}`, fmtDate(l.next_due) + '까지', 'edu', 1); }); }
     { const rp = (typeof receipts !== 'undefined' ? receipts : []).filter(r => r.status === 'requested' && r.staff_id === me.id);
       if (rp.length) add('warn', '🧾', `수령증 ${rp.length}건 서명해 주세요`, rp.map(r => r.content).slice(0, 2).join(', '), 'receipt', rp.length); }
@@ -1834,55 +1844,57 @@
       el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', { text: it.title }), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
   }
   // ----- 📚 의무교육 · 검진 · 면허신고 -----
-  let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4);
+  let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4), eduKind = 'edu';
+  const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선사 · 안전관리책임자 교육', ic: '☢️', m: it => it.kind === 'radiation' } };
   async function loadEdu() { try { edu = await rpc('comp_data') || edu; } catch (e) { console.error(e); } }
-  const eduPeople = () => wf.staff.filter(s => s.role !== 'owner' && s.active !== false).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)));
-  const eduApplies = (it, s) => !edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id);
-  const eduDone = (it, s, y) => edu.done.find(d => d.item_id === it.id && d.staff_id === s.id && d.year === y);
+  const eduPeople = withOwner => wf.staff.filter(s => (withOwner || s.role !== 'owner') && s.active !== false).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : firstJoin(a).localeCompare(firstJoin(b))));
+  const eduPeopleFor = it => eduPeople(it.target === 'pick');
+  const eduApplies = (it, s) => { const x = edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id); return it.target === 'pick' ? x : !x; };  // pick: 고른 사람만 해당
+  const eduDone = (it, s, y) => edu.done.filter(d => d.item_id === it.id && d.staff_id === s.id && d.year <= y && d.year > y - (it.cycle_years || 1)).sort((a, b) => b.year - a.year)[0];  // 주기 안에 이수했으면 완료
   const eduDue = (it, y) => `${y}-${it.due_md}`;
   function eduTodo(y, onlyId) {  // 아직 안 한 것 [{it, s}]
-    const out = []; edu.items.forEach(it => eduPeople().forEach(s => { if ((!onlyId || s.id === onlyId) && eduApplies(it, s) && !eduDone(it, s, y)) out.push({ it, s }); })); return out;
+    const out = []; edu.items.forEach(it => eduPeopleFor(it).forEach(s => { if ((!onlyId || s.id === onlyId) && eduApplies(it, s) && !eduDone(it, s, y)) out.push({ it, s }); })); return out;
   }
   function renderEdu() {
     const box = $('#eduBody'); if (!box || !me) return;
-    const y = eduYear, ed = edu.editor, ppl = eduPeople(), t = today();
+    const y = eduYear, ed = edu.editor, t = today(), K = EK[eduKind] || EK.edu, items = edu.items.filter(K.m), ppl = eduPeople(items.some(it => it.target === 'pick'));
     const badge = $('#sEdu'); const myLeft = new Set(eduTodo(+t.slice(0, 4), ed ? null : me.id).filter(x => dayDiff(eduDue(x.it, +t.slice(0, 4))) <= 14).map(x => x.it.id)).size;
     if (badge) { badge.textContent = myLeft; badge.style.display = myLeft ? '' : 'none'; }
     if ($('#tab-edu').style.display === 'none') return;
-    const tot = edu.items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s)).length, 0), dn = edu.items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s) && eduDone(it, s, y)).length, 0);
-    const near = edu.items.map(it => eduDue(it, y)).filter(d => d >= t).sort()[0];
+    const tot = items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s)).length, 0), dn = items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s) && eduDone(it, s, y)).length, 0);
+    const near = items.map(it => eduDue(it, y)).filter(d => d >= t).sort()[0];
     const toggle = async (it, s, on) => { try { await rpc('comp_check', { p_item: it.id, p_target: s.id, p_year: y, p_done: on }); await loadEdu(); renderEdu(); renderHome(); } catch (e) { toast(errMsg(e)); } };
     const cell = (it, s) => {
       if (!eduApplies(it, s)) return el('td', { class: 'ec na', title: '해당 없음' }, el('span', { text: '—' }));
       const d = eduDone(it, s, y), can = ed || s.id === me.id, over = !d && eduDue(it, y) < t;
-      const b = el('button', { type: 'button', class: 'ec-b' + (d ? ' on' : '') + (over ? ' over' : ''), title: d ? `${s.name} · ${fmtDate(d.done_on)} 완료${d.note ? ' · ' + d.note : ''}` : `${s.name} · 미완료`, text: d ? '✓' : '' });
+      const prev = d && d.year !== y; const b = el('button', { type: 'button', class: 'ec-b' + (d ? ' on' : '') + (prev ? ' prev' : '') + (over ? ' over' : ''), title: d ? `${s.name} · ${fmtDate(d.done_on)} 이수${prev ? ` (다음 ${d.year + it.cycle_years}년)` : ''}${d.note ? ' · ' + d.note : ''}` : `${s.name} · 미완료`, text: d ? (prev ? `✓${String(d.year).slice(2)}` : '✓') : '' });
       if (!can) b.disabled = true;
-      else b.addEventListener('click', () => { if (!d) return toggle(it, s, true);
+      else b.addEventListener('click', () => { if (!d) return toggle(it, s, true); if (prev) return toast(`${d.year}년에 이수 · 다음은 ${d.year + it.cycle_years}년`);
         openModal(el('div', {}, el('h3', { text: `${s.name} · ${it.name}` }), el('div', { class: 'note', text: `${fmtDate(d.done_on)} 완료로 기록됨` + (d.note ? ` · ${d.note}` : '') }),
           el('div', { class: 'actions' }, btn('완료 취소', 'danger', () => { closeModal(); toggle(it, s, false); }), btn('닫기', '', closeModal)))); });
       return el('td', { class: 'ec' }, b);
     };
     const itemMenu = it => openModal(el('div', {}, el('h3', { text: it.name }),
-      el('div', { class: 'note', text: `마감 매년 ${it.due_md.replace('-', '/')}${it.target === 'medical' ? ' · 대상: 의료인·의료기사' : ' · 대상: 모두'}` }),
-      el('label', { text: '해당하는 직원 (체크 해제 = 해당 없음)' }),
-      el('div', { class: 'kinds' }, ...ppl.map(s => { const on = eduApplies(it, s); return el('button', { type: 'button', class: on ? 'on' : '', text: s.name, onclick: async () => { try { await rpc('comp_exempt_set', { p_item: it.id, p_target: s.id, p_exempt: on }); await loadEdu(); closeModal(); itemMenu(it); renderEdu(); } catch (e) { toast(errMsg(e)); } } }); })),
+      el('div', { class: 'note', text: `마감 ${(it.cycle_years || 1) > 1 ? it.cycle_years + '년마다' : '매년'} ${it.due_md.replace('-', '/')}${it.target === 'medical' ? ' · 대상: 의료인·의료기사' : it.target === 'pick' ? ' · 대상: 직접 고른 사람' : ' · 대상: 모두'}` }),
+      el('label', { text: it.target === 'pick' ? '해당하는 사람을 눌러 고르세요' : '해당하는 직원 (체크 해제 = 해당 없음)' }),
+      el('div', { class: 'kinds' }, ...eduPeopleFor(it).map(s => { const on = eduApplies(it, s); return el('button', { type: 'button', class: on ? 'on' : '', text: s.name, onclick: async () => { try { await rpc('comp_exempt_set', { p_item: it.id, p_target: s.id, p_exempt: it.target === 'pick' ? !on : on }); await loadEdu(); closeModal(); itemMenu(it); renderEdu(); } catch (e) { toast(errMsg(e)); } } }); })),
       el('div', { class: 'actions' }, btn('항목 수정', '', () => { closeModal(); itemForm(it); }), btn('닫기', 'primary', closeModal))));
     const yrs = [y - 1, y, y + 1];
     const head = el('div', { class: 'edu-head' },
-      el('div', {}, el('h2', { class: 'edu-t', text: `${y}년 의무교육 · 검진` }), el('div', { class: 'note', text: `${dn} / ${tot} 완료` + (near ? ` · 가장 가까운 마감 ${fmtDate(near).slice(5)} (D-${dayDiff(near)})` : '') })),
+      el('div', {}, el('h2', { class: 'edu-t', text: `${y}년 ${K.t}` }), el('div', { class: 'note', text: `${dn} / ${tot} 완료` + (near ? ` · 가장 가까운 마감 ${fmtDate(near).slice(5)} (D-${dayDiff(near)})` : '') })),
       el('div', { class: 'seg' }, ...yrs.map(v => el('button', { type: 'button', class: v === y ? 'on' : '', text: v + '년', onclick: () => { eduYear = v; renderEdu(); } }))));
     const bar = el('div', { class: 'edu-bar' }, el('i', { style: `width:${tot ? dn / tot * 100 : 0}%` }));
     const table = el('table', { class: 'edu-tb' },
       el('thead', {}, el('tr', {}, el('th', { class: 'ei', text: '항목' }), el('th', { class: 'ed', text: '마감' }),
         ...ppl.map(s => el('th', { class: 'es' + (s.id === me.id ? ' me' : '') }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
-      el('tbody', {}, ...edu.items.map(it => { const due = eduDue(it, y), n = dayDiff(due), app = ppl.filter(s => eduApplies(it, s)), k = app.filter(s => eduDone(it, s, y)).length, all = app.length && k === app.length;
+      el('tbody', {}, ...items.map(it => { const due = eduDue(it, y), n = dayDiff(due), app = ppl.filter(s => eduApplies(it, s)), k = app.filter(s => eduDone(it, s, y)).length, all = app.length && k === app.length;
         return el('tr', { class: all ? 'all' : '' },
-          el('td', { class: 'ei' }, el('button', { type: 'button', class: 'ei-b' + (ed ? '' : ' ro'), onclick: ed ? () => itemMenu(it) : null }, el('span', { class: 'ei-k', text: it.kind === 'health' ? '🩺' : '📘' }), el('span', { class: 'ei-n', text: it.name }),
-            it.target === 'medical' ? el('em', { text: '의료인·의료기사' }) : null), el('small', { class: 'ei-c', text: `${k}/${app.length}` })),
+          el('td', { class: 'ei' }, el('button', { type: 'button', class: 'ei-b' + (ed ? '' : ' ro'), onclick: ed ? () => itemMenu(it) : null }, el('span', { class: 'ei-k', text: K.ic }), el('span', { class: 'ei-n', text: it.name }),
+            it.target === 'medical' ? el('em', { text: '의료인·의료기사' }) : null, (it.cycle_years || 1) > 1 ? el('em', { text: `${it.cycle_years}년마다` }) : null), el('small', { class: 'ei-c', text: `${k}/${app.length}` })),
           el('td', { class: 'ed' + (!all && n < 0 ? ' over' : !all && n <= 30 ? ' soon' : '') }, el('b', { text: due.slice(5).replace('-', '.') }), el('small', { text: all ? '완료' : n < 0 ? `D+${-n}` : `D-${n}` })),
           ...ppl.map(s => cell(it, s))); })),
       el('tfoot', {}, el('tr', {}, el('td', { class: 'ei', text: '개인별' }), el('td', {}),
-        ...ppl.map(s => { const app = edu.items.filter(it => eduApplies(it, s)), k = app.filter(it => eduDone(it, s, y)).length; return el('td', { class: 'ef' + (k === app.length ? ' ok' : '') , text: `${k}/${app.length}` }); }))));
+        ...ppl.map(s => { const app = items.filter(it => eduApplies(it, s)), k = app.filter(it => eduDone(it, s, y)).length; return el('td', { class: 'ef' + (app.length && k === app.length ? ' ok' : ''), text: app.length ? `${k}/${app.length}` : '—' }); }))));
     // 면허 신고
     const lic = el('div', { class: 'clist' }, ...ppl.map(s => { const l = edu.licenses.find(x => x.staff_id === s.id) || {}, n = l.next_due ? dayDiff(l.next_due) : null;
       return el('div', { class: 'cl-r lic' + (n != null && n < 0 ? ' danger' : n != null && n <= 120 ? ' warn' : '') }, el('i', { class: 'cl-dot' }),
@@ -1894,18 +1906,20 @@
       el('div', { class: 'card edu-card' }, el('div', { class: 'edu-scroll' }, table),
         el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 빨간 테두리 = 마감 지남 · — = 해당 없음' }),
         ed ? el('div', { class: 'actions' }, btn('＋ 항목 추가', 'sm', () => itemForm(null))) : null),
-      el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic);
+      ...(eduKind === 'edu' ? [el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic] : []),
+      eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : null);
   }
   function itemForm(it) {
-    const f = it || { name: '', kind: 'edu', due_md: '12-30', target: 'all' };
+    const f = it || { name: '', kind: { edu: 'edu', health: 'health', rad: 'radiation' }[eduKind] || 'edu', due_md: '12-30', target: eduKind === 'rad' ? 'pick' : 'all', cycle_years: 1 };
     const name = el('input', { value: f.name, placeholder: '예: 감염관리 교육' });
-    const kind = el('select', {}, ...[['edu', '교육'], ['health', '검진'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
+    const kind = el('select', {}, ...[['edu', '의무교육'], ['health', '검진'], ['radiation', '방사선 교육'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
     const due = el('input', { value: f.due_md.replace('-', '/'), placeholder: '12/30' });
-    const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
+    const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사'], ['pick', '직접 고르기 (원장 포함)']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
+    const cyc = el('select', {}, ...[[1, '매년'], [2, '2년마다'], [3, '3년마다']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === (f.cycle_years || 1)) o.selected = true; return o; }));
     openModal(el('div', {}, el('h3', { text: it ? '항목 수정' : '의무 항목 추가' }), el('label', { text: '이름' }), name,
-      el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '매년 마감 (월/일)' }), due)), el('label', { text: '대상' }), tg,
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '마감 (월/일)' }), due)), el('div', { class: 'row' }, el('div', {}, el('label', { text: '대상' }), tg), el('div', {}, el('label', { text: '주기' }), cyc)),
       el('div', { class: 'actions' }, btn('저장', 'primary', async () => { const m = due.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/); if (!name.value.trim()) return name.focus(); if (!m) { due.focus(); return toast('마감은 12/30 처럼 적어 주세요'); }
-        try { await rpc('comp_item_save', { p: { id: it ? it.id : null, name: name.value, kind: kind.value, due_md: m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'), target: tg.value } }); closeModal(); await loadEdu(); renderEdu(); toast('저장했어요'); } catch (e) { toast(errMsg(e)); } }),
+        try { await rpc('comp_item_save', { p: { id: it ? it.id : null, name: name.value, kind: kind.value, due_md: m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'), target: tg.value, cycle_years: +cyc.value } }); closeModal(); await loadEdu(); renderEdu(); toast('저장했어요'); } catch (e) { toast(errMsg(e)); } }),
         it ? btn('항목 숨기기', 'danger', async () => { try { await rpc('comp_item_save', { p: { id: it.id, name: it.name, active: false } }); closeModal(); await loadEdu(); renderEdu(); } catch (e) { toast(errMsg(e)); } }) : null, btn('취소', '', closeModal))));
   }
   function licForm(s, l) {
@@ -2980,7 +2994,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more', 'receipt', 'edu', 'lodging', 'policy'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
