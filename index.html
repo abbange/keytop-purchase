@@ -145,7 +145,7 @@
   .hm-hero{position:relative;overflow:hidden;border-radius:20px;padding:22px 26px;margin-bottom:12px;color:#fff;background:radial-gradient(circle at 85% 20%,rgba(52,211,153,.45),transparent 45%),radial-gradient(circle at 10% 110%,rgba(14,165,233,.35),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72)}
   .hm-hello{font-size:15px;opacity:.85}.hm-d{display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap}.hm-d span{font-size:18px;opacity:.9}.hm-d b{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-1px}
   .hm-sub{margin-top:6px;opacity:.85;font-size:14px}
-  .hm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.hm-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
+  .hm-stats{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:10px;margin-top:18px}.hm-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
   .hm-stats b{display:block;font-size:20px}.hm-stats span{font-size:12px;opacity:.85}
   @media (max-width:640px){.hm-stats{grid-template-columns:1fr}.hm-hero{padding:20px}}
   .hm-hero{background:radial-gradient(circle at 92% 10%,rgba(244,114,182,.42),transparent 38%),radial-gradient(circle at 70% 120%,rgba(251,207,232,.35),transparent 45%),radial-gradient(circle at 5% 110%,rgba(14,165,233,.3),transparent 40%),linear-gradient(135deg,#0f3d33,#1f6f5f 60%,#1b8a72) !important}
@@ -1431,8 +1431,7 @@
       el('div', { class: 'hm-sub', text: `2023년 5월 16일 개원 · 지금 ${team.length + 1}명이 함께 걷고 있어요` }),
       el('div', { class: 'hm-stats' },
         el('div', {}, el('b', { text: `${ty}년 ${tm}개월` }), el('span', { text: '팀이 함께 쌓은 시간 (모두의 근속 합)' })),
-        el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })),
-        el('div', {}, el('b', { text: team.filter(s => firstJoin(s) <= OPEN_DATE).length + '명' }), el('span', { text: '개원 준비부터 함께한 멤버' })))),
+        el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })))),
       el('div', { class: 'hm-bq-wrap' }, bouquetSvg(team), el('div', { class: 'hm-bq-cap', text: `우리 키탑 꽃다발 · ${team.length + 1}송이` }))));
     box.replaceChildren(hero, remindCard(), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '🌿 함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
