@@ -231,7 +231,7 @@
   .pol-p{display:grid;grid-template-columns:20px 64px 1fr;gap:8px;align-items:baseline;padding:6px 10px;font-size:13px;border-top:1px solid #f1f2f4}.pol-p:first-child{border-top:0}.pol-p .note{font-size:12.5px;color:#4b5563}
   .pol-full summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--brand);padding:4px 0}.pol-a{margin:8px 0;font-size:12.5px;line-height:1.6}.pol-a b{display:block;font-size:13px}.pol-a p{margin:0;color:#374151}
 .pol-bar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;cursor:pointer;background:linear-gradient(90deg,#eef6f1,#fff);border:1px solid #cfe3d6;border-radius:12px;padding:9px 14px;margin-bottom:12px}
-  .pol-bar:hover{border-color:var(--brand)}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
+  .pol-bar:hover{border-color:var(--brand)}@media (min-width:900px){.edu-link{display:none !important}}.pol-ic{font-size:20px}.pol-tx{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.pol-tx b{font-size:14px;color:var(--brand)}.pol-tx span{font-size:12.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis}
   .pol-go{font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:4px 12px;font-size:12.5px;white-space:nowrap}
   @media (max-width:760px){.pol-tx{flex-direction:column;gap:0;white-space:normal}}
   .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -354,6 +354,26 @@
   .ss-plus{position:absolute;right:4px;border:0;background:#fff;border-radius:6px;width:22px;height:22px;font-size:14px;color:var(--brand);cursor:pointer;opacity:0;box-shadow:0 0 0 1px var(--line)}.ssrow:hover .ss-plus{opacity:1}@media (hover:none){.ss-plus{opacity:1}}
   .fmenu{position:absolute;z-index:30;left:20px;margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.12);padding:4px;display:flex;flex-direction:column;min-width:180px}
   .ssrow .fmenu{top:26px;margin-top:0}.fmenu button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;font:inherit;font-size:13.5px;cursor:pointer}.fmenu button:hover{background:#f3f4f6}
+.edu-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .edu-t{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.03em;margin:0}
+  .edu-bar{height:4px;border-radius:4px;background:#e7eaec;margin-bottom:12px;overflow:hidden}.edu-bar i{display:block;height:100%;background:var(--brand);border-radius:4px}
+  #tab-edu{max-width:1100px}.edu-card{padding:10px 12px}.edu-scroll{overflow-x:auto}
+  .edu-tb{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+  .edu-tb th{font-weight:600;color:var(--muted);font-size:11.5px;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:bottom}
+  .edu-tb th.ei,.edu-tb td.ei{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+  .edu-tb th.es{width:64px;text-align:center}.edu-tb th.es small{display:block;font-size:11px;color:var(--ink-2);margin-top:3px;font-weight:600}.edu-tb th.es .wfr-av{margin:0 auto}.edu-tb th.es.me small{color:var(--brand)}
+  .edu-tb td{padding:4px;border-bottom:1px solid var(--line-2);text-align:center}.edu-tb tr.all td.ei .ei-n{color:var(--muted)}
+  .ei-b{display:flex;align-items:center;gap:7px;border:0;background:none;font:inherit;padding:2px 0;text-align:left;cursor:pointer;color:var(--ink)}.ei-b.ro{cursor:default}
+  .ei-n{font-weight:600}.ei-b em{font-style:normal;font-size:10.5px;color:#7c3aed;background:#f3eefe;border-radius:5px;padding:0 5px;white-space:nowrap}
+  .edu-tb td.ei{display:flex;align-items:center;justify-content:space-between;gap:8px}.ei-c{font-size:11px;color:var(--muted)}
+  .edu-tb .ed{width:62px;line-height:1.15}.ed b{display:block;font-size:12.5px}.ed small{font-size:10.5px;color:var(--muted)}.ed.soon small{color:var(--warn);font-weight:700}.ed.over small{color:var(--danger);font-weight:700}
+  .ec-b{width:26px;height:26px;border-radius:50%;border:1.5px solid #cfd5da;background:#fff;color:#fff;font-weight:800;font-size:13px;cursor:pointer;transition:background .12s,border-color .12s}
+  .ec-b:hover:not(:disabled){border-color:var(--brand)}.ec-b.on{background:var(--brand);border-color:var(--brand)}.ec-b.over{border-color:var(--danger)}.ec-b:disabled{cursor:default;opacity:.55}.ec-b.on:disabled{opacity:1}
+  .ec.na span{color:#c3c9cf}.edu-tb tfoot td{border:0;padding-top:6px;font-size:11.5px;color:var(--muted);font-weight:600}.edu-tb tfoot td.ok{color:var(--ok)}
+  .cl-r.lic{gap:12px}.lic-n{flex:0 0 56px;font-size:13px}.lic-l{flex:0 0 90px;color:var(--muted);font-size:12.5px}.lic-d{flex:0 0 auto;font-size:12.5px;font-weight:600}.cl-r.lic.warn .lic-d{color:var(--warn)}.cl-r.lic.danger .lic-d{color:var(--danger)}
+  @media (max-width:640px){.lic-l,.cl-r.lic .cl-t{display:none}
+    .edu-tb{font-size:12px;min-width:560px}.edu-tb td.ei,.edu-tb th.ei{min-width:130px;max-width:150px;box-shadow:1px 0 0 var(--line-2)}.ei-b em,.ei-c,.ei-k{display:none}
+    .edu-tb .ed{width:46px}.edu-tb th.es{width:46px}.ec-b{width:24px;height:24px}}
 .tk-note{font-size:13px;padding:6px 9px;border-radius:8px;background:#f3f4f6;color:#374151}.tk-note.ask{background:#fef3c7;color:#92400e}.tk-note.rep{background:#ecfdf5;color:#065f46}
   #tab-todo{max-width:820px}
   .tk{position:relative;padding:12px 14px}.tk.waiting{border-color:#fcd34d}.tk.now{border-color:#fca5a5}.tk.done{opacity:.6}
@@ -479,7 +499,7 @@
   </div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지 · 연차</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" id="sPolicy" type="button">장기근속 제도</button></div>
+  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육 · 검진<span class="sb" id="sEdu" style="display:none;margin-left:auto"></span></button><button class="ss" id="sPolicy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
@@ -638,6 +658,7 @@
 
   <section id="tab-newpt" style="display:none"><div id="npBody"></div></section>
   <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
+  <section id="tab-edu" style="display:none"><div id="eduBody"></div></section>
 
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
@@ -848,7 +869,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadEdu(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -857,7 +878,7 @@
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     $('#cnt').textContent = open ? `(${open})` : '';
     const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
-    renderPosts(); renderWelfare(); renderHome(); renderMyTodo();
+    renderPosts(); renderWelfare(); renderHome(); renderMyTodo(); try { renderEdu(); } catch (e) { console.error(e); }
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
     syncSide();
   }
@@ -877,7 +898,8 @@
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'todo', 'content', 'newpt', 'welfare', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === name ? '' : 'none');
+    if (name === 'edu') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); if (me) renderEdu(); }
     window.scrollTo({ top: 0 });
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
@@ -1760,6 +1782,11 @@
     }
     { const mo = (typeof mytodos !== 'undefined' ? mytodos : []).filter(x => !x.done && x.due && x.due <= t);
       if (mo.length) add(mo.some(x => x.due < t) ? 'danger' : 'warn', '📝', `내 할 일 ${mo.length}건 ${mo.some(x => x.due < t) ? '마감 지남' : '오늘 마감'}`, mo.map(x => x.body).slice(0, 2).join(', '), 'todo', mo.length); }
+    { const y = +t.slice(0, 4), ed = edu && edu.editor, left = typeof eduTodo === 'function' ? eduTodo(y, ed ? null : me.id) : [];
+      const soon = left.filter(x => dayDiff(eduDue(x.it, y)) <= 45), over = soon.filter(x => eduDue(x.it, y) < t);
+      if (soon.length) { const ppl = [...new Set(soon.map(x => x.s.name))];
+        add(over.length ? 'danger' : 'warn', '📚', ed ? `의무교육·검진 ${soon.length}건 미완료` : `의무교육·검진 ${soon.length}건 남음`, (ed ? ppl.slice(0, 4).join(', ') + ' · ' : '') + [...new Set(soon.map(x => x.it.name))].slice(0, 2).join(', '), 'edu', soon.length); }
+      (edu.licenses || []).forEach(l => { if (!l.next_due || (!ed && l.staff_id !== me.id)) return; const n = dayDiff(l.next_due); if (n <= 90) add(n < 0 ? 'danger' : 'warn', '🪪', `${staffName(l.staff_id)} 면허 신고 ${n < 0 ? '기한 지남' : 'D-' + n}`, fmtDate(l.next_due) + '까지', 'edu', 1); }); }
     const rank = { danger: 0, warn: 1, info: 2 };
     return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
   }
@@ -1775,6 +1802,88 @@
     if (!items.length) return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-allclear' }, el('span', { text: '🌸' }), el('div', {}, el('b', { text: '놓친 일이 없어요' }), el('div', { class: 'note', text: '할일·구매·검토·휴가 모두 정리돼 있어요' }))));
     return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => { if (it.go) return it.go(); if (it.ic === '📝') try { localStorage.setItem('kt_todoview', 'mine'); todoView = 'mine'; } catch (e) {} showTab(it.tab); renderMyTodo(); } },
       el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', { text: it.title }), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
+  }
+  // ----- 📚 의무교육 · 검진 · 면허신고 -----
+  let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4);
+  async function loadEdu() { try { edu = await rpc('comp_data') || edu; } catch (e) { console.error(e); } }
+  const eduPeople = () => wf.staff.filter(s => s.role !== 'owner' && s.active !== false).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)));
+  const eduApplies = (it, s) => !edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id);
+  const eduDone = (it, s, y) => edu.done.find(d => d.item_id === it.id && d.staff_id === s.id && d.year === y);
+  const eduDue = (it, y) => `${y}-${it.due_md}`;
+  function eduTodo(y, onlyId) {  // 아직 안 한 것 [{it, s}]
+    const out = []; edu.items.forEach(it => eduPeople().forEach(s => { if ((!onlyId || s.id === onlyId) && eduApplies(it, s) && !eduDone(it, s, y)) out.push({ it, s }); })); return out;
+  }
+  function renderEdu() {
+    const box = $('#eduBody'); if (!box || !me) return;
+    const y = eduYear, ed = edu.editor, ppl = eduPeople(), t = today();
+    const badge = $('#sEdu'); const myLeft = new Set(eduTodo(+t.slice(0, 4), ed ? null : me.id).filter(x => dayDiff(eduDue(x.it, +t.slice(0, 4))) <= 14).map(x => x.it.id)).size;
+    if (badge) { badge.textContent = myLeft; badge.style.display = myLeft ? '' : 'none'; }
+    if ($('#tab-edu').style.display === 'none') return;
+    const tot = edu.items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s)).length, 0), dn = edu.items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s) && eduDone(it, s, y)).length, 0);
+    const near = edu.items.map(it => eduDue(it, y)).filter(d => d >= t).sort()[0];
+    const toggle = async (it, s, on) => { try { await rpc('comp_check', { p_item: it.id, p_target: s.id, p_year: y, p_done: on }); await loadEdu(); renderEdu(); renderHome(); } catch (e) { toast(errMsg(e)); } };
+    const cell = (it, s) => {
+      if (!eduApplies(it, s)) return el('td', { class: 'ec na', title: '해당 없음' }, el('span', { text: '—' }));
+      const d = eduDone(it, s, y), can = ed || s.id === me.id, over = !d && eduDue(it, y) < t;
+      const b = el('button', { type: 'button', class: 'ec-b' + (d ? ' on' : '') + (over ? ' over' : ''), title: d ? `${s.name} · ${fmtDate(d.done_on)} 완료${d.note ? ' · ' + d.note : ''}` : `${s.name} · 미완료`, text: d ? '✓' : '' });
+      if (!can) b.disabled = true;
+      else b.addEventListener('click', () => { if (!d) return toggle(it, s, true);
+        openModal(el('div', {}, el('h3', { text: `${s.name} · ${it.name}` }), el('div', { class: 'note', text: `${fmtDate(d.done_on)} 완료로 기록됨` + (d.note ? ` · ${d.note}` : '') }),
+          el('div', { class: 'actions' }, btn('완료 취소', 'danger', () => { closeModal(); toggle(it, s, false); }), btn('닫기', '', closeModal)))); });
+      return el('td', { class: 'ec' }, b);
+    };
+    const itemMenu = it => openModal(el('div', {}, el('h3', { text: it.name }),
+      el('div', { class: 'note', text: `마감 매년 ${it.due_md.replace('-', '/')}${it.target === 'medical' ? ' · 대상: 의료인·의료기사' : ' · 대상: 모두'}` }),
+      el('label', { text: '해당하는 직원 (체크 해제 = 해당 없음)' }),
+      el('div', { class: 'kinds' }, ...ppl.map(s => { const on = eduApplies(it, s); return el('button', { type: 'button', class: on ? 'on' : '', text: s.name, onclick: async () => { try { await rpc('comp_exempt_set', { p_item: it.id, p_target: s.id, p_exempt: on }); await loadEdu(); closeModal(); itemMenu(it); renderEdu(); } catch (e) { toast(errMsg(e)); } } }); })),
+      el('div', { class: 'actions' }, btn('항목 수정', '', () => { closeModal(); itemForm(it); }), btn('닫기', 'primary', closeModal))));
+    const yrs = [y - 1, y, y + 1];
+    const head = el('div', { class: 'edu-head' },
+      el('div', {}, el('h2', { class: 'edu-t', text: `${y}년 의무교육 · 검진` }), el('div', { class: 'note', text: `${dn} / ${tot} 완료` + (near ? ` · 가장 가까운 마감 ${fmtDate(near).slice(5)} (D-${dayDiff(near)})` : '') })),
+      el('div', { class: 'seg' }, ...yrs.map(v => el('button', { type: 'button', class: v === y ? 'on' : '', text: v + '년', onclick: () => { eduYear = v; renderEdu(); } }))));
+    const bar = el('div', { class: 'edu-bar' }, el('i', { style: `width:${tot ? dn / tot * 100 : 0}%` }));
+    const table = el('table', { class: 'edu-tb' },
+      el('thead', {}, el('tr', {}, el('th', { class: 'ei', text: '항목' }), el('th', { class: 'ed', text: '마감' }),
+        ...ppl.map(s => el('th', { class: 'es' + (s.id === me.id ? ' me' : '') }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
+      el('tbody', {}, ...edu.items.map(it => { const due = eduDue(it, y), n = dayDiff(due), app = ppl.filter(s => eduApplies(it, s)), k = app.filter(s => eduDone(it, s, y)).length, all = app.length && k === app.length;
+        return el('tr', { class: all ? 'all' : '' },
+          el('td', { class: 'ei' }, el('button', { type: 'button', class: 'ei-b' + (ed ? '' : ' ro'), onclick: ed ? () => itemMenu(it) : null }, el('span', { class: 'ei-k', text: it.kind === 'health' ? '🩺' : '📘' }), el('span', { class: 'ei-n', text: it.name }),
+            it.target === 'medical' ? el('em', { text: '의료인·의료기사' }) : null), el('small', { class: 'ei-c', text: `${k}/${app.length}` })),
+          el('td', { class: 'ed' + (!all && n < 0 ? ' over' : !all && n <= 30 ? ' soon' : '') }, el('b', { text: due.slice(5).replace('-', '.') }), el('small', { text: all ? '완료' : n < 0 ? `D+${-n}` : `D-${n}` })),
+          ...ppl.map(s => cell(it, s))); })),
+      el('tfoot', {}, el('tr', {}, el('td', { class: 'ei', text: '개인별' }), el('td', {}),
+        ...ppl.map(s => { const app = edu.items.filter(it => eduApplies(it, s)), k = app.filter(it => eduDone(it, s, y)).length; return el('td', { class: 'ef' + (k === app.length ? ' ok' : '') , text: `${k}/${app.length}` }); }))));
+    // 면허 신고
+    const lic = el('div', { class: 'clist' }, ...ppl.map(s => { const l = edu.licenses.find(x => x.staff_id === s.id) || {}, n = l.next_due ? dayDiff(l.next_due) : null;
+      return el('div', { class: 'cl-r lic' + (n != null && n < 0 ? ' danger' : n != null && n <= 120 ? ' warn' : '') }, el('i', { class: 'cl-dot' }),
+        el('b', { class: 'lic-n', text: s.name }), el('span', { class: 'lic-l', text: l.last_year ? `${l.last_year}년 신고` : '최근 신고 —' }),
+        el('span', { class: 'lic-d', text: l.next_due ? `다음 ${fmtDate(l.next_due)} · ${n < 0 ? 'D+' + (-n) : 'D-' + n}` : '다음 신고일 미입력' }),
+        el('span', { class: 'cl-t note', text: l.note || '' }),
+        (ed || s.id === me.id) ? el('button', { type: 'button', class: 'cl-a', text: '수정 ›', onclick: () => licForm(s, l) }) : null); }));
+    box.replaceChildren(head, bar,
+      el('div', { class: 'card edu-card' }, el('div', { class: 'edu-scroll' }, table),
+        el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 빨간 테두리 = 마감 지남 · — = 해당 없음' }),
+        ed ? el('div', { class: 'actions' }, btn('＋ 항목 추가', 'sm', () => itemForm(null))) : null),
+      el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic);
+  }
+  function itemForm(it) {
+    const f = it || { name: '', kind: 'edu', due_md: '12-30', target: 'all' };
+    const name = el('input', { value: f.name, placeholder: '예: 감염관리 교육' });
+    const kind = el('select', {}, ...[['edu', '교육'], ['health', '검진'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
+    const due = el('input', { value: f.due_md.replace('-', '/'), placeholder: '12/30' });
+    const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
+    openModal(el('div', {}, el('h3', { text: it ? '항목 수정' : '의무 항목 추가' }), el('label', { text: '이름' }), name,
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '매년 마감 (월/일)' }), due)), el('label', { text: '대상' }), tg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { const m = due.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/); if (!name.value.trim()) return name.focus(); if (!m) { due.focus(); return toast('마감은 12/30 처럼 적어 주세요'); }
+        try { await rpc('comp_item_save', { p: { id: it ? it.id : null, name: name.value, kind: kind.value, due_md: m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'), target: tg.value } }); closeModal(); await loadEdu(); renderEdu(); toast('저장했어요'); } catch (e) { toast(errMsg(e)); } }),
+        it ? btn('항목 숨기기', 'danger', async () => { try { await rpc('comp_item_save', { p: { id: it.id, name: it.name, active: false } }); closeModal(); await loadEdu(); renderEdu(); } catch (e) { toast(errMsg(e)); } }) : null, btn('취소', '', closeModal))));
+  }
+  function licForm(s, l) {
+    const last = el('input', { type: 'number', value: l.last_year || '', placeholder: '예: 2026' }), next = el('input', { type: 'date', value: l.next_due || '' }), note = el('input', { value: l.note || '' });
+    const auto = btn('신고 완료 (올해)', '', () => { const y = +today().slice(0, 4); last.value = y; next.value = `${y + 3}-12-30`; });
+    openModal(el('div', {}, el('h3', { text: `${s.name} · 면허 신고` }), el('div', { class: 'row' }, el('div', {}, el('label', { text: '최근 신고 연도' }), last), el('div', {}, el('label', { text: '다음 신고 기한' }), next)),
+      el('label', { text: '메모' }), note, el('div', { class: 'note', style: 'margin-top:6px', text: '"신고 완료"를 누르면 올해 신고, 다음 기한은 3년 뒤 12/30으로 채워져요. 실제 기한이 다르면 고쳐 주세요.' }),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { try { await rpc('license_set', { p_target: s.id, p_last: last.value ? +last.value : null, p_next: next.value || null, p_note: note.value }); closeModal(); await loadEdu(); renderEdu(); renderHome(); toast('저장했어요'); } catch (e) { toast(errMsg(e)); } }), auto, btn('취소', '', closeModal))));
   }
   function renderHome() {
     const box = $('#homeBody'); if (!box || !me) return;
@@ -2135,6 +2244,7 @@
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
           a.act ? el('button', { type: 'button', class: 'cl-a', text: '처리 ›', onclick: a.act }) : null))));
     }
+    kids.push(el('button', { type: 'button', class: 'pol-bar edu-link', onclick: () => showTab('edu') }, el('span', { class: 'pol-ic', text: '📚' }), el('span', { class: 'pol-tx' }, el('b', { text: '의무교육 · 검진 · 면허 신고' }), el('span', { text: '매년 법정 교육·검진, 3년마다 면허 신고를 직원별로 체크' })), el('span', { class: 'pol-go', text: '열기' })));
     // 1 팀 휴가 달력 → 2 휴가 신청
     kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
     // 3 직원별 현황 + 남은 연차
