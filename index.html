@@ -2293,7 +2293,9 @@
       el('div', { class: 'pol-pts' }, ...pts.map(([i, t, d]) => el('div', { class: 'pol-p' }, el('span', { text: i }), el('b', { text: t }), el('span', { class: 'note', text: d })))),
       el('details', { class: 'pol-full' }, el('summary', { text: '규정 전문 보기 (제1조~부칙)' }),
         ...POLICY_ARTS.map(([t, b]) => el('div', { class: 'pol-a' }, el('b', { text: t }), ...b.split('\n').map(s0 => el('p', { text: s0 })))))));
+    const aws = awardSection(); if (aws) $('#polBody').prepend(el('div', { class: 'tgroup', text: '근속 포상 진행' }), aws, el('div', { class: 'tgroup', text: '제도' }));
   }
+  const _rw = () => { if ($('#tab-policy') && $('#tab-policy').style.display !== 'none') renderPolicy(); };
   function awardSection() {
     const ed = isWfEditor(), t = today(), items = [];
     wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if (x.active || x.soon || (x.reached && x.aw && !x.aw.bonus_paid && dayDiff(x.date) > -400)) items.push({ s, x }); }));
@@ -2335,7 +2337,7 @@
             el('span', { class: 'npd ' + (x.reached && left <= 60 && x.remain > 0 ? 'down' : 'up'), style: 'margin:0', text: x.reached ? `사용기한 ${fmtDate(x.until).slice(2)} · D-${left}` : `사용기한 ${fmtDate(x.until).slice(2)}` })),
           el('div', { class: 'lvbar' }, el('i', { class: 'r', style: `width:${pct}%` }), el('i', { class: 'p', style: `width:${ppct}%` })),
           el('div', { class: 'note', text: `연차와 별도 · 연속 사용 원칙 · 최소 ${x.choice === 'unpaid' ? 3 : x.cfg.notice}개월 전 신청 · 미사용분 소멸(금전 보상 없음)` + (x.pend ? ` · 승인 대기 ${nf(x.pend)}일` : '') })),
-        x.reached && x.remain - x.pend > 0 && (ed || s.id === me.id) ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn(`${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 신청`, '', () => { wfFor = s.id; wfKind = x.kind; renderWelfare(); setTimeout(() => (document.querySelector('#wfReg') || document.querySelector('.wfpair'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }),
+        x.reached && x.remain - x.pend > 0 && (ed || s.id === me.id) ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn(`${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 신청`, '', () => { wfFor = s.id; wfKind = x.kind; showTab('welfare'); renderWelfare(); setTimeout(() => (document.querySelector('#wfReg') || document.querySelector('.wfpair'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }),
           ed ? btn('수정', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('수정', 'ghost', () => awardForm(s, x, saveAw))) : null),
         x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
     });
@@ -2418,16 +2420,11 @@
     // 3 직원별 현황 + 남은 연차
     const people = wf.staff.filter(s => s.role !== 'owner');
     kids.push(el('div', { class: 'tgroup', text: '직원별 현황 · 남은 연차' }), el('div', { class: 'wfrows' }, ...people.slice().sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9')).map(staffRow)));
-    // 4 장기근속
-    kids.push(el('div', { class: 'tgroup', text: '장기근속' }), el('button', { type: 'button', class: 'pol-bar', onclick: policyDialog }, el('span', { class: 'pol-ic', text: '📘' }),
-      el('span', { class: 'pol-tx' }, el('b', { text: '장기근속 복지 제도' }), el('span', { text: '3주년 150만원·3일 · 5주년 300만원·5일 · 7주년 500만원·7일 · 10주년 1,000만원·10일 · 포상금은 도래 전날 지급' })),
-      el('span', { class: 'pol-go', text: '제도 보기 ›' })));
-    const aws = awardSection(); if (aws) kids.push(aws);
     if (own && people.length) { const d = el('details', { class: 'wf-reg', id: 'wfReg' }, el('summary', { text: '휴가 직접 등록 (원장)' }), leaveForm()); if (wfFor || wfKind) d.open = true; kids.push(d); }
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       (isWfEditor() ? '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. ' : '앱 도입(2026.12) 전에 쓴 연차는 실장님이 "사용"에 반영해 두었어요. ') + '연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
-    box.replaceChildren(...kids);
+    box.replaceChildren(...kids); _rw();
   }
   // 배지(숫자)가 가리키는 것 = 승인 대기 휴가 → 탭 맨 위에 한 줄씩
   function pendPanel(pend) {
