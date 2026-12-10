@@ -488,6 +488,7 @@
   .cv-act button{border:0;background:none;font:inherit;font-size:11.5px;color:var(--muted);cursor:pointer;padding:0 4px}.cv-act button:hover{color:var(--ink)}.cv-act .del:hover{color:var(--danger)}
   .cv .rx{margin:2px 4px 0}.cv .rx:not(:has(.rx-c)){height:0;margin:0;overflow:visible;position:relative;z-index:1}.cv-row{margin-bottom:6px}
   .cv-prev summary{cursor:pointer;font-size:11.5px;color:var(--muted);margin:2px 4px}
+  .m-x{position:sticky;top:0;float:right;z-index:5;width:32px;height:32px;margin:-6px -4px 0 10px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--muted);cursor:pointer;box-shadow:0 0 0 1px var(--line)}.m-x:hover{background:#f1f2f1;color:var(--ink)}.m-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 </style>
 </head>
 <body>
@@ -1178,7 +1179,8 @@
       el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!price.value) { price.focus(); return; } closeModal(); try { await rpc('req_set_price', { p_id: i.id, p_price: Number(price.value), p_date: date.value || null }); toast('금액 저장'); refresh(true); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
     setTimeout(() => price.focus(), 50);
   }
-  function openModal(c) { $('#modal').replaceChildren(c); $('#modalBg').classList.add('show'); }
+  function openModal(c) { const x = el('button', { type: 'button', class: 'm-x', 'aria-label': '닫기', title: '닫기 (Esc)', onclick: closeModal }); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; $('#modal').replaceChildren(x, c); $('#modalBg').classList.add('show'); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalBg').classList.contains('show')) closeModal(); });
   function closeModal() { $('#modalBg').classList.remove('show'); }
   $('#modalBg').addEventListener('click', e => { if (e.target === $('#modalBg')) closeModal(); });
 
