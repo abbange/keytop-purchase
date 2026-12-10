@@ -260,6 +260,17 @@
   .cal .day.off{opacity:.35}.cal .day.today{border-color:var(--brand)}.cal .day.sel{background:var(--brand-soft);border-color:var(--brand)}
   .cal .day .d{font-weight:700}.cal .day .n{color:var(--brand);font-weight:700}.cal .day .a{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal .day .dotrow{display:flex;gap:2px;flex-wrap:wrap}.cal .day .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
+  .tseg-wrap{margin-bottom:10px}.tseg button{padding:7px 16px;font-size:14px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tseg .on .tsc{color:#a7f3d0}
+  .my-add{display:grid;grid-template-columns:1fr 150px auto;gap:8px;align-items:center}.my-add input{margin:0}
+  .my-h{display:flex;align-items:center;gap:10px;margin:14px 0 6px}.my-h b{font-size:15px}.my-h .my-sort{margin-left:auto;width:auto;padding:4px 8px;font-size:13px}
+  .my-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .my-r{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-top:1px solid #f1f2f4}.my-r:first-child{border-top:0}
+  .my-chk{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;color:#fff;font-size:12px;font-weight:800;cursor:pointer;margin-top:1px;display:grid;place-items:center}
+  .my-chk:hover{border-color:var(--brand)}.is-done .my-chk{background:var(--brand);border-color:var(--brand)}
+  .my-tx{flex:1;min-width:0;cursor:pointer}.my-b{font-size:14px;white-space:pre-wrap;word-break:break-word}.is-done .my-b{color:#9ca3af;text-decoration:line-through}
+  .my-m{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:2px;flex-wrap:wrap}.my-tag{background:#f3f4f6;border-radius:5px;padding:0 5px}
+  .my-d{flex:0 0 auto;font-size:12px;font-weight:700;color:#4b5563;background:#f3f4f6;border-radius:6px;padding:2px 7px;margin-top:2px}.my-d.soon{color:#b45309;background:#fef3c7}.my-d.over{color:#b91c1c;background:#fee2e2}
+  @media (max-width:640px){.my-add{grid-template-columns:1fr auto}.my-add input[type=date]{grid-column:1/-1;grid-row:2}}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--ink);color:#fff}
   @media (min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}.cal .day{min-height:58px}}
   #side{display:none}
@@ -373,6 +384,9 @@
   <section id="tab-home"><div id="homeBody"></div></section>
 
   <section id="tab-todo" style="display:none">
+    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">📝 내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button></div></div>
+    <div id="myTodo"></div>
+    <div id="askWrap">
     <div class="card">
       <div class="note" style="margin-bottom:4px" id="todoHint">원장님께 부탁할 일을 남기면 진료 끝나고 한눈에 확인합니다</div>
       <div class="kinds" id="tKinds"></div>
@@ -386,6 +400,7 @@
     </div>
     <div id="pushBanner"></div>
     <div id="todoList"></div>
+    </div>
   </section>
 
   <section id="tab-content" style="display:none">
@@ -695,7 +710,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -704,7 +719,7 @@
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     $('#cnt').textContent = open ? `(${open})` : '';
     const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
-    renderPosts(); renderWelfare(); renderHome();
+    renderPosts(); renderWelfare(); renderHome(); renderMyTodo();
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
     syncSide();
   }
@@ -927,6 +942,55 @@
   const DUE = { now: '지금 바로', after: '진료 끝나고', today: '오늘 중', week: '이번 주' };
   let tasks = [], tKind = '기타', showDone = false;
   $('#tKinds').replaceChildren(...KINDS.map(k => el('button', { type: 'button', text: k, class: k === tKind ? 'on' : '', onclick: () => { tKind = k; document.querySelectorAll('#tKinds button').forEach(b => b.classList.toggle('on', b.textContent === k)); } })));
+  // ----- 📝 내 할 일 (본인만 보임) -----
+  let mytodos = [], todoView = 'mine', myShowDone = false, mySort = 'due';
+  try { todoView = localStorage.getItem('kt_todoview') || ''; mySort = localStorage.getItem('kt_mysort') || 'due'; } catch (e) {}
+  async function loadMyTodos() { try { mytodos = await rpc('mytodo_list') || []; } catch (e) { console.error(e); } }
+  function setTodoView(v) { todoView = v; try { localStorage.setItem('kt_todoview', v); } catch (e) {} renderMyTodo(); }
+  document.querySelectorAll('#todoSeg button').forEach(b => b.addEventListener('click', () => setTodoView(b.dataset.v)));
+  function myDue(d) { if (!d) return null; const n = dayDiff(d); return { n, text: n === 0 ? 'D-day' : n > 0 ? `D-${n}` : `D+${-n}`, cls: n < 0 ? 'over' : n <= 2 ? 'soon' : '' }; }
+  function renderMyTodo() {
+    if (!me) return;
+    const v = todoView || (isOwner() ? 'ask' : 'mine');
+    $('#askSegBtn').textContent = isOwner() ? '직원 요청' : '원장님께 부탁';
+    const open = mytodos.filter(t => !t.done), done = mytodos.filter(t => t.done);
+    $('#myCnt').textContent = open.length ? open.length : '';
+    document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none';
+    if (v !== 'mine') return;
+    const inp = el('input', { placeholder: '할 일을 적고 Enter (예: 유나쌤 3주년 챙길 준비)', maxlength: 500 }), due = el('input', { type: 'date' });
+    const add = async () => { const body = inp.value.trim(); if (!body) { inp.focus(); return; } try { await rpc('mytodo_save', { p: { body, due: due.value } }); inp.value = ''; due.value = ''; await loadMyTodos(); renderMyTodo(); $('#myTodo input')?.focus(); } catch (e) { toast(errMsg(e)); } };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
+    const sortSel = el('select', { class: 'my-sort' }, ...[['due', '마감순'], ['new', '최신순'], ['old', '오래된순']].map(([k, t]) => { const o = el('option', { value: k, text: t }); if (k === mySort) o.selected = true; return o; }));
+    sortSel.addEventListener('change', () => { mySort = sortSel.value; try { localStorage.setItem('kt_mysort', mySort); } catch (e) {} renderMyTodo(); });
+    const sorted = open.slice().sort(mySort === 'new' ? (a, b) => b.created_at.localeCompare(a.created_at) : mySort === 'old' ? (a, b) => a.created_at.localeCompare(b.created_at)
+      : (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at));
+    const kids = [
+      el('div', { class: 'my-add' }, inp, due, btn('추가', 'primary', add)),
+      el('div', { class: 'my-h' }, el('b', { text: `진행 중 ${open.length}` }), el('span', { class: 'note', text: '🔒 나만 보여요' }), sortSel),
+      open.length ? el('div', { class: 'my-list' }, ...sorted.map(myRow)) : el('div', { class: 'empty', text: '할 일이 없어요. 위에 적어 보세요' })];
+    if (done.length) {
+      kids.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:10px', text: (myShowDone ? '▾' : '▸') + ` 완료 ${done.length} (60일 보관)`, onclick: () => { myShowDone = !myShowDone; renderMyTodo(); } }));
+      if (myShowDone) kids.push(el('div', { class: 'my-list done' }, ...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(myRow)));
+    }
+    $('#myTodo').replaceChildren(el('div', { class: 'card my-card' }, ...kids));
+  }
+  function myRow(t) {
+    const d = !t.done && myDue(t.due);
+    const toggle = async () => { try { await rpc('mytodo_done', { p_id: t.id, p_done: !t.done }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } };
+    const when = new Date(t.created_at), wtx = `${when.getMonth() + 1}월 ${when.getDate()}일(${'일월화수목금토'[when.getDay()]}) ${when.getHours() < 12 ? '오전' : '오후'} ${(when.getHours() % 12) || 12}:${String(when.getMinutes()).padStart(2, '0')}`;
+    return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
+      el('button', { type: 'button', class: 'my-chk', title: t.done ? '완료 취소' : '완료', text: t.done ? '✓' : '', onclick: toggle }),
+      el('div', { class: 'my-tx', onclick: () => myEdit(t) }, el('div', { class: 'my-b', text: t.body }),
+        el('div', { class: 'my-m' }, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), t.due ? el('span', { text: `· ${fmtDate(t.due)}까지` }) : null)),
+      d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null);
+  }
+  function myEdit(t) {
+    const ta = el('textarea', { maxlength: 500 }); ta.value = t.body; const due = el('input', { type: 'date', value: t.due || '' });
+    openModal(el('div', {}, el('h3', { text: '할 일 수정' }), ta, el('label', { text: '마감일 (선택)' }), due,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!ta.value.trim()) return; closeModal(); try { await rpc('mytodo_save', { p: { id: t.id, body: ta.value.trim(), due: due.value } }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } }),
+        btn('삭제', 'danger', async () => { closeModal(); try { await rpc('mytodo_delete', { p_id: t.id }); await loadMyTodos(); renderMyTodo(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  }
   async function loadTasks() { try { tasks = await rpc('task_list') || []; } catch (e) { console.error(e); } }
   $('#tAddBtn').addEventListener('click', async () => {
     const body = $('#t-body').value.trim(); if (!body) { $('#t-body').focus(); return; }
@@ -1407,6 +1471,8 @@
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
       if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
+    { const mo = (typeof mytodos !== 'undefined' ? mytodos : []).filter(x => !x.done && x.due && x.due <= t);
+      if (mo.length) add(mo.some(x => x.due < t) ? 'danger' : 'warn', '📝', `내 할 일 ${mo.length}건 ${mo.some(x => x.due < t) ? '마감 지남' : '오늘 마감'}`, mo.map(x => x.body).slice(0, 2).join(', '), 'todo', mo.length); }
     const rank = { danger: 0, warn: 1, info: 2 };
     return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
   }
@@ -1414,7 +1480,7 @@
     const items = remindItems();
     const head = el('div', { class: 'hm-jh' }, el('b', { text: isOwner() ? '🔔 원장님이 챙길 것' : '🔔 나에게 온 알림' }), el('span', { class: 'note', text: items.length ? `${items.length}가지 · 누르면 바로 이동` : '' }));
     if (!items.length) return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-allclear' }, el('span', { text: '🌸' }), el('div', {}, el('b', { text: '놓친 일이 없어요' }), el('div', { class: 'note', text: '할일·구매·검토·휴가 모두 정리돼 있어요' }))));
-    return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => showTab(it.tab) },
+    return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => { if (it.ic === '📝') try { localStorage.setItem('kt_todoview', 'mine'); todoView = 'mine'; } catch (e) {} showTab(it.tab); renderMyTodo(); } },
       el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', { text: it.title }), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
   }
   function renderHome() {
