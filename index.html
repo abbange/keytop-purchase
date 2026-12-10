@@ -1439,7 +1439,7 @@
   function remindItems() {
     const own = isOwner(), t = today(), out = [], ago = d => d ? Math.floor((Date.now() - new Date(d)) / 86400000) : 0;
     const staffName = id => (wf.staff.find(x => x.id === id) || {}).name || '';
-    const add = (lv, ic, title, sub, tab, n) => out.push({ lv, ic, title, sub, tab, n });
+    const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
     if (own) {
       const ot = tasks.filter(x => x.status === 'open'), old = ot.filter(x => ago(x.created_at) >= 1);
       if (ot.length) add(old.length ? 'warn' : 'info', '✅', `할일 ${ot.length}건 처리 전`, old.length ? `${old.length}건은 하루 넘게 지남 · ${ot.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0].body.slice(0, 26)}…` : ot[0].body.slice(0, 30), 'todo', ot.length);
@@ -1452,7 +1452,7 @@
       const used = new Set(live().map(x => x.payment_id).filter(Boolean)), um = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden);
       if (um.length) add('info', '🧾', `쿠팡 결제내역 ${um.length}건 정리 전`, '요청에 연결하거나 개인 구매로 숨기기', 'more', um.length);
       const rv = posts.filter(p => p.review === 'requested'), over = rv.filter(p => (dueInfo(p) || {}).over);
-      if (rv.length) add(over.length ? 'danger' : 'warn', '🎬', `콘텐츠 검토 ${rv.length}건`, over.length ? `${over.length}건은 검토 마감 지남` : rv.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', rv.length);
+      if (rv.length) add(over.length ? 'danger' : 'warn', '🎬', `콘텐츠 검토 ${rv.length}건`, over.length ? `${over.length}건은 검토 마감 지남` : rv.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', rv.length, () => openPostsFor(rv));
       const lv = wf.leaves.filter(l => l.status === 'requested');
       if (lv.length) add('warn', '🌿', `휴가 신청 ${lv.length}건 승인 전`, lv.slice(0, 3).map(l => `${staffName(l.staff_id)} ${fmtDate(l.leave_date).slice(5)}`).join(', '), 'welfare', lv.length);
       wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if ((x.active || (!x.reached && dayDiff(x.date) <= 14)) && !(x.aw && x.aw.bonus_paid)) add(x.payDay && dayDiff(x.payDay) < 0 ? 'danger' : 'warn', '🎖', `${s.name} ${x.m}주년 포상금 ${x.payDay && dayDiff(x.payDay) < 0 ? '지급일 지남' : '지급 예정'}`, `${won(x.cfg.bonus)} · ${x.payDay ? fmtDate(x.payDay) + ' (도래 전날)' : '소급 지급'}`, 'welfare', 1); }));
@@ -1465,7 +1465,7 @@
       const hd = mine.filter(i => i.status === 'hold');
       if (hd.length) add('info', '⏸', `구매 요청 ${hd.length}건 보류 중`, hd.map(i => i.name).slice(0, 3).join(', '), 'list', hd.length);
       const ch = posts.filter(p => p.review === 'changes' && p.created_by === me.id);
-      if (ch.length) add('warn', '🎬', `수정 요청 받은 콘텐츠 ${ch.length}건`, ch.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', ch.length);
+      if (ch.length) add('warn', '🎬', `수정 요청 받은 콘텐츠 ${ch.length}건`, ch.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', ch.length, () => openPostsFor(ch));
       const s = wf.staff.find(x => x.id === me.id);
       if (s) svcList(s, t).forEach(x => { if ((x.reached || x.soon) && x.cfg.unpaid && !(x.aw && x.aw.choice_confirmed)) add('warn', '🎖', `${x.m}주년 휴가 종류를 골라 주세요`, `유급 ${x.cfg.days}일 또는 무급 28일 · 복지 탭`, 'welfare', 1);
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
@@ -1476,11 +1476,17 @@
     const rank = { danger: 0, warn: 1, info: 2 };
     return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
   }
+  // 콘텐츠 항목: 필터를 풀고 콘텐츠 탭으로 가서, 한 건이면 바로 열기
+  function openPostsFor(list) {
+    try { pjSel = 'all'; localStorage.setItem('kt_pj', 'all'); } catch (e) {}
+    pcSel = null; setView('all');
+    if (list.length === 1) setTimeout(() => postDetail(list[0].id), 60);
+  }
   function remindCard() {
     const items = remindItems();
     const head = el('div', { class: 'hm-jh' }, el('b', { text: isOwner() ? '🔔 원장님이 챙길 것' : '🔔 나에게 온 알림' }), el('span', { class: 'note', text: items.length ? `${items.length}가지 · 누르면 바로 이동` : '' }));
     if (!items.length) return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-allclear' }, el('span', { text: '🌸' }), el('div', {}, el('b', { text: '놓친 일이 없어요' }), el('div', { class: 'note', text: '할일·구매·검토·휴가 모두 정리돼 있어요' }))));
-    return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => { if (it.ic === '📝') try { localStorage.setItem('kt_todoview', 'mine'); todoView = 'mine'; } catch (e) {} showTab(it.tab); renderMyTodo(); } },
+    return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => { if (it.go) return it.go(); if (it.ic === '📝') try { localStorage.setItem('kt_todoview', 'mine'); todoView = 'mine'; } catch (e) {} showTab(it.tab); renderMyTodo(); } },
       el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', { text: it.title }), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
   }
   function renderHome() {
