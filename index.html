@@ -240,7 +240,31 @@
   .task .tbody{font-size:15px;white-space:pre-wrap;word-break:break-all}
   .task .pt{font-weight:700}
   .task.now{border-color:#fecaca;background:#fffafa}
-  .dash{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+  .dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;max-width:1100px}
+  .kp{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}.kp:hover{border-color:var(--brand)}
+  .dash .kp div{background:none;border:0;padding:0;text-align:left;cursor:inherit}
+  .kp-ic{font-size:22px;width:38px;height:38px;border-radius:10px;background:#f3f4f6;display:grid;place-items:center;flex:0 0 38px}.kp b{display:block;font-size:20px;line-height:1.1}.kp span{font-size:12.5px;color:#374151}.kp small{display:block;font-size:11px;color:var(--muted)}
+  .kp.warn .kp-ic{background:#fef3c7}.kp.blue .kp-ic{background:#dbeafe}.kp.gray .kp-ic{background:#fee2e2}.kp.green .kp-ic{background:#dcfce7}
+  @media (max-width:760px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  #tab-list{max-width:1100px}.fc{font-style:normal;font-size:11px;font-weight:800;margin-left:4px;opacity:.8}
+  .bl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .bl-r{display:grid;grid-template-columns:34px minmax(0,1fr) 96px 72px auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid #f1f2f4}.bl-r:first-child{border-top:0}.bl-r:hover{background:#fafafa}
+  .bl-r.urg{box-shadow:inset 3px 0 0 #ef4444}.bl-r.s-settled,.bl-r.s-rejected{opacity:.6}
+  .bl-ic{font-size:20px;width:34px;height:34px;border-radius:9px;background:#f6f7f9;display:grid;place-items:center}
+  .bl-t{display:flex;gap:6px;align-items:center;min-width:0}.bl-t b,.bl-t a{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}.bl-t a{text-decoration:none;border-bottom:1px dotted #9ca3af}
+  .bl-q{font-size:12px;color:#4b5563;background:#f3f4f6;border-radius:6px;padding:0 6px;flex:0 0 auto}
+  .bl-s{display:flex;gap:8px;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden}.bl-why{overflow:hidden;text-overflow:ellipsis}.bl-why.o{color:#92400e}
+  .bl-p{text-align:right;line-height:1.1}.bl-p b{font-size:14px}.bl-p small{display:block;font-size:11px;color:var(--muted)}.bl-st{justify-self:center}
+  .bl-act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.bl-act .btn{padding:4px 9px;font-size:12.5px}
+  @media (max-width:860px){.bl-r{grid-template-columns:34px minmax(0,1fr) auto}.bl-p{grid-column:3;grid-row:1}.bl-st{display:none}.bl-act{grid-column:2/4;justify-content:flex-start}}
+  .buy-new{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:12px;align-items:start;max-width:1200px}@media (max-width:980px){.buy-new{grid-template-columns:1fr}}
+  .buy-new .card{margin:0}.buy-h{font-weight:800;font-size:15px;margin-bottom:8px}
+  .fq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .fq{position:relative;display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 26px 8px 9px;cursor:pointer;background:#fff;transition:border-color .15s,transform .15s}.fq:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .fq-ic{font-size:20px;width:36px;height:36px;border-radius:10px;background:#f6f7f9;display:grid;place-items:center;flex:0 0 36px}
+  .fq-tx{min-width:0}.fq-tx b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fq-tx small{font-size:11.5px;color:var(--muted)}
+  .fq-x{position:absolute;top:4px;right:4px;border:0;background:none;color:#9ca3af;font-size:15px;cursor:pointer;width:20px;height:20px;border-radius:6px;opacity:0}.fq:hover .fq-x{opacity:1}.fq-x:hover{background:#fee2e2;color:#b91c1c}@media (hover:none){.fq-x{opacity:1}}
+  .fq-hid{margin-top:10px;font-size:13px;color:var(--muted)}.fq-hid summary{cursor:pointer}
   .dash div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
   .dash b{display:block;font-size:20px}.dash span{font-size:12px;color:var(--muted)}
   /* login */
@@ -462,7 +486,9 @@
   </section>
 
   <section id="tab-new" style="display:none">
-    <div class="card">
+    <div class="buy-new">
+    <div class="card buy-form">
+      <div class="buy-h">🛒 구매 요청</div>
       <label style="margin-top:0">쿠팡 "공유하기" 텍스트나 링크를 여기 붙여넣으면 자동으로 채워집니다</label>
       <textarea id="paste" placeholder="예: [쿠팡] 알코올솜 100매 ×5  https://link.coupang.com/…" style="min-height:48px"></textarea>
       <form id="form">
@@ -487,9 +513,11 @@
         </div>
       </form>
     </div>
-    <div class="card" id="recentCard" style="display:none">
-      <div class="note" style="margin-bottom:6px">자주 산 물품 — 누르면 폼에 채워집니다</div>
-      <div class="chips" id="recentChips"></div>
+    <div class="card buy-freq" id="recentCard" style="display:none">
+      <div class="buy-h">⭐ 자주 산 물품 <span class="note" style="font-weight:400">누르면 왼쪽 폼에 채워져요 · × 로 목록에서 빼기</span></div>
+      <div class="fq-grid" id="recentChips"></div>
+      <div id="fqHidden"></div>
+    </div>
     </div>
   </section>
 
@@ -753,7 +781,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -817,12 +845,24 @@
     $('#f-reason').value = edit ? (i.reason || '') : ''; $('#f-id').value = edit ? i.id : ''; $('#submitBtn').textContent = edit ? '수정 저장' : '요청 보내기';
     showTab('new'); toast(edit ? '수정 중' : '폼에 채웠습니다');
   }
+  const CATI = { '소모품': '📦', '의료용품': '💉', '사무용품': '📎', '청소/위생': '🧽', '식음료': '☕', '기타': '🏷' };
+  let freqHidden = [];
+  async function loadFreqHidden() { try { freqHidden = await rpc('freq_hidden_list') || []; } catch (e) { freqHidden = []; } }
   function renderRecent() {
-    const seen = new Map();
-    live().filter(i => ['purchased', 'settled'].includes(i.status)).forEach(i => { if (!seen.has(i.name)) seen.set(i.name, i); });
-    const list = [...seen.values()].slice(0, 12);
-    $('#recentCard').style.display = list.length ? '' : 'none';
-    $('#recentChips').replaceChildren(...list.map(i => el('button', { type: 'button', text: i.name, onclick: () => fillForm(i, false) })));
+    const by = new Map();
+    live().filter(i => ['purchased', 'settled'].includes(i.status) && i.name && i.name.trim().length > 1).forEach(i => {
+      const k = i.name.trim(), g = by.get(k) || { last: i, n: 0 }; g.n++; if ((i.purchased_at || i.created_at) > (g.last.purchased_at || g.last.created_at)) g.last = i; by.set(k, g); });
+    const all = [...by.entries()].sort((a, b) => b[1].n - a[1].n || (b[1].last.purchased_at || '').localeCompare(a[1].last.purchased_at || ''));
+    const list = all.filter(([k]) => !freqHidden.includes(k)).slice(0, 16), hid = all.filter(([k]) => freqHidden.includes(k));
+    $('#recentCard').style.display = all.length ? '' : 'none';
+    const hide = async (k, on) => { try { await rpc('freq_hide', { p_name: k, p_hide: on }); freqHidden = on ? [...freqHidden, k] : freqHidden.filter(x => x !== k); renderRecent(); if (on) toast('목록에서 뺐어요 (아래 "숨긴 물품"에서 되돌릴 수 있어요)'); } catch (e) { toast(errMsg(e)); } };
+    $('#recentChips').replaceChildren(...list.map(([k, g]) => { const i = g.last, pr = i.actual_price || i.est_price;
+      return el('div', { class: 'fq', onclick: () => fillForm(i, false) },
+        el('span', { class: 'fq-ic', text: CATI[i.category] || '🏷' }),
+        el('div', { class: 'fq-tx' }, el('b', { text: k }), el('small', { text: [g.n > 1 ? `${g.n}번 구매` : '1번 구매', pr ? won(pr) : '', i.purchased_at ? fmtDate(i.purchased_at).slice(5) : ''].filter(Boolean).join(' · ') })),
+        el('button', { type: 'button', class: 'fq-x', title: '자주 산 물품에서 빼기', text: '×', onclick: e => { e.stopPropagation(); hide(k, true); } })); }));
+    $('#fqHidden').replaceChildren(...(hid.length ? [el('details', { class: 'fq-hid' }, el('summary', { text: `숨긴 물품 ${hid.length}` }),
+      el('div', { class: 'chips' }, ...hid.map(([k]) => el('button', { type: 'button', text: '↺ ' + k, onclick: () => hide(k, false) }))))] : []));
   }
 
   // ---------- dashboard + list ----------
@@ -833,10 +873,16 @@
     const np = L.filter(i => i.status === 'purchased' && !i.actual_price);
     const m = today().slice(0, 7);
     const mon = L.filter(i => ['purchased', 'settled'].includes(i.status) && (i.purchased_at || '').startsWith(m)).reduce((s, i) => s + (i.actual_price || i.est_price || 0), 0);
+    const rq = L.filter(i => i.status === 'requested'), ap = L.filter(i => i.status === 'approved');
+    const tile = (ic, n, label, sub, fn, tone) => el('button', { type: 'button', class: 'kp' + (tone ? ' ' + tone : ''), onclick: fn }, el('span', { class: 'kp-ic', text: ic }), el('div', {}, el('b', { text: n }), el('span', { text: label }), sub ? el('small', { text: sub }) : null));
     $('#dash').replaceChildren(
-      el('div', { onclick: () => setFilter('open') }, el('b', { text: String(todo.length) }), el('span', { text: isOwner() ? '결제할 것' : '처리 대기' })),
-      el('div', { onclick: () => { $('#m-month').value = m; showTab('month'); renderMonth(); } }, el('b', { text: won(mon) }), el('span', { text: '이번 달 구매' })));
-    if (est) $('#dash').children[0].append(el('span', { text: '예상 ' + won(est) }));
+      tile('📝', String(rq.length), isOwner() ? '승인할 요청' : '요청됨', rq.reduce((s, i) => s + (i.est_price || 0), 0) ? '예상 ' + won(rq.reduce((s, i) => s + (i.est_price || 0), 0)) : '', () => setFilter('requested'), rq.length ? 'warn' : ''),
+      tile('💳', String(ap.length), '결제 대기', ap.reduce((s, i) => s + (i.est_price || 0), 0) ? '예상 ' + won(ap.reduce((s, i) => s + (i.est_price || 0), 0)) : '', () => setFilter('approved'), ap.length ? 'blue' : ''),
+      tile('🧾', String(np.length), '금액 미입력', '구매완료인데 금액 없음', () => setFilter('noprice'), np.length ? 'gray' : ''),
+      tile('📅', won(mon), '이번 달 구매', m.slice(5) + '월 · 눌러서 월별 보기', () => { $('#m-month').value = m; showTab('month'); renderMonth(); }, 'green'));
+    // 필터 칩에 개수
+    const cnt = { open: todo.length + L.filter(i => i.status === 'hold').length, requested: rq.length, approved: ap.length, purchased: L.filter(i => i.status === 'purchased').length, hold: L.filter(i => i.status === 'hold').length, mine: L.filter(i => i.requester_id === me.id).length, all: L.length };
+    document.querySelectorAll('#filters button').forEach(b => { const k = b.dataset.f; if (!b.dataset.t) b.dataset.t = b.textContent; b.replaceChildren(b.dataset.t, cnt[k] ? el('i', { class: 'fc', text: String(cnt[k]) }) : ''); });
   }
   function setFilter(f) { filter = f; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x.dataset.f === f)); renderList(); showTab('list'); }
   $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
@@ -848,26 +894,12 @@
     else if (filter !== 'all') rows = rows.filter(i => i.status === filter);
     const order = { urgent: 0, week: 1, normal: 2 };
     if (filter === 'open') rows = rows.slice().sort((a, b) => (order[a.urgency] - order[b.urgency]) || b.created_at.localeCompare(a.created_at));
-    $('#list').replaceChildren(rows.length ? el('div', {}, ...rows.map(card)) : el('div', { class: 'empty', text: '해당 항목이 없습니다' }));
+    $('#list').replaceChildren(rows.length ? el('div', { class: 'bl' }, ...rows.map(card)) : el('div', { class: 'empty', text: filter === 'open' ? '🌸 처리할 구매 요청이 없어요' : '해당 항목이 없습니다' }));
   }
   const btn = (text, cls, fn) => el('button', { type: 'button', class: 'btn sm ' + cls, text, onclick: fn });
   function card(i) {
-    const mine = i.requester_id === me.id, S = i.status;
-    const kids = [
-      el('div', { class: 'head' }, el('div', { class: 'name', text: i.name }), el('span', { class: 'pill ' + S, text: STATUS[S] || S })),
-      el('div', { class: 'meta' },
-        el('span', { text: `수량 ${i.qty || 1}` }),
-        i.est_price ? el('span', { text: '예상 ' + won(i.est_price) }) : null,
-        i.actual_price ? el('span', { text: '결제 ' + won(i.actual_price) + (i.payment_id ? ' (쿠팡 연동)' : '') }) : null,
-        el('span', { text: i.category || '' }),
-        i.urgency !== 'normal' ? el('span', { class: 'pill ' + i.urgency, text: URG[i.urgency] }) : null,
-        el('span', { text: `${staffName(i.requester_id)} · ${fmtDate(i.created_at)}` }),
-        i.purchased_at ? el('span', { text: '구매 ' + fmtDate(i.purchased_at) }) : null)
-    ];
-    if (i.reason) kids.push(el('div', { class: 'reason', text: i.reason }));
-    if (i.owner_note) kids.push(el('div', { class: 'note', text: '원장 메모: ' + i.owner_note }));
-    if (i.url && /^https?:\/\//i.test(i.url)) kids.push(el('a', { class: 'link', href: i.url, target: '_blank', rel: 'noopener', text: i.url.length > 60 ? i.url.slice(0, 60) + '…' : i.url }));
-    const act = el('div', { class: 'actions' });
+    const mine = i.requester_id === me.id, S = i.status, pr = i.actual_price || i.est_price;
+    const act = el('div', { class: 'bl-act' });
     if (isOwner()) {
       if (S === 'requested' || S === 'hold') { act.append(btn('승인', 'ok', () => setStatus(i, 'approved'))); if (S !== 'hold') act.append(btn('보류', '', () => askNote(i, 'hold', '보류 사유 (직원에게 보입니다)'))); act.append(btn('반려', 'danger', () => askNote(i, 'rejected', '반려 사유'))); }
       if (S === 'approved' || S === 'requested') { if (i.url && /^https?:\/\//i.test(i.url)) act.append(el('a', { class: 'btn primary sm', href: i.url, target: '_blank', rel: 'noopener', text: '결제하러 가기 ↗' })); act.append(btn('구매완료', 'ok', () => purchaseDialog(i))); }
@@ -877,8 +909,18 @@
     if (S === 'requested' && (mine || isOwner())) act.append(btn('수정', '', () => fillForm(i, true)));
     if (['purchased', 'settled', 'rejected'].includes(S)) act.append(btn('다시 요청', '', () => fillForm(i, false)));
     if (isOwner() || mine) act.append(btn('삭제', 'danger', () => trashItem(i)));
-    if (act.children.length) kids.push(act);
-    return el('div', { class: 'card item' }, ...kids);
+    const hasUrl = i.url && /^https?:\/\//i.test(i.url);
+    return el('div', { class: 'bl-r s-' + S + (i.urgency === 'urgent' && ['requested', 'approved'].includes(S) ? ' urg' : '') },
+      el('span', { class: 'bl-ic', title: i.category || '', text: CATI[i.category] || '🏷' }),
+      el('div', { class: 'bl-m' },
+        el('div', { class: 'bl-t' }, hasUrl ? el('a', { href: i.url, target: '_blank', rel: 'noopener', text: i.name, onclick: e => e.stopPropagation() }) : el('b', { text: i.name }),
+          (i.qty || 1) > 1 ? el('span', { class: 'bl-q', text: '×' + i.qty }) : null,
+          i.urgency !== 'normal' ? el('span', { class: 'pill ' + i.urgency, text: URG[i.urgency] }) : null),
+        el('div', { class: 'bl-s' }, el('span', { text: `${staffName(i.requester_id)} · ${fmtDate(i.created_at).slice(5)}` }), i.purchased_at ? el('span', { text: '구매 ' + fmtDate(i.purchased_at).slice(5) }) : null,
+          i.payment_id ? el('span', { text: '쿠팡 연동' }) : null, i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.owner_note ? el('span', { class: 'bl-why o', text: '원장: ' + i.owner_note }) : null)),
+      el('div', { class: 'bl-p' }, pr ? el('b', { text: won(pr) }) : el('span', { class: 'note', text: '금액 —' }), el('small', { text: i.actual_price ? '결제' : pr ? '예상' : '' })),
+      el('span', { class: 'pill ' + S + ' bl-st', text: STATUS[S] || S }),
+      act);
   }
   async function setStatus(i, status, p = {}) { try { await rpc('req_set_status', { p_id: i.id, p_status: status, p }); toast(STATUS[status]); refresh(true); } catch (e) { toast(errMsg(e)); } }
   async function trashItem(i) { try { await rpc('req_trash', { p_id: i.id }); toast('휴지통으로 이동 (더보기에서 복구)'); refresh(true); } catch (e) { toast(errMsg(e)); } }
