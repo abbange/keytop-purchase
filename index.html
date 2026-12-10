@@ -123,6 +123,13 @@
     .wfcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:0 14px;align-items:start}
   }
   @media (min-width:1200px){.wfpair{display:grid;grid-template-columns:minmax(320px,.75fr) minmax(0,1.6fr);gap:0 14px;align-items:start}}
+  .svcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:10px;margin-bottom:12px}
+  .svccard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background-image:linear-gradient(135deg,#fffbeb 0,#fff 45%)}.svccard.soon{border-style:dashed}
+  .svc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.svc-h b{font-size:15px}
+  .svc-badge{display:inline-block;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px}
+  .svc-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .svc-chk{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid #d1d5db;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}.svc-chk.on{background:var(--brand);border-color:var(--brand)}
+  .svc-big{font-size:26px;line-height:1}.svcseg button{padding:6px 12px}.svcseg button:disabled{cursor:default;opacity:.85}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -1271,11 +1278,15 @@
   // ---------- 복지 · 연차 ----------
   // 연차 계산: 근로기준법 제60조 (입사일 기준). 1년 미만: 1개월 개근마다 1일(최대 11일, 입사 1년까지 사용),
   // 1년 이상: 15일 + 최초 1년 초과 매 2년마다 1일 가산(최대 25일). 출근율·개근 여부는 '조정'으로 반영.
-  const LK = { annual: ['연차', 1], quarter_am: ['오전 반반차 (9:30-11:30)', 0.25], half_am: ['오전 반차', 0.5], half_pm: ['오후 반차', 0.5], quarter_pm: ['오후 반반차 (16:30-18:30)', 0.25], quarter: ['반반차', 0.25] };
-  const LK_SHORT = { annual: '연차', quarter_am: '오전반반', half_am: '오전반차', half_pm: '오후반차', quarter_pm: '오후반반', quarter: '반반차' };
+  const LK = { annual: ['연차', 1], quarter_am: ['오전 반반차 (9:30-11:30)', 0.25], half_am: ['오전 반차', 0.5], half_pm: ['오후 반차', 0.5], quarter_pm: ['오후 반반차 (16:30-18:30)', 0.25], quarter: ['반반차', 0.25], special: ['근속 특별휴가 (유급·연차와 별도)', 1], unpaid: ['무급 장기휴가', 1] };
+  const LK_SHORT = { annual: '연차', quarter_am: '오전반반', half_am: '오전반차', half_pm: '오후반차', quarter_pm: '오후반반', quarter: '반반차', special: '근속휴가', unpaid: '무급휴가' };
+  const ANNUAL_KINDS = ['annual', 'half_am', 'half_pm', 'quarter', 'quarter_am', 'quarter_pm'];
+  // 장기근속 복지 규정 (2026.05.06 시행)
+  const SVC = { 3: { bonus: 1500000, days: 3, notice: 1 }, 5: { bonus: 3000000, days: 5, notice: 1, unpaid: true }, 7: { bonus: 5000000, days: 7, notice: 2, unpaid: true }, 10: { bonus: 10000000, days: 10, notice: 2, unpaid: true } };
+  const SVC_START = '2026-05-06';
   const WK = { lodging: '🏨 숙박 지원', service3: '🎖 3년 근속상', service5: '🏅 5년 근속상', birthday: '🎂 생일', other: '기타' };
   const WF_START = '2026-12-01'; // 앱으로 연차 관리를 시작한 날. 이전에 끝난 기간은 기록이 없으므로 계산·알림에서 제외
-  let wf = { staff: [], leaves: [], adjusts: [], events: [] }, wfY, wfM, wfSel = null, wfFor = null;
+  let wf = { staff: [], leaves: [], adjusts: [], events: [], awards: [] }, wfY, wfM, wfSel = null, wfFor = null, wfKind = null;
   { const d = new Date(); wfY = d.getFullYear(); wfM = d.getMonth(); }
   const isWfEditor = () => isOwner() || !!(wf && wf.me_manager);
   async function loadWelfare() { try { wf = await rpc('welfare_data') || wf; } catch (e) { console.error(e); } }
@@ -1291,7 +1302,7 @@
       out.push({ n: 0, start: H, end, label: '입사 1년 차 (월 개근 연차)', entitled: asOf >= end ? 11 : m, max: 11 }); }
     for (let n = 1; n <= ty; n++) out.push({ n, start: addYears(H, n), end: addYears(H, n + 1), label: `${n + 1}년 차`, entitled: Math.min(25, 15 + Math.floor((n - 1) / 2)), max: Math.min(25, 15 + Math.floor((n - 1) / 2)) });
     out.forEach(p => {
-      const ls = wf.leaves.filter(l => l.staff_id === st.id && l.leave_date >= p.start && l.leave_date < p.end);
+      const ls = wf.leaves.filter(l => l.staff_id === st.id && ANNUAL_KINDS.includes(l.kind) && l.leave_date >= p.start && l.leave_date < p.end);
       p.used = ls.filter(l => l.status === 'approved').reduce((s, l) => s + +l.days, 0);
       p.pending = ls.filter(l => l.status === 'requested').reduce((s, l) => s + +l.days, 0);
       const ad = wf.adjusts.filter(a => a.staff_id === st.id && a.period_start === p.start);
@@ -1306,6 +1317,58 @@
   }
   const curPeriod = (st, d) => periods(st, d || today()).find(p => (d || today()) >= p.start && (d || today()) < p.end);
 
+
+  // ----- 장기근속 포상 -----
+  function svcList(s, t) {
+    t = t || today(); if (!s.hire_date) return [];
+    return [3, 5, 7, 10].map(m => {
+      const date = addYears(s.hire_date, m), aw = (wf.awards || []).find(a => a.staff_id === s.id && a.milestone === m) || null, cfg = SVC[m];
+      const retro = date < SVC_START, until = aw && aw.use_until ? aw.use_until : addDays(addYears(retro ? '2026-08-06' : date, 1), -1);
+      const choice = aw ? aw.leave_choice : 'paid', total = choice === 'unpaid' ? 28 : cfg.days, kind = choice === 'unpaid' ? 'unpaid' : 'special';
+      const ls = wf.leaves.filter(l => l.staff_id === s.id && l.kind === kind && l.leave_date >= date && l.leave_date <= until);
+      const used = ls.filter(l => l.status === 'approved').reduce((a, l) => a + +l.days, 0), pend = ls.filter(l => l.status === 'requested').reduce((a, l) => a + +l.days, 0);
+      return { m, date, aw, cfg, until, choice, total, kind, used, pend, remain: total - used, reached: date <= t, active: date <= t && t <= until, soon: date > t && dayDiff(date) <= 90 };
+    });
+  }
+  const activeSvc = (s, d) => svcList(s, d).find(x => x.active);
+  function awardSection() {
+    const ed = isWfEditor(), t = today(), items = [];
+    wf.staff.filter(s => s.role !== 'owner').forEach(s => svcList(s, t).forEach(x => { if (x.active || x.soon || (x.reached && x.aw && !x.aw.bonus_paid && dayDiff(x.date) > -400)) items.push({ s, x }); }));
+    if (!items.length) return null;
+    items.sort((a, b) => a.x.date.localeCompare(b.x.date));
+    const cards = items.map(({ s, x }) => {
+      const pct = x.total ? Math.max(0, Math.min(100, (x.remain - x.pend) / x.total * 100)) : 0, ppct = x.total ? Math.min(100 - pct, x.pend / x.total * 100) : 0, left = dayDiff(x.until);
+      const paid = x.aw && x.aw.bonus_paid;
+      const saveAw = async patch => { try { await rpc('service_award_set', { p: { staff_id: s.id, milestone: x.m, bonus_amount: x.cfg.bonus, bonus_paid: paid, leave_choice: x.choice, use_until: x.aw && x.aw.use_until || '', note: x.aw && x.aw.note || '', ...(x.aw || {}), ...patch } }); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } };
+      const choiceSeg = x.cfg.unpaid ? el('div', { class: 'seg svcseg' }, ...[['paid', `유급 특별휴가 ${x.cfg.days}일`], ['unpaid', '무급 28일']].map(([k, tx]) =>
+        el('button', { type: 'button', class: x.choice === k ? 'on' : '', text: tx, onclick: ed && !(x.used + x.pend) ? () => saveAw({ leave_choice: k }) : null }))) : null;
+      if (choiceSeg) choiceSeg.querySelectorAll('button').forEach(b => { if (!ed || x.used + x.pend) b.disabled = true; });
+      return el('div', { class: 'svccard' + (x.soon ? ' soon' : '') },
+        el('div', { class: 'svc-h' }, el('div', {}, el('span', { class: 'svc-badge', text: `${x.m}주년` }), el('b', { text: ' ' + s.name })),
+          el('span', { class: 'note', text: x.soon ? `${fmtDate(x.date)} 도래 · D-${dayDiff(x.date)}` : `${fmtDate(x.date)} 도래` })),
+        el('div', { class: 'svc-row' },
+          el('span', { class: 'svc-chk' + (paid ? ' on' : ''), text: paid ? '✓' : '' }),
+          el('div', { style: 'flex:1' }, el('b', { text: `포상금 ${won(x.cfg.bonus)}` }), el('div', { class: 'note', text: paid ? '지급 완료' : x.reached ? '도래 다음 달 급여일에 지급' : '도래 다음 달 급여일 지급 예정' })),
+          ed && x.reached ? btn(paid ? '지급 취소' : '지급 완료 체크', paid ? 'ghost' : 'primary', () => saveAw({ bonus_paid: !paid, bonus_paid_on: paid ? '' : today() })) : null),
+        choiceSeg ? el('div', { class: 'svc-row', style: 'display:block' }, el('div', { class: 'note', style: 'margin-bottom:4px', text: '휴가 선택 (둘 중 하나)' }), choiceSeg,
+          x.choice === 'unpaid' ? el('div', { class: 'note', style: 'margin-top:4px', text: '무급 기간 4대보험료(본인분 포함)는 클리닉 부담 · 화요일 시작 4주 후 월요일 종료 원칙' }) : null) : null,
+        el('div', { class: 'svc-row', style: 'display:block' },
+          el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline' }, el('span', {}, el('b', { class: 'svc-big', text: nf(Math.max(0, x.remain - x.pend)) }), el('span', { class: 'note', text: ` / ${x.total}일 ${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 남음` })),
+            el('span', { class: 'npd ' + (x.reached && left <= 60 && x.remain > 0 ? 'down' : 'up'), style: 'margin:0', text: x.reached ? `사용기한 ${fmtDate(x.until).slice(2)} · D-${left}` : `사용기한 ${fmtDate(x.until).slice(2)}` })),
+          el('div', { class: 'lvbar' }, el('i', { class: 'r', style: `width:${pct}%` }), el('i', { class: 'p', style: `width:${ppct}%` })),
+          el('div', { class: 'note', text: `연차와 별도 · 연속 사용 원칙 · 최소 ${x.choice === 'unpaid' ? 3 : x.cfg.notice}개월 전 신청 · 미사용분 소멸(금전 보상 없음)` + (x.pend ? ` · 승인 대기 ${nf(x.pend)}일` : '') })),
+        x.reached && x.remain - x.pend > 0 && (ed || s.id === me.id) ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn(`${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 신청`, '', () => { wfFor = s.id; wfKind = x.kind; renderWelfare(); setTimeout(() => document.querySelector('.wfpair')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }),
+          ed ? btn('기한 연장·메모', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('기한 연장·메모', 'ghost', () => awardForm(s, x, saveAw))) : null),
+        x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
+    });
+    return el('div', {}, el('div', { class: 'tgroup', text: '장기근속 포상' }), el('div', { class: 'svcgrid' }, ...cards));
+  }
+  function awardForm(s, x, saveAw) {
+    const until = el('input', { type: 'date', value: x.until }), note = el('input', { value: x.aw && x.aw.note || '', placeholder: '예: 부득이한 사유로 3개월 연장' });
+    openModal(el('div', {}, el('h3', { text: `${s.name} · ${x.m}주년 포상` }), el('label', { text: '휴가 사용기한' }), until, el('div', { class: 'note', text: '규정: 도래일부터 1년. 부득이한 사유로 클리닉이 인정하면 연장 가능 (제6조 ②)' }),
+      el('label', { text: '메모' }), note, el('div', { class: 'actions' }, btn('저장', 'primary', () => { closeModal(); saveAw({ use_until: until.value, note: note.value.trim() }); }), btn('취소', '', closeModal))));
+  }
+
   // 원장에게 보여줄 알림
   function welfareAlerts() {
     const t = today(), out = [];
@@ -1317,8 +1380,10 @@
         if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차수당 정산이 필요합니다`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
         else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
       });
-      [3, 5].forEach(y => { const d = addYears(s.hire_date, y), n = dayDiff(d), got = wf.events.some(e => e.staff_id === s.id && e.kind === 'service' + y);
-        if (!got && n <= 30 && n >= -60) out.push({ lv: n < 0 ? 'warn' : 'info', text: `${s.name} · ${y}년 근속상 ${n < 0 ? '지급 전 (' + fmtDate(d) + ' 도래)' : fmtDate(d) + ' (D-' + n + ')'}`, act: () => eventForm(s, 'service' + y) }); });
+      svcList(s, t).forEach(x => { const n = dayDiff(x.date), paid = x.aw && x.aw.bonus_paid;
+        if (!x.reached && n <= 45) out.push({ lv: 'info', text: `🎖 ${s.name} ${x.m}주년 ${fmtDate(x.date)} (D-${n}) — 포상금 ${won(x.cfg.bonus)}, 특별휴가 ${x.cfg.days}일${x.cfg.unpaid ? ' 또는 무급 28일' : ''}` });
+        else if (x.active && !paid) out.push({ lv: 'warn', text: `🎖 ${s.name} ${x.m}주년 포상금 ${won(x.cfg.bonus)} 지급 전 — 도래 다음 달 급여일 지급 (제5조)` });
+        if (x.active && x.remain > 0 && dayDiff(x.until) <= 60) out.push({ lv: 'warn', text: `🎖 ${s.name} ${x.m}주년 ${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} ${nf(x.remain)}일 남음 — ${fmtDate(x.until)} 소멸 (D-${dayDiff(x.until)})` }); });
     });
     wf.staff.forEach(s => { if (!s.birthday) return; const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
       if (n <= 14) out.push({ lv: 'info', text: `🎂 ${s.name} 생일 ${n === 0 ? '오늘!' : fmtDate(d).slice(5) + ' (D-' + n + ')'}`, act: isWfEditor() && s.role !== 'owner' ? () => eventForm(s, 'birthday', d) : null }); });
@@ -1353,6 +1418,7 @@
     const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
     const kids = [];
     const ov = leaveOverview(); if (ov) kids.push(ov);
+    const aws = awardSection(); if (aws) kids.push(aws);
     // 알림
     if (isWfEditor()) {
       const al = welfareAlerts();
@@ -1387,22 +1453,36 @@
   async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } }
   function leaveForm() {
     const own = isOwner(), people = wf.staff.filter(s => own ? s.role !== 'owner' : s.id === me.id);
-    const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor) who.value = wfFor;
-    const dt = el('input', { type: 'date', value: wfSel || today() });
-    const kind = el('select', {}, ...Object.entries(LK).filter(([k]) => k !== 'quarter').map(([k, v]) => el('option', { value: k, text: `${v[0]} · ${v[1]}일` })));
+    const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor && people.some(p => p.id === wfFor)) who.value = wfFor;
+    const dt = el('input', { type: 'date', value: wfSel || today() }), dt2 = el('input', { type: 'date' });
+    const kind = el('select', {}), endBox = el('div', {}, el('label', { text: '끝나는 날 (기간)' }), dt2);
+    const fillKinds = () => { const s = wf.staff.find(x => x.id === who.value), sv = s && activeSvc(s), cur = kind.value || wfKind;
+      const opts = Object.entries(LK).filter(([k]) => ANNUAL_KINDS.includes(k) && k !== 'quarter').map(([k, v]) => [k, `${v[0]} · ${v[1]}일`]);
+      if (sv) opts.push([sv.kind, sv.kind === 'unpaid' ? `무급 장기휴가 (${sv.m}주년 · 남은 ${nf(sv.remain - sv.pend)}일)` : `근속 특별휴가 (${sv.m}주년 · 남은 ${nf(sv.remain - sv.pend)}일)`]);
+      kind.replaceChildren(...opts.map(([k, tx]) => el('option', { value: k, text: tx }))); if (opts.some(o => o[0] === cur)) kind.value = cur; wfKind = null; };
     const note = el('input', { placeholder: '메모 (선택)' });
-    const hint = el('div', { class: 'note', style: 'margin-top:4px' });
-    const upd = () => { const s = wf.staff.find(x => x.id === who.value); if (!s || !s.hire_date) { hint.textContent = s ? '입사일이 아직 입력되지 않았어요' : ''; return; }
+    const hint = el('div', { class: 'note', style: 'margin-top:4px;line-height:1.6' });
+    const nDays = () => { if (!dt.value) return 0; const end = dt2.value && dt2.value >= dt.value ? dt2.value : dt.value; let n = 0; for (let d = dt.value; d <= end; d = addDays(d, 1)) if (new Date(d + 'T00:00:00').getDay() !== 0 || d === dt.value && end === dt.value) n++; return n; };
+    const upd = () => { const s = wf.staff.find(x => x.id === who.value), k = kind.value, multi = ['annual', 'special', 'unpaid'].includes(k);
+      endBox.style.display = multi ? '' : 'none'; if (!multi) dt2.value = '';
+      if (!s || !s.hire_date) { hint.textContent = s ? '입사일이 아직 입력되지 않았어요' : ''; return; }
+      const n = nDays();
+      if (k === 'special' || k === 'unpaid') { const sv = activeSvc(s, dt.value) || activeSvc(s); if (!sv) { hint.textContent = '이 날짜에 쓸 수 있는 근속 휴가가 없어요'; return; }
+        const left = sv.remain - sv.pend - n, notice = k === 'unpaid' ? 3 : sv.cfg.notice, due = addMonths(today(), notice);
+        hint.textContent = `${sv.m}주년 ${k === 'unpaid' ? '무급휴가' : '특별휴가'} ${n}일 신청 → 남은 ${nf(left)}일` + (left < 0 ? ' ⚠️ 부족' : '') + (dt.value < due ? ` · ⚠️ 규정상 최소 ${notice}개월 전 신청 (원장님과 협의)` : '') + (dt.value > sv.until ? ' · ⚠️ 사용기한 지남' : '') + (n > 1 ? ' · 일요일 제외' : ''); return; }
       const p = curPeriod(s, dt.value); if (!p) { hint.textContent = '입사일 이전 날짜예요'; return; }
-      const after = p.remain - p.pending - LK[kind.value][1]; hint.textContent = `${p.label} 기준 남은 연차 ${nf(p.remain - p.pending)}일 → 신청 후 ${nf(after)}일` + (after < 0 ? ' ⚠️ 부족' : '') + (p.n === 0 ? ` (그 날짜까지 발생한 연차 ${p.entitled}일)` : ''); };
-    [who, dt, kind].forEach(x => x.addEventListener('change', upd)); setTimeout(upd, 0);
+      const need = k === 'annual' ? n : LK[k][1], after = p.remain - p.pending - need;
+      hint.textContent = `${p.label} 기준 남은 연차 ${nf(p.remain - p.pending)}일 → 신청 후 ${nf(after)}일` + (after < 0 ? ' ⚠️ 부족' : '') + (n > 1 ? ` (${n}일, 일요일 제외)` : '') + (p.n === 0 ? ` (그 날짜까지 발생한 연차 ${p.entitled}일)` : ''); };
+    who.addEventListener('change', () => { fillKinds(); upd(); }); [dt, dt2, kind].forEach(x => x.addEventListener('change', upd));
+    fillKinds(); setTimeout(upd, 0);
     const go = btn(own ? '휴가 등록 (바로 승인)' : '휴가 신청', 'primary', async () => { if (!dt.value) return; go.disabled = true;
-      try { await rpc('leave_request', { p: { staff_id: who.value, leave_date: dt.value, kind: kind.value, note: note.value } }); toast(own ? '등록했습니다' : '원장님께 신청했습니다'); note.value = ''; await loadWelfare(); renderWelfare(); }
+      try { await rpc('leave_request', { p: { staff_id: who.value, leave_date: dt.value, end_date: dt2.value || null, kind: kind.value, note: note.value } }); toast(own ? '등록했습니다' : '원장님께 신청했습니다'); note.value = ''; await loadWelfare(); renderWelfare(); }
       catch (e) { toast(errMsg(e)); go.disabled = false; } });
     if (!people.length) return el('div');
     return el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 4px', text: own ? '휴가 등록' : '휴가 신청' }),
-      el('div', { class: 'row' }, own ? el('div', {}, el('label', { text: '직원' }), who) : el('div', { style: 'display:none' }, who), el('div', {}, el('label', { text: '날짜' }), dt)),
-      el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '메모' }), note)), hint, el('div', { class: 'actions' }, go));
+      own ? el('div', {}, el('label', { text: '직원' }), who) : el('div', { style: 'display:none' }, who),
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '날짜 (시작)' }), dt)),
+      el('div', { class: 'row' }, endBox, el('div', {}, el('label', { text: '메모' }), note)), hint, el('div', { class: 'actions' }, go));
   }
   function wfCalendar() {
     const ym = `${wfY}-${String(wfM + 1).padStart(2, '0')}`, t = today();
@@ -1441,7 +1521,8 @@
         el('span', { text: `사용 ${nf(p.used)}` }), p.pending ? el('span', { text: `대기 ${nf(p.pending)}` }) : null, p.paid ? el('span', { text: `수당 정산 ${nf(p.paid)}` }) : null,
         p.pre ? null : el('b', { style: 'color:var(--brand)', text: `남음 ${nf(p.remain)}일` })));
     const ev = k => wf.events.filter(e => e.staff_id === s.id && e.kind === k);
-    const svc = y => { const d = addYears(s.hire_date, y), got = ev('service' + y)[0]; return el('span', { text: `${y}년 근속상 ${got ? '✓ ' + fmtDate(got.ev_date) + ' 지급' : fmtDate(d) + (d > t ? ` (D-${dayDiff(d)})` : ' 도래 · 지급 전')}` }); };
+    const svcs = svcList(s, t), nextSvc = svcs.find(x => !x.reached), lastSvc = svcs.filter(x => x.reached).pop();
+    const svcSpan = () => el('span', { text: (lastSvc ? `🎖 ${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '포상 ✓' : '포상 지급 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : '🎖 '}다음 ${nextSvc.m}주년 ${fmtDate(nextSvc.date)} (D-${dayDiff(nextSvc.date)})` : '') });
     const yr = t.slice(0, 4), lod = ev('lodging').filter(e => e.ev_date.startsWith(yr));
     const myLeaves = wf.leaves.filter(l => l.staff_id === s.id && l.status !== 'cancelled').sort((a, b) => b.leave_date.localeCompare(a.leave_date)).slice(0, 8);
     const open = !!grpClosed['wf' + s.id] === false;
@@ -1449,7 +1530,7 @@
       el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px' },
         el('div', {}, el('b', { style: 'font-size:17px', text: s.name }), el('div', { class: 'note', text: `입사 ${fmtDate(s.hire_date)} · 근속 ${tn.y}년 ${tn.m}개월` + (s.birthday ? ` · 생일 ${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일` : '') })),
         cur ? el('div', { style: 'text-align:right' }, el('div', { style: 'font-size:22px;font-weight:700;color:var(--brand)', text: nf(cur.remain - cur.pending) + '일' }), el('div', { class: 'note', text: '지금 쓸 수 있는 연차' })) : null),
-      el('div', { class: 'meta', style: 'margin-top:8px' }, svc(3), svc(5), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
+      el('div', { class: 'meta', style: 'margin-top:8px' }, svcSpan(), el('span', { text: `🏨 ${yr} 숙박 지원 ${lod.length ? '✓ ' + fmtDate(lod[0].ev_date) : '미사용'}` })),
       ...ps.slice().reverse().slice(0, open ? 3 : 1).map(pRow),
       ps.length > 1 ? el('button', { type: 'button', class: 'btn ghost sm', text: open ? '접기' : '지난 기간 보기', onclick: () => { grpClosed['wf' + s.id] = open; renderWelfare(); } }) : null,
       ed ? el('div', { class: 'actions' }, btn('입사일·생일', '', () => profileForm(s)), btn('연차 조정', '', () => adjustForm(s)), btn('복지 기록', '', () => eventForm(s, 'lodging')),
