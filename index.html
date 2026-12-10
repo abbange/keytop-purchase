@@ -122,7 +122,27 @@
     .npgrid.own .np-cal-area .npday{min-height:96px}
     .wfcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:0 14px;align-items:start}
   }
-  @media (min-width:1200px){.wfpair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,.75fr);gap:0 14px;align-items:start}}
+  @media (min-width:1100px){.wfpair{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 14px;align-items:start}}
+  #wfBody{max-width:1240px}
+  .wcal{padding:16px 18px}
+  .wc-head{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+  .wc-title{display:flex;align-items:baseline;gap:8px}.wc-title b{font-size:26px;letter-spacing:-.5px;line-height:1}.wc-title span{font-size:13px;color:var(--muted)}
+  .wc-leg{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center}.wc-leg span{display:inline-flex;gap:5px;align-items:center}
+  .wc-leg .lg{width:10px;height:10px;border-radius:3px;background:var(--brand)}.wc-leg .lg.p{background:#fff;border:1.5px dashed var(--brand)}
+  .wc-navs{margin-left:auto;display:flex;gap:4px}.wc-nav,.wc-today{border:1px solid var(--line);background:#fff;border-radius:999px;height:30px;min-width:30px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer;color:#374151}.wc-today{font-size:12.5px}
+  .wc-nav:hover,.wc-today:hover{border-color:var(--brand);color:var(--brand)}
+  .wc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #eef0f3;border-left:1px solid #eef0f3}
+  .wc-dow{font-size:11.5px;font-weight:700;color:#6b7280;text-align:center;padding:6px 0;border-right:1px solid #eef0f3;border-bottom:1px solid #eef0f3;background:#fafbfc}.wc-dow.sun{color:#dc2626}.wc-dow.sat{color:#2563eb}
+  .wc-d{min-height:64px;padding:5px 5px 6px;border-right:1px solid #eef0f3;border-bottom:1px solid #eef0f3;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;transition:background .12s}
+  .wc-d:hover{background:#f8faf9}.wc-d.off{background:#fcfcfd;cursor:default}.wc-d.sel{background:var(--brand-soft)}
+  .wc-n{font-size:12px;font-weight:600;color:#374151;width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+  .wc-d.sun .wc-n{color:#dc2626}.wc-d.sat .wc-n{color:#2563eb}.wc-d.today .wc-n{background:var(--brand);color:#fff}
+  .wc-e{display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:1.5;border-radius:6px;padding:0 6px;background:color-mix(in srgb,var(--c) 14%,#fff);color:#1f2937;white-space:nowrap;overflow:hidden}
+  .wc-e i{flex:0 0 6px;height:6px;border-radius:50%;background:var(--c)}.wc-e span{overflow:hidden;text-overflow:ellipsis}.wc-e small{font-size:10.5px;color:#6b7280}
+  .wc-e.pend{background:#fff;box-shadow:inset 0 0 0 1px var(--c);border:0;opacity:.85}
+  .wc-e.bd{background:#fdf2f8;color:#9d174d}.wc-e.an{background:#fffbeb;color:#92400e}
+  .wc-sel{margin-top:10px;padding-top:10px;border-top:1px solid #eef0f3}
+  @media (max-width:640px){.wc-d{min-height:52px;padding:3px}.wc-e{font-size:10.5px;padding:0 3px}.wc-e i{display:none}.wc-leg{display:none}}
   .svcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:10px;margin-bottom:12px}
   .svccard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background-image:linear-gradient(135deg,#fffbeb 0,#fff 45%)}.svccard.soon{border-style:dashed}
   .svc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.svc-h b{font-size:15px}
@@ -2029,8 +2049,9 @@
     wf.staff.forEach(s => { if (!s.birthday) return; const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
       if (n <= 14) out.push({ lv: 'info', text: `🎂 ${s.name} 생일 ${n === 0 ? '오늘!' : fmtDate(d).slice(5) + ' (D-' + n + ')'}`, act: isWfEditor() && s.role !== 'owner' ? () => eventForm(s, 'birthday', d) : null }); });
     const mo = +t.slice(5, 7);
-    if (mo >= 10) wf.staff.filter(s => s.role !== 'owner' && s.hire_date).forEach(s => { if (!wf.events.some(e => e.staff_id === s.id && e.kind === 'lodging' && e.ev_date.startsWith(t.slice(0, 4))))
-      out.push({ lv: 'info', text: `🏨 ${s.name} 올해 숙박 지원 아직 사용 안 함`, act: () => eventForm(s, 'lodging') }); });
+    if (mo >= 10) { const nl = wf.staff.filter(s => s.role !== 'owner' && s.hire_date && !wf.events.some(e => e.staff_id === s.id && e.kind === 'lodging' && e.ev_date.startsWith(t.slice(0, 4))));
+      if (nl.length) out.push({ lv: 'info', text: `🏨 올해 숙박 지원 아직 안 쓴 사람 ${nl.length}명 · ${nl.map(s => s.name).join(', ')}`, act: nl.length === 1 ? () => eventForm(nl[0], 'lodging') : () => { const pick = el('div', { class: 'kinds' }, ...nl.map(s => el('button', { type: 'button', text: s.name, onclick: () => { closeModal(); eventForm(s, 'lodging'); } })));
+        openModal(el('div', {}, el('h3', { text: '숙박 지원 기록할 직원' }), pick, el('div', { class: 'actions' }, btn('닫기', '', closeModal)))); } }); }
     return out;
   }
 
@@ -2151,20 +2172,25 @@
     const bd = {}; wf.staff.forEach(s => { if (s.birthday && s.birthday.startsWith(ym.slice(5))) (bd[`${ym}-${s.birthday.slice(3)}`] = bd[`${ym}-${s.birthday.slice(3)}`] || []).push(s.name); });
     const an = {}; wf.staff.forEach(s => { if (!s.hire_date) return; [3, 5, 7, 10].forEach(y => { const d = svcDate(s, y); if (d.startsWith(ym)) (an[d] = an[d] || []).push(`${s.name} ${y}년`); }); });
     const start = new Date(wfY, wfM, 1).getDay(), days = new Date(wfY, wfM + 1, 0).getDate();
-    const cells = ['일', '월', '화', '수', '목', '금', '토'].map(d => el('div', { class: 'dow', text: d }));
-    for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
-    for (let d = 1; d <= days; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`;
-      const c = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === wfSel ? ' sel' : ''), onclick: () => { wfSel = wfSel === k ? null : k; renderWelfare(); } }, el('div', { class: 'd', text: String(d) }));
-      (byDay[k] || []).forEach(l => c.append(el('div', { class: 'pt', style: l.status === 'approved' ? 'background:var(--brand)' : 'background:#fff;color:var(--brand);border:1px dashed var(--brand)', text: `${staffName(l.staff_id)} ${LK_SHORT[l.kind] || ''}` })));
-      (bd[k] || []).forEach(n => c.append(el('div', { class: 'pt', style: 'background:#fdf2f8;color:#be185d', text: '🎂 ' + n })));
-      (an[k] || []).forEach(n => c.append(el('div', { class: 'pt', style: 'background:#fef3c7;color:#92400e', text: '🎖 ' + n })));
+    const cells = ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => el('div', { class: 'wc-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), text: d }));
+    for (let i = 0; i < start; i++) cells.push(el('div', { class: 'wc-d off' }));
+    const sc = id => staffColor(wf.staff.find(x => x.id === id) || {});
+    for (let d = 1; d <= days; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`, dw = (start + d - 1) % 7;
+      const c = el('div', { class: 'wc-d' + (k === t ? ' today' : '') + (k === wfSel ? ' sel' : '') + (dw === 0 ? ' sun' : dw === 6 ? ' sat' : ''), onclick: () => { wfSel = wfSel === k ? null : k; renderWelfare(); } },
+        el('span', { class: 'wc-n', text: String(d) }));
+      (byDay[k] || []).forEach(l => c.append(el('div', { class: 'wc-e' + (l.status === 'approved' ? '' : ' pend'), style: `--c:${sc(l.staff_id)}`, title: `${staffName(l.staff_id)} ${LK_SHORT[l.kind] || ''}${l.status === 'approved' ? '' : ' (신청 대기)'}` },
+        el('i'), el('span', { text: staffName(l.staff_id) }), LK_SHORT[l.kind] && LK_SHORT[l.kind] !== '연차' ? el('small', { text: LK_SHORT[l.kind] }) : null)));
+      (bd[k] || []).forEach(n => c.append(el('div', { class: 'wc-e bd', title: n + ' 생일' }, el('span', { text: '🎂 ' + n }))));
+      (an[k] || []).forEach(n => c.append(el('div', { class: 'wc-e an', title: n + ' 근속' }, el('span', { text: '🎖 ' + n }))));
       cells.push(c); }
     const sel = wfSel ? (byDay[wfSel] || []) : [];
-    return el('div', { class: 'card' },
-      el('div', { class: 'calhead' }, btn('‹', '', () => { wfM--; if (wfM < 0) { wfM = 11; wfY--; } renderWelfare(); }), el('b', { text: `${wfY}년 ${wfM + 1}월 · 팀 휴가` }), btn('›', '', () => { wfM++; if (wfM > 11) { wfM = 0; wfY++; } renderWelfare(); })),
-      el('div', { class: 'cal' }, ...cells),
-      el('div', { class: 'note', style: 'margin-top:6px', text: '초록 = 승인된 휴가 · 점선 = 신청 대기 · 날짜를 누르면 그 날짜로 신청 칸이 맞춰집니다' }),
-      wfSel ? el('div', { style: 'margin-top:8px' }, ...(sel.length ? sel.map(l => leaveRow(l, isOwner())) : [el('div', { class: 'note', text: fmtDate(wfSel) + ' 휴가 없음' })])) : null);
+    const nav = (dir) => el('button', { type: 'button', class: 'wc-nav', text: dir < 0 ? '‹' : '›', onclick: () => { wfM += dir; if (wfM < 0) { wfM = 11; wfY--; } if (wfM > 11) { wfM = 0; wfY++; } renderWelfare(); } });
+    return el('div', { class: 'card wcal' },
+      el('div', { class: 'wc-head' }, el('div', { class: 'wc-title' }, el('b', { text: `${wfM + 1}월` }), el('span', { text: `${wfY} · 팀 휴가` })),
+        el('div', { class: 'wc-leg' }, el('span', {}, el('i', { class: 'lg' }), '승인'), el('span', {}, el('i', { class: 'lg p' }), '신청 대기'), el('span', { text: '🎂 생일' }), el('span', { text: '🎖 근속' })),
+        el('div', { class: 'wc-navs' }, nav(-1), el('button', { type: 'button', class: 'wc-today', text: '오늘', onclick: () => { const n = new Date(); wfY = n.getFullYear(); wfM = n.getMonth(); renderWelfare(); } }), nav(1))),
+      el('div', { class: 'wc-grid' }, ...cells),
+      wfSel ? el('div', { class: 'wc-sel' }, el('div', { class: 'note', style: 'margin-bottom:4px', text: fmtDate(wfSel) + ' · 날짜를 다시 누르면 닫혀요' }), ...(sel.length ? sel.map(l => leaveRow(l, isOwner())) : [el('div', { class: 'note', text: '이날 휴가 없음' })])) : null);
   }
   function staffRow(s) {
     const t = today(), open = !!grpClosed['wfo' + s.id], cur = s.hire_date ? curPeriod(s) : null, tn = s.hire_date ? svcTenure(s, t) : null;
