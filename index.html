@@ -300,6 +300,11 @@
   .rx-pick{position:absolute;z-index:5;bottom:26px;left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:4px;display:flex;gap:2px}.rx.r .rx-pick{left:auto;right:0}
   .rx-pick button{border:0;background:none;font-size:19px;width:32px;height:32px;border-radius:8px;cursor:pointer}.rx-pick button:hover{background:#f3f4f6}
   .tb-col{display:flex;flex-direction:column;max-width:82%}.tb-row.r .tb-col{align-items:flex-end}.tb-col .tb{max-width:100%}
+.pjbar1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+  .pjb-n{display:flex;align-items:baseline;gap:4px}.pjb-n b{font-size:16px}.pjb-par{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:0}
+  .pjb-st{display:flex;gap:6px}.pjs{font-size:12px;background:#f3f4f6;border-radius:999px;padding:2px 8px;color:#4b5563}.pjs.warn{background:#fef3c7;color:#92400e}
+  .pjb-kids{display:flex;gap:4px;flex-wrap:wrap}.pjb-kids button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font:inherit;font-size:12.5px;cursor:pointer}
+  .pjb-act{margin-left:auto;display:flex;gap:4px}.ss-ov{font-size:12.5px;color:#4b5563;gap:6px}
 .ssrow{position:relative;display:flex;align-items:center}.ssrow>.ss{flex:1;min-width:0}
   .ss-plus{position:absolute;right:4px;border:0;background:#fff;border-radius:6px;width:22px;height:22px;font-size:14px;color:var(--brand);cursor:pointer;opacity:0;box-shadow:0 0 0 1px var(--line)}.ssrow:hover .ss-plus{opacity:1}@media (hover:none){.ss-plus{opacity:1}}
   .fmenu{position:absolute;z-index:30;left:20px;margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.12);padding:4px;display:flex;flex-direction:column;min-width:180px}
@@ -1270,12 +1275,6 @@
     const out = [bar];
     const j = projects.find(x => x.id === pjSel);
     if (j) out.push(projectCard(j));
-    else if (pjSel === 'all' && projects.length) {
-      out.push(el('div', { class: 'card', style: 'padding:10px 14px' }, ...pjTree().map(([x, d]) => el('div', { style: `display:flex;gap:10px;align-items:flex-start;padding:6px 0 6px ${d * 18}px;cursor:pointer`, onclick: () => { pjSel = x.id; renderPosts(); } },
-        el('span', { style: `flex:0 0 10px;height:10px;border-radius:50%;background:${x.color};margin-top:6px` }),
-        el('div', { style: 'flex:1;min-width:0' }, el('b', { text: x.name }), el('div', { class: 'note', style: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text: x.goal || '목적을 적어 주세요' })),
-        el('span', { class: 'note', text: posts.filter(p => pjFamily(x.id).has(p.project_id) && p.status !== 'published').length + '건 진행' })))));
-    }
     $('#projBox').replaceChildren(...out);
     $('#sProj').replaceChildren(...chips.filter(c => c[0] !== 'none' || posts.some(p => !p.project_id)).map(([id, name, c, d]) => {
       const j = projects.find(x => x.id === id);
@@ -1283,26 +1282,31 @@
         onclick: () => { pjSel = id; pcSel = null; try { localStorage.setItem('kt_pj', id); } catch (e) {} showTab('content'); renderPosts(); } },
         el('span', { class: 'dot', style: 'background:' + (c || (id === 'all' ? 'var(--ink)' : '#d1d5db')) + (d ? ';width:6px;height:6px' : '') }), name),
         j ? el('button', { type: 'button', class: 'ss-plus', title: '이 폴더에 추가', text: '＋', onclick: e => { e.stopPropagation(); folderMenu(j, row); } }) : null);
-      return row; }),
+      if (!j || pjSel !== id) return row;
+      return el('div', {}, row, el('button', { type: 'button', class: 'ss ss-ov', style: `padding-left:${24 + d * 14}px`, onclick: () => projectOverview(j) }, el('span', { text: '📋' }), '개요'));
+      }),
       el('button', { type: 'button', class: 'ss', onclick: () => folderQuick(null) }, el('span', { class: 'dot', style: 'background:transparent' }), '＋ 새 폴더'));
     syncSide();
   }
+  // 폴더 머리줄: 이름·경로·진행 현황만 한 줄로. 개요(목적·대상·기안·원칙)는 사이드바의 '📋 개요'에서
   function projectCard(j) {
-    const sec = (label, v) => el('div', { style: 'margin-top:10px' }, el('div', { class: 'tgroup', style: 'margin:0 0 4px', text: label }),
-      v ? el('div', { style: 'white-space:pre-wrap;font-size:14px', text: v }) : el('div', { class: 'note', text: '아직 비어 있어요' }));
-    const mine = posts.filter(p => p.project_id === j.id);
-    const stats = el('div', { class: 'meta', style: 'margin-top:6px' },
-      ...['idea', 'making', 'scheduled', 'published'].map(k => el('span', { text: `${PST[k]} ${mine.filter(p => p.status === k).length}` })),
-      el('span', { style: mine.some(p => (dueInfo(p) || {}).over) ? 'color:var(--danger);font-weight:700' : '', text: `검토 대기 ${mine.filter(p => p.review === 'requested').length}` }));
-    const body = el('div', { style: pjOpen ? '' : 'display:none' }, sec('목적', j.goal), sec('대상', j.audience), sec('기안', j.plan), sec('운영 원칙 · 톤 · 필수 표기', j.rules),
-      el('div', { class: 'actions' }, btn('개요 수정', '', () => projectForm(j)), btn('수정 기록', 'ghost', () => projectHistory(j))));
+    const fam = pjFamily(j.id), mine = posts.filter(p => fam.has(p.project_id));
     const par = projects.find(x => x.id === j.parent_id), kids = pjKids(j.id);
-    const toggle = el('button', { type: 'button', class: 'btn ghost sm', text: pjOpen ? '접기 ▴' : '펼치기 ▾', onclick: () => { pjOpen = !pjOpen; try { localStorage.setItem('kt_pj_open', pjOpen ? '1' : '0'); } catch (e) {} renderProjects(); } });
-    return el('div', { class: 'card', style: `border-left:4px solid ${j.color}` },
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px' }, el('div', {}, par ? el('span', { class: 'note', style: 'cursor:pointer', text: par.name + ' › ', onclick: () => { pjSel = par.id; renderPosts(); } }) : null, el('b', { style: 'font-size:17px', text: j.name })),
-        el('div', { style: 'display:flex;gap:4px' }, btn('📁 하위 폴더', 'ghost sm', () => folderQuick(j)), toggle)),
-      kids.length ? el('div', { class: 'kinds', style: 'margin-top:6px' }, ...kids.map(k => el('button', { type: 'button', text: '📁 ' + k.name, onclick: () => { pjSel = k.id; renderPosts(); } }))) : null,
-      j.goal && !pjOpen ? el('div', { class: 'note', style: 'margin-top:2px', text: j.goal }) : null, stats, body);
+    const st = (t, n, cls) => el('span', { class: 'pjs' + (cls ? ' ' + cls : ''), text: `${t} ${n}` });
+    const rq = mine.filter(p => p.review === 'requested').length;
+    return el('div', { class: 'pjbar1', style: `--c:${j.color}` },
+      el('div', { class: 'pjb-n' }, par ? el('button', { type: 'button', class: 'pjb-par', text: par.name + ' ›', onclick: () => { pjSel = par.id; renderPosts(); } }) : null, el('b', { text: j.name })),
+      el('div', { class: 'pjb-st' }, st('진행', mine.filter(p => p.status !== 'published').length), rq ? st('검토 대기', rq, 'warn') : null, st('업로드 완료', mine.filter(p => p.status === 'published').length)),
+      kids.length ? el('div', { class: 'pjb-kids' }, ...kids.map(k => el('button', { type: 'button', text: '📁 ' + k.name, onclick: () => { pjSel = k.id; renderPosts(); } }))) : null,
+      el('div', { class: 'pjb-act' }, btn('📋 개요', 'ghost sm', () => projectOverview(j)), btn('📁 하위 폴더', 'ghost sm', () => folderQuick(j))));
+  }
+  function projectOverview(j) {
+    const sec = (label, v) => el('div', { style: 'margin-top:12px' }, el('div', { class: 'tgroup', style: 'margin:0 0 4px', text: label }),
+      v ? el('div', { style: 'white-space:pre-wrap;font-size:14px', text: v }) : el('div', { class: 'note', text: '아직 비어 있어요' }));
+    const par = projects.find(x => x.id === j.parent_id);
+    openModal(el('div', {}, el('h3', { style: `border-left:4px solid ${j.color};padding-left:8px`, text: (par ? par.name + ' › ' : '') + j.name + ' · 개요' }),
+      sec('목적', j.goal), sec('대상', j.audience), sec('기안', j.plan), sec('운영 원칙 · 톤 · 필수 표기', j.rules),
+      el('div', { class: 'actions' }, btn('개요 수정', 'primary', () => { closeModal(); projectForm(j); }), btn('수정 기록', 'ghost', () => { closeModal(); projectHistory(j); }), btn('닫기', '', closeModal))));
   }
   function projectForm(j) {
     const f = j || { name: '', color: PCOL[projects.length % PCOL.length], goal: '', audience: '', plan: '', rules: '' };
