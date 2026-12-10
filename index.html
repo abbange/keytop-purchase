@@ -161,12 +161,13 @@
   .hm-spark{opacity:.8;filter:drop-shadow(0 0 3px #fff)}.hm-bud{opacity:.95}
   .hm-journey{background-image:radial-gradient(circle at 100% 0,#fdf2f8 0,transparent 28%),radial-gradient(circle at 0 100%,#ecfdf5 0,transparent 28%)}
   @media (prefers-reduced-motion:reduce){.hm-spark{display:none}}
-  .hm-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
-  .hm-ri{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-left:4px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
-  .hm-ri:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.06)}
-  .hm-ri.warn{border-left-color:#f59e0b;background:linear-gradient(90deg,#fffbeb,#fff 40%)}.hm-ri.danger{border-left-color:#ef4444;background:linear-gradient(90deg,#fef2f2,#fff 40%)}
-  .hm-ric{font-size:20px}.hm-rtx{flex:1;min-width:0}.hm-rtx b{font-size:14px}.hm-rtx .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-rgo{color:var(--muted);font-size:20px}
-  .hm-allclear{display:flex;gap:12px;align-items:center;padding:6px 2px}.hm-allclear span{font-size:28px}
+  .hm-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));border-top:1px solid #f1f2f4}
+  .hm-ri{display:flex;align-items:center;gap:8px;text-align:left;border:0;border-bottom:1px solid #f1f2f4;background:#fff;padding:6px 6px;font:inherit;font-size:13px;cursor:pointer}
+  .hm-ri:hover{background:#f9fafb}
+  .hm-ri::before{content:'';flex:0 0 7px;height:7px;border-radius:50%;background:#cbd5e1}.hm-ri.warn::before{background:#f59e0b}.hm-ri.danger::before{background:#ef4444}
+  .hm-ric{font-size:14px}.hm-rtx{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}.hm-rtx b{font-size:13px;font-weight:700}.hm-rtx .note{overflow:hidden;text-overflow:ellipsis}.hm-rgo{color:var(--muted);font-size:15px}
+  .hm-remind{padding:12px 16px}.hm-remind .hm-jh{margin-bottom:6px}
+  .hm-allclear{display:flex;gap:10px;align-items:center;padding:2px}.hm-allclear span{font-size:18px}
   .hm-upi.bday{background:linear-gradient(135deg,#fdf2f8,#fff);border-color:#fbcfe8}.hm-upi.bday .hm-upn{background:#fce7f3;color:#be185d}
   .hm-upi.svc{background:linear-gradient(135deg,#fffbeb,#fff);border-color:#fde68a}.hm-upi.svc .hm-upn{background:#fef3c7;color:#b45309}
   .hm-jh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.hm-jh b{font-size:16px}
@@ -178,18 +179,23 @@
   .hm-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
   .hm-upi{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hm-upic{font-size:22px}.hm-upi > div{flex:1;min-width:0}
   .hm-upn{font-size:12px;font-weight:800;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:3px 9px}
-  .wfrows{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .wfrows{display:flex;flex-direction:column;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .wfrows>.wfr{border:0;border-radius:0;border-top:1px solid var(--line)}.wfrows>.wfr:first-child{border-top:0}.wfrows>.wfr.mine{box-shadow:inset 3px 0 0 var(--brand)}
+  .clist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+  .cl-r{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px;border-top:1px solid #f1f2f4}.cl-r:first-child{border-top:0}
+  .cl-dot{flex:0 0 7px;height:7px;border-radius:50%;background:#cbd5e1}.cl-r.warn .cl-dot{background:#f59e0b}.cl-r.danger .cl-dot{background:#ef4444}
+  .cl-t{flex:1;min-width:0;color:#374151}.cl-a{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px 4px}
   .wfr{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.wfr.open{box-shadow:0 4px 18px rgba(0,0,0,.06)}.wfr.mine{border-color:var(--brand)}
-  .wfr-h{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;font:inherit;padding:10px 14px;cursor:pointer;text-align:left}
+  .wfr-h{display:grid;grid-template-columns:26px 120px 90px 150px 130px 70px 1fr;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;padding:6px 12px;cursor:pointer;text-align:left}
   .wfr-h:hover{background:#f9fafb}
-  .wfr-av{flex:0 0 36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
-  .wfr-name{flex:0 0 120px;display:flex;align-items:center;gap:6px}.wfr-name b{font-size:15px}
+  .wfr-av{width:26px;height:26px;font-size:10px !important;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .wfr-name{display:flex;align-items:center;gap:6px}.wfr-name b{font-size:14px}
   .wfr-tag{font-style:normal;font-size:10px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:1px 6px}
-  .wfr-col{flex:1;font-size:13px;color:#374151;white-space:nowrap}.wfr-lv{display:flex;align-items:center;gap:8px}
-  .wfr-mini{display:inline-block;width:70px;height:6px;border-radius:999px;background:#e7efe9;overflow:hidden}.wfr-mini i{display:block;height:100%;background:var(--brand)}
-  .wfr-chev{color:var(--muted)}
+  .wfr-col{font-size:13px;color:#374151;white-space:nowrap}.wfr-lv{display:flex;align-items:center;gap:8px}
+  .wfr-mini{display:inline-block;width:44px;height:6px;border-radius:999px;background:#e7efe9;overflow:hidden}.wfr-mini i{display:block;height:100%;background:var(--brand)}
+  .wfr-chev{color:var(--muted);justify-self:end}
   .wfr-body{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;box-shadow:none}
-  @media (max-width:760px){.wfr-hide{display:none}.wfr-name{flex-basis:auto}}
+  @media (max-width:760px){.wfr-hide{display:none}.wfr-h{grid-template-columns:26px 1fr auto auto 14px}.hm-rgrid{grid-template-columns:1fr}}
   .nptable{font-size:13px}.nptable td.live{color:#9ca3af}.nptable td.up{color:#047857;font-weight:600}.nptable td.down{color:#dc2626;font-weight:600}
   .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}.modal-bg.show{display:flex}
   .modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -238,7 +244,7 @@
   .cal .day .d{font-weight:700}.cal .day .n{color:var(--brand);font-weight:700}.cal .day .a{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal .day .dotrow{display:flex;gap:2px;flex-wrap:wrap}.cal .day .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}.seg button.on{background:var(--ink);color:#fff}
-  @media (min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}.cal .day{min-height:76px}}
+  @media (min-width:640px){.modal-bg{align-items:center}.modal{border-radius:18px}.cal .day{min-height:58px}}
   #side{display:none}
   @media (min-width:900px){
     #side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:230px;background:#fff;border-right:1px solid var(--line);padding:18px 12px;overflow-y:auto;z-index:6}
@@ -626,7 +632,7 @@
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
     const npS = $('#side [data-tab=newpt] span'); if (npS) npS.textContent = isOwner() ? '📈 초진 현황' : '📝 초진 입력';
-    refresh(); startPolling(); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
+    refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
   }
 
   // ---------- 내 비밀번호 / 원장 OTP ----------
@@ -1627,7 +1633,7 @@
         el('div', { class: 'svc-row' },
           el('span', { class: 'svc-chk' + (paid ? ' on' : ''), text: paid ? '✓' : '' }),
           el('div', { style: 'flex:1' }, el('b', { text: `포상금 ${won(x.cfg.bonus)}` }), el('div', { class: 'note', text: paid ? '지급 완료' : x.reached ? '도래 다음 달 급여일에 지급' : '도래 다음 달 급여일 지급 예정' })),
-          ed && x.reached ? btn(paid ? '지급 취소' : '지급 완료 체크', paid ? 'ghost' : 'primary', () => saveAw({ bonus_paid: !paid, bonus_paid_on: paid ? '' : today() })) : null),
+          ed && x.reached && !paid ? btn('지급 완료 체크', 'primary', () => saveAw({ bonus_paid: true, bonus_paid_on: today() })) : null),
         el('div', { class: 'svc-row', style: 'display:block' }, stepper),
         choiceSeg ? el('div', { class: 'svc-row', style: 'display:block' }, el('div', { class: 'note', style: 'margin-bottom:6px;font-weight:700;color:' + (self && !confirmed ? 'var(--danger)' : 'inherit'), text: self && !confirmed ? '👉 둘 중 하나를 골라 주세요 (중복 사용 불가, 쓰기 시작하면 바꿀 수 없어요)' : '휴가 선택 (둘 중 하나 · 규정 제7조)' }), choiceSeg) : null,
         el('div', { class: 'svc-row', style: 'display:block' },
@@ -1636,15 +1642,22 @@
           el('div', { class: 'lvbar' }, el('i', { class: 'r', style: `width:${pct}%` }), el('i', { class: 'p', style: `width:${ppct}%` })),
           el('div', { class: 'note', text: `연차와 별도 · 연속 사용 원칙 · 최소 ${x.choice === 'unpaid' ? 3 : x.cfg.notice}개월 전 신청 · 미사용분 소멸(금전 보상 없음)` + (x.pend ? ` · 승인 대기 ${nf(x.pend)}일` : '') })),
         x.reached && x.remain - x.pend > 0 && (ed || s.id === me.id) ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn(`${x.choice === 'unpaid' ? '무급휴가' : '특별휴가'} 신청`, '', () => { wfFor = s.id; wfKind = x.kind; renderWelfare(); setTimeout(() => document.querySelector('.wfpair')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }),
-          ed ? btn('기한 연장·메모', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('기한 연장·메모', 'ghost', () => awardForm(s, x, saveAw))) : null),
+          ed ? btn('수정', 'ghost', () => awardForm(s, x, saveAw)) : null) : (ed && x.reached ? el('div', { class: 'actions', style: 'margin-top:6px' }, btn('수정', 'ghost', () => awardForm(s, x, saveAw))) : null),
         x.aw && x.aw.note ? el('div', { class: 'note', style: 'margin-top:4px', text: '📝 ' + x.aw.note }) : null);
     });
     return el('div', {}, el('div', { class: 'tgroup', text: '장기근속 포상' }), el('div', { class: 'svcgrid' }, ...cards));
   }
   function awardForm(s, x, saveAw) {
+    const paid0 = !!(x.aw && x.aw.bonus_paid);
+    const pd = el('input', { type: 'checkbox' }); pd.checked = paid0;
+    const pdOn = el('input', { type: 'date', value: x.aw && x.aw.bonus_paid_on || '' });
     const until = el('input', { type: 'date', value: x.until }), note = el('input', { value: x.aw && x.aw.note || '', placeholder: '예: 부득이한 사유로 3개월 연장' });
-    openModal(el('div', {}, el('h3', { text: `${s.name} · ${x.m}주년 포상` }), el('label', { text: '휴가 사용기한' }), until, el('div', { class: 'note', text: '규정: 도래일부터 1년. 부득이한 사유로 클리닉이 인정하면 연장 가능 (제6조 ②)' }),
-      el('label', { text: '메모' }), note, el('div', { class: 'actions' }, btn('저장', 'primary', () => { closeModal(); saveAw({ use_until: until.value, note: note.value.trim() }); }), btn('취소', '', closeModal))));
+    openModal(el('div', {}, el('h3', { text: `${s.name} · ${x.m}주년 포상 수정` }),
+      el('label', { style: 'display:flex;gap:8px;align-items:center;font-weight:700' }, pd, el('span', { text: `포상금 ${won(x.cfg.bonus)} 지급 완료` })),
+      el('label', { text: '지급일' }), pdOn, el('div', { class: 'note', text: '잘못 체크했을 때만 해제하세요' }),
+      el('label', { text: '휴가 사용기한' }), until, el('div', { class: 'note', text: '규정: 도래일부터 1년. 부득이한 사유로 클리닉이 인정하면 연장 가능' }),
+      el('label', { text: '메모' }), note,
+      el('div', { class: 'actions' }, btn('저장', 'primary', () => { closeModal(); saveAw({ bonus_paid: pd.checked, bonus_paid_on: pd.checked ? (pdOn.value || today()) : '', use_until: until.value, note: note.value.trim() }); }), btn('취소', '', closeModal))));
   }
 
   // 원장에게 보여줄 알림
@@ -1700,9 +1713,9 @@
     // 알림
     if (isWfEditor()) {
       const al = welfareAlerts();
-      if (al.length) kids.push(el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 6px', text: '챙길 것' }),
-        ...al.map(a => el('div', { style: `display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:9px;margin-bottom:5px;font-size:14px;background:${a.lv === 'danger' ? 'var(--danger-soft)' : a.lv === 'warn' ? 'var(--warn-soft)' : '#f3f4f6'}` },
-          el('span', { text: a.text }), a.act ? btn('처리', '', a.act) : null))));
+      if (al.length) kids.push(el('div', { class: 'tgroup', text: `챙길 것 · ${al.length}` }), el('div', { class: 'clist' },
+        ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
+          a.act ? el('button', { type: 'button', class: 'cl-a', text: '처리 ›', onclick: a.act }) : null))));
       if (own && pend.length) kids.push(el('div', { class: 'tgroup', text: `휴가 신청 대기 · ${pend.length}` }), ...pend.map(l => leaveRow(l, true)));
     }
     // 신청 폼
@@ -2248,7 +2261,7 @@
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'month', 'more'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
