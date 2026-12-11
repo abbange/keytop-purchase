@@ -568,6 +568,24 @@
   .hc-day{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.hc-dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
   .hc-di{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;font-size:13.5px;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer}.hc-di:hover{background:#f4f6f5}.hc-di small{color:var(--muted)}.hc-di .hc-go{margin-left:auto;color:#c3c7cc}.hc-di.ov span:first-child{color:var(--danger)}
   .lg-prog{height:6px;background:#eef0ef;border-radius:99px;overflow:hidden;margin-top:8px}.lg-prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+  #tab-inv{max-width:1080px}.iv-now{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin:0 0 10px}
+  .iv-chip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer;text-align:left;flex:1 1 158px;min-width:158px;color:var(--ink)}
+  .iv-chip:hover{border-color:#bfdcd2}.iv-cn{display:flex;flex-direction:column;min-width:0;flex:1}.iv-cn b{font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iv-cn small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .iv-chip strong{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.iv-chip.low{background:var(--danger-soft);border-color:#f0b9b3}.iv-chip.low strong,.iv-chip.low small{color:var(--danger)}
+  .iv-sp{display:block;width:100%;height:16px;margin-top:2px}.iv-sp path{fill:none;stroke:var(--brand);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.iv-chip.low .iv-sp path{stroke:var(--danger)}
+  .iv-card{padding:12px 14px !important;margin-bottom:10px}.iv-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.iv-top .lg-date{font-weight:600}.iv-wd{font-weight:700;font-size:14px}.iv-st{margin-left:auto}
+  .iv-wrap{overflow-x:auto}.iv-tb{border-collapse:collapse;font-size:13.5px;width:max-content !important;max-width:none}.iv-tb th:first-child,.iv-tb td:first-child{min-width:150px;padding-left:4px}.iv-tb .iv-prev{min-width:76px}.iv-tb th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.iv-tb th:first-child{text-align:left}
+  .iv-tb td{padding:3px 8px;border-bottom:1px solid #f1f2f4;white-space:nowrap}.iv-tb tr:last-child td{border-bottom:0}.iv-tb .num{text-align:right;font-variant-numeric:tabular-nums}.iv-nm b{font-weight:600}.iv-nm small{color:var(--muted);font-size:11px;margin-left:4px}.iv-prev{color:var(--muted)}
+  .iv-in{width:104px !important;margin:0 0 0 auto !important;display:block;padding:5px 8px !important;font-size:14px !important;text-align:right;font-variant-numeric:tabular-nums;border-radius:7px !important;min-height:0 !important;background:#fafbfa !important}
+  .iv-in:focus{background:#fff !important}.iv-in.o{color:var(--danger)}.iv-in.i{color:var(--ok)}.iv-in.k{width:84px !important}.iv-in.bad{border-color:var(--danger) !important;background:var(--danger-soft) !important}
+  .iv-bal{font-size:15px}.iv-bal.neg{color:var(--danger)}.iv-adj{display:block;font-size:10.5px;color:var(--warn)}.iv-adj.ok{color:var(--ok)}.iv-th-o{color:var(--danger) !important}.iv-th-i{color:var(--ok) !important}
+  .iv-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.iv-foot input{flex:1 1 240px;margin:0 !important;padding:5px 8px !important;font-size:13px !important;min-height:0 !important}
+  .iv-lt{border-collapse:collapse;font-size:12.5px;width:100%;min-width:640px}.iv-lt th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff}.iv-lt th:first-child,.iv-lt td:first-child{text-align:left}
+  .iv-lt td{padding:3px 8px;border-bottom:1px solid #f1f2f4;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:bottom}.iv-lt tbody tr{cursor:pointer}.iv-lt tbody tr:hover td{background:#fafbfa}.iv-lt tr.on td{background:var(--brand-soft) !important}
+  .iv-lt .mv{display:block;font-size:11px;line-height:1.25;min-height:13px}.iv-lt .mo{color:var(--danger)}.iv-lt .mi{color:var(--ok);font-weight:600}.iv-lt .ma{color:var(--warn)}.iv-lt .b{font-weight:650}.iv-lt .b.c{font-weight:400;color:#aab0b8}.iv-lt .b.neg{color:var(--danger)}
+  .iv-lt .sat{color:var(--info)}.iv-lt tr.cf td{color:var(--muted);cursor:default;background:#fafbfa}.iv-lt tfoot td{border-top:2px solid var(--line);border-bottom:0;font-size:11.5px;padding-top:6px}.iv-lt td.nt{text-align:left;white-space:normal;color:var(--muted);font-size:11.5px;max-width:200px}
+  @media(max-width:640px){.iv-tb th:first-child,.iv-tb td:first-child{min-width:0;max-width:96px;white-space:normal}.iv-tb .iv-prev,.iv-tb th:nth-child(2){display:none}.iv-tb td,.iv-tb th{padding:3px 3px}.iv-in{width:60px !important;padding:5px 6px !important}.iv-in.k{width:54px !important}.iv-nm small{display:none}.iv-st{margin-left:0;flex-basis:100%}}
+  .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -619,6 +637,7 @@
   <div class="sub" id="sProj"></div>
   <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
+  <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품 재고</span></span><span class="sb" id="sInv" style="display:none"></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
@@ -640,6 +659,7 @@
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="family">식구들</button>
       <button data-tab="ledger" style="display:none">매출</button>
+      <button data-tab="inv" style="display:none">재고</button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="more">더보기</button>
     </nav>
@@ -794,6 +814,7 @@
   <section id="tab-lodging" style="display:none"><div id="lgBody"></div></section>
 
   <section id="tab-ledger" style="display:none"><div id="lgrBody"></div></section>
+  <section id="tab-inv" style="display:none"><div id="invBody"></div></section>
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
   <section id="tab-more" style="display:none">
@@ -969,6 +990,7 @@
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
     document.querySelectorAll('[data-tab=ledger]').forEach(b => b.style.display = me.ledger ? '' : 'none');
+    document.querySelectorAll('[data-tab=inv]').forEach(b => b.style.display = me.inv ? '' : 'none');
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
   }
@@ -1015,7 +1037,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -1059,7 +1081,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'lodging' && me) renderLodging();
@@ -1071,6 +1093,8 @@
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
     if (name === 'ledger' && me && me.ledger) renderLedger();
+    if (typeof INV !== 'undefined' && INV.dirty && name !== 'inv') invFlush();
+    if (name === 'inv' && me && me.inv) renderInv(true);
     if (name === 'notice' && me) renderNoticeBoard();
     if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -2072,6 +2096,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
     { const sn = (typeof freqGroups === 'function' ? freqGroups() : []).filter(g => !freqHidden.includes(g.k) && !g.open && g.left != null && g.left <= 3).sort((a, b) => a.left - b.left);
       if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'list', sn.length, () => { fqCat = 'soon'; showTab('list'); renderRecent(); }); }
+    if (me.inv && INV.loaded) { const c = invCalc(), low = INV.items.filter(i => i.active && i.min_qty > 0 && c.get(i.id).cur < i.min_qty);
+      if (low.length) add('danger', '💊', `안전재고 아래로 내려간 약품 ${low.length}개`, low.slice(0, 3).map(i => `${i.name} ${c.get(i.id).cur.toLocaleString()}${i.unit}`).join(', '), 'inv', low.length); }
     if (own) {
       const ot = tasks.filter(x => x.status === 'open'), old = ot.filter(x => ago(x.created_at) >= 1);
       if (ot.length) add(old.length ? 'warn' : 'info', '✅', `할일 ${ot.length}건 처리 전`, old.length ? `${old.length}건은 하루 넘게 지남 · ${ot.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0].body.slice(0, 26)}…` : ot[0].body.slice(0, 30), 'todo', ot.length);
@@ -3141,6 +3167,132 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const rows = [['날짜', '순번', '보험유형', '차트번호', '현금', '카드', '계좌입금', '현금 입금·취소', '카드 입금·취소', '메모'], ...R.map(x => [x.day, x.seq, x.ins, x.chart || '', x.cash || 0, x.card || 0, x.bank || 0, x.cash_adj || 0, x.card_adj || 0, x.memo || ''])];
       const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(monthly), '월별 합계'); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(daily), '일별 합계'); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rows), '전체 내역');
       X.writeFile(wb, `매출장부_${y}년.xlsx`); } catch (e) { toast(e.message || '내려받지 못했어요'); } }
+  // ---------- 💊 의약품 재고: 하루 출고(−)·입고(+)만 적으면 잔여가 이어서 계산됨. 실사 수량을 적으면 그 숫자로 맞춤 ----------
+  const INV = { items: [], tx: [], days: [], day: today(), month: today().slice(0, 7), loaded: false, timer: null, dirty: false, refs: null, noteEl: null };
+  async function loadInv() { if (!me || !me.inv) return; try { const r = await rpc('inv_all'); INV.items = r.items || []; INV.tx = r.tx || []; INV.days = r.days || []; INV.loaded = true; } catch (e) {} }
+  const invWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
+  const invGap = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+  const invNum = v => { const x = String(v ?? '').replace(/[,\s]/g, ''); if (x === '') return 0; if (!/^\d+(\+\d+)*\+?$/.test(x)) return NaN; return x.split('+').filter(Boolean).reduce((a, n) => a + Number(n), 0); };
+  function invCalc() {
+    const by = new Map(INV.items.map(i => [i.id, []])); INV.tx.forEach(t => { if (by.has(t.item)) by.get(t.item).push(t); });
+    const res = new Map();
+    INV.items.forEach(it => { const rows = by.get(it.id).sort((a, b) => a.day.localeCompare(b.day)), m = new Map(); let b = it.opening || 0;
+      rows.forEach(t => { const prev = b; let adj = null; b = prev + (t.in || 0) - (t.out || 0); if (t.cnt != null) { adj = t.cnt - b; b = t.cnt; } m.set(t.day, { prev, out: t.out || 0, in: t.in || 0, cnt: t.cnt, adj, bal: b, by: t.by, at: t.at }); });
+      res.set(it.id, { rows, m, cur: b, before: d => { let x = it.opening || 0; for (const t of rows) { if (t.day >= d) break; x = m.get(t.day).bal; } return x; } }); });
+    return res;
+  }
+  function invLive(r) {
+    const o = invNum(r.o.value), i = invNum(r.i.value), ks = r.k.value.replace(/[,\s]/g, ''), k = ks === '' ? null : /^\d+$/.test(ks) ? Number(ks) : NaN;
+    r.o.classList.toggle('bad', isNaN(o)); r.i.classList.toggle('bad', isNaN(i)); r.k.classList.toggle('bad', k !== null && isNaN(k));
+    if (isNaN(o) || isNaN(i) || (k !== null && isNaN(k))) { r.bal.textContent = '—'; r.adj.textContent = ''; r.val = null; return; }
+    const calc = r.prev + i - o, b = k != null ? k : calc; r.bal.textContent = b.toLocaleString(); r.bal.classList.toggle('neg', b < 0);
+    r.adj.textContent = k == null ? '' : k === calc ? '실사와 같음' : `장부보다 ${k > calc ? '+' : '−'}${Math.abs(k - calc).toLocaleString()}`; r.adj.classList.toggle('ok', k != null && k === calc);
+    r.val = { item: r.it.id, out: o, in: i, cnt: k };
+  }
+  function invQueue() { clearTimeout(INV.timer); INV.dirty = true; const x = $('#ivSt'); if (x) x.textContent = '입력 중…'; INV.timer = setTimeout(invFlush, 900); }
+  async function invFlush() {
+    clearTimeout(INV.timer); if (!INV.dirty || !INV.refs) return true; const x = $('#ivSt');
+    if (INV.refs.some(r => !r.val)) { if (x) x.textContent = '⚠️ 숫자만 적어 주세요 (30+28처럼 더하기는 돼요)'; return false; }
+    const day = INV.day, rows = INV.refs.map(r => r.val), note = INV.noteEl ? INV.noteEl.value : ''; INV.dirty = false; if (x) x.textContent = '저장 중…';
+    try { await rpc('inv_save', { p_day: day, p_rows: rows, p_note: note });
+      const old = new Map(INV.tx.filter(t => t.day === day).map(t => [t.item, t])), ids = new Set(rows.map(r => r.item)); INV.tx = INV.tx.filter(t => !(t.day === day && ids.has(t.item)));
+      rows.forEach(r => { if (!(r.out || r.in || r.cnt != null)) return; const p = old.get(r.item), same = p && p.out === r.out && p.in === r.in && (p.cnt ?? null) === r.cnt;
+        INV.tx.push(same ? p : { item: r.item, day, out: r.out, in: r.in, cnt: r.cnt, by: me.id, at: new Date().toISOString() }); });
+      INV.days = INV.days.filter(d => d.day !== day); if (note.trim()) INV.days.push({ day, note: note.trim() });
+      if (x && !INV.dirty) x.textContent = '✓ 저장됨'; invSide(); if (typeof renderHome === 'function') try { renderHome(); } catch (e) {} return true;
+    } catch (e) { INV.dirty = true; if (x) x.textContent = '⚠️ 저장 실패: ' + errMsg(e); return false; }
+  }
+  async function invGo(day) { if (day > today()) return; if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.day = day; INV.month = day.slice(0, 7); renderInv(); }
+  function invEntry() {
+    const c = invCalc(), d = INV.day, acts = INV.items.filter(i => i.active), refs = [];
+    const mk = (cls, v, ti) => el('input', { class: 'iv-in ' + cls, inputmode: 'numeric', autocomplete: 'off', value: v, title: ti });
+    const trs = acts.map((it, ri) => { const cur = c.get(it.id).m.get(d) || {}, r = { it, prev: c.get(it.id).before(d) };
+      r.o = mk('o', cur.out ? String(cur.out) : '', '오늘 처방으로 나간 수량 (30+28처럼 더해서 적어도 돼요)'); r.i = mk('i', cur.in ? String(cur.in) : '', '오늘 들어온 수량'); r.k = mk('k', cur.cnt != null ? String(cur.cnt) : '', '실제로 세어 본 수량. 적으면 재고를 이 숫자로 맞춰요');
+      r.bal = el('b', { class: 'iv-bal' }); r.adj = el('span', { class: 'iv-adj' }); refs.push(r);
+      [r.o, r.i, r.k].forEach((inp, ci) => { inp.addEventListener('input', () => { invLive(r); invQueue(); });
+        inp.addEventListener('blur', () => { if (ci < 2 && inp.value.includes('+')) { const n = invNum(inp.value); if (!isNaN(n)) inp.value = n ? String(n) : ''; } });
+        inp.addEventListener('focus', () => inp.select());
+        inp.addEventListener('keydown', e => { const dir = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!dir) return; e.preventDefault(); const nx = refs[ri + dir]; if (nx) [nx.o, nx.i, nx.k][ci].focus(); else inp.blur(); }); });
+      invLive(r);
+      return el('tr', {}, el('td', { class: 'iv-nm' }, el('b', { text: it.name }), el('small', { text: it.unit })), el('td', { class: 'num iv-prev', text: r.prev.toLocaleString() }), el('td', {}, r.o), el('td', {}, r.i), el('td', { class: 'num' }, r.bal, r.adj), el('td', {}, r.k)); });
+    INV.refs = refs; INV.dirty = false;
+    const note = el('input', { type: 'text', maxlength: '300', placeholder: '비고 (예: 반품, 파손, 유효기간 폐기)', value: (INV.days.find(x => x.day === d) || {}).note || '' }); note.addEventListener('input', invQueue); INV.noteEl = note;
+    const di = el('input', { type: 'date', class: 'lg-date', value: d, max: today() }); di.addEventListener('change', () => { if (di.value) invGo(di.value); });
+    return el('div', { class: 'card iv-card' },
+      el('div', { class: 'iv-top' }, el('button', { type: 'button', class: 'cl-a', text: '◀', title: '전날', onclick: () => invGo(addDays(d, -1)) }), di, el('span', { class: 'iv-wd', text: `(${invWd(d)})` }),
+        d < today() ? el('button', { type: 'button', class: 'cl-a', text: '▶', title: '다음 날', onclick: () => invGo(addDays(d, 1)) }) : null, d !== today() ? btn('오늘', '', () => invGo(today())) : null,
+        el('span', { class: 'iv-st note', id: 'ivSt', text: d === today() ? '적으면 바로 저장돼요' : '지난 날짜를 고치는 중 · 적으면 바로 저장돼요' })),
+      acts.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'iv-tb' }, el('thead', {}, el('tr', {}, el('th', { text: '약품' }), el('th', { text: '전날 재고' }), el('th', { class: 'iv-th-o', text: '출고 −' }), el('th', { class: 'iv-th-i', text: '입고 +' }), el('th', { text: '잔여' }), el('th', { text: '실사' }))), el('tbody', {}, ...trs)))
+        : el('div', { class: 'empty', text: '등록된 약품이 없어요. 오른쪽 위 "약품 관리"에서 추가해 주세요' }),
+      el('div', { class: 'iv-foot' }, note, el('span', { class: 'note', id: 'ivBy' })));
+  }
+  function invSide() {
+    const c = invCalc(), acts = INV.items.filter(i => i.active), now = $('#ivNow'), led = $('#ivLed'); if (!now || !led) return;
+    const allDays = [...new Set(INV.tx.map(t => t.day))].sort(), last = allDays[allDays.length - 1], first = allDays[0];
+    const from = last ? addDays(last, -27) : null, span = last ? Math.min(28, invGap(first, last) + 1) : 0, win = allDays.filter(x => x >= from);
+    now.replaceChildren(...acts.map(it => { const o = c.get(it.id), cur = o.cur, low = it.min_qty > 0 && cur < it.min_qty;
+      const out = INV.tx.filter(t => t.item === it.id && t.day >= from).reduce((a, t) => a + (t.out || 0), 0), wk = span >= 7 ? out / span * 7 : null, left = wk ? cur / wk : null;
+      let b = from ? o.before(from) : cur; const pts = [b]; win.forEach(x => { if (o.m.has(x)) b = o.m.get(x).bal; pts.push(b); });
+      const mx = Math.max(...pts, 1), mn = Math.min(...pts, 0), sp = el('span', {}); sp.innerHTML = pts.length > 2 ? `<svg class="iv-sp" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * 100).toFixed(1)} ${(15 - (v - mn) / (mx - mn || 1) * 14).toFixed(1)}`).join('')}"/></svg>` : '';
+      const sub = low ? `안전재고 ${it.min_qty.toLocaleString()} 아래` : wk == null ? '기록이 더 쌓이면 추세가 보여요' : wk === 0 ? '최근 4주 출고 없음' : `주 ${Math.round(wk).toLocaleString()} 출고 · 약 ${left < 10 ? left.toFixed(1) : Math.round(left)}주분`;
+      return el('button', { type: 'button', class: 'iv-chip' + (low ? ' low' : ''), title: `${it.name} · 눌러서 안전재고 정하기${it.min_qty ? ' (지금 ' + it.min_qty + ')' : ''}`, onclick: () => invItems() },
+        el('span', { class: 'iv-cn' }, el('b', { text: it.name }), el('small', { text: sub }), sp.firstChild), el('strong', { text: cur.toLocaleString() })); }));
+    const hd = $('#ivHd'); if (hd) { const gap = last ? invGap(last, today()) : 0; hd.textContent = '원장님과 재고 담당만 볼 수 있어요' + (last ? ` · 마지막 기록 ${+last.slice(5, 7)}/${+last.slice(8)} (${invWd(last)})${gap > 1 ? ` · ${gap}일 전` : ''}` : ''); }
+    const by = $('#ivBy'); if (by) { const tx = INV.tx.filter(t => t.day === INV.day && t.by && t.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0]; by.textContent = tx ? `마지막 수정 ${staffName(tx.by)} · ${fmtDT(tx.at)}` : ''; }
+    const [y, m] = INV.month.split('-').map(Number), mf = INV.month + '-01', mt = localISO(new Date(y, m, 0)), notes = new Map(INV.days.map(x => [x.day, x.note]));
+    const days = [...new Set(INV.tx.filter(t => t.day >= mf && t.day <= mt).map(t => t.day).concat(INV.days.filter(x => x.day >= mf && x.day <= mt).map(x => x.day)))].sort();
+    const run = new Map(acts.map(it => [it.id, c.get(it.id).before(mf)])), tot = new Map(acts.map(it => [it.id, { o: 0, i: 0 }]));
+    const mv = n => { const x = new Date(y, m - 1 + n, 1); INV.month = localISO(x).slice(0, 7); invSide(); };
+    const body = days.map(dy => el('tr', { class: dy === INV.day ? 'on' : '', title: '눌러서 이 날 고치기', onclick: () => invGo(dy) },
+      el('td', { class: invWd(dy) === '토' ? 'sat' : '' }, el('b', { text: `${+dy.slice(5, 7)}/${+dy.slice(8)}` }), document.createTextNode(` (${invWd(dy)})`)),
+      ...acts.map(it => { const x = c.get(it.id).m.get(dy), mvEl = el('span', { class: 'mv' });
+        if (x) { run.set(it.id, x.bal); tot.get(it.id).o += x.out; tot.get(it.id).i += x.in;
+          if (x.out) mvEl.append(el('span', { class: 'mo', text: '−' + x.out.toLocaleString() })); if (x.in) mvEl.append(document.createTextNode(x.out ? ' ' : ''), el('span', { class: 'mi', text: '+' + x.in.toLocaleString() }));
+          if (x.cnt != null) mvEl.append(document.createTextNode(' '), el('span', { class: 'ma', text: x.adj ? `실사 ${x.adj > 0 ? '+' : '−'}${Math.abs(x.adj)}` : '실사 ✓' })); }
+        const b = run.get(it.id); return el('td', {}, mvEl, el('span', { class: 'b' + (x ? '' : ' c') + (b < 0 ? ' neg' : ''), text: b.toLocaleString() })); }),
+      el('td', { class: 'nt', text: notes.get(dy) || '' })));
+    led.replaceChildren(el('div', { class: 'card iv-card' },
+      el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월 장부` }), INV.month < today().slice(0, 7) ? el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }) : null,
+        el('span', { class: 'note', text: days.length ? `${days.length}일 기록 · 줄을 누르면 그 날을 고칠 수 있어요` : '' })),
+      days.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'iv-lt' },
+        el('thead', {}, el('tr', {}, el('th', { text: '날짜' }), ...acts.map(it => el('th', { text: it.name })), el('th', { text: '비고', style: 'text-align:left' }))),
+        el('tbody', {}, el('tr', { class: 'cf' }, el('td', { text: '이월' }), ...acts.map(it => el('td', { text: c.get(it.id).before(mf).toLocaleString() })), el('td', {})), ...body),
+        el('tfoot', {}, el('tr', {}, el('td', { text: '월 합계' }), ...acts.map(it => { const t = tot.get(it.id); return el('td', {}, t.o ? el('span', { class: 'mo', text: '−' + t.o.toLocaleString() }) : null, document.createTextNode(t.o && t.i ? ' ' : ''), t.i ? el('span', { class: 'mi', text: '+' + t.i.toLocaleString() }) : null); }), el('td', {})))))
+        : el('div', { class: 'empty', text: '이 달에는 기록이 없어요' })));
+    const sb = $('#sInv'); if (sb) { const n = acts.filter(it => it.min_qty > 0 && c.get(it.id).cur < it.min_qty).length; sb.textContent = n; sb.style.display = n ? '' : 'none'; }
+  }
+  function invItems() {
+    const mk = it => { const r = { it, nm: el('input', { type: 'text', maxlength: '40', value: it ? it.name : '', placeholder: it ? '' : '새 약품 이름' }), un: el('input', { type: 'text', class: 'u', maxlength: '8', value: it ? it.unit : '개' }),
+        mn: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.min_qty || 0) : '0' }), op: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.opening || 0) : '0' }), ac: el('input', { type: 'checkbox' }) };
+      r.ac.checked = it ? !!it.active : true; r.tr = el('tr', {}, el('td', {}, r.nm), el('td', {}, r.un), el('td', {}, r.mn), el('td', {}, r.op), el('td', { style: 'text-align:center' }, r.ac)); return r; };
+    const rows = INV.items.map(mk).concat([mk(null)]), msg = el('div', { class: 'note' });
+    openModal(el('div', {}, el('h3', { text: '약품 관리' }),
+      el('table', { class: 'iv-it' }, el('thead', {}, el('tr', {}, el('th', { text: '약품 이름' }), el('th', { text: '단위' }), el('th', { text: '안전재고' }), el('th', { text: '시작 재고' }), el('th', { text: '사용' }))), el('tbody', {}, ...rows.map(r => r.tr))),
+      el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6;white-space:pre-line', text: '안전재고: 재고가 이 숫자 아래로 내려가면 홈과 알림으로 알려 줘요 (0이면 알리지 않아요)\n시작 재고: 장부를 쓰기 시작한 날 전날의 수량. 바꾸면 그 뒤 잔여가 모두 달라져요\n사용을 끄면 화면에서만 숨기고 기록은 남아요' }), msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { const b = ev.currentTarget; b.disabled = true;
+        try { for (const r of rows) { const nm = r.nm.value.trim(), mn = toNum(r.mn.value), op = toNum(r.op.value), it = r.it; if (!it && !nm) continue; if (!nm) { msg.textContent = '약품 이름이 비어 있어요'; b.disabled = false; return; }
+            if (it && it.name === nm && it.unit === (r.un.value.trim() || '개') && (it.min_qty || 0) === mn && (it.opening || 0) === op && !!it.active === r.ac.checked) continue;
+            await rpc('inv_item_save', { p: { id: it ? it.id : null, name: nm, unit: r.un.value.trim() || '개', min_qty: Math.max(0, mn), opening: Math.max(0, op), active: r.ac.checked } }); }
+          await loadInv(); closeModal(); renderInv(); try { renderHome(); } catch (e) {} toast('저장했어요'); } catch (e) { msg.textContent = errMsg(e); b.disabled = false; } }), btn('닫기', '', closeModal))));
+  }
+  async function invExport() {
+    try { if (INV.dirty) await invFlush(); const X = await loadXLSX(), c = invCalc(), its = INV.items.filter(i => i.active || c.get(i.id).rows.length), notes = new Map(INV.days.map(x => [x.day, x.note]));
+      const hasC = new Map(its.map(it => [it.id, c.get(it.id).rows.some(t => t.cnt != null)])), days = [...new Set(INV.tx.map(t => t.day).concat(INV.days.map(x => x.day)))].sort(), run = new Map(its.map(it => [it.id, it.opening || 0]));
+      const H = ['날짜', '요일']; its.forEach(it => { H.push(`${it.name} 출고`, `${it.name} 입고`); if (hasC.get(it.id)) H.push(`${it.name} 실사`); H.push(`${it.name} 잔여`); }); H.push('비고');
+      const A = [H, ['시작 재고', '', ...its.flatMap(it => ['', '', ...(hasC.get(it.id) ? [''] : []), it.opening || 0]), '']];
+      days.forEach(d => { const r = [d, invWd(d)]; its.forEach(it => { const x = c.get(it.id).m.get(d); if (x) run.set(it.id, x.bal); r.push(x && x.out ? x.out : '', x && x.in ? x.in : ''); if (hasC.get(it.id)) r.push(x && x.cnt != null ? x.cnt : ''); r.push(run.get(it.id)); }); r.push(notes.get(d) || ''); A.push(r); });
+      const wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(A); ws['!cols'] = H.map((h, i) => ({ wch: i ? Math.max(8, h.length * 1.7) : 12 })); X.utils.book_append_sheet(wb, ws, '재고대장'); X.writeFile(wb, `의약품재고_${today()}.xlsx`);
+    } catch (e) { toast(e.message || '내려받지 못했어요'); }
+  }
+  async function renderInv(reload) {
+    const box = $('#invBody'); if (!box || !me || !me.inv) return;
+    if (reload || !INV.loaded) { if (!INV.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); INV.loaded = false; await loadInv(); if (!INV.loaded) { box.replaceChildren(el('div', { class: 'empty', text: '재고를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요' })); return; } }
+    box.replaceChildren(
+      el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '의약품 재고' }), el('div', { class: 'note', id: 'ivHd' })),
+        el('span', { style: 'display:flex;gap:6px' }, btn('엑셀로 내려받기', '', invExport), btn('약품 관리', '', () => invItems()))),
+      el('div', { id: 'ivNow', class: 'iv-now' }), invEntry(), el('div', { id: 'ivLed' }));
+    invSide();
+  }
   async function renderLedger() {
     const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
     const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기']].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
@@ -3688,7 +3840,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
