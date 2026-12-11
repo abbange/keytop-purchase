@@ -583,7 +583,7 @@
   .iv-lt{border-collapse:collapse;font-size:12.5px;width:100%;min-width:640px}.iv-lt th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff}.iv-lt th:first-child,.iv-lt td:first-child{text-align:left}
   .iv-lt td{padding:3px 8px;border-bottom:1px solid #f1f2f4;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:bottom}.iv-lt tbody tr{cursor:pointer}.iv-lt tbody tr:hover td{background:#fafbfa}.iv-lt tr.on td{background:var(--brand-soft) !important}
   .iv-lt .mv{display:block;font-size:11px;line-height:1.25;min-height:13px}.iv-lt .mo{color:var(--danger)}.iv-lt .mi{color:var(--ok);font-weight:600}.iv-lt .ma{color:var(--warn)}.iv-lt .b{font-weight:650}.iv-lt .b.c{font-weight:400;color:#aab0b8}.iv-lt .b.neg{color:var(--danger)}
-  .iv-lt .sat{color:var(--info)}.iv-lt tr.cf td{color:var(--muted);cursor:default;background:#fafbfa}.iv-lt tfoot td{border-top:2px solid var(--line);border-bottom:0;font-size:11.5px;padding-top:6px}.iv-lt td.nt{text-align:left;white-space:normal;color:var(--muted);font-size:11.5px;max-width:200px}
+  .iv-lt .sat{color:var(--info)}.iv-lt tr.cf td{color:var(--muted);cursor:default;background:#fafbfa}.iv-lt tbody tr.fut{cursor:default}.iv-lt tbody tr.fut td{opacity:.4;background:none !important}.iv-lt tfoot td{border-top:2px solid var(--line);border-bottom:0;font-size:11.5px;padding-top:6px}.iv-lt td.nt{text-align:left;white-space:normal;color:var(--muted);font-size:11.5px;max-width:200px}
   @media(max-width:640px){.iv-tb th:first-child,.iv-tb td:first-child{min-width:0;max-width:96px;white-space:normal}.iv-tb .iv-prev,.iv-tb th:nth-child(2){display:none}.iv-tb td,.iv-tb th{padding:3px 3px}.iv-in{width:60px !important;padding:5px 6px !important}.iv-in.k{width:54px !important}.iv-nm small{display:none}.iv-st{margin-left:0;flex-basis:100%}}
   .edu-tb td.ec-dev{padding:4px 6px}.ec-db{width:100%;display:flex;align-items:center;gap:10px;border:1px dashed #c9cfd6;background:#fafbfa;border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;text-align:left}.ec-db:disabled{cursor:default}.ec-db.on{border-style:solid;border-color:#b7e3c9;background:#ecf8f1;color:var(--ok);font-weight:600}.ec-dk{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#eef0f2;color:var(--ink-2)}
 
@@ -611,6 +611,36 @@
   @media(min-width:641px){.iv-in{width:84px !important}.iv-in.k{width:64px !important}.iv-tb .iv-prev{min-width:56px}.iv-tb th:first-child,.iv-tb td:first-child{min-width:120px}.iv-tb td{padding:3px 6px}}
   .xp.a{color:#b07a10;font-weight:600}.xp.r,.xp.x{color:var(--danger);font-weight:700}.xp.q{color:var(--muted)}.xs{color:#c4cad1}.iv-ex .xd{color:var(--muted);font-weight:400}.iv-ex .xd::before{content:'· '}
   @media(max-width:640px){.iv-tb th.iv-xph,.iv-tb td.iv-xp{display:none}}
+  #tab-care{max-width:1240px}.cr-entry{padding:10px 12px}.cr-er{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.cr-et{font-family:var(--serif);font-size:15px;font-weight:600;margin-right:4px}
+  .cr-er input{margin:0 !important;min-height:0 !important;padding:6px 9px !important;font-size:13.5px !important}.cr-d{width:140px !important}.cr-c{width:110px !important;font-variant-numeric:tabular-nums;font-weight:600}.cr-dr{width:150px !important}.cr-n{flex:1;min-width:160px}
+  .cr-seg button{padding:4px 11px}.cr-ck{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink-2);white-space:nowrap}.cr-ck input{width:auto !important;margin:0 !important}
+  .cr-hint{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:6px;padding-left:2px}.cr-hint .bad{color:var(--danger)}.cr-hint .prev{color:var(--warn)}
+  .cr-main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.cr-main>.card{margin:0}@media(min-width:1100px){.cr-main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+  .cr-main+.card{margin-top:12px}.cr-calc{padding:10px 12px}.cr-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px}.cr-wd{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}.cr-wd.sun{color:var(--danger)}
+  .cr-cell{border:1px solid var(--line-2);background:#fff;border-radius:8px;min-height:64px;padding:4px 5px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;font:inherit;cursor:pointer;text-align:left}.cr-cell:hover{border-color:#c9cfd6}
+  .cr-cell.out{opacity:.4}.cr-cell.sun .cr-dn{color:var(--danger)}.cr-cell.tdy .cr-dn{background:var(--brand);color:#fff;border-radius:99px;padding:0 6px}.cr-cell.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft);background:#fbfdfc}
+  .cr-dn{font-size:12px;font-weight:600;line-height:18px}.cr-chs{display:flex;flex-wrap:wrap;gap:3px}.cr-ch{display:inline-flex;align-items:center;gap:2px;font-size:11px;border-radius:99px;padding:0 6px 0 4px;line-height:18px;background:#eef0f2}
+  .cr-ch b{font-weight:700;font-variant-numeric:tabular-nums}.cr-ch small{font-size:10px;color:var(--muted)}.cr-ch.open{background:var(--info-soft);color:var(--info)}.cr-ch.late{background:var(--danger-soft);color:var(--danger)}.cr-ch.done{background:var(--ok-soft);color:var(--ok)}
+  .cr-nw{font-size:10px;color:var(--muted);margin-top:auto}
+  .cr-day{padding:10px 12px}.cr-dh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 8px;border-bottom:1px solid var(--line-2)}.cr-dh b{font-family:var(--serif);font-size:16px;font-weight:600}
+  .cr-sec{padding-top:8px}.cr-sh{font-size:11.5px;font-weight:700;color:var(--muted);padding:0 2px 4px}.cr-sec.late .cr-sh{color:var(--danger)}.empty.sm{padding:10px;font-size:12.5px}
+  .cr-it{border-bottom:1px solid var(--line-2);padding:5px 2px}.cr-it:last-child{border-bottom:0}.cr-il{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}.cr-ic{font-size:13px}.cr-no{font-size:14px;font-variant-numeric:tabular-nums}
+  .cr-tg{font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;line-height:17px;background:#e7f0fb;color:var(--info)}.cr-tg.gnrh{background:#f3e8fb;color:#7a3aa8}.cr-tg.both{background:#fff1dc;color:#9a5a00}
+  .cr-dg{font-size:12px;color:var(--ink-2)}.cr-pv{font-size:10.5px;color:var(--warn);background:var(--warn-soft);border-radius:5px;padding:0 5px;line-height:17px;margin-left:3px}
+  .cr-acts{margin-left:auto;display:inline-flex;align-items:center;gap:5px}.cr-acts .btn{padding:3px 9px}.cr-acts .btn.ghost{padding:3px 6px;color:var(--muted)}.cr-hs{width:64px !important}.cr-hs,.cr-lt{margin:0 !important;min-height:0 !important;padding:3px 6px !important;font-size:12px !important;border-radius:7px !important}.cr-lt{width:118px !important}
+  .cr-st{font-size:12px;font-weight:600}.cr-st.done{color:var(--ok)}.cr-st.hold{color:var(--warn)}.cr-it.done .cr-no,.cr-it.hold .cr-no{color:var(--muted)}.cr-it.late .cr-no{color:var(--danger)}
+  .cr-ni{margin:4px 0 0 !important;min-height:0 !important;padding:3px 8px !important;font-size:12px !important;border-color:transparent !important;background:#f7f8f9 !important;border-radius:7px !important}.cr-ni:focus{border-color:var(--line) !important;background:#fff !important}
+  .cr-nl{display:flex;flex-wrap:wrap;gap:5px}.cr-nb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:3px 8px;font:inherit;font-size:12.5px;cursor:pointer}.cr-nb:hover{border-color:#c9cfd6}
+  .cr-tb{border-collapse:collapse;font-size:12.5px;width:100%}.cr-tb th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.cr-tb td{padding:4px 8px;border-bottom:1px solid #f1f2f4;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cr-tb tbody tr{cursor:pointer}.cr-tb tbody tr:hover td{background:#fafbfa}.cr-tb td.nt{white-space:normal;color:var(--muted);font-size:12px;max-width:320px}.cr-r.done{color:var(--ok)}.cr-r.hold{color:var(--warn)}.cr-r.todo{color:var(--info)}
+  .cr-st td,.cr-st th{text-align:right}.cr-st td:first-child,.cr-st th:first-child{text-align:left}.cr-st tbody tr{cursor:default}.cr-st tfoot td{border-top:2px solid var(--line);font-weight:600}
+  .cr-bar{width:100%;max-width:760px;display:block;margin:6px 0 10px}.cr-bar .gl{stroke:#eef0f2}.cr-bar .ax{font-size:10.5px;fill:#8b939c}.cr-bar .tv{font-size:11px;font-weight:700;fill:#3c444d}.cr-bar .gh,.cr-lg .gh{fill:#4f7cc4;background:#4f7cc4}.cr-bar .gn,.cr-lg .gn{fill:#9b62c4;background:#9b62c4}.cr-bar .bo,.cr-lg .bo{fill:#d99a1e;background:#d99a1e}
+  .cr-lg{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}.cr-lg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:6px}
+  .cr-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.cr-2>.card{margin:0}.cr-ct{display:block;font-size:13.5px;margin-bottom:8px}
+  .cr-hb>div{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.cr-hb i{height:8px;border-radius:99px;background:#eef0f2;overflow:hidden;display:block}.cr-hb u{display:block;height:100%;background:#9aa5b1;border-radius:99px}.cr-hb b{text-align:right;font-variant-numeric:tabular-nums}
+  .cr-ed{min-width:min(560px,86vw)}.cr-eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px;margin-bottom:8px}.cr-f{display:flex;flex-direction:column;gap:2px}.cr-f small{font-size:11.5px;color:var(--muted)}.cr-f input,.cr-f select{margin:0 !important}
+  .cr-im{min-width:min(560px,86vw)}
+  @media(max-width:640px){.cr-cell{min-height:52px;padding:3px}.cr-ch{padding:0 4px 0 2px;font-size:10px}.cr-nw{display:none}.cr-d{width:130px !important}.cr-n{min-width:100%}.cr-acts{margin-left:0;width:100%}}
   .iv-lt .mx{font-size:9.5px;color:var(--muted);font-weight:400;letter-spacing:-.02em}.iv-lt .mx.q{color:var(--warn)}
   .il{min-width:min(520px,86vw)}.il h3 small{font-size:12.5px;font-weight:400;color:var(--muted)}.il-w{background:var(--warn-soft,#fff6e5);color:#8a5a00;border-radius:9px;padding:7px 10px;font-size:12.5px;margin:-2px 0 8px}
   .il-l{display:flex;flex-direction:column}.il-r{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line-2)}.il-r:last-child{border-bottom:0}
@@ -713,6 +743,8 @@
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
   <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
   <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
+  <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
+  <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn lim-only" data-tab="payslip" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg><span class="sn-t">급여명세서</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
@@ -736,6 +768,7 @@
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="inv" style="display:none">의약품</button>
+      <button data-tab="care" style="display:none">신환<span class="badge" id="careCnt" style="display:none"></span></button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="payslip" class="lim-only">급여명세서</button>
       <button data-tab="more">더보기</button>
@@ -894,6 +927,7 @@
 
   <section id="tab-ledger" style="display:none"><div id="lgrBody"></div></section>
   <section id="tab-inv" style="display:none"><div id="invBody"></div></section>
+  <section id="tab-care" style="display:none"><div id="careBody"></div></section>
   <section id="tab-payslip" style="display:none"><div id="payBody"></div></section>
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
@@ -1073,6 +1107,7 @@
     document.body.classList.toggle('lim', !!me.limited);
     document.querySelectorAll('[data-tab=payslip]:not(.lim-only)').forEach(b => b.style.display = isOwner() || me.limited ? 'none' : '');
     document.querySelectorAll('[data-tab=inv]').forEach(b => b.style.display = me.inv ? '' : 'none'); $('#sInvSub').style.display = me.inv ? '' : 'none';
+    document.querySelectorAll('[data-tab=care]').forEach(b => b.style.display = me.care ? '' : 'none'); $('#sCareSub').style.display = me.care ? '' : 'none';
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     if (me.limited) { refresh(); showTab('payslip'); refreshPushUI(); return; }
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
@@ -1121,7 +1156,7 @@
   async function refresh(silent) {
     if (!me) return;
     if (me.limited) { await loadPayMine(); renderPayslip(true); return; }
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -1165,7 +1200,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
-    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'lodging' && me) renderLodging();
@@ -1181,6 +1216,8 @@
     if (typeof INV !== 'undefined' && INV.dirty && name !== 'inv') invFlush();
     if (name === 'inv' && me && me.inv) renderInv(true);
     invSideOn(name === 'inv');
+    if (name === 'care' && me && me.care) renderCare(true);
+    crSideOn(name === 'care');
     if (name === 'notice' && me) renderNoticeBoard();
     if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -2183,6 +2220,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
     { const sn = (typeof freqGroups === 'function' ? freqGroups() : []).filter(g => !freqHidden.includes(g.k) && !g.open && g.left != null && g.left <= 3).sort((a, b) => a.left - b.left);
       if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'list', sn.length, () => { fqCat = 'soon'; showTab('list'); renderRecent(); }); }
+    if (me.care && CR.loaded) { const t = today(), late = CR.rows.filter(r => r.status === 'todo' && r.due < t), td = CR.rows.filter(r => r.status === 'todo' && r.due === t), go = () => { CR.sel = t; CR.month = t.slice(0, 7); if (CR.view === 'stat') CR.view = 'all'; showTab('care'); };
+      const sm = g => [g.filter(r => r.cat !== 'gnrh').length ? `해피콜 ${g.filter(r => r.cat !== 'gnrh').length}` : '', g.filter(r => r.cat === 'gnrh').length ? `알림톡 ${g.filter(r => r.cat === 'gnrh').length}` : ''].filter(Boolean).join(' · ');
+      if (late.length) add('warn', '📞', `밀린 해피콜·알림톡 ${late.length}명`, sm(late) + ' · ' + late.slice(0, 3).map(r => '#' + r.chart).join(', '), 'care', late.length, go);
+      if (td.length) add('info', '📞', `오늘 치료 신환 연락 ${td.length}명`, sm(td), 'care', td.length, go); }
     if (me.inv && INV.loaded) { const c = invCalc(), low = INV.items.filter(i => i.active && i.min_qty > 0 && c.get(i.id).cur < i.min_qty);
       if (low.length) add('danger', '💊', `안전재고 아래로 내려간 약품 ${low.length}개`, low.slice(0, 3).map(i => `${i.name} ${c.get(i.id).cur.toLocaleString()}${i.unit}`).join(', '), 'inv', low.length);
       const LC = invLotCalc(c), soon = invExpSoon(c, LC); if (soon.length) add('warn', '⏳', `유효기간이 90일 안에 끝나는 약품 ${soon.length}개`, soon.slice(0, 3).map(i => { const n = LC.get(i.id).next; return `${i.name} ${n.rem.toLocaleString()}${i.unit} ~${invExp(n.exp)}`; }).join(', '), 'inv', soon.length); }
@@ -3268,7 +3309,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       X.writeFile(wb, `매출장부_${y}년.xlsx`); } catch (e) { toast(e.message || '내려받지 못했어요'); } }
   // ---------- 💊 의약품 재고: 하루 출고(−)·입고(+)만 적으면 잔여가 이어서 계산됨. 실사 수량을 적으면 그 숫자로 맞춤 ----------
   const INV_CATS = [['gh', 'Growth hormone'], ['gnrh', 'GnRH agonist']];
-  const INV = { view: (() => { try { return localStorage.getItem('kt_invview') === 'temp' ? 'temp' : 'stock'; } catch (e) { return 'stock'; } })(), temps: null, cat: (() => { try { return localStorage.getItem('kt_invcat') === 'gnrh' ? 'gnrh' : 'gh'; } catch (e) { return 'gh'; } })(), items: [], tx: [], days: [], lots: [], day: today(), month: today().slice(0, 7), loaded: false, timer: null, dirty: false, refs: null, noteEl: null };
+  const invWeek = d => addDays(d, -((new Date(d + 'T00:00:00').getDay() + 5) % 7)); // 그 날이 속한 주의 화요일 (한 주 = 화~토)
+  const INV = { view: (() => { try { return localStorage.getItem('kt_invview') === 'temp' ? 'temp' : 'stock'; } catch (e) { return 'stock'; } })(), temps: null, cat: (() => { try { return localStorage.getItem('kt_invcat') === 'gnrh' ? 'gnrh' : 'gh'; } catch (e) { return 'gh'; } })(), items: [], tx: [], days: [], lots: [], day: today(), week: invWeek(today()), loaded: false, timer: null, dirty: false, refs: null, noteEl: null };
   const invCat = it => it.cat === 'gnrh' ? 'gnrh' : 'gh';
   const invIn = it => invCat(it) === INV.cat;
   const invNote = d => (INV.days.find(x => x.day === d && (x.cat || 'gh') === INV.cat) || {}).note || '';
@@ -3363,7 +3405,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (x && !INV.dirty) x.textContent = '✓ 저장됨'; invSide(); if (typeof renderHome === 'function') try { renderHome(); } catch (e) {} return true;
     } catch (e) { INV.dirty = true; if (x) x.textContent = '⚠️ 저장 실패: ' + errMsg(e); return false; }
   }
-  async function invGo(day) { if (day > today()) return; if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.day = day; INV.month = day.slice(0, 7); renderInv(); }
+  async function invGo(day) { if (day > today()) return; if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.day = day; INV.week = invWeek(day); renderInv(); }
   function invEntry() {
     const c = invCalc(), LC = invLotCalc(c), d = INV.day, acts = INV.items.filter(i => i.active && invIn(i)), refs = [];
     const mk = (cls, v, ti) => el('input', { class: 'iv-in ' + cls, inputmode: 'numeric', autocomplete: 'off', value: v, title: ti });
@@ -3410,11 +3452,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const ph = $('#ivNowH'); if (ph) ph.replaceChildren(el('b', { text: '지금 재고' }), el('span', { class: 'note', text: `${acts.length}품목${lowN ? ` · 안전재고 아래 ${lowN}` : ''}` }));
     const hd = $('#ivHd'); if (hd) { const gap = last ? invGap(last, today()) : 0; hd.textContent = '원장님과 재고 담당만 볼 수 있어요' + (last ? ` · 마지막 기록 ${+last.slice(5, 7)}/${+last.slice(8)} (${invWd(last)})${gap > 1 ? ` · ${gap}일 전` : ''}` : ''); }
     const by = $('#ivBy'); if (by) { const tx = ctx.filter(t => t.day === INV.day && t.by && t.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0]; by.textContent = tx ? `마지막 수정 ${staffName(tx.by)} · ${fmtDT(tx.at)}` : ''; }
-    const [y, m] = INV.month.split('-').map(Number), mf = INV.month + '-01', mt = localISO(new Date(y, m, 0)), notes = new Map(cdays.map(x => [x.day, x.note]));
-    const days = [...new Set(ctx.filter(t => t.day >= mf && t.day <= mt).map(t => t.day).concat(cdays.filter(x => x.day >= mf && x.day <= mt).map(x => x.day)))].sort();
+    const mf = INV.week, mt = addDays(mf, 6), sat = addDays(mf, 4), td = today(), md = x => `${+x.slice(5, 7)}/${+x.slice(8)}`, notes = new Map(cdays.map(x => [x.day, x.note]));
+    const rec = new Set(ctx.filter(t => t.day >= mf && t.day <= mt).map(t => t.day).concat(cdays.filter(x => x.day >= mf && x.day <= mt).map(x => x.day))), days = [...new Set([0, 1, 2, 3, 4].map(n => addDays(mf, n)).concat([...rec]))].sort();
     const run = new Map(acts.map(it => [it.id, c.get(it.id).before(mf)])), tot = new Map(acts.map(it => [it.id, { o: 0, i: 0 }]));
-    const mv = n => { const x = new Date(y, m - 1 + n, 1); INV.month = localISO(x).slice(0, 7); invSide(); };
-    const body = days.map(dy => el('tr', { class: dy === INV.day ? 'on' : '', title: '눌러서 이 날 고치기', onclick: () => invGo(dy) },
+    const mv = n => { INV.week = addDays(mf, n * 7); invSide(); };
+    const body = days.map(dy => el('tr', dy > td ? { class: 'fut' } : { class: dy === INV.day ? 'on' : '', title: '눌러서 이 날 고치기', onclick: () => invGo(dy) },
       el('td', { class: invWd(dy) === '토' ? 'sat' : '' }, el('b', { text: `${+dy.slice(5, 7)}/${+dy.slice(8)}` }), document.createTextNode(` (${invWd(dy)})`)),
       ...acts.map(it => { const x = c.get(it.id).m.get(dy), mvEl = el('span', { class: 'mv' });
         if (x) { run.set(it.id, x.bal); tot.get(it.id).o += x.out; tot.get(it.id).i += x.in;
@@ -3423,13 +3465,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         const b = run.get(it.id); return el('td', {}, mvEl, el('span', { class: 'b' + (x ? '' : ' c') + (b < 0 ? ' neg' : ''), text: b.toLocaleString() })); }),
       el('td', { class: 'nt', text: notes.get(dy) || '' })));
     led.replaceChildren(el('div', { class: 'card iv-card' },
-      el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월 장부` }), INV.month < today().slice(0, 7) ? el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }) : null,
-        el('span', { class: 'note', text: days.length ? `${days.length}일 기록 · 줄을 누르면 그 날을 고칠 수 있어요` : '' })),
+      el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${mf.slice(0, 4)}년 ${md(mf)} (화) ~ ${md(sat)} (토)` }), mf < invWeek(td) ? el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }) : null,
+        mf !== invWeek(td) ? btn('이번 주', '', () => { INV.week = invWeek(td); invSide(); }) : null, el('span', { class: 'note', text: '한 주 = 화~토 · 줄을 누르면 그 날을 고칠 수 있어요' })),
       days.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'iv-lt' },
         el('thead', {}, el('tr', {}, el('th', { text: '날짜' }), ...acts.map(it => el('th', { text: it.name })), el('th', { text: '비고', style: 'text-align:left' }))),
         el('tbody', {}, el('tr', { class: 'cf' }, el('td', { text: '이월' }), ...acts.map(it => el('td', { text: c.get(it.id).before(mf).toLocaleString() })), el('td', {})), ...body),
-        el('tfoot', {}, el('tr', {}, el('td', { text: '월 합계' }), ...acts.map(it => { const t = tot.get(it.id); return el('td', {}, t.o ? el('span', { class: 'mo', text: '−' + t.o.toLocaleString() }) : null, document.createTextNode(t.o && t.i ? ' ' : ''), t.i ? el('span', { class: 'mi', text: '+' + t.i.toLocaleString() }) : null); }), el('td', {})))))
-        : el('div', { class: 'empty', text: '이 달에는 기록이 없어요' })));
+        el('tfoot', {}, el('tr', {}, el('td', { text: '주 합계' }), ...acts.map(it => { const t = tot.get(it.id); return el('td', {}, t.o ? el('span', { class: 'mo', text: '−' + t.o.toLocaleString() }) : null, document.createTextNode(t.o && t.i ? ' ' : ''), t.i ? el('span', { class: 'mi', text: '+' + t.i.toLocaleString() }) : null); }), el('td', {})))))
+        : el('div', { class: 'empty', text: '이 주에는 기록이 없어요' })));
     invBadges(c);
   }
   const invExpSoon = (c, LC) => INV.items.filter(it => it.active && c.get(it.id).cur > 0 && LC.get(it.id).next && invGap(today(), LC.get(it.id).next.exp) <= 90);
@@ -3515,6 +3557,177 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('span', { style: 'display:flex;gap:6px' }, btn('엑셀로 내려받기', '', invExport), btn('약품 관리', '', () => invItems()))),
       el('div', { class: 'iv-main' }, invEntry(), el('div', { class: 'card iv-panel' }, el('div', { class: 'iv-ph', id: 'ivNowH' }), el('div', { id: 'ivNow', class: 'iv-list' }), el('div', { class: 'iv-legend note', text: '막대 = 최근 4주 출고 속도로 본 남은 주(6주 이상이면 가득) · 유효기간 = 남은 약 중 이전 입고 / 최근 입고 · 누르면 유효기간별 재고' }))), el('div', { id: 'ivLed' }));
     invSide();
+  }
+  // ---------- 🩺 치료 신환: 처방일·차트번호·치료(GH/GnRHa/병합) → 7일 뒤 해피콜(GH·병합)·알림톡(GnRHa) 자동 예정, 달력에서 한 명씩 완료 ----------
+  const CR_CATS = [['gh', 'GH'], ['gnrh', 'GnRHa'], ['both', '병합']], CR_CN = Object.fromEntries(CR_CATS);
+  const CR_RS = [['noanswer', '연결 안 됨'], ['notyet', '시작 전'], ['exp', '주사 경험 있음'], ['stop', '치료 안 함'], ['etc', '기타']], CR_RN = Object.fromEntries(CR_RS);
+  const CR_VIEWS = ['all', 'gh', 'gnrh', 'stat'];
+  const CR = { rows: [], loaded: false, view: (() => { try { const v = localStorage.getItem('kt_crview'); return CR_VIEWS.includes(v) ? v : 'all'; } catch (e) { return 'all'; } })(), month: today().slice(0, 7), sel: today(), year: today().slice(0, 4), prev: new Map() };
+  const crAct = r => r.cat === 'gnrh' ? '알림톡' : '해피콜', crIc = r => r.cat === 'gnrh' ? '💬' : '📞';
+  const crIn = r => CR.view === 'all' || CR.view === 'stat' || r.cat === CR.view || r.cat === 'both';
+  const crMD = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, crWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
+  async function loadCare() { if (!me || !me.care) return; try { CR.rows = await rpc('care_all') || []; CR.loaded = true; crIndex(); crBadge(); } catch (e) {} }
+  function crIndex() { const m = new Map(); CR.rows.slice().sort((a, b) => a.day.localeCompare(b.day) || a.id - b.id).forEach(r => { const l = m.get(r.chart) || []; CR.prev.set(r.id, l.slice()); l.push(r); m.set(r.chart, l); }); CR.byChart = m; }
+  const crBefore = r => CR.prev.get(r.id) || [];
+  function crBadge() { const t = today(), n = CR.rows.filter(r => r.status === 'todo' && r.due <= t).length;
+    [['#sCare', n], ['#careCnt', n]].forEach(([s, v]) => { const b = $(s); if (b) { b.textContent = v; b.style.display = v ? '' : 'none'; } }); }
+  async function crSetView(v) { CR.view = v; try { localStorage.setItem('kt_crview', v); } catch (e) {} if ($('#tab-care').style.display === 'none') showTab('care'); else { renderCare(); crSideOn(true); } }
+  function crSideOn(here) { document.querySelectorAll('#side .ss[data-crview]').forEach(b => b.classList.toggle('on', here && b.dataset.crview === CR.view)); }
+  document.querySelectorAll('#side .ss[data-crview]').forEach(b => b.addEventListener('click', () => crSetView(b.dataset.crview)));
+  async function crMark(r, status, reason, due) {
+    try { await rpc('care_mark', { p_id: r.id, p_status: status, p_reason: reason || null, p_due: due || null });
+      Object.assign(r, { status, reason: status === 'hold' ? reason || null : null, done_at: status === 'todo' ? null : new Date().toISOString(), done_by: status === 'todo' ? null : me.id }); if (due) r.due = due;
+      crBadge(); renderCare(); try { renderHome(); } catch (e) {} } catch (e) { toast(errMsg(e)); } }
+  async function crNote(r, v) { v = v.trim(); if (v === (r.note || '')) return; try { await rpc('care_save', { p: { ...r, note: v } }); r.note = v || null; } catch (e) { toast(errMsg(e)); } }
+  const crCharts = v => String(v || '').split(/[\/,·\s]+/).map(x => x.trim()).filter(Boolean);
+  function crEntry() {
+    const day = el('input', { type: 'date', class: 'cr-d', value: today(), max: addDays(today(), 60) }), chart = el('input', { class: 'cr-c', inputmode: 'numeric', autocomplete: 'off', placeholder: '차트번호', title: '쌍둥이처럼 둘이면 6319/6320' });
+    let cat = CR.view === 'gnrh' ? 'gnrh' : 'gh'; const seg = el('div', { class: 'seg cr-seg' }), drug = el('input', { class: 'cr-dr', placeholder: '약 (선택)', list: 'crDrugs', autocomplete: 'off', maxlength: '40' });
+    const caution = el('input', { type: 'checkbox', checked: '' }), note = el('input', { class: 'cr-n', placeholder: '특이사항 (이름 대신 차트번호로)', maxlength: '300' }), hint = el('div', { class: 'cr-hint' });
+    const dl = el('datalist', { id: 'crDrugs' }), paintDl = () => { const f = new Map(); CR.rows.filter(r => r.drug && (r.cat === cat || cat === 'both')).forEach(r => f.set(r.drug, (f.get(r.drug) || 0) + 1)); dl.replaceChildren(...[...f].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k]) => el('option', { value: k }))); };
+    const paintSeg = () => { seg.replaceChildren(...CR_CATS.map(([k, t]) => el('button', { type: 'button', class: k === cat ? 'on' : '', text: t, onclick: () => { cat = k; paintSeg(); paintDl(); upd(); } }))); };
+    const upd = () => { const d = day.value || today(), cs = crCharts(chart.value), bad = cs.some(c => !/^\d{1,8}$/.test(c)), due = addDays(d, 7), act = cat === 'gnrh' ? '💬 알림톡' : '📞 해피콜';
+      const prev = cs.flatMap(c => (CR.byChart && CR.byChart.get(c) || []).map(r => `#${c} ${fmtDate(r.day).slice(2)} ${CR_CN[r.cat]}${r.drug ? ' ' + r.drug : ''}`));
+      hint.replaceChildren(...[el('span', { text: `→ ${crMD(due)} (${crWd(due)}) ${act}` }), bad ? el('b', { class: 'bad', text: '차트번호는 숫자만' }) : null, prev.length ? el('b', { class: 'prev', text: '이전 기록 ' + prev.slice(-2).join(', ') }) : null].filter(Boolean)); return !bad && cs.length; };
+    const add = async ev => { if (!upd()) { chart.focus(); return; } const b = ev && ev.currentTarget; if (b) b.disabled = true;
+      try { for (const c of crCharts(chart.value)) { const p = { day: day.value || today(), chart: c, cat, drug: drug.value.trim(), caution: caution.checked, note: note.value.trim() }; p.id = await rpc('care_save', { p }); CR.rows.push({ ...p, due: addDays(p.day, 7), status: 'todo', reason: null, by: me.id, at: new Date().toISOString() }); }
+        toast(`${crCharts(chart.value).length}명 등록 · ${crMD(addDays(day.value || today(), 7))} ${cat === 'gnrh' ? '알림톡' : '해피콜'} 예정`); chart.value = ''; drug.value = ''; note.value = ''; crIndex(); crBadge(); renderCare(); setTimeout(() => { const c = $('#careBody .cr-c'); if (c) c.focus(); }, 0);
+      } catch (e) { toast(errMsg(e)); if (b) b.disabled = false; } };
+    [day, chart, drug, note].forEach(i => { i.addEventListener('input', upd); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }); });
+    paintSeg(); paintDl(); upd();
+    return el('div', { class: 'card cr-entry' }, dl, el('div', { class: 'cr-er' }, el('b', { class: 'cr-et', text: '신환 등록' }), day, chart, seg, drug, el('label', { class: 'cr-ck', title: '처방 당일 보내는 주의사항 알림톡' }, caution, document.createTextNode('주의사항 톡')), note, btn('등록', 'primary', add)), hint);
+  }
+  function crCal() {
+    const [y, m] = CR.month.split('-').map(Number), first = new Date(y, m - 1, 1), start = addDays(localISO(first), -first.getDay()), t = today(), rows = CR.rows.filter(crIn);
+    const byDue = new Map(), byDay = new Map(); rows.forEach(r => { (byDue.get(r.due) || byDue.set(r.due, []).get(r.due)).push(r); (byDay.get(r.day) || byDay.set(r.day, []).get(r.day)).push(r); });
+    const mv = n => { const x = new Date(y, m - 1 + n, 1); CR.month = localISO(x).slice(0, 7); renderCare(); };
+    const cells = []; for (let i = 0; i < 42; i++) { const d = addDays(start, i); if (i >= 35 && d.slice(0, 7) !== CR.month) break; const its = byDue.get(d) || [], nw = byDay.get(d) || [];
+      const chip = (k, ic) => { const g = its.filter(r => (r.cat === 'gnrh') === (k === 'talk')); if (!g.length) return null; const open = g.filter(r => r.status === 'todo').length;
+        return el('span', { class: 'cr-ch ' + (open ? (d < t ? 'late' : 'open') : 'done'), title: `${k === 'talk' ? '알림톡' : '해피콜'} ${g.length}명${open ? ` · 남음 ${open}` : ' · 모두 처리'}` }, document.createTextNode(ic), el('b', { text: open ? String(open) : '✓' }), open && open < g.length ? el('small', { text: '/' + g.length }) : null); };
+      cells.push(el('button', { type: 'button', class: 'cr-cell' + (d.slice(0, 7) !== CR.month ? ' out' : '') + (d === t ? ' tdy' : '') + (d === CR.sel ? ' sel' : '') + (new Date(d + 'T00:00:00').getDay() === 0 ? ' sun' : ''), onclick: () => { CR.sel = d; if (d.slice(0, 7) !== CR.month) CR.month = d.slice(0, 7); renderCare(); } },
+        el('span', { class: 'cr-dn', text: String(+d.slice(8)) }), el('span', { class: 'cr-chs' }, chip('call', '📞'), chip('talk', '💬')), nw.length ? el('span', { class: 'cr-nw', text: `신환 ${nw.length}` }) : null)); }
+    return el('div', { class: 'card cr-calc' }, el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
+        CR.month !== t.slice(0, 7) ? btn('오늘', '', () => { CR.month = t.slice(0, 7); CR.sel = t; renderCare(); }) : null, el('span', { class: 'note', text: '📞 해피콜 · 💬 알림톡 · 숫자는 남은 사람' })),
+      el('div', { class: 'cr-grid' }, ...'일월화수목금토'.split('').map((w, i) => el('span', { class: 'cr-wd' + (i === 0 ? ' sun' : ''), text: w })), ...cells));
+  }
+  function crItem(r, showDue) {
+    const pv = crBefore(r), noteIn = el('input', { class: 'cr-ni', value: r.note || '', placeholder: '특이사항', maxlength: '300' }); noteIn.addEventListener('blur', () => crNote(r, noteIn.value)); noteIn.addEventListener('keydown', e => { if (e.key === 'Enter') noteIn.blur(); });
+    const hold = el('select', { class: 'cr-hs', title: '보류 사유' }, el('option', { value: '', text: '보류' }), ...CR_RS.map(([k, t]) => el('option', { value: k, text: t }))); hold.addEventListener('change', () => { if (hold.value) crMark(r, 'hold', hold.value); });
+    const later = el('input', { type: 'date', class: 'cr-lt', title: '다른 날로 미루기', value: r.due, min: r.day, style: 'display:none' }); later.addEventListener('change', () => { if (later.value && later.value !== r.due) crMark(r, 'todo', null, later.value); });
+    const lb = btn('미루기', 'ghost', () => { lb.style.display = 'none'; later.style.display = ''; later.focus(); try { later.showPicker(); } catch (e) {} }), nb = btn('메모', 'ghost', () => { nb.style.display = 'none'; noteIn.style.display = ''; noteIn.focus(); });
+    if (r.note) nb.style.display = 'none'; else noteIn.style.display = 'none';
+    const st = r.status === 'done' ? el('span', { class: 'cr-st done', text: `✓ ${crAct(r)} 완료${r.done_by ? ' · ' + staffName(r.done_by) : ''}${r.done_at ? ' ' + crMD(localISO(r.done_at)) : ''}` })
+      : r.status === 'hold' ? el('span', { class: 'cr-st hold', text: `보류 · ${CR_RN[r.reason] || '사유 없음'}` }) : null;
+    return el('div', { class: 'cr-it ' + r.status + (r.status === 'todo' && r.due < today() ? ' late' : '') },
+      el('div', { class: 'cr-il' }, el('span', { class: 'cr-ic', text: crIc(r) }), el('b', { class: 'cr-no', text: '#' + r.chart }), el('span', { class: 'cr-tg ' + r.cat, text: CR_CN[r.cat] }), r.drug ? el('span', { class: 'cr-dg', text: r.drug }) : null,
+        el('small', { class: 'note', text: `처방 ${crMD(r.day)}${showDue ? ` · 예정 ${crMD(r.due)}` : ''}${r.caution ? '' : ' · 주의톡 안 보냄'}` }), pv.length ? el('span', { class: 'cr-pv', title: pv.map(x => `${x.day} ${CR_CN[x.cat]} ${x.drug || ''}`).join('\n'), text: `재등록 · 이전 ${fmtDate(pv[pv.length - 1].day).slice(2)}` }) : null,
+        el('span', { class: 'cr-acts' }, ...(r.status === 'todo' ? [nb, lb, later, hold, btn('완료', 'primary', () => crMark(r, 'done'))] : [st, nb, btn('되돌리기', 'ghost', () => crMark(r, 'todo'))]))),
+      noteIn);
+  }
+  function crDay() {
+    const d = CR.sel, t = today(), its = CR.rows.filter(r => crIn(r) && r.due === d).sort((a, b) => (a.status === 'todo' ? 0 : 1) - (b.status === 'todo' ? 0 : 1) || a.id - b.id), nw = CR.rows.filter(r => crIn(r) && r.day === d);
+    const late = d === t ? CR.rows.filter(r => crIn(r) && r.status === 'todo' && r.due < t).sort((a, b) => a.due.localeCompare(b.due)) : [];
+    const sum = g => { const c = g.filter(r => r.cat !== 'gnrh'), k = g.filter(r => r.cat === 'gnrh'); return [c.length ? `📞 ${c.filter(r => r.status === 'todo').length}/${c.length}` : '', k.length ? `💬 ${k.filter(r => r.status === 'todo').length}/${k.length}` : ''].filter(Boolean).join(' · '); };
+    return el('div', { class: 'card cr-day' }, el('div', { class: 'cr-dh' }, el('b', { text: `${+d.slice(5, 7)}월 ${+d.slice(8)}일 (${crWd(d)})${d === t ? ' · 오늘' : ''}` }), el('span', { class: 'note', text: its.length ? '남은/전체 ' + sum(its) : '' })),
+      late.length ? el('div', { class: 'cr-sec late' }, el('div', { class: 'cr-sh', text: `밀린 일 ${late.length}` }), ...late.map(r => crItem(r, true))) : null,
+      el('div', { class: 'cr-sec' }, el('div', { class: 'cr-sh', text: '이 날 할 일' }), ...(its.length ? its.map(r => crItem(r)) : [el('div', { class: 'empty sm', text: '예정된 해피콜·알림톡이 없어요' })])),
+      nw.length ? el('div', { class: 'cr-sec' }, el('div', { class: 'cr-sh', text: `이 날 처방 ${nw.length}명` }), el('div', { class: 'cr-nl' }, ...nw.map(r => el('button', { type: 'button', class: 'cr-nb', title: '눌러서 고치기', onclick: () => crEdit(r) }, el('b', { text: '#' + r.chart }), el('span', { class: 'cr-tg ' + r.cat, text: CR_CN[r.cat] }), r.drug ? el('small', { text: r.drug }) : null, el('small', { class: 'note', text: `→ ${crMD(r.due)}` }))))) : null);
+  }
+  function crList() {
+    const [y, m] = CR.month.split('-').map(Number), rs = CR.rows.filter(r => crIn(r) && r.day.slice(0, 7) === CR.month).sort((a, b) => a.day.localeCompare(b.day) || a.id - b.id);
+    const cnt = CR_CATS.map(([k, t]) => [t, rs.filter(r => r.cat === k).length]).filter(x => x[1]);
+    return el('div', { class: 'card' }, el('div', { class: 'lg-mbar' }, el('b', { text: `${m}월 치료 신환 ${rs.length}명` }), el('span', { class: 'note', text: cnt.map(([t, n]) => `${t} ${n}`).join(' · ') + (rs.length ? ' · 줄을 누르면 고칠 수 있어요' : '') })),
+      rs.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'cr-tb' }, el('thead', {}, el('tr', {}, ...['처방일', '차트', '치료', '약', '할 일', '결과', '특이사항'].map(h => el('th', { text: h })))),
+        el('tbody', {}, ...rs.map(r => { const pv = crBefore(r); return el('tr', { class: r.status, onclick: () => crEdit(r) }, el('td', { text: `${crMD(r.day)} (${crWd(r.day)})` }), el('td', {}, el('b', { text: r.chart }), pv.length ? el('span', { class: 'cr-pv', text: '재' }) : null), el('td', {}, el('span', { class: 'cr-tg ' + r.cat, text: CR_CN[r.cat] })), el('td', { text: r.drug || '' }),
+          el('td', { text: `${crIc(r)} ${crMD(r.due)}` }), el('td', { class: 'cr-r ' + r.status, text: r.status === 'done' ? '완료' : r.status === 'hold' ? '보류 · ' + (CR_RN[r.reason] || '') : r.due < today() ? '밀림' : '예정' }), el('td', { class: 'nt', text: r.note || '' })); }))))
+        : el('div', { class: 'empty', text: '이 달 등록이 없어요' }));
+  }
+  function crEdit(r) {
+    const day = el('input', { type: 'date', value: r.day }), chart = el('input', { value: r.chart, inputmode: 'numeric' }), cat = el('select', {}, ...CR_CATS.map(([k, t]) => el('option', { value: k, text: t }))); cat.value = r.cat;
+    const drug = el('input', { value: r.drug || '', maxlength: '40', list: 'crDrugs' }), due = el('input', { type: 'date', value: r.due }), caution = el('input', { type: 'checkbox' }); caution.checked = r.caution !== false;
+    const st = el('select', {}, el('option', { value: 'todo', text: '예정' }), el('option', { value: 'done', text: '완료' }), ...CR_RS.map(([k, t]) => el('option', { value: 'hold:' + k, text: '보류 · ' + t }))); st.value = r.status === 'hold' ? 'hold:' + (r.reason || 'etc') : r.status;
+    const note = el('input', { value: r.note || '', maxlength: '300' }), msg = el('div', { class: 'note' }), F = (l, i) => el('label', { class: 'cr-f' }, el('small', { text: l }), i);
+    openModal(el('div', { class: 'cr-ed' }, el('h3', { text: `치료 신환 #${r.chart}` }), el('div', { class: 'cr-eg' }, F('처방일', day), F('차트번호', chart), F('치료', cat), F('약', drug), F(`${crAct(r)} 예정일`, due), F('결과', st)),
+      el('label', { class: 'cr-ck' }, caution, document.createTextNode('주의사항 알림톡 보냄')), F('특이사항', note), msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!/^\d{1,8}$/.test(chart.value.trim())) { msg.textContent = '차트번호는 숫자만 적어 주세요'; return; } const [s, rs] = st.value.split(':');
+          const p = { id: r.id, day: day.value, chart: chart.value.trim(), cat: cat.value, drug: drug.value.trim(), due: due.value || addDays(day.value, 7), caution: caution.checked, status: s, reason: rs || null, note: note.value.trim() };
+          try { await rpc('care_save', { p }); Object.assign(r, p, s !== r.status || (rs || null) !== r.reason ? { done_at: s === 'todo' ? null : new Date().toISOString(), done_by: s === 'todo' ? null : me.id } : {}); crIndex(); crBadge(); closeModal(); renderCare(); toast('저장했어요'); } catch (e) { msg.textContent = /BAD_DUE/.test(e.message || '') ? '예정일이 처방일보다 앞설 수 없어요' : errMsg(e); } }),
+        btn('지우기', 'ghost', async () => { if (!confirm(`#${r.chart} 기록을 지울까요? 되돌릴 수 없어요`)) return; try { await rpc('care_delete', { p_id: r.id }); CR.rows = CR.rows.filter(x => x !== r); crIndex(); crBadge(); closeModal(); renderCare(); } catch (e) { msg.textContent = errMsg(e); } }), btn('닫기', '', closeModal))));
+  }
+  function crStats(box, head) {
+    const Y = CR.year, rs = CR.rows.filter(r => r.day.slice(0, 4) === Y), years = [...new Set(CR.rows.map(r => r.day.slice(0, 4)).concat(today().slice(0, 4)))].sort();
+    const M = Array.from({ length: 12 }, (_, i) => { const k = `${Y}-${String(i + 1).padStart(2, '0')}`, g = rs.filter(r => r.day.slice(0, 7) === k); return { m: i + 1, g, gh: g.filter(r => r.cat === 'gh').length, gn: g.filter(r => r.cat === 'gnrh').length, bo: g.filter(r => r.cat === 'both').length }; });
+    const mx = Math.max(1, ...M.map(x => x.g.length)), W = 640, H = 170, bw = 30, gap = (W - 40 - bw * 12) / 11;
+    let svg = `<svg class="cr-bar" viewBox="0 0 ${W} ${H + 38}" role="img" aria-label="${Y}년 월별 치료 신환">`;
+    [0, .5, 1].forEach(f => { const yy = 20 + (1 - f) * H; svg += `<line x1="30" x2="${W}" y1="${yy}" y2="${yy}" class="gl"/><text x="24" y="${yy + 4}" class="ax" text-anchor="end">${Math.round(mx * f)}</text>`; });
+    M.forEach((x, i) => { const bx = 40 + i * (bw + gap); let yy = 20 + H; [['gh', x.gh], ['gn', x.gn], ['bo', x.bo]].forEach(([c, v]) => { if (!v) return; const h = v / mx * H; yy -= h; svg += `<rect x="${bx}" y="${yy}" width="${bw}" height="${h}" class="${c}"><title>${x.m}월 ${c === 'gh' ? 'GH' : c === 'gn' ? 'GnRHa' : '병합'} ${v}</title></rect>`; });
+      if (x.g.length) svg += `<text x="${bx + bw / 2}" y="${yy - 4}" class="tv" text-anchor="middle">${x.g.length}</text>`; svg += `<text x="${bx + bw / 2}" y="${H + 36}" class="ax" text-anchor="middle">${x.m}월</text>`; });
+    svg += '</svg>'; const chart = el('div'); chart.innerHTML = svg;
+    const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—', due = rs.filter(r => r.due <= today());
+    const row = (lab, g) => { const c = g.filter(r => r.cat !== 'gnrh' && r.due <= today()), k = g.filter(r => r.cat === 'gnrh' && r.due <= today()), h = g.filter(r => r.status === 'hold'), re = g.filter(r => crBefore(r).length);
+      return el('tr', {}, el('td', { text: lab }), ...[g.filter(r => r.cat === 'gh').length, g.filter(r => r.cat === 'gnrh').length, g.filter(r => r.cat === 'both').length].map(v => el('td', { text: v || '' })), el('td', {}, el('b', { text: g.length || '' })), el('td', { text: re.length || '' }),
+        el('td', { text: c.length ? `${pct(c.filter(r => r.status === 'done').length, c.length)} (${c.filter(r => r.status === 'done').length}/${c.length})` : '' }), el('td', { text: k.length ? `${pct(k.filter(r => r.status === 'done').length, k.length)} (${k.filter(r => r.status === 'done').length}/${k.length})` : '' }), el('td', { text: h.length || '' })); };
+    const rsn = CR_RS.map(([k, t]) => [t, rs.filter(r => r.status === 'hold' && r.reason === k).length]).filter(x => x[1]), hn = rs.filter(r => r.status === 'hold').length;
+    const dr = new Map(); rs.forEach(r => (r.drug || '').split(/[,·\/]+/).map(x => x.trim()).filter(Boolean).forEach(x => dr.set(x, (dr.get(x) || 0) + 1)));
+    const bars = (list, tot) => el('div', { class: 'cr-hb' }, ...list.map(([t, n]) => el('div', {}, el('span', { text: t }), el('i', {}, el('u', { style: `width:${n / tot * 100}%` })), el('b', { text: `${n}` }))));
+    box.replaceChildren(head, el('div', { class: 'card' }, el('div', { class: 'lg-mbar' }, el('b', { text: `${Y}년 치료 신환 ${rs.length}명` }), el('span', { class: 'seg' }, ...years.map(v => el('button', { type: 'button', class: v === Y ? 'on' : '', text: v, onclick: () => { CR.year = v; renderCare(); } }))),
+          el('span', { class: 'cr-lg' }, el('i', { class: 'gh' }), document.createTextNode('GH'), el('i', { class: 'gn' }), document.createTextNode('GnRHa'), el('i', { class: 'bo' }), document.createTextNode('병합'))), chart,
+        el('div', { class: 'iv-wrap' }, el('table', { class: 'cr-tb cr-st' }, el('thead', {}, el('tr', {}, ...['', 'GH', 'GnRHa', '병합', '합계', '재등록', '해피콜 완료', '알림톡 완료', '보류'].map(h => el('th', { text: h })))),
+          el('tbody', {}, ...M.filter(x => x.g.length).map(x => row(`${x.m}월`, x.g))), el('tfoot', {}, row('합계', rs)))),
+        el('div', { class: 'note', style: 'margin-top:6px', text: '완료율은 예정일이 지난 사람 가운데 완료한 비율입니다(보류는 완료로 세지 않음) · 재등록 = 같은 차트번호가 그 전에 등록된 적 있음 · 병합은 해피콜로 셉니다' })),
+      el('div', { class: 'cr-2' }, el('div', { class: 'card' }, el('b', { class: 'cr-ct', text: `보류 사유 ${hn}명` }), rsn.length ? bars(rsn, hn) : el('div', { class: 'empty sm', text: '보류가 없어요' })),
+        el('div', { class: 'card' }, el('b', { class: 'cr-ct', text: '약별 (약 이름을 적은 경우)' }), dr.size ? bars([...dr].sort((a, b) => b[1] - a[1]).slice(0, 10), Math.max(...dr.values())) : el('div', { class: 'empty sm', text: '약 이름 기록이 없어요' }))));
+    void due;
+  }
+  // 엑셀 불러오기: 브라우저 안에서만 읽고, 이름 칸은 버림. 특이사항은 고른 경우에만
+  function crCatOf(s) { const t = String(s || '').replace(/\s+/g, ''); if (!t) return null; if (/병합/.test(t)) return 'both';
+    const g = /GH|그로트로핀|유트로|에코펜|싸이젠|조맥톤|지노트로핀|노디트로핀|성장호르몬/i.test(t), n = /GnRH|루프|로렐린|디페렐린|트립토|엘리가드|억제/i.test(t); return g && n ? 'both' : g ? 'gh' : n ? 'gnrh' : null; }
+  function crReason(s) { const t = String(s || '').replace(/\s+/g, ''); if (/연결[xX×]|연결안|부재|안받|착신|통화안/.test(t)) return 'noanswer'; if (/안할|안함|안하|반대|전원|취소|포기|중단/.test(t)) return 'stop';
+    if (/시작예정|이후시작|뒤시작|출국|해외|여행|아직|연기|미정/.test(t)) return 'notyet'; if (/치료중|억제|과거|경험|재시작|작년|년전|형|누나|오빠|언니|동생|쌍둥이|형제/.test(t)) return 'exp'; return 'etc'; }
+  async function crImport(files) {
+    let X; try { X = await loadXLSX(); } catch (e) { toast(e.message); return; }
+    const out = [], skip = [], ymd = v => { if (v instanceof Date) return localISO(new Date(v.getTime() + 43200000)); if (typeof v === 'number' && v > 20000 && v < 80000) return localISO(new Date(Math.round((v - 25569) * 864e5) + 43200000)); const m = String(v || '').match(/(20\d\d)[-.\/](\d{1,2})[-.\/](\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null; };
+    for (const f of files) { let wb; try { wb = X.read(await f.arrayBuffer(), { cellDates: true }); } catch (e) { toast(`${f.name}을(를) 읽지 못했어요`); continue; }
+      for (const sn of wb.SheetNames) { const A = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null }), hi = A.findIndex(r => r && r.some(v => String(v || '').trim() === '차트번호')); if (hi < 0) continue;
+        const H = A[hi].map(v => String(v || '').replace(/\s+/g, '')), ci = H.indexOf('차트번호'), di = Math.max(0, H.findIndex(h => /처방일|날짜/.test(h))), ti = H.indexOf('치료명'), ai = H.findIndex(h => /알림톡/.test(h) && !/예정/.test(h)), si = H.findIndex(h => /^해피콜/.test(h) && !/예정/.test(h)), ni = H.indexOf('특이사항'), pi = H.findIndex(h => /해피콜예정일/.test(h)), last = H.reduce((a, h, i) => h ? i : a, 0);
+        A.slice(hi + 1).forEach((r, k) => { if (!r || r[ci] == null || String(r[ci]).trim() === '') return; const day = ymd(r[di]), cat = crCatOf(r[ti]), cs = crCharts(String(r[ci]).replace(/\.0+$/, ''));
+          if (!day || !cat || !cs.length || cs.some(c => !/^\d{1,8}$/.test(c))) { skip.push(`${sn} ${hi + k + 2}행: ${!day ? '날짜' : !cat ? '치료명 "' + (r[ti] || '') + '"' : '차트번호'}를 알아볼 수 없음`); return; }
+          const sv = String(r[si] ?? '').replace(/\s+/g, ''), nt = [r[ni], ...r.slice(last + 1)].filter(v => v != null && String(v).trim()).map(v => String(v).trim()).join(' / ');
+          const dv = pi >= 0 ? ymd(r[pi]) : null, due = dv && dv >= addDays(day, 2) && dv <= addDays(day, 60) ? dv : addDays(day, 7);
+          let status = /예정/.test(sv) || !sv ? 'todo' : /보류|부재/.test(sv) ? 'hold' : /완료|톡/.test(sv) ? 'done' : 'todo'; if (status === 'done' && due > today()) status = 'todo';
+          const reason = status === 'hold' ? (/부재/.test(sv) ? 'noanswer' : crReason(nt)) : null, drug = /^(GH|GnRHa?|병합)$/i.test(String(r[ti]).trim()) ? '' : String(r[ti]).trim().slice(0, 40);
+          cs.forEach(c => out.push({ day, chart: c, cat, drug, caution: ai < 0 ? true : !/^X$/i.test(String(r[ai] ?? '').trim()) && String(r[ai] ?? '').trim() !== '', due, status, reason, _note: nt.slice(0, 300), _sheet: sn })); }); } }
+    if (!out.length) { toast('불러올 줄을 찾지 못했어요. "차트번호" 머리글이 있는 시트를 넣어 주세요'); return; }
+    const have = new Set(CR.rows.map(r => `${r.day}|${r.chart}|${r.cat}`)), dup = out.filter(r => have.has(`${r.day}|${r.chart}|${r.cat}`)).length;
+    const byM = new Map(); out.forEach(r => { const k = r.day.slice(0, 7), o = byM.get(k) || { gh: 0, gnrh: 0, both: 0, done: 0, hold: 0, todo: 0 }; o[r.cat]++; o[r.status]++; byM.set(k, o); });
+    const withNote = el('input', { type: 'checkbox' }), msg = el('div', { class: 'note' });
+    openModal(el('div', { class: 'cr-im' }, el('h3', { text: `엑셀에서 ${out.length}명 찾았어요` }),
+      el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '이름 칸은 읽지 않고 버려요. 처방일·차트번호·치료·약·주의사항 톡·결과만 가져와요. 예정일은 엑셀에 적힌 날짜를 쓰고, 없으면 처방일 + 7일로 넣어요.' }),
+      el('div', { class: 'iv-wrap' }, el('table', { class: 'cr-tb' }, el('thead', {}, el('tr', {}, ...['달', 'GH', 'GnRHa', '병합', '완료', '보류', '예정'].map(h => el('th', { text: h })))),
+        el('tbody', {}, ...[...byM].sort().map(([k, o]) => el('tr', {}, el('td', { text: `${k.slice(0, 4)}.${k.slice(5)}` }), ...['gh', 'gnrh', 'both', 'done', 'hold', 'todo'].map(x => el('td', { text: o[x] || '' }))))))),
+      dup ? el('div', { class: 'note', text: `이미 있는 ${dup}명(같은 날·차트·치료)은 건너뛰어요` }) : null,
+      skip.length ? el('details', { class: 'iv-hw' }, el('summary', { text: `알아보지 못해 빼는 줄 ${skip.length}개` }), el('div', { class: 'il-u' }, ...skip.slice(0, 30).map(s => el('div', { text: s })))) : null,
+      el('label', { class: 'cr-ck', style: 'margin-top:10px' }, withNote, document.createTextNode('특이사항도 가져오기')), el('div', { class: 'note', text: '특이사항에 환자·형제 이름이 들어 있으면 그대로 저장돼요. 보류 사유는 특이사항을 이 화면에서만 읽어 "연결 안 됨·시작 전·주사 경험 있음·치료 안 함·기타"로 나눠 둬요.' }), msg,
+      el('div', { class: 'actions' }, btn(`${out.length - dup}명 불러오기`, 'primary', async ev => { const b = ev.currentTarget; b.disabled = true; let add = 0, dp = 0;
+          try { const rows = out.filter(r => !have.has(`${r.day}|${r.chart}|${r.cat}`)).map(({ _note, _sheet, ...r }) => ({ ...r, note: withNote.checked ? _note : '' }));
+            for (let i = 0; i < rows.length; i += 200) { msg.textContent = `저장 중… ${i}/${rows.length}`; const x = await rpc('care_import', { p_rows: rows.slice(i, i + 200) }); add += x.added; dp += x.dup; }
+            closeModal(); await loadCare(); renderCare(); toast(`${add}명 불러왔어요${dp ? ` · 중복 ${dp}명 건너뜀` : ''}`); } catch (e) { msg.textContent = errMsg(e); b.disabled = false; } }), btn('닫기', '', closeModal))));
+  }
+  async function crExport() {
+    try { const X = await loadXLSX(), A = [['처방일', '차트번호', '치료', '약', '주의사항 알림톡', '할 일', '예정일', '결과', '보류 사유', '처리', '처리일', '이전 등록', '특이사항']];
+      CR.rows.slice().sort((a, b) => a.day.localeCompare(b.day) || a.id - b.id).forEach(r => { const pv = crBefore(r); A.push([r.day, r.chart, CR_CN[r.cat], r.drug || '', r.caution ? 'O' : 'X', crAct(r), r.due, r.status === 'done' ? '완료' : r.status === 'hold' ? '보류' : '예정', r.status === 'hold' ? CR_RN[r.reason] || '' : '', r.done_by ? staffName(r.done_by) : '', r.done_at ? localISO(r.done_at) : '', pv.length ? pv[pv.length - 1].day : '', r.note || '']); });
+      const wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(A); ws['!cols'] = [12, 9, 7, 14, 8, 7, 12, 6, 12, 8, 12, 12, 40].map(w => ({ wch: w })); X.utils.book_append_sheet(wb, ws, '치료 신환'); X.writeFile(wb, `치료신환_${today()}.xlsx`);
+    } catch (e) { toast(e.message || '내려받지 못했어요'); }
+  }
+  async function renderCare(reload) {
+    const box = $('#careBody'); if (!box || !me || !me.care) return;
+    if (reload || !CR.loaded) { if (!CR.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); await loadCare(); if (!CR.loaded) { box.replaceChildren(el('div', { class: 'empty', text: '불러오지 못했어요. 잠시 뒤 다시 열어 주세요' })); return; } }
+    const fi = el('input', { type: 'file', accept: '.xlsx,.xls', multiple: '', style: 'display:none' }); fi.addEventListener('change', () => { if (fi.files.length) crImport([...fi.files]); fi.value = ''; });
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '치료 신환' }), el('div', { class: 'note', text: '처방 7일 뒤 · GH·병합은 📞 해피콜, GnRHa는 💬 알림톡' })),
+      el('div', { class: 'seg' }, ...[['all', '전체'], ['gh', 'Growth hormone'], ['gnrh', 'GnRH agonist'], ['stat', '통계']].map(([k, t]) => el('button', { type: 'button', class: CR.view === k ? 'on' : '', text: t, onclick: () => crSetView(k) }))),
+      el('span', { style: 'display:flex;gap:6px' }, fi, btn('엑셀 불러오기', '', () => fi.click()), btn('엑셀로 내려받기', '', crExport)));
+    if (CR.view === 'stat') return crStats(box, head);
+    box.replaceChildren(head, crEntry(), el('div', { class: 'cr-main' }, crCal(), crDay()), crList());
   }
   // ---------- 📄 월급명세서: 원장이 금고에서 PDF를 올리고(이름·생년월일·입사일 대조), 직원은 본인 것만 연다 ----------
   const PS = { rows: [], staff: [], age: null, mine: [], pend: null };
