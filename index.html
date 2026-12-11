@@ -396,7 +396,15 @@
   .tk-comp{display:flex;gap:6px;align-items:flex-end;margin-top:8px}.tk-in{flex:1;min-height:36px;resize:none;margin:0;padding:7px 10px;font-size:14px}
   .tk-comp{flex-wrap:wrap}.tk-comp>.tk-row{flex:1 1 320px;min-width:0}.tk-comp>.ia-strip{flex-basis:100%}.tk-row .tk-in{min-height:40px}
   .tk-btns{display:flex;gap:4px}.tk-btns.end{justify-content:flex-end;margin-top:6px}
-  .tk-del{position:absolute;top:10px;right:12px;border:0;background:none;color:#9ca3af;font:inherit;font-size:11.5px;cursor:pointer;display:none}.tk:hover .tk-del{display:block}
+  .tk-ops{display:inline-flex;gap:2px;margin-left:6px;flex:none}.tk-ops button{border:0;background:none;color:#9ca3af;font:inherit;font-size:12px;cursor:pointer;padding:3px 6px;border-radius:6px}.tk-ops button:hover{background:#f3f4f6;color:var(--ink)}
+  .mm-card{padding:16px 18px}.mm-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.mm-qw{flex:1;position:relative}.mm-qi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6;pointer-events:none}
+  .mm-q{margin:0 !important;padding-left:36px !important;height:40px;border-radius:10px !important;font-size:14px !important}.mm-add{display:flex;gap:8px;align-items:flex-end}.mm-new{margin:0 !important;flex:1;resize:none;min-height:44px;font-size:14px !important;border-radius:10px !important}.mm-add .btn{height:40px;padding:0 18px}
+  .mm-priv{margin:8px 2px 6px;font-size:11.5px}.mm-list{display:flex;flex-direction:column;margin-top:6px}
+  .mm-it{border-top:1px solid var(--line-2);padding:11px 6px;cursor:pointer;border-radius:8px}.mm-it:hover{background:#fafbfa}.mm-it.pinned{background:#fffbeb}.mm-it.open{cursor:default;background:#fff;padding:12px 0}
+  .mm-h{display:flex;align-items:center;gap:8px}.mm-h b{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mm-when{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;flex:none}
+  .mm-b{font-size:13px;color:var(--ink-2);margin-top:4px;white-space:pre-wrap;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.mm-it mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
+  .mm-pin{border:0;background:none;cursor:pointer;font-size:13px;opacity:.18;padding:2px 4px;flex:none}.mm-it:hover .mm-pin{opacity:.5}.mm-pin.on{opacity:1 !important}
+  .mm-ed{margin:0 !important;width:100%;font-size:14px !important;line-height:1.55;min-height:120px;border-radius:10px !important;resize:vertical}.mm-acts{display:flex;align-items:center;gap:6px;margin-top:8px}.mm-acts .note{margin-right:auto}
   .tk .tk-st{margin-right:34px}
   @media (max-width:640px){.tk-comp{flex-direction:column;align-items:stretch}.tk-btns{justify-content:flex-end}.tk-del{display:block}}
   .tseg-wrap{margin-bottom:10px}.tseg button{padding:6px 14px;font-size:13.5px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tsc.red{color:#dc2626 !important}
@@ -811,8 +819,9 @@
   <section id="tab-family" style="display:none"><div id="famBody"></div></section>
 
   <section id="tab-todo" style="display:none">
-    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button></div></div>
+    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button></div></div>
     <div id="myTodo"></div>
+    <div id="memoBox"></div>
     <div id="teamTodo"></div>
     <div id="askWrap">
     <button type="button" class="btn ghost sm" id="askFormToggle" style="margin-bottom:8px;display:none">＋ 직접 메모 남기기</button>
@@ -1095,8 +1104,8 @@
   async function loadStaff() { const { data } = await sb.rpc('staff_list'); staff = data || []; }
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
-    try { const sub = me && pushSupported() ? await currentSub() : null; if (sub) await rpc('push_unsubscribe', { p_endpoint: sub.endpoint }); } catch (e) {}
-    me = null; psReset(); try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+    me = null; psReset(); memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1535,9 +1544,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const open = mytodos.filter(t => !t.done), done = mytodos.filter(t => t.done);
     $('#myCnt').textContent = open.length ? open.length : '';
     document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none';
+    $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none'; $('#memoBox').style.display = v === 'memo' ? '' : 'none';
     const tOpen = teamtodos.filter(t => !t.done); $('#teamCnt').textContent = tOpen.length ? tOpen.length : '';
     if (v === 'team') return renderTeamTodo();
+    if (v === 'memo') return renderMemo();
     if (v !== 'mine') return;
     const inp = el('input', { placeholder: '할 일을 적고 Enter (예: 유나쌤 3주년 챙길 준비)', maxlength: 500 }), per = { start: null, due: null, remind: null };
     const due = el('button', { type: 'button', class: 'my-per', text: '📅 기간' });
@@ -1735,9 +1745,61 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         try { const ids = ia.has() ? await ia.upload('task', t.id) : null; await rpc('task_reply', { p_id: t.id, p_text: v, p_imgs: ids }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { b0.disabled = false; toast(errMsg(e)); } })));
       box.append(comp);
     }
-    if (own || (mine && !isDone)) box.append(el('button', { type: 'button', class: 'tk-del', title: '삭제', text: '삭제', onclick: async () => { try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } } }));
+    if (own || (mine && !isDone)) head.append(el('span', { class: 'tk-ops' }, el('button', { type: 'button', text: '수정', title: '요청 내용 고치기', onclick: () => taskEdit(t) }),
+      el('button', { type: 'button', text: '삭제', title: '삭제', onclick: async () => { if (!confirm('이 요청을 지울까요?')) return; try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } } })));
+    if (t.edited_at) { const w = conv.querySelector('.tb-who'); if (w) w.append(document.createTextNode(` · 수정됨 ${ago(t.edited_at)}`)); }
     box.querySelectorAll('textarea.tk-in').forEach(a => a.addEventListener('input', () => { a.style.height = 'auto'; a.style.height = Math.min(160, a.scrollHeight) + 'px'; }));
     return box;
+  }
+  function taskEdit(t) {
+    let kind = t.kind || '기타'; const kinds = el('div', { class: 'kinds' }), paint = () => kinds.replaceChildren(...KINDS.map(k => el('button', { type: 'button', text: k, class: k === kind ? 'on' : '', onclick: () => { kind = k; paint(); } }))); paint();
+    const pt = el('input', { value: t.patient || '', placeholder: '예: 1234 / 김OO' }), due = el('select', {}, ...Object.entries(DUE).map(([k, v]) => el('option', { value: k, text: v }))); due.value = t.due;
+    const body = el('textarea', { rows: 4 }); body.value = t.body || ''; const msg = el('div', { class: 'note' });
+    openModal(el('div', { style: 'min-width:min(520px,86vw)' }, el('h3', { text: '요청 고치기' }), kinds,
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '환자 (차트번호·이니셜 권장)' }), pt), el('div', {}, el('label', { text: '언제까지' }), due)),
+      el('label', { text: '내용 *' }), body, msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { if (!body.value.trim()) { msg.textContent = '내용을 적어 주세요'; body.focus(); return; } const b = ev.currentTarget; b.disabled = true;
+          try { await rpc('task_edit', { p_id: t.id, p: { patient: pt.value, body: body.value, kind, due: due.value } }); closeModal(); await loadTasks(); renderTasks(); toast('고쳤어요'); } catch (e) { msg.textContent = /FORBIDDEN/.test(e.message || '') ? '완료된 요청은 고칠 수 없어요' : errMsg(e); b.disabled = false; } }), btn('취소', '', closeModal))));
+    setTimeout(() => body.focus(), 30);
+  }
+  // ---------- 📝 내 메모: 직원 각자만 보는 메모장 + 검색 ----------
+  let memos = null, memoQ = '', memoOpen = null;
+  async function loadMemos() { try { memos = await rpc('memo_list') || []; } catch (e) { memos = memos || []; toast(errMsg(e)); } }
+  function memoMark(text, words) { const frag = document.createDocumentFragment(); if (!words.length) { frag.append(text); return frag; }
+    const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'); text.split(re).forEach((part, i) => frag.append(i % 2 ? el('mark', { text: part }) : part)); return frag; }
+  async function renderMemo() {
+    const box = $('#memoBox'); if (!box || !me) return; if (memos == null) { box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); await loadMemos(); }
+    const q = el('input', { type: 'search', class: 'mm-q', placeholder: '메모 검색 (띄어 쓰면 모두 들어간 것만)', value: memoQ, autocomplete: 'off' });
+    const ta = el('textarea', { class: 'mm-new', rows: 2, placeholder: '새 메모 · 첫 줄이 제목이 돼요 (Ctrl+Enter로 저장)', maxlength: 5000 }), list = el('div', { class: 'mm-list' }), cnt = el('span', { class: 'note' });
+    const add = async () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } try { const id = await rpc('memo_save', { p: { body: v } }); const now = new Date().toISOString(); memos.unshift({ id, body: v, pinned: false, created_at: now, updated_at: now }); ta.value = ''; ta.style.height = ''; draw(); toast('저장했어요'); } catch (e) { toast(errMsg(e)); } };
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add(); } });
+    ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(240, ta.scrollHeight) + 'px'; });
+    const draw = () => { const words = memoQ.trim().toLowerCase().split(/\s+/).filter(Boolean), all = memos.slice().sort((a, b) => (b.pinned - a.pinned) || b.updated_at.localeCompare(a.updated_at));
+      const L = words.length ? all.filter(m => { const b = m.body.toLowerCase(); return words.every(w => b.includes(w)); }) : all;
+      cnt.textContent = words.length ? `검색 결과 ${L.length}개` : memos.length ? `메모 ${memos.length}개` : '';
+      list.replaceChildren(...(L.length ? L.map(m => memoCard(m, words, draw)) : [el('div', { class: 'empty', text: words.length ? '찾는 메모가 없어요' : '아직 메모가 없어요. 위에 적어 보세요' })])); };
+    q.addEventListener('input', () => { memoQ = q.value; draw(); });
+    q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; memoQ = ''; draw(); } });
+    box.replaceChildren(el('div', { class: 'card mm-card' },
+      el('div', { class: 'mm-top' }, el('div', { class: 'mm-qw' }, el('span', { class: 'mm-qi', text: '🔍' }), q), cnt),
+      el('div', { class: 'mm-add' }, ta, btn('저장', 'primary', add)),
+      el('div', { class: 'note mm-priv', text: '🔒 이 메모는 나만 볼 수 있어요. 원장님·다른 직원에게도 보이지 않아요.' }), list));
+    draw(); if (memoQ) setTimeout(() => q.focus(), 0);
+  }
+  function memoCard(m, words, redraw) {
+    const lines = m.body.split('\n'), title = lines[0].slice(0, 120), rest = lines.slice(1).join('\n').trim(), editing = memoOpen === m.id;
+    const when = el('small', { class: 'mm-when', text: fmtDate(localISO(m.updated_at)).slice(2) });
+    const pin = el('button', { type: 'button', class: 'mm-pin' + (m.pinned ? ' on' : ''), title: m.pinned ? '고정 풀기' : '맨 위에 고정', text: '📌', onclick: async e => { e.stopPropagation(); try { await rpc('memo_save', { p: { id: m.id, body: m.body, pinned: !m.pinned } }); m.pinned = !m.pinned; redraw(); } catch (er) { toast(errMsg(er)); } } });
+    if (!editing) return el('div', { class: 'mm-it' + (m.pinned ? ' pinned' : ''), title: '눌러서 고치기', onclick: () => { memoOpen = m.id; redraw(); } },
+      el('div', { class: 'mm-h' }, el('b', {}, memoMark(title, words)), pin, when), rest ? el('div', { class: 'mm-b' }, memoMark(rest, words)) : null);
+    const ta = el('textarea', { class: 'mm-ed', maxlength: 5000 }); ta.value = m.body;
+    const save = async () => { const v = ta.value.trim(); if (!v) { toast('비어 있으면 저장할 수 없어요. 지우려면 삭제를 눌러 주세요'); return; } if (v !== m.body) { try { await rpc('memo_save', { p: { id: m.id, body: v } }); m.body = v; m.updated_at = new Date().toISOString(); } catch (e) { toast(errMsg(e)); return; } } memoOpen = null; redraw(); };
+    setTimeout(() => { ta.style.height = Math.min(420, ta.scrollHeight + 4) + 'px'; ta.focus(); }, 0);
+    ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(420, ta.scrollHeight + 4) + 'px'; });
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } if (e.key === 'Escape') { memoOpen = null; redraw(); } });
+    return el('div', { class: 'mm-it open' }, ta, el('div', { class: 'mm-acts' }, el('small', { class: 'note', text: `만든 날 ${fmtDate(localISO(m.created_at))}` }),
+      btn('삭제', 'ghost', async () => { if (!confirm('이 메모를 지울까요? 되돌릴 수 없어요')) return; try { await rpc('memo_delete', { p_id: m.id }); memos = memos.filter(x => x !== m); memoOpen = null; redraw(); } catch (e) { toast(errMsg(e)); } }),
+      btn('닫기', '', () => { memoOpen = null; redraw(); }), btn('저장', 'primary', save)));
   }
   async function setTask(t, status, note, imgs) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null, p_imgs: imgs || null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); if (status === 'reply') toast('회신을 요청했어요'); } catch (e) { toast(errMsg(e)); } }
   function noteTask(t, mode) {
