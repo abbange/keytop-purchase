@@ -611,6 +611,14 @@
   #pcal .day{min-height:112px;padding:7px 7px 8px;gap:4px;font-size:13px}#pcal .day .pt{font-size:12px;line-height:1.45;padding:2px 7px;border-radius:6px}#pcal .dow{padding:8px 0;font-size:12.5px}
   @media(max-width:700px){#pcal .day{min-height:78px;padding:4px}#pcal .day .pt{font-size:10.5px;padding:1px 4px}}
   .edu-tb th.es.eq{min-width:360px;text-align:left;font-size:11.5px;color:var(--muted);font-weight:600}
+  .iv-mgr{min-width:min(640px,86vw)}.iv-ml{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.iv-ml.hid{margin-top:6px;opacity:.7}
+  .iv-mr{display:grid;grid-template-columns:22px minmax(0,1fr) 132px 74px 74px 52px 72px;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 6px}
+  .iv-mr.drag{box-shadow:var(--sh-pop);border-color:var(--brand);position:relative;z-index:3}.iv-mr input,.iv-mr select{margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}
+  .iv-mr input.n{text-align:right}.iv-hd{cursor:grab;color:#a2a9b2;font-size:13px;letter-spacing:-2px;text-align:center;touch-action:none;user-select:none;padding:6px 0}.iv-mr.drag .iv-hd{cursor:grabbing}
+  .iv-mf{display:flex;align-items:center;gap:3px;margin:0}.iv-mf small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .iv-ma{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12px;padding:5px 4px;cursor:pointer;color:var(--muted);white-space:nowrap}.iv-ma:hover{color:var(--danger);border-color:#f0b9b3}
+  .iv-ml.hid .iv-ma:hover{color:var(--brand);border-color:#bfdcd2}.iv-ml.hid .iv-hd{visibility:hidden}.iv-hw{margin-top:10px}.iv-hw summary{font-size:12.5px;color:var(--muted);cursor:pointer}
+  @media(max-width:640px){.iv-mr{grid-template-columns:22px minmax(0,1fr) 72px;}.iv-mr select,.iv-mr .iv-mf,.iv-mr input.u{grid-column:2 / -1}}
   .iv-seg{margin-left:auto}.iv-it .iv-cs{margin:0 !important;padding:5px 6px !important;font-size:12.5px !important;min-height:0 !important;width:auto}
   .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
 </style>
@@ -3213,7 +3221,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const invNote = d => (INV.days.find(x => x.day === d && (x.cat || 'gh') === INV.cat) || {}).note || '';
   async function invSetCat(k) { if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.cat = k; try { localStorage.setItem('kt_invcat', k); } catch (e) {} if ($('#tab-inv').style.display === 'none') showTab('inv'); else { renderInv(); document.querySelectorAll('#side .ss[data-invcat]').forEach(b => b.classList.toggle('on', b.dataset.invcat === k)); } }
   document.querySelectorAll('#side .ss[data-invcat]').forEach(b => b.addEventListener('click', () => invSetCat(b.dataset.invcat)));
-  async function loadInv() { if (!me || !me.inv) return; try { const r = await rpc('inv_all'); INV.items = r.items || []; INV.tx = r.tx || []; INV.days = r.days || []; INV.loaded = true; } catch (e) {} }
+  async function loadInv() { if (!me || !me.inv) return; try { const r = await rpc('inv_all'); INV.items = (r.items || []).sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.id - b.id); INV.tx = r.tx || []; INV.days = r.days || []; INV.loaded = true; } catch (e) {} }
   const invWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
   const invGap = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
   const invNum = v => { const x = String(v ?? '').replace(/[,\s]/g, ''); if (x === '') return 0; if (!/^\d+(\+\d+)*\+?$/.test(x)) return NaN; return x.split('+').filter(Boolean).reduce((a, n) => a + Number(n), 0); };
@@ -3312,18 +3320,36 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function invBadges(c) { c = c || invCalc(); let all = 0; INV_CATS.forEach(([k]) => { const n = INV.items.filter(it => it.active && invCat(it) === k && it.min_qty > 0 && c.get(it.id).cur < it.min_qty).length; all += n; const b = $('#sInv' + k); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } });
     const sb = $('#sInv'); if (sb) { sb.textContent = all; sb.style.display = all ? '' : 'none'; } }
   function invItems() {
-    const mk = it => { const r = { it, nm: el('input', { type: 'text', maxlength: '40', value: it ? it.name : '', placeholder: it ? '' : '새 약품 이름' }), un: el('input', { type: 'text', class: 'u', maxlength: '8', value: it ? it.unit : '개' }),
-        mn: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.min_qty || 0) : '0' }), op: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.opening || 0) : '0' }), ac: el('input', { type: 'checkbox' }), ct: el('select', { class: 'iv-cs' }, ...INV_CATS.map(([k, t]) => el('option', { value: k, text: t }))) };
-      r.ct.value = it ? invCat(it) : INV.cat; r.ac.checked = it ? !!it.active : true; r.tr = el('tr', {}, el('td', {}, r.nm), el('td', {}, r.ct), el('td', {}, r.un), el('td', {}, r.mn), el('td', {}, r.op), el('td', { style: 'text-align:center' }, r.ac)); return r; };
-    const rows = INV.items.slice().sort((a, b) => (invIn(b) - invIn(a)) || (a.sort - b.sort)).map(mk).concat([mk(null)]), msg = el('div', { class: 'note' });
-    openModal(el('div', {}, el('h3', { text: '약품 관리' }),
-      el('table', { class: 'iv-it' }, el('thead', {}, el('tr', {}, el('th', { text: '약품 이름' }), el('th', { text: '분류' }), el('th', { text: '단위' }), el('th', { text: '안전재고' }), el('th', { text: '시작 재고' }), el('th', { text: '사용' }))), el('tbody', {}, ...rows.map(r => r.tr))),
-      el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6;white-space:pre-line', text: '안전재고: 재고가 이 숫자 아래로 내려가면 홈과 알림으로 알려 줘요 (0이면 알리지 않아요)\n시작 재고: 장부를 쓰기 시작한 날 전날의 수량. 바꾸면 그 뒤 잔여가 모두 달라져요\n사용을 끄면 화면에서만 숨기고 기록은 남아요' }), msg,
-      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { const b = ev.currentTarget; b.disabled = true;
-        try { for (const r of rows) { const nm = r.nm.value.trim(), mn = toNum(r.mn.value), op = toNum(r.op.value), it = r.it; if (!it && !nm) continue; if (!nm) { msg.textContent = '약품 이름이 비어 있어요'; b.disabled = false; return; }
-            if (it && it.name === nm && it.unit === (r.un.value.trim() || '개') && (it.min_qty || 0) === mn && (it.opening || 0) === op && !!it.active === r.ac.checked && invCat(it) === r.ct.value) continue;
-            await rpc('inv_item_save', { p: { id: it ? it.id : null, name: nm, unit: r.un.value.trim() || '개', min_qty: Math.max(0, mn), opening: Math.max(0, op), active: r.ac.checked, cat: r.ct.value } }); }
-          await loadInv(); closeModal(); renderInv(); try { renderHome(); } catch (e) {} toast('저장했어요'); } catch (e) { msg.textContent = errMsg(e); b.disabled = false; } }), btn('닫기', '', closeModal))));
+    const c = invCalc(), cname = (INV_CATS.find(x => x[0] === INV.cat) || [])[1], body = el('div', { class: 'iv-ml' }), hidBox = el('div', { class: 'iv-ml hid' }), msg = el('div', { class: 'note' });
+    const rows = [], hasRec = it => it && c.get(it.id) && c.get(it.id).rows.length > 0;
+    const mk = it => { const r = { it, del: false, nm: el('input', { type: 'text', maxlength: '40', value: it ? it.name : '', placeholder: '약품 이름' }), un: el('input', { type: 'text', class: 'u', maxlength: '8', value: it ? it.unit : '개', title: '단위' }),
+        mn: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.min_qty || 0) : '0', title: '안전재고' }), op: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.opening || 0) : '0', title: '시작 재고' }),
+        ct: el('select', { class: 'iv-cs', title: '분류' }, ...INV_CATS.map(([k, t]) => el('option', { value: k, text: t }))), on: it ? !!it.active : true };
+      r.ct.value = it ? invCat(it) : INV.cat;
+      const hd = el('span', { class: 'iv-hd', title: '끌어서 순서 바꾸기', text: '⋮⋮' });
+      const act = el('button', { type: 'button', class: 'iv-ma' });
+      const paint = () => { act.textContent = !r.on ? '다시 쓰기' : !it || !hasRec(it) ? '삭제' : '숨기기'; act.title = !r.on ? '목록에 다시 보이게' : !it ? '이 줄 지우기' : hasRec(it) ? '기록이 있어 숨기기만 돼요. 지난 기록은 그대로 남아요' : '기록이 없어 완전히 지워요'; };
+      act.addEventListener('click', () => { if (!r.on) { r.on = true; body.append(r.tr); } else if (!it) { r.tr.remove(); rows.splice(rows.indexOf(r), 1); return; } else if (!hasRec(it)) { r.del = true; r.tr.remove(); } else { r.on = false; hidBox.append(r.tr); } paint(); hidWrap.style.display = hidBox.childElementCount ? '' : 'none'; });
+      r.tr = el('div', { class: 'iv-mr' }, hd, r.nm, r.ct, el('label', { class: 'iv-mf' }, el('small', { text: '안전' }), r.mn), el('label', { class: 'iv-mf' }, el('small', { text: '시작' }), r.op), r.un, act); r.tr._r = r; paint();
+      hd.addEventListener('pointerdown', e => { e.preventDefault(); r.tr.classList.add('drag');
+        const mv = ev => { const t = document.elementFromPoint(ev.clientX, ev.clientY); const o = t && t.closest('.iv-mr'); if (!o || o === r.tr || o.parentNode !== body) return; const bx = o.getBoundingClientRect(); body.insertBefore(r.tr, ev.clientY < bx.top + bx.height / 2 ? o : o.nextSibling); };
+        const up = () => { r.tr.classList.remove('drag'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); });
+      rows.push(r); return r; };
+    INV.items.filter(invIn).sort((a, b) => a.sort - b.sort || a.id - b.id).forEach(it => { const r = mk(it); (r.on ? body : hidBox).append(r.tr); });
+    const hidWrap = el('details', { class: 'iv-hw', style: hidBox.childElementCount ? '' : 'display:none' }, el('summary', { text: '숨긴 약품 (지난 기록은 남아 있어요)' }), hidBox);
+    openModal(el('div', { class: 'iv-mgr' }, el('h3', { text: `약품 관리 · ${cname}` }),
+      el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '⋮⋮를 끌어서 순서를 바꿔요 · 안전재고 아래로 내려가면 알려 줘요(0이면 끔) · 시작 재고는 장부를 시작한 날 전날 수량' }),
+      body, btn('＋ 약품 추가', '', () => { const r = mk(null); body.append(r.tr); r.nm.focus(); }), hidWrap, msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = '';
+        try { const order = [...body.children].map(x => x._r), base = INV.cat === 'gnrh' ? 100 : 0;
+          for (const r of rows) { if (!r.del && !r.it && !r.nm.value.trim()) continue; if (!r.del && !r.nm.value.trim()) { msg.textContent = '약품 이름이 비어 있는 줄이 있어요'; b.disabled = false; return; } }
+          for (const r of rows.filter(r => r.del)) await rpc('inv_item_delete', { p_id: r.it.id });
+          for (const r of rows) { if (r.del || (!r.it && !r.nm.value.trim())) continue; const it = r.it, i = order.indexOf(r), moved = r.ct.value !== INV.cat;
+            const p = { id: it ? it.id : null, name: r.nm.value.trim(), unit: r.un.value.trim() || '개', min_qty: Math.max(0, toNum(r.mn.value)), opening: Math.max(0, toNum(r.op.value)), active: r.on, cat: r.ct.value, sort: moved ? (r.ct.value === 'gnrh' ? 199 : 99) : i >= 0 ? base + i + 1 : base + 90 };
+            if (it && it.name === p.name && it.unit === p.unit && (it.min_qty || 0) === p.min_qty && (it.opening || 0) === p.opening && !!it.active === p.active && invCat(it) === p.cat && it.sort === p.sort) continue;
+            await rpc('inv_item_save', { p }); }
+          await loadInv(); closeModal(); renderInv(); try { renderHome(); } catch (e) {} toast('저장했어요'); } catch (e) { msg.textContent = /HAS_RECORDS/.test(e.message || '') ? '기록이 있는 약품은 지울 수 없어요. 숨기기를 써 주세요' : errMsg(e); b.disabled = false; } }), btn('닫기', '', closeModal))));
   }
   async function invExport() {
     try { if (INV.dirty) await invFlush(); const X = await loadXLSX(), c = invCalc(), wb = X.utils.book_new();
