@@ -521,6 +521,7 @@
   .lg-ft td{font-weight:700;padding:6px 6px;border-top:2px solid var(--line);font-variant-numeric:tabular-nums}.lg-ft .num{text-align:right}.lg-add{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
   .lg-mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.lg-ml{padding:4px 0 !important}.lg-mr{display:grid;grid-template-columns:90px 54px 1fr 1fr 120px 64px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid #f1f2f4;background:none;font:inherit;font-size:13px;padding:8px 14px;text-align:left;cursor:pointer}
   .lg-mr:hover{background:#fafbfa}.lg-mr.h{cursor:default;font-size:11.5px;color:var(--muted);border-top:0}.lg-mr .num{text-align:right;font-variant-numeric:tabular-nums}.lg-d.ok{color:var(--ok);font-size:12px}.lg-d.bad{color:var(--danger);font-weight:700;font-size:12px}
+  .li-keep{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--ink-2);margin:10px 0 0;cursor:pointer;line-height:1.4}.li-keep input{width:auto;margin:2px 0 0}.li-keep small{color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -531,6 +532,7 @@
   <form id="loginForm" autocomplete="on">
     <label>아이디</label><input id="li-id" autocomplete="username" autocapitalize="off" spellcheck="false">
     <label>비밀번호</label><input id="li-pw" type="password" autocomplete="current-password">
+    <label class="li-keep"><input type="checkbox" id="li-keep"> <span>이 기기에서 로그인 유지 <small>(내 휴대폰만 · 병원 공용 PC는 체크하지 마세요)</small></span></label>
     <div class="actions"><button class="btn primary block" id="li-btn" type="submit">로그인</button></div>
     <button type="button" class="btn ghost sm" id="toMigrate" style="margin-top:10px">아직 아이디가 없나요? 예전 이름·PIN으로 계정 만들기</button>
   </form>
@@ -794,7 +796,14 @@
   'use strict';
   const SUPABASE_URL = 'https://vnjugwwtzarfcdgqwnvr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_VMgpQHoOwanyp8mLrqLErQ_OBN3hWyo';
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // 로그인 유지: 기본은 이 창에서만(창·탭을 닫으면 로그아웃). '이 기기에서 로그인 유지'를 고른 개인 휴대폰만 계속 유지
+  const KEEP_K = 'kt_keep', keepOn = () => { try { return localStorage.getItem(KEEP_K) === '1'; } catch (e) { return false; } };
+  const authStore = {
+    getItem: k => { try { return (keepOn() ? localStorage : sessionStorage).getItem(k); } catch (e) { return null; } },
+    setItem: (k, v) => { try { (keepOn() ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+    removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
+  try { if (!keepOn()) Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}  // 예전에 기기에 남아 있던 로그인 지움
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: authStore, persistSession: true, autoRefreshToken: true } });
 
   const $ = s => document.querySelector(s);
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag);
@@ -842,6 +851,7 @@
     const id = $('#li-id').value.trim().toLowerCase(), pw = $('#li-pw').value;
     if (!id || !pw) { loginMsg('아이디와 비밀번호를 입력하세요'); return; }
     $('#li-btn').disabled = true;
+    try { if ($('#li-keep').checked) localStorage.setItem(KEEP_K, '1'); else localStorage.removeItem(KEEP_K); } catch (e) {}
     try {
       const { error } = await sb.auth.signInWithPassword({ email: emailOf(id), password: pw });
       if (error) throw error;
@@ -889,7 +899,10 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await currentSub() : null; if (sub) await rpc('push_unsubscribe', { p_endpoint: sub.endpoint }); } catch (e) {}
-    me = null; try { await sb.auth.signOut(); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+  // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
+  let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+  setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
   $('#logoutBtn').addEventListener('click', logout);
 
   async function boot() {
