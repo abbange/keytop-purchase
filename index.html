@@ -200,6 +200,12 @@
   @media (max-width:760px){.hm-hero-in{grid-template-columns:1fr}.hm-bq-wrap{order:-1}.hm-bq{max-width:210px}}
   @media (prefers-reduced-motion:reduce){.hm-sway,.hm-bloom,.hm-petals i{animation:none}}
   .hm-spark{opacity:.8;filter:drop-shadow(0 0 3px #fff)}.hm-bud{opacity:.95}
+  .lgc-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lgc-btn{border:1px solid #fcd34d;background:#fffbeb;color:#92400e;font-weight:700;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.lgc-btn.clear{border-color:#bbf7d0;background:#f0fdf4;color:#166534;font-weight:600}
+  .lgc-box{margin:10px 0 4px;border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.lgc-box.done{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;border-color:#bbf7d0;background:#f0fdf4}.lgc-box.done b{color:#166534}
+  .lgc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lgc-h b{color:#92400e}.lgc-req{font-size:14px;line-height:1.55;color:#451a03}.lgc-now{margin-left:auto;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px}.lgc-now.ok{background:#dcfce7;color:#166534}.lgc-now.bad{background:#fee2e2;color:#b91c1c}
+  .lgc-box textarea{width:100%;box-sizing:border-box;border:1px solid #e5e7eb;border-radius:8px;padding:8px;font:inherit;font-size:13.5px;resize:vertical;background:#fff}.lgc-act{display:flex;gap:6px;flex-wrap:wrap}.lgc-ask{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+  .lgc-m{min-width:min(560px,86vw)}.lgc-list{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:56vh;overflow:auto}.lgc-it{display:grid;grid-template-columns:118px 1fr;gap:10px;text-align:left;border:1px solid #fde68a;background:#fffdf5;border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;font-size:13px;line-height:1.5;color:#374151}.lgc-it b{color:#92400e;white-space:nowrap}.lgc-it.done{border-color:#e5e7eb;background:#f9fafb}.lgc-it.done b{color:#166534}.lgc-it:hover{border-color:#f59e0b}
+  @media(max-width:560px){.lgc-it{grid-template-columns:1fr;gap:2px}}.lgc-done summary{cursor:pointer;font-size:13px;color:#6b7280;margin-top:4px}
   .kt-card{padding:16px 18px}.kt-wrap{overflow:hidden;border-radius:12px;margin-top:4px}.kt-pg{display:block;width:100%;height:auto}@media(max-width:640px){.kt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.kt-pg{width:640px;max-width:none}}
   .kt-nm{font-size:13px;font-weight:700;fill:#374151}.kt-tag{font-size:12px;font-weight:700;fill:#be123c;white-space:pre}.kt-note{font-size:16px;fill:#f43f5e;font-weight:700}.kt-ag{font-size:11.5px;fill:#6b7280}.kt-fig{cursor:default}
   .kt-jump{animation:ktJump 1.4s cubic-bezier(.3,.6,.4,1) infinite}.kt-sh{animation:ktSh 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.kt-hold{animation:ktSway 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -1117,7 +1123,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; psReset(); KT_FIGS = null; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; psReset(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1187,7 +1193,7 @@
   async function refresh(silent) {
     if (!me) return;
     if (me.limited) { await loadPayMine(); renderPayslip(true); return; }
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadLgChecks(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   function renderAll() {
@@ -2304,6 +2310,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
     { const sn = (typeof freqGroups === 'function' ? freqGroups() : []).filter(g => !freqHidden.includes(g.k) && !g.open && g.left != null && g.left <= 3).sort((a, b) => a.left - b.left);
       if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'list', sn.length, () => { fqCat = 'soon'; showTab('list'); renderRecent(); }); }
+    if (me.ledger && LGC.loaded) { const oc = lgOpenChecks(); if (oc.length) add('warn', '📌', `매출 장부 확인 요청 ${oc.length}일`, oc.slice(0, 3).map(x => lgDayTx(x.day)).join(', ') + (oc.length > 3 ? ' …' : ''), 'ledger', oc.length, () => { showTab('ledger'); setTimeout(lgCheckList, 60); }); }
     if (me.care && CR.loaded) { const t = today(), late = CR.rows.filter(r => r.status === 'todo' && r.due < t), td = CR.rows.filter(r => r.status === 'todo' && r.due === t), go = () => { CR.sel = t; CR.month = t.slice(0, 7); if (CR.view === 'stat') CR.view = 'all'; showTab('care'); };
       const sm = g => [g.filter(r => r.cat !== 'gnrh').length ? `해피콜 ${g.filter(r => r.cat !== 'gnrh').length}` : '', g.filter(r => r.cat === 'gnrh').length ? `알림톡 ${g.filter(r => r.cat === 'gnrh').length}` : ''].filter(Boolean).join(' · ');
       if (late.length) add('warn', '📞', `밀린 해피콜·알림톡 ${late.length}명`, sm(late) + ' · ' + late.slice(0, 3).map(r => '#' + r.chart).join(', '), 'care', late.length, go);
@@ -3391,6 +3398,41 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ================= 매출 장부 (원장·양지희·임지영만) =================
   // 환자 이름은 저장하지 않음(차트번호만). 엑셀·단말기 파일은 이 기기 안에서만 읽고 이름·생년월일·카드번호는 버림.
   const LG = { mode: 'day', day: today(), month: today().slice(0, 7), d: null, rows: [], dirty: false, timer: null, list: [] };
+  // 원장님 확인 요청: 차액 등 다시 볼 날을 담당자(매출 장부 권한자)에게 남김
+  const LGC = { list: [], loaded: false };
+  async function loadLgChecks() { if (!me || !me.ledger) return; try { LGC.list = await rpc('ledger_checks') || []; LGC.loaded = true; } catch (e) {} }
+  const lgOpenChecks = () => LGC.list.filter(x => !x.done_at);
+  const lgDayTx = d => `${d.slice(2, 4)}.${+d.slice(5, 7)}.${+d.slice(8)} (${'일월화수목금토'[new Date(d + 'T00:00:00').getDay()]})`;
+  async function lgGoDay(day) { closeModal(); if (!(await lgSave(true))) return; LG.mode = 'day'; await lgLoadDay(day); if ($('#tab-ledger') && $('#tab-ledger').style.display === 'none') showTab('ledger'); else renderLedger(); }
+  function lgCheckList() {
+    const open = lgOpenChecks(), done = LGC.list.filter(x => x.done_at).sort((a, b) => b.done_at.localeCompare(a.done_at));
+    const item = x => el('button', { type: 'button', class: 'lgc-it' + (x.done_at ? ' done' : ''), onclick: () => lgGoDay(x.day) },
+      el('b', { text: (x.done_at ? '✓ ' : '📌 ') + lgDayTx(x.day) }), el('span', { text: x.done_at ? `${staffName(x.done_by)} 확인 · ${fmtDT(x.done_at)}${x.reply ? ' · ' + x.reply : ''}` : x.req }));
+    openModal(el('div', { class: 'lgc-m' }, el('h3', { text: `원장님 확인 요청 ${open.length}일` }),
+      el('div', { class: 'note', text: '날짜를 누르면 그날 장부로 가요. 확인한 뒤 장부 위쪽의 "확인 완료"를 눌러 주세요.' }),
+      el('div', { class: 'lgc-list' }, ...(open.length ? open.map(item) : [el('div', { class: 'empty', text: '남은 확인 요청이 없어요' })])),
+      done.length ? el('details', { class: 'lgc-done' }, el('summary', { text: `최근 확인 완료 ${done.length}일` }), el('div', { class: 'lgc-list' }, ...done.map(item))) : null,
+      el('div', { class: 'actions' }, btn('닫기', '', closeModal))));
+  }
+  function lgCheckBox(closed) {
+    const d = LG.d; if (!d || d._new) return null; const own = isOwner(), c = lgCalc();
+    if (!d.check_req) return own && c.diff !== 0 ? el('div', { class: 'lgc-ask' }, btn('📌 담당자에게 확인 요청', 'sm', () => lgCheckAsk(c)), el('span', { class: 'note', text: '차액이 있는 날이에요' })) : null;
+    const now = c.diff === 0 ? '지금 차액 0 ✓' : `지금 차액 ${(c.diff > 0 ? '+' : '') + c.diff.toLocaleString()}원`;
+    if (d.check_done_at) return el('div', { class: 'lgc-box done' }, el('b', { text: '✓ 확인 완료' }), el('span', { text: `${staffName(d.check_done_by)} · ${fmtDT(d.check_done_at)}${d.check_reply ? ' · ' + d.check_reply : ''}` }),
+      el('span', { class: 'note', text: now }), btn('다시 확인 필요', 'sm', () => lgCheckDone(false, d.check_reply)), own ? btn('요청 지우기', 'sm', () => lgCheckSet('')) : null);
+    const ta = el('textarea', { rows: 2, maxlength: 500, placeholder: '확인한 내용 (예: 단말기 파일로 채움 / 현금으로 받은 건 카드로 잘못 입력해 고침)' }); ta.value = d.check_reply || '';
+    return el('div', { class: 'lgc-box' }, el('div', { class: 'lgc-h' }, el('b', { text: '📌 원장님 확인 요청' }), el('span', { class: 'note', text: d.check_req_at ? fmtDT(d.check_req_at) : '' }), el('span', { class: 'lgc-now ' + (c.diff === 0 ? 'ok' : 'bad'), text: now })),
+      el('div', { class: 'lgc-req', text: d.check_req }), ta,
+      el('div', { class: 'lgc-act' }, btn('확인 완료', 'primary sm', () => lgCheckDone(true, ta.value)), own ? btn('요청 고치기', 'sm', () => lgCheckAsk(c, d.check_req)) : null, own ? btn('요청 지우기', 'sm', () => lgCheckSet('')) : null));
+  }
+  async function lgCheckDone(done, reply) { if (!(await lgSave(true))) return;
+    if (done && lgCalc().diff !== 0 && !(reply || '').trim()) { toast('차액이 아직 남아 있어요. 이유를 확인 내용에 적어 주세요'); return; }
+    try { await rpc('ledger_check_done', { p_day: LG.day, p_reply: reply || '', p_done: done }); toast(done ? '확인 완료로 표시했어요' : '다시 확인할 날로 돌렸어요'); await lgLoadDay(LG.day); await loadLgChecks(); renderLedger(); if (typeof renderHome === 'function') renderHome(); } catch (e) { toast(errMsg(e)); } }
+  async function lgCheckSet(text) { if (!text && !confirm('이 날의 확인 요청을 지울까요?')) return;
+    try { await rpc('ledger_check_request', { p_day: LG.day, p_text: text }); await lgLoadDay(LG.day); await loadLgChecks(); renderLedger(); toast(text ? '확인 요청을 남겼어요' : '확인 요청을 지웠어요'); } catch (e) { toast(errMsg(e)); } }
+  function lgCheckAsk(c, cur) { if (LG.d && LG.d._new) return; const ta = el('textarea', { rows: 3, maxlength: 500 }); ta.value = cur || `비트 카드와 카드기 합계가 ${Math.abs(c.diff).toLocaleString()}원 차이 나요(${c.diff > 0 ? '비트가 더 많음' : '카드기가 더 많음'}). 원인을 찾아 고치거나, 맞는 금액이면 이유를 회신에 남겨 주세요.`;
+    openModal(el('div', {}, el('h3', { text: `${lgDayTx(LG.day)} 확인 요청` }), el('div', { class: 'note', text: '매출 장부 담당자(양지희·임지영)의 장부 화면과 홈 알림에 보여요' }), ta,
+      el('div', { class: 'actions' }, btn('남기기', 'primary', async () => { const v = ta.value.trim(); if (!v) return; closeModal(); await lgCheckSet(v); }), btn('취소', '', closeModal)))); }
   const LG_INS = ['일반', '국민건강보험', '의료급여', '기타'];
   const insShort = v => v === '국민건강보험' ? '건보' : v === '의료급여' ? '급여' : v;
   const toNum = v => { const n = Number(String(v ?? '').replace(/[,\s원₩]/g, '')); return isFinite(n) ? Math.round(n) : 0; };
@@ -4056,7 +4098,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   async function renderLedger() {
     const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
     const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기']].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
-    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '매출 장부' }), el('div', { class: 'note', text: '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), seg);
+    const oc = lgOpenChecks(), ckBtn = LGC.list.length ? el('button', { type: 'button', class: 'lgc-btn' + (oc.length ? '' : ' clear'), onclick: lgCheckList, text: oc.length ? `📌 확인 요청 ${oc.length}일` : '✓ 확인 요청 모두 완료' }) : null;
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '매출 장부' }), el('div', { class: 'note', text: '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), el('div', { class: 'lgc-hd' }, ckBtn, seg));
     if (LG.mode === 'month') {
       const [y, m] = LG.month.split('-').map(Number), from = `${LG.month}-01`, to = localISO(new Date(y, m, 0));
       box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' }));
@@ -4066,7 +4109,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const rows = LG.list.map(x => { const machine = x.term1 + x.term2 + x.term_etc + x.card_adj, diff = x.card - machine;
         return el('button', { type: 'button', class: 'lg-mr', onclick: async () => { LG.mode = 'day'; await lgLoadDay(x.day); renderLedger(); } },
           el('b', { text: `${+x.day.slice(8)}일 (${'일월화수목금토'[new Date(x.day + 'T00:00:00').getDay()]})` }), el('span', { text: `${x.n}건` }), el('span', { class: 'num', text: won(x.card) }), el('span', { class: 'num', text: won(x.cash) }),
-          el('span', { class: 'lg-d ' + (diff === 0 ? 'ok' : 'bad'), text: diff === 0 ? '차액 0' : `차액 ${diff.toLocaleString()}` }), el('span', { class: 'pill ' + (x.status === 'closed' ? 'purchased' : 'requested'), text: x.status === 'closed' ? '마감' : '작성 중' })); });
+          el('span', { class: 'lg-d ' + (diff === 0 ? 'ok' : 'bad'), title: x.check === 'open' ? '원장님 확인 요청이 있어요' : x.check === 'done' ? '확인 완료' : '', text: (x.check === 'open' ? '📌 ' : x.check === 'done' ? '✓ ' : '') + (diff === 0 ? '차액 0' : `차액 ${diff.toLocaleString()}`) }), el('span', { class: 'pill ' + (x.status === 'closed' ? 'purchased' : 'requested'), text: x.status === 'closed' ? '마감' : '작성 중' })); });
       box.replaceChildren(head,
         el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
           el('span', { class: 'note', text: `${LG.list.length}일 · ${tot.n}건 · 카드 ${won(tot.card)} · 현금 ${won(tot.cash)}${tot.bank ? ' · 계좌 ' + won(tot.bank) : ''}` }),
@@ -4129,7 +4172,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     table.addEventListener('paste', e => { if (closed) return; const t = e.clipboardData.getData('text'); if (!/\t|\n/.test(t)) return; const got = lgParse(t); if (!got.length) return; e.preventDefault();
       const cur = LG.rows.findIndex(r => !r.chart && !toNum(r.cash) && !toNum(r.card)); const at = cur < 0 ? LG.rows.length : cur;
       const full = r => r.chart || toNum(r.cash) || toNum(r.card) || toNum(r.bank) || toNum(r.cash_adj) || toNum(r.card_adj) || r.memo; LG.rows.splice(at, 0, ...got); LG.rows = [...LG.rows.filter(full), ...Array.from({ length: 3 }, () => ({ ins: '일반', chart: '', cash: 0, card: 0, bank: 0, cash_adj: 0, card_adj: 0, memo: '' }))]; lgTouch(); drawRows(); toast(`${got.length}줄 붙여넣었어요 (이름은 버림)`); });
-    box.replaceChildren(head, el('div', { class: 'card lg-card' }, top, inputs, el('div', { class: 'lg-sum', id: 'lgSum' }), recon,
+    box.replaceChildren(head, el('div', { class: 'card lg-card' }, top, lgCheckBox(closed), inputs, el('div', { class: 'lg-sum', id: 'lgSum' }), recon,
       el('div', { class: 'lg-wrap' }, table),
       closed ? el('div', { class: 'note', style: 'margin-top:8px', text: `마감됨${LG.d.closed_at ? ' · ' + fmtDT(LG.d.closed_at) : ''} · 고치려면 "다시 열어 고치기"` }) : el('div', { class: 'lg-add' }, btn('＋ 5줄 추가', 'sm', () => { for (let k = 0; k < 5; k++) LG.rows.push({ ins: '일반', chart: '', cash: 0, card: 0, bank: 0, cash_adj: 0, card_adj: 0, memo: '' }); drawRows(); }),
         el('span', { class: 'note', text: '파일을 이 화면에 끌어다 놓아도 돼요(이름에 "매출세부내역"이 있으면 단말기, 나머지는 비트) · 엑셀 줄을 복사해 표에 붙여넣기도 가능 · 자동 저장' }))));
