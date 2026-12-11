@@ -1132,7 +1132,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; psReset(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; psReset(); NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -2636,9 +2636,15 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   // ================= 공지사항 (누구나 작성 · 삭제·고정은 원장·실장) =================
   let notices = [], ntAll = false;
-  async function loadNotices() { try { notices = await rpc('notice_list') || []; } catch (e) { notices = []; } }
+  // 읽음 표시는 서버에 저장(휴대폰·PC 어디서 읽어도 N이 사라지게). 예전 기기 저장분은 한 번 옮김
+  let NTR = new Set();
+  async function loadNotices() { try { const [l, r] = await Promise.all([rpc('notice_list'), rpc('notice_reads_get').catch(() => null)]); notices = l || []; if (r) NTR = new Set(r);
+      let old = []; try { old = JSON.parse(localStorage.getItem('kt_nt_read_' + me.id) || '[]'); } catch (e) {}
+      const mv = old.filter(id => !NTR.has(id) && notices.some(n => n.id === id)); if (mv.length && r) { mv.forEach(id => NTR.add(id)); rpc('notice_mark_read', { p_ids: mv }).then(() => { try { localStorage.removeItem('kt_nt_read_' + me.id); } catch (e) {} }).catch(() => {}); }
+    } catch (e) { notices = []; } }
+  function ntMark(ids) { ids = ids.filter(id => !NTR.has(id)); if (!ids.length) return; ids.forEach(id => NTR.add(id)); rpc('notice_mark_read', { p_ids: ids }).catch(() => {}); }
   const ntAdmin = () => isOwner() || !!(wf.staff.find(x => x.id === me.id) || {}).manager;
-  const ntRead = () => { try { return new Set(JSON.parse(localStorage.getItem('kt_nt_read_' + me.id) || '[]')); } catch (e) { return new Set(); } };
+  const ntRead = () => NTR;
   const ntIsNew = (n, rd) => n.author !== me.id && !rd.has(n.id) && dayDiff(localISO(n.created_at)) >= -14;
   const ntRow = (n, rd) => el('button', { type: 'button', class: 'nt-r' + (n.pinned ? ' pin' : '') + (ntIsNew(n, rd) ? ' new' : ''), onclick: () => noticeView(n) },
     n.pinned ? el('span', { class: 'nt-pin', text: '📌' }) : null, el('span', { class: 'nt-t', text: n.title }), n.imgs && n.imgs.length ? el('span', { class: 'nt-im', text: '📷' }) : null,
@@ -2660,12 +2666,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const qi = el('input', { type: 'search', class: 'nt-q', placeholder: '검색어 입력', value: ntQ }); const go = () => { ntQ = qi.value; ntPage = 1; renderNoticeBoard(); };
     qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
     box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '공지사항' }), el('div', { class: 'note', text: '누구나 쓸 수 있어요 · 삭제와 📌 고정은 원장·실장' })), btn('＋ 글쓰기', 'primary sm', () => noticeForm(null))),
-      el('div', { class: 'card nt-board' }, el('div', { class: 'nt-bar' }, el('span', { class: 'note', text: q ? `"${ntQ}" ${all.length}건` : `전체 ${all.length}건` }), el('span', { class: 'nt-sbox' }, qi, btn('검색', 'sm', go))),
+      el('div', { class: 'card nt-board' }, el('div', { class: 'nt-bar' }, el('span', { class: 'note', text: q ? `"${ntQ}" ${all.length}건` : `전체 ${all.length}건` }), (() => { const nw = notices.filter(n => ntIsNew(n, rd)); return nw.length ? btn(`새 글 ${nw.length}개 모두 읽음`, 'sm', () => { ntMark(nw.map(n => n.id)); renderNoticeBoard(); renderHome(); }) : null; })(), el('span', { class: 'nt-sbox' }, qi, btn('검색', 'sm', go))),
         all.length ? el('div', { class: 'nt-list' }, ...all.slice((ntPage - 1) * PER, ntPage * PER).map(n => ntRow(n, rd))) : el('div', { class: 'empty', text: q ? '찾는 공지가 없어요' : '아직 공지가 없어요' }),
         pages > 1 ? el('div', { class: 'nt-pages' }, ...Array.from({ length: pages }, (_, i) => el('button', { type: 'button', class: i + 1 === ntPage ? 'on' : '', text: String(i + 1), onclick: () => { ntPage = i + 1; renderNoticeBoard(); } }))) : null));
   }
   function noticeView(n) {
-    try { const rd = ntRead(); rd.add(n.id); localStorage.setItem('kt_nt_read_' + me.id, JSON.stringify([...rd].slice(-300))); } catch (e) {}
+    ntMark([n.id]);
     const canEdit = n.author === me.id || ntAdmin(), adm = ntAdmin();
     openModal(el('div', { class: 'nt-view' }, el('div', { class: 'nt-vh' }, n.pinned ? el('span', { class: 'pill week', text: '📌 고정' }) : null, el('h3', { text: n.title })),
       el('div', { class: 'note', style: 'margin:-2px 0 10px', text: `${staffName(n.author)} · ${fmtDT(n.created_at)}${n.updated_at ? ' · 수정됨' : ''}` }),
