@@ -2320,6 +2320,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
     { const sn = (typeof freqGroups === 'function' ? freqGroups() : []).filter(g => !freqHidden.includes(g.k) && !g.open && g.left != null && g.left <= 3).sort((a, b) => a.left - b.left);
       if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'list', sn.length, () => { fqCat = 'soon'; showTab('list'); renderRecent(); }); }
+    if (own && wf.staff) bdayBonusDue(t).forEach(x => add(x.n === 0 ? 'warn' : 'danger', '🎂', x.n === 0 ? `오늘 ${x.s.name} 생일 · 생일 상여금 챙기셨나요?` : `${x.s.name} 생일(${+x.d.slice(5, 7)}/${+x.d.slice(8)}) 상여금 지급 기록이 없어요`, '누르면 지급했는지 기록해요 · 원장님에게만 보여요', 'home', 1, () => bdayBonusForm(x.s, x.d)));
     if (me.ledger && LGC.loaded) { const oc = lgOpenChecks(); if (oc.length) add('warn', '📌', `매출 장부 확인 요청 ${oc.length}일`, oc.slice(0, 3).map(x => lgDayTx(x.day)).join(', ') + (oc.length > 3 ? ' …' : ''), 'ledger', oc.length, () => { showTab('ledger'); setTimeout(lgCheckList, 60); }); }
     if (me.care && CR.loaded) { const t = today(), late = CR.rows.filter(r => r.status === 'todo' && r.due < t), td = CR.rows.filter(r => r.status === 'todo' && r.due === t), go = () => { CR.sel = t; CR.month = t.slice(0, 7); if (CR.view === 'stat') CR.view = 'all'; showTab('care'); };
       const sm = g => [g.filter(r => r.cat !== 'gnrh').length ? `해피콜 ${g.filter(r => r.cat !== 'gnrh').length}` : '', g.filter(r => r.cat === 'gnrh').length ? `알림톡 ${g.filter(r => r.cat === 'gnrh').length}` : ''].filter(Boolean).join(' · ');
@@ -4272,6 +4273,18 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       past.length ? el('details', { style: 'margin-top:10px' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `지난 기록 ${past.length}건` }),
         ...past.map(e => el('div', { class: 'note', style: 'margin:4px 2px', text: `${fmtDate(e.ev_date)} · ${staffName(e.staff_id)}${e.note ? ' · ' + e.note : ''}${e.amount ? ' · ' + won(e.amount) : ''}` }))) : null,
       el('div', { class: 'note', style: 'margin:12px 2px', text: ed ? '사용한 날짜와 장소를 "기록"으로 남겨 두면 올해 누가 아직 안 썼는지 바로 보여요.' : '사용 기록은 실장님이 남겨요.' }));
+  }
+  // 생일 상여금: 생일 당일부터 30일 동안, 생일 복지 기록이 없으면 원장에게만 알림
+  function bdayBonusDue(t) { const out = [], y = +t.slice(0, 4);
+    (wf.staff || []).filter(s => s.birthday && s.role !== 'owner' && s.active !== false).forEach(s => { [y, y - 1].forEach(yy => { const d = `${yy}-${s.birthday}`, n = dayDiff(t) - dayDiff(d);
+      if (n < 0 || n > 30) return; if ((wf.events || []).some(e => e.staff_id === s.id && e.kind === 'birthday' && !e.voided && e.ev_date >= addDays(d, -7) && e.ev_date <= addDays(d, 30))) return; out.push({ s, d, n }); }); });
+    return out.sort((a, b) => a.n - b.n); }
+  function bdayBonusForm(s, d) {
+    const a = el('input', { type: 'number', inputmode: 'numeric', placeholder: '금액 (선택)' }), dt = el('input', { type: 'date', value: today() < d ? d : today() });
+    const save = async (paid) => { try { await rpc('welfare_event_add', { p: { staff_id: s.id, kind: 'birthday', ev_date: paid ? dt.value : d, amount: paid ? a.value : '', note: paid ? '생일 상여금 지급' : '생일 상여금 없음(확인함)' } }); closeModal(); await loadWelfare(); renderHome(); if (typeof renderWelfare === 'function') renderWelfare(); toast(paid ? '지급으로 기록했어요' : '확인했어요'); } catch (e) { toast(errMsg(e)); } };
+    openModal(el('div', {}, el('h3', { text: `🎂 ${s.name} 생일 상여금` }), el('div', { class: 'note', text: `생일 ${+d.slice(5, 7)}월 ${+d.slice(8)}일 · 기록하면 이 알림이 사라져요. 복지 기록에 남아 실장도 볼 수 있으니 금액은 넣지 않아도 돼요` }),
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '지급일' }), dt), el('div', {}, el('label', { text: '금액' }), a)),
+      el('div', { class: 'actions' }, btn('지급했어요', 'primary', () => save(true)), btn('이번엔 없음', '', () => save(false)), btn('나중에', 'ghost', closeModal))));
   }
   function eventForm(s, kind, date) {
     const k = el('select', {}, ...Object.entries(WK).map(([a, b]) => el('option', { value: a, text: b }))); k.value = kind || 'lodging';
