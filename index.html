@@ -546,6 +546,15 @@
   .lg-ins-s{font-weight:600}.lg-ins-s.k{color:#1d4f80 !important}.lg-ins-s.g{color:var(--ink-2) !important}.lg-ins-s.e{color:#8a5a00 !important}
   .lg-tb tfoot td{background:#f6f7f6;border-top:2px solid var(--line)}.lg-tb tfoot td.c-cash{color:#8a5a00}.lg-tb tfoot td.c-card{color:#1d4f80}
   .lg-rn{font-size:11.5px;opacity:.85;margin:2px 0}
+  .hm-slim{display:flex;align-items:center;gap:14px;border-radius:14px;padding:10px 12px 10px 18px;margin-bottom:12px;color:#fff;background:linear-gradient(110deg,#123f36,#1f6f5f 55%,#6aa79a)}
+  .hm-slim-l{display:flex;flex-direction:column;gap:2px;min-width:0}.hm-slim-h{font-size:13px;opacity:.85}.hm-slim-d{font-size:14px}.hm-slim-d b{font-family:var(--serif);font-size:20px;font-weight:600;margin-left:2px}.hm-slim-d small{opacity:.75;font-size:12px}
+  .hm-slim-go{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:2px 12px 2px 4px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}.hm-slim-go:hover{background:rgba(255,255,255,.2)}
+  .hm-slim-bq{display:grid;place-items:center;width:30px;height:30px;font-size:18px}.hm-slim-bq svg{width:40px !important;height:44px !important;max-width:none !important;filter:none}
+  .nt-all{border:0;background:none;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}.nt-all:hover{color:var(--brand)}.nt-pin{font-size:12px}.nt-go{color:#c3c7cc;font-size:16px;width:12px}
+  .nt-r{padding:10px 6px}.nt-d{width:84px;color:#9aa0a6}.nt-board{padding:8px 14px 12px !important}.nt-bar{display:flex;align-items:center;gap:8px;padding:4px 0 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+  .nt-sbox{margin-left:auto;display:flex;gap:6px}.nt-q{width:200px !important;margin:0 !important;padding:5px 10px !important}.nt-pages{display:flex;justify-content:center;gap:4px;margin-top:10px}
+  .nt-pages button{border:0;background:none;font:inherit;font-size:14px;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--muted)}.nt-pages button.on{color:var(--ink);font-weight:800}.nt-pages button:hover{background:#f1f2f1}
+  #tab-notice{max-width:920px}@media (max-width:640px){.nt-a{display:none}.nt-d{width:74px}.nt-q{width:130px !important}}
 </style>
 </head>
 <body>
@@ -580,6 +589,7 @@
 <aside id="side">
   <div class="brand"><img src="logo.png" alt="키탑소아청소년과의원" class="side-logo"><small>워크스페이스</small></div>
   <button class="sn" data-tab="home" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="sn-t">홈</span></span></button>
+  <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="buy" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8.5h11.6l.9 11H5.3z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="sn-t">구매</span></span><span class="sb" id="sBuy" style="display:none"></span></button>
   <div class="sub">
@@ -594,6 +604,7 @@
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
+  <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
@@ -607,12 +618,14 @@
     </div>
     <nav id="mainNav">
       <button data-tab="home" class="on">홈</button>
+      <button data-tab="notice">공지<span class="badge" id="ntCnt" style="display:none"></span></button>
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
       <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
+      <button data-tab="family">식구들</button>
       <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="more">더보기</button>
@@ -639,6 +652,8 @@
   <div id="banner"></div>
 
   <section id="tab-home"><div id="homeBody"></div></section>
+  <section id="tab-notice" style="display:none"><div id="ntBody"></div></section>
+  <section id="tab-family" style="display:none"><div id="famBody"></div></section>
 
   <section id="tab-todo" style="display:none">
     <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button></div></div>
@@ -1031,7 +1046,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'lodging' && me) renderLodging();
@@ -1043,6 +1058,8 @@
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
     if (name === 'ledger' && me && me.ledger) renderLedger();
+    if (name === 'notice' && me) renderNoticeBoard();
+    if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
   }
 
@@ -2324,17 +2341,29 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const ntAdmin = () => isOwner() || !!(wf.staff.find(x => x.id === me.id) || {}).manager;
   const ntRead = () => { try { return new Set(JSON.parse(localStorage.getItem('kt_nt_read_' + me.id) || '[]')); } catch (e) { return new Set(); } };
   const ntIsNew = (n, rd) => n.author !== me.id && !rd.has(n.id) && dayDiff(localISO(n.created_at)) >= -14;
+  const ntRow = (n, rd) => el('button', { type: 'button', class: 'nt-r' + (n.pinned ? ' pin' : '') + (ntIsNew(n, rd) ? ' new' : ''), onclick: () => noticeView(n) },
+    n.pinned ? el('span', { class: 'nt-pin', text: '📌' }) : null, el('span', { class: 'nt-t', text: n.title }), n.imgs && n.imgs.length ? el('span', { class: 'nt-im', text: '📷' }) : null,
+    ntIsNew(n, rd) ? el('span', { class: 'nt-new', text: 'N' }) : null, el('span', { class: 'nt-a', text: staffName(n.author) }), el('span', { class: 'nt-d', text: localISO(n.created_at) }), el('span', { class: 'nt-go', text: '›' }));
+  function noticeBadge() { if (!me) return; const rd = ntRead(), nw = notices.filter(n => ntIsNew(n, rd)).length;
+    [['#sNotice', ''], ['#ntCnt', '']].forEach(([id]) => { const b = $(id); if (b) { b.textContent = nw || ''; b.style.display = nw ? '' : 'none'; } }); }
   function noticeCard() {
-    const rd = ntRead(), list = ntAll ? notices : notices.slice(0, 6);
-    const nw = notices.filter(n => ntIsNew(n, rd)).length;
-    const row = n => el('button', { type: 'button', class: 'nt-r' + (n.pinned ? ' pin' : '') + (ntIsNew(n, rd) ? ' new' : ''), onclick: () => noticeView(n) },
-      el('span', { class: 'nt-ic', text: n.pinned ? '📌' : '•' }), el('span', { class: 'nt-t', text: n.title }), n.imgs && n.imgs.length ? el('span', { class: 'nt-im', text: '📷' }) : null,
-      ntIsNew(n, rd) ? el('span', { class: 'nt-new', text: 'N' }) : null,
-      el('span', { class: 'nt-a', text: staffName(n.author) }), el('span', { class: 'nt-d', text: fmtDate(localISO(n.created_at)).slice(5).replace('-', '.') }));
+    const rd = ntRead(), list = notices.slice(0, 5), nw = notices.filter(n => ntIsNew(n, rd)).length; noticeBadge();
     return el('div', { class: 'card nt-card' },
-      el('div', { class: 'nt-h' }, el('b', { text: '📢 공지사항' }), nw ? el('span', { class: 'nt-cnt', text: `새 글 ${nw}` }) : null, el('button', { type: 'button', class: 'nt-w', text: '＋ 글쓰기', onclick: () => noticeForm(null) })),
-      notices.length ? el('div', { class: 'nt-list' }, ...list.map(row)) : el('div', { class: 'empty', style: 'padding:14px', text: '아직 공지가 없어요. 누구나 "글쓰기"로 올릴 수 있어요' }),
-      notices.length > 6 ? el('button', { type: 'button', class: 'nt-more', text: ntAll ? '접기 ▴' : `전체 ${notices.length}개 보기 ▾`, onclick: () => { ntAll = !ntAll; renderHome(); } }) : null);
+      el('div', { class: 'nt-h' }, el('b', { text: '📢 공지사항' }), nw ? el('span', { class: 'nt-cnt', text: `새 글 ${nw}` }) : null,
+        el('button', { type: 'button', class: 'nt-w', text: '＋ 글쓰기', onclick: () => noticeForm(null) }), el('button', { type: 'button', class: 'nt-all', text: '전체 보기 ›', onclick: () => showTab('notice') })),
+      notices.length ? el('div', { class: 'nt-list' }, ...list.map(n => ntRow(n, rd))) : el('div', { class: 'empty', style: 'padding:14px', text: '아직 공지가 없어요. 누구나 "글쓰기"로 올릴 수 있어요' }));
+  }
+  let ntQ = '', ntPage = 1;
+  function renderNoticeBoard() {
+    const box = $('#ntBody'); if (!box || !me) return; noticeBadge();
+    const rd = ntRead(), q = ntQ.trim().toLowerCase(), all = q ? notices.filter(n => (n.title + ' ' + (n.body || '') + ' ' + staffName(n.author)).toLowerCase().includes(q)) : notices;
+    const PER = 15, pages = Math.max(1, Math.ceil(all.length / PER)); if (ntPage > pages) ntPage = pages;
+    const qi = el('input', { type: 'search', class: 'nt-q', placeholder: '검색어 입력', value: ntQ }); const go = () => { ntQ = qi.value; ntPage = 1; renderNoticeBoard(); };
+    qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '공지사항' }), el('div', { class: 'note', text: '누구나 쓸 수 있어요 · 삭제와 📌 고정은 원장·실장' })), btn('＋ 글쓰기', 'primary sm', () => noticeForm(null))),
+      el('div', { class: 'card nt-board' }, el('div', { class: 'nt-bar' }, el('span', { class: 'note', text: q ? `"${ntQ}" ${all.length}건` : `전체 ${all.length}건` }), el('span', { class: 'nt-sbox' }, qi, btn('검색', 'sm', go))),
+        all.length ? el('div', { class: 'nt-list' }, ...all.slice((ntPage - 1) * PER, ntPage * PER).map(n => ntRow(n, rd))) : el('div', { class: 'empty', text: q ? '찾는 공지가 없어요' : '아직 공지가 없어요' }),
+        pages > 1 ? el('div', { class: 'nt-pages' }, ...Array.from({ length: pages }, (_, i) => el('button', { type: 'button', class: i + 1 === ntPage ? 'on' : '', text: String(i + 1), onclick: () => { ntPage = i + 1; renderNoticeBoard(); } }))) : null));
   }
   function noticeView(n) {
     try { const rd = ntRead(); rd.add(n.id); localStorage.setItem('kt_nt_read_' + me.id, JSON.stringify([...rd].slice(-300))); } catch (e) {}
@@ -2343,11 +2372,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'note', style: 'margin:-2px 0 10px', text: `${staffName(n.author)} · ${fmtDT(n.created_at)}${n.updated_at ? ' · 수정됨' : ''}` }),
       n.body ? el('div', { class: 'nt-body', text: n.body }) : null, imgThumbs(n.imgs),
       el('div', { class: 'actions' }, canEdit ? btn('수정', '', () => noticeForm(n)) : null,
-        adm ? btn(n.pinned ? '고정 풀기' : '📌 맨 위 고정', '', async () => { try { await rpc('notice_pin', { p_id: n.id, p_on: !n.pinned }); await loadNotices(); renderHome(); closeModal(); } catch (e) { toast(errMsg(e)); } }) : null,
+        adm ? btn(n.pinned ? '고정 풀기' : '📌 맨 위 고정', '', async () => { try { await rpc('notice_pin', { p_id: n.id, p_on: !n.pinned }); await loadNotices(); renderHome(); renderNoticeBoard(); closeModal(); } catch (e) { toast(errMsg(e)); } }) : null,
         adm ? btn('삭제', 'danger', async ev => { const b0 = ev.currentTarget; if (!b0._sure) { b0._sure = 1; b0.textContent = '정말 삭제?'; setTimeout(() => { b0._sure = 0; b0.textContent = '삭제'; }, 3000); return; }
-          try { await rpc('notice_delete', { p_id: n.id }); closeModal(); await loadNotices(); renderHome(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }) : null,
+          try { await rpc('notice_delete', { p_id: n.id }); closeModal(); await loadNotices(); renderHome(); renderNoticeBoard(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }) : null,
         btn('닫기', 'ghost', closeModal))));
-    setTimeout(() => renderHome(), 0);
+    setTimeout(() => { renderHome(); renderNoticeBoard(); }, 0);
   }
   function noticeForm(n) {
     const ti = el('input', { maxlength: 120, placeholder: '제목', value: n ? n.title : '' }), bd = el('textarea', { placeholder: '내용 (사진은 끌어다 놓기·붙여넣기·📎)', style: 'min-height:160px' }); bd.value = n ? n.body || '' : '';
@@ -2356,7 +2385,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'actions' }, btn(n ? '저장' : '올리기', 'primary', async ev => { if (!ti.value.trim()) { ti.focus(); return; } const b0 = ev.currentTarget; b0.disabled = true;
           try { const id = await rpc('notice_save', { p: { id: n ? n.id : null, title: ti.value.trim(), body: bd.value } });
             if (ia.has()) { const ids = await ia.upload('notice', id); await rpc('notice_imgs', { p_id: id, p_imgs: [...((n && n.imgs) || []), ...ids] }); }
-            closeModal(); await loadNotices(); renderHome(); toast(n ? '수정했어요' : '공지를 올렸어요'); } catch (e) { b0.disabled = false; toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+            closeModal(); await loadNotices(); renderHome(); renderNoticeBoard(); toast(n ? '수정했어요' : '공지를 올렸어요'); } catch (e) { b0.disabled = false; toast(errMsg(e)); } }), btn('취소', '', closeModal))));
     setTimeout(() => ti.focus(), 50);
   }
   function renderHome() {
@@ -2376,8 +2405,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', {}, el('b', { text: `${ty}년 ${tm}개월` }), el('span', { text: '팀이 함께 쌓은 시간 (모두의 근속 합)' })),
         el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })))),
       el('div', { class: 'hm-bq-wrap' }, bouquetSvg(team), el('div', { class: 'hm-bq-cap', text: `우리 키탑 꽃다발 · ${team.length + 1}송이` }))));
-    box.replaceChildren(hero, remindCard(), noticeCard(), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))), homeUpcoming(team, t));
-    const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
+    let yy = 0; while (addYears(OPEN_DATE, yy + 1) <= t) yy++; const dd = dayDiff(t) - dayDiff(addYears(OPEN_DATE, yy));
+    const slim = el('div', { class: 'hm-slim' }, el('div', { class: 'hm-slim-l' }, el('span', { class: 'hm-slim-h', text: `${me.name}님, ${hello} 🌷` }),
+        el('span', { class: 'hm-slim-d' }, '키탑과 함께한 지 ', el('b', { text: `${yy ? yy + '년 ' : ''}${dd}일` }), el('small', { text: ` · D+${dPlus.toLocaleString()}` }))),
+      el('button', { type: 'button', class: 'hm-slim-go', onclick: () => showTab('family') }, el('span', { class: 'hm-slim-bq', text: '💐' }), el('span', { text: `키탑 식구들 ${team.length + 1}명 ›` })));
+    box.replaceChildren(slim, remindCard(), noticeCard(), homeUpcoming(team, t));
+    if ($('#tab-family') && $('#tab-family').style.display !== 'none') renderFamily(hero, team, t);
   }
 
   // 꽃 그리기 (SVG): 꽃잎 n장 + 가운데 이름 글자
@@ -2467,6 +2500,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     add('rect', { x: x(t) - 40, y: T - 44, width: 80, height: 20, rx: 10, fill: '#ec4899' });
     add('text', { x: x(t), y: T - 30, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' }, '🌸 함께, 오늘');
     return svg;
+  }
+  function renderFamily(hero, team, t) {
+    const box = $('#famBody'); if (!box || !me) return;
+    if (!hero) { renderHome(); if (!box.childElementCount) { const tt = today(), tm = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); } return; }
+    box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))));
+    const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
   }
   function homeUpcoming(team, t) {
     const items = [], wk = addDays(t, 7);
@@ -3525,7 +3564,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
