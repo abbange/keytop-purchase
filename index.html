@@ -448,7 +448,7 @@
     #tab-month,#tab-cal{max-width:980px}#tab-more{max-width:760px}
   }
   @media (min-width:1150px){
-    #tab-content{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 18px;align-items:start}
+    #tab-content{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:0 18px;align-items:start}
     #tab-content > #projBox, #tab-content > #pcTop{grid-column:1 / -1}
     #tab-content > .card{position:sticky;top:14px}
     #tab-content > #postLists > .tgroup:first-child, #tab-content > #postLists > div:first-child{margin-top:0}
@@ -574,7 +574,7 @@
   .iv-chip strong{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.iv-chip.low{background:var(--danger-soft);border-color:#f0b9b3}.iv-chip.low strong,.iv-chip.low small{color:var(--danger)}
   .iv-sp{display:block;width:100%;height:16px;margin-top:2px}.iv-sp path{fill:none;stroke:var(--brand);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}.iv-chip.low .iv-sp path{stroke:var(--danger)}
   .iv-card{padding:12px 14px !important;margin-bottom:10px}.iv-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.iv-top .lg-date{font-weight:600}.iv-wd{font-weight:700;font-size:14px}.iv-st{margin-left:auto}
-  .iv-wrap{overflow-x:auto}.iv-tb{border-collapse:collapse;font-size:13.5px;width:max-content !important;max-width:none}.iv-tb th:first-child,.iv-tb td:first-child{min-width:150px;padding-left:4px}.iv-tb .iv-prev{min-width:76px}.iv-tb th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.iv-tb th:first-child{text-align:left}
+  .iv-wrap{overflow-x:auto}.iv-tb{border-collapse:collapse;font-size:13.5px;width:100%}.iv-tb th:first-child,.iv-tb td:first-child{min-width:150px;padding-left:4px}.iv-tb .iv-prev{min-width:76px}.iv-tb th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.iv-tb th:first-child{text-align:left}
   .iv-tb td{padding:3px 8px;border-bottom:1px solid #f1f2f4;white-space:nowrap}.iv-tb tr:last-child td{border-bottom:0}.iv-tb .num{text-align:right;font-variant-numeric:tabular-nums}.iv-nm b{font-weight:600}.iv-nm small{color:var(--muted);font-size:11px;margin-left:4px}.iv-prev{color:var(--muted)}
   .iv-in{width:104px !important;margin:0 0 0 auto !important;display:block;padding:5px 8px !important;font-size:14px !important;text-align:right;font-variant-numeric:tabular-nums;border-radius:7px !important;min-height:0 !important;background:#fafbfa !important}
   .iv-in:focus{background:#fff !important}.iv-in.o{color:var(--danger)}.iv-in.i{color:var(--ok)}.iv-in.k{width:84px !important}.iv-in.bad{border-color:var(--danger) !important;background:var(--danger-soft) !important}
@@ -585,6 +585,31 @@
   .iv-lt .mv{display:block;font-size:11px;line-height:1.25;min-height:13px}.iv-lt .mo{color:var(--danger)}.iv-lt .mi{color:var(--ok);font-weight:600}.iv-lt .ma{color:var(--warn)}.iv-lt .b{font-weight:650}.iv-lt .b.c{font-weight:400;color:#aab0b8}.iv-lt .b.neg{color:var(--danger)}
   .iv-lt .sat{color:var(--info)}.iv-lt tr.cf td{color:var(--muted);cursor:default;background:#fafbfa}.iv-lt tfoot td{border-top:2px solid var(--line);border-bottom:0;font-size:11.5px;padding-top:6px}.iv-lt td.nt{text-align:left;white-space:normal;color:var(--muted);font-size:11.5px;max-width:200px}
   @media(max-width:640px){.iv-tb th:first-child,.iv-tb td:first-child{min-width:0;max-width:96px;white-space:normal}.iv-tb .iv-prev,.iv-tb th:nth-child(2){display:none}.iv-tb td,.iv-tb th{padding:3px 3px}.iv-in{width:60px !important;padding:5px 6px !important}.iv-in.k{width:54px !important}.iv-nm small{display:none}.iv-st{margin-left:0;flex-basis:100%}}
+  .edu-tb td.ec-dev{padding:4px 6px}.ec-db{width:100%;display:flex;align-items:center;gap:10px;border:1px dashed #c9cfd6;background:#fafbfa;border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;text-align:left}.ec-db:disabled{cursor:default}.ec-db.on{border-style:solid;border-color:#b7e3c9;background:#ecf8f1;color:var(--ok);font-weight:600}.ec-dk{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#eef0f2;color:var(--ink-2)}
+
+  .iv-main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}.iv-main>.card{margin:0}
+  @media(min-width:1150px){.iv-main{grid-template-columns:minmax(0,1fr) 360px}.iv-panel{position:sticky;top:14px}}
+  .iv-panel{padding:12px 12px 10px !important}.iv-ph{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 8px;border-bottom:1px solid var(--line-2)}.iv-ph b{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:-.02em}
+  .iv-list{display:flex;flex-direction:column}
+  .iv-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 62px;align-items:center;column-gap:10px;row-gap:5px;border:0;border-bottom:1px solid var(--line-2);background:none;font:inherit;text-align:left;padding:9px 4px 8px;cursor:pointer;color:var(--ink);border-radius:0}
+  .iv-row:last-child{border-bottom:0}.iv-row:hover{background:#fafbfa}
+  .iv-rn{min-width:0;display:flex;flex-direction:column;line-height:1.3}.iv-rn b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iv-rn small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .iv-row strong{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+  .iv-row .iv-sp{height:18px;margin:0}.iv-row .iv-sp path{stroke:#9aa5b1;stroke-width:1.3}
+  .iv-g{grid-column:1 / -1;height:4px;border-radius:99px;background:#eef0f2;overflow:hidden;display:block}.iv-g i{display:block;height:100%;border-radius:99px;transition:width .3s}
+  .iv-row.g .iv-g i{background:#3f9a72}.iv-row.a .iv-g i{background:#d99a1e}.iv-row.r .iv-g i{background:var(--danger)}.iv-row.n .iv-g{opacity:.5}
+  .iv-row.low strong,.iv-row.low .iv-rn small{color:var(--danger)}.iv-row.low{background:linear-gradient(90deg,var(--danger-soft),transparent 70%)}
+  .iv-legend{font-size:11px;padding:8px 4px 0;line-height:1.5}
+  .iv-nav{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1;color:var(--ink-2);cursor:pointer;display:grid;place-items:center}.iv-nav:hover{border-color:#bfdcd2;color:var(--brand)}
+  .iv-dt{position:relative;display:flex;align-items:center;margin:0;cursor:pointer}.iv-dtx{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:-.03em;padding:0 6px}
+  .iv-dt input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100% !important;margin:0 !important}
+  .iv-tb thead th{padding-bottom:7px}.iv-tb tbody tr:hover td{background:#fafbfa}
+  .iv-tb td:nth-child(3),.iv-tb th:nth-child(3){background:#fff8f7}.iv-tb td:nth-child(4),.iv-tb th:nth-child(4){background:#f5fbf7}
+  .iv-in.o{background:#fff !important;border-color:#f1d3cf !important}.iv-in.i{background:#fff !important;border-color:#cfe7d8 !important}.iv-in.k{background:#fff !important}
+  .iv-in.o:focus{border-color:var(--danger) !important}.iv-in.i:focus{border-color:var(--ok) !important}
+  .iv-lt tbody tr:nth-child(even):not(.cf) td{background:#fcfcfb}.iv-lt th:first-child,.iv-lt td:first-child{position:sticky;left:0;background:#fff;z-index:1}.iv-lt tr.cf td:first-child{background:#fafbfa}
+  #pcal .day{min-height:112px;padding:7px 7px 8px;gap:4px;font-size:13px}#pcal .day .pt{font-size:12px;line-height:1.45;padding:2px 7px;border-radius:6px}#pcal .dow{padding:8px 0;font-size:12.5px}
+  @media(max-width:700px){#pcal .day{min-height:78px;padding:4px}#pcal .day .pt{font-size:10.5px;padding:1px 4px}}
   .iv-seg{margin-left:auto}.iv-it .iv-cs{margin:0 !important;padding:5px 6px !important;font-size:12.5px !important;min-height:0 !important;width:auto}
   .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
 </style>
@@ -1777,8 +1802,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const k = `${ym}-${String(d).padStart(2, '0')}`, list = byDay[k] || [], dues = dueDay[k] || [];
       const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === pcSel ? ' sel' : ''), 'data-day': k, onclick: () => { pcSel = pcSel === k ? null : k; renderPosts(); if (pcSel) setTimeout(() => $('#postLists').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); } }, el('div', { class: 'd', text: String(d) }));
       if (dues.length) cell.append(el('div', { class: 'pt', style: `background:${k < t ? 'var(--danger)' : '#fff'};color:${k < t ? '#fff' : 'var(--danger)'};border:1px solid var(--danger)`, text: '⏰' + (dues.length > 1 ? dues.length : '') + ' 마감', title: dues.map(x => x.title).join(', ') }));
-      list.slice(0, dues.length ? 2 : 3).forEach(p => { const c = CH[p.channel] || CH['기타']; cell.append(el('div', { class: 'pt', style: p.planned_date ? 'background:' + c + (p.status === 'published' ? ';opacity:.45' : '') : `background:#fff;color:${c};border:1px dashed ${c}`, text: (p.planned_date ? '' : '✎ ') + p.title })); });
-      const shown = dues.length ? 2 : 3; if (list.length > shown) cell.append(el('div', { class: 'a', text: '+' + (list.length - shown) }));
+      list.slice(0, dues.length ? 3 : 4).forEach(p => { const c = CH[p.channel] || CH['기타']; cell.append(el('div', { class: 'pt', style: p.planned_date ? 'background:' + c + (p.status === 'published' ? ';opacity:.45' : '') : `background:#fff;color:${c};border:1px dashed ${c}`, text: (p.planned_date ? '' : '✎ ') + p.title })); });
+      const shown = dues.length ? 3 : 4; if (list.length > shown) cell.append(el('div', { class: 'a', text: '+' + (list.length - shown) }));
       cells.push(cell);
     }
     $('#pcal').replaceChildren(...cells);
@@ -2165,8 +2190,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선 교육 · 검사', ic: '☢️', m: it => it.kind === 'radiation' } };
   async function loadEdu() { try { edu = await rpc('comp_data') || edu; } catch (e) { console.error(e); } }
   const eduPeople = withOwner => wf.staff.filter(s => (withOwner || s.role !== 'owner') && s.active !== false).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : firstJoin(a).localeCompare(firstJoin(b))));
-  const eduPeopleFor = it => eduPeople(it.target === 'pick' || it.kind === 'health');
-  const eduApplies = (it, s) => { const x = edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id); return it.target === 'pick' ? x : !x; };  // pick: 고른 사람만 해당
+  const eduPeopleFor = it => it.target === 'device' ? wf.staff.filter(s => s.role === 'owner') : eduPeople(it.target === 'pick' || it.kind === 'health');
+  const eduApplies = (it, s) => { if (it.target === 'device') return s.role === 'owner'; const x = edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id); return it.target === 'pick' ? x : !x; };  // pick: 고른 사람만 해당
   const eduDone = (it, s, y) => edu.done.filter(d => d.item_id === it.id && d.staff_id === s.id && d.year <= y && d.year > y - (it.cycle_years || 1)).sort((a, b) => b.year - a.year)[0];  // 주기 안에 이수했으면 완료
   const eduDue = (it, y) => `${y}-${it.due_md}`;
   function eduTodo(y, onlyId) {  // 아직 안 한 것 [{it, s}]
@@ -2192,9 +2217,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       return el('td', { class: 'ec' }, b);
     };
     const itemMenu = it => openModal(el('div', {}, el('h3', { text: it.name }),
-      el('div', { class: 'note', text: `마감 ${(it.cycle_years || 1) > 1 ? it.cycle_years + '년마다' : '매년'} ${it.due_md.replace('-', '/')}${it.target === 'medical' ? ' · 대상: 의료인·의료기사' : it.target === 'pick' ? ' · 대상: 직접 고른 사람' : ' · 대상: 모두'}` }),
-      el('label', { text: it.target === 'pick' ? '해당하는 사람을 눌러 고르세요' : '해당하는 직원 (체크 해제 = 해당 없음)' }),
-      el('div', { class: 'kinds' }, ...eduPeopleFor(it).map(s => { const on = eduApplies(it, s); return el('button', { type: 'button', class: on ? 'on' : '', text: s.name, onclick: async () => { try { await rpc('comp_exempt_set', { p_item: it.id, p_target: s.id, p_exempt: it.target === 'pick' ? !on : on }); await loadEdu(); closeModal(); itemMenu(it); renderEdu(); } catch (e) { toast(errMsg(e)); } } }); })),
+      el('div', { class: 'note', text: `마감 ${(it.cycle_years || 1) > 1 ? it.cycle_years + '년마다' : '매년'} ${it.due_md.replace('-', '/')}${it.target === 'medical' ? ' · 대상: 의료인·의료기사' : it.target === 'pick' ? ' · 대상: 직접 고른 사람' : it.target === 'device' ? ' · 대상: 장비' : ' · 대상: 모두'}` }),
+      it.target === 'device' ? el('div', { class: 'note', text: '장비가 받는 검사라 사람을 고르지 않아요' }) : el('label', { text: it.target === 'pick' ? '해당하는 사람을 눌러 고르세요' : '해당하는 직원 (체크 해제 = 해당 없음)' }),
+      it.target === 'device' ? null : el('div', { class: 'kinds' }, ...eduPeopleFor(it).map(s => { const on = eduApplies(it, s); return el('button', { type: 'button', class: on ? 'on' : '', text: s.name, onclick: async () => { try { await rpc('comp_exempt_set', { p_item: it.id, p_target: s.id, p_exempt: it.target === 'pick' ? !on : on }); await loadEdu(); closeModal(); itemMenu(it); renderEdu(); } catch (e) { toast(errMsg(e)); } } }); })),
       el('div', { class: 'actions' }, btn('항목 수정', '', () => { closeModal(); itemForm(it); }), btn('닫기', 'primary', closeModal))));
     const yrs = [y - 1, y, y + 1];
     const head = el('div', { class: 'edu-head' },
@@ -2205,13 +2230,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('thead', {}, el('tr', {}, el('th', { class: 'ei', text: '항목' }), el('th', { class: 'ed', text: '마감' }),
         ...ppl.map(s => el('th', { class: 'es' + (s.id === me.id ? ' me' : '') }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
       el('tbody', {}, ...items.map(it => { const due = eduDue(it, y), n = dayDiff(due), app = ppl.filter(s => eduApplies(it, s)), k = app.filter(s => eduDone(it, s, y)).length, all = app.length && k === app.length;
-        return el('tr', { class: all ? 'all' : '' },
+        const dev = it.target === 'device', dOwner = dev ? ppl.find(s => s.role === 'owner') : null, dd = dOwner ? eduDone(it, dOwner, y) : null;
+        return el('tr', { class: (all ? 'all' : '') + (dev ? ' dev' : '') },
           el('td', { class: 'ei' }, el('button', { type: 'button', class: 'ei-b' + (ed ? '' : ' ro'), onclick: ed ? () => itemMenu(it) : null }, el('span', { class: 'ei-k', text: K.ic }), el('span', { class: 'ei-n', text: it.name }),
-            it.target === 'medical' ? el('em', { text: '의료인·의료기사' }) : null, (it.cycle_years || 1) > 1 ? el('em', { text: `${it.cycle_years}년마다` }) : null), el('small', { class: 'ei-c', text: `${k}/${app.length}` })),
+            it.target === 'medical' ? el('em', { text: '의료인·의료기사' }) : null, (it.cycle_years || 1) > 1 ? el('em', { text: `${it.cycle_years}년마다` }) : null), el('small', { class: 'ei-c', text: dev ? '' : `${k}/${app.length}` })),
           el('td', { class: 'ed' + (!all && n < 0 ? ' over' : !all && n <= 30 ? ' soon' : '') }, el('b', { text: due.slice(5).replace('-', '.') }), el('small', { text: all ? '완료' : n < 0 ? `D+${-n}` : `D-${n}` })),
-          ...ppl.map(s => cell(it, s))); })),
+          ...(dev ? [el('td', { class: 'ec-dev', colspan: String(ppl.length) }, el('button', { type: 'button', class: 'ec-db' + (dd ? ' on' : ''), ...(ed && dOwner ? {} : { disabled: '' }),
+              onclick: ed && dOwner ? () => { if (!dd) return toggle(it, dOwner, true); if (dd.year !== y) return toast(`${dd.year}년 검사 · 다음은 ${dd.year + it.cycle_years}년`); openModal(el('div', {}, el('h3', { text: it.name }), el('div', { class: 'note', text: `${fmtDate(dd.done_on)} 검사 완료로 기록됨` }), el('div', { class: 'actions' }, btn('완료 취소', 'danger', () => { closeModal(); toggle(it, dOwner, false); }), btn('닫기', '', closeModal)))); } : null },
+              el('span', { class: 'ec-dk', text: '장비' }), el('span', { text: dd ? `${fmtDate(dd.done_on)} 검사 완료 · 다음 ${dd.year + (it.cycle_years || 1)}년 ${it.due_md.replace('-', '/')}` : (ed ? '검사 완료로 표시하기' : '검사 전') }))) ] : ppl.map(s => cell(it, s)))); })),
       el('tfoot', {}, el('tr', {}, el('td', { class: 'ei', text: '개인별' }), el('td', {}),
-        ...ppl.map(s => { const app = items.filter(it => eduApplies(it, s)), k = app.filter(it => eduDone(it, s, y)).length; return el('td', { class: 'ef' + (app.length && k === app.length ? ' ok' : ''), text: app.length ? `${k}/${app.length}` : '—' }); }))));
+        ...ppl.map(s => { const app = items.filter(it => it.target !== 'device' && eduApplies(it, s)), k = app.filter(it => eduDone(it, s, y)).length; return el('td', { class: 'ef' + (app.length && k === app.length ? ' ok' : ''), text: app.length ? `${k}/${app.length}` : '—' }); }))));
     // 면허 신고
     const lic = el('div', { class: 'clist' }, ...ppl.map(s => { const l = edu.licenses.find(x => x.staff_id === s.id) || {}, n = l.next_due ? dayDiff(l.next_due) : null;
       return el('div', { class: 'cl-r lic' + (n != null && n < 0 ? ' danger' : n != null && n <= 120 ? ' warn' : '') }, el('i', { class: 'cl-dot' }),
@@ -2224,14 +2252,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 빨간 테두리 = 마감 지남 · — = 해당 없음' }),
         ed ? el('div', { class: 'actions' }, btn('＋ 항목 추가', 'sm', () => itemForm(null))) : null),
       ...(eduKind === 'edu' ? [el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic] : []),
-      eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '발생장치 정기검사는 3년마다, 방사선관계종사자 건강진단은 2년마다 받습니다. 정기검사는 기관 단위라 원장님 칸에만 표시해요. 안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : '');
+      eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '발생장치 정기검사는 3년마다, 방사선관계종사자 건강진단은 2년마다 받습니다. 정기검사는 장비가 받는 검사라 사람 칸 대신 한 줄로 표시해요. 안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : '');
   }
   function itemForm(it) {
     const f = it || { name: '', kind: { edu: 'edu', health: 'health', rad: 'radiation' }[eduKind] || 'edu', due_md: '12-30', target: eduKind === 'rad' ? 'pick' : 'all', cycle_years: 1 };
     const name = el('input', { value: f.name, placeholder: '예: 감염관리 교육' });
     const kind = el('select', {}, ...[['edu', '의무교육'], ['health', '검진'], ['radiation', '방사선 교육·검사'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
     const due = el('input', { value: f.due_md.replace('-', '/'), placeholder: '12/30' });
-    const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사'], ['pick', '직접 고르기 (원장 포함)']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
+    const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사'], ['pick', '직접 고르기 (원장 포함)'], ['device', '장비 (사람 아님)']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
     const cyc = el('select', {}, ...[[1, '매년'], [2, '2년마다'], [3, '3년마다']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === (f.cycle_years || 1)) o.selected = true; return o; }));
     openModal(el('div', {}, el('h3', { text: it ? '항목 수정' : '의무 항목 추가' }), el('label', { text: '이름' }), name,
       el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '마감 (월/일)' }), due)), el('div', { class: 'row' }, el('div', {}, el('label', { text: '대상' }), tg), el('div', {}, el('label', { text: '주기' }), cyc)),
@@ -3228,8 +3256,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const note = el('input', { type: 'text', maxlength: '300', placeholder: '비고 (예: 반품, 파손, 유효기간 폐기)', value: invNote(d) }); note.addEventListener('input', invQueue); INV.noteEl = note;
     const di = el('input', { type: 'date', class: 'lg-date', value: d, max: today() }); di.addEventListener('change', () => { if (di.value) invGo(di.value); });
     return el('div', { class: 'card iv-card' },
-      el('div', { class: 'iv-top' }, el('button', { type: 'button', class: 'cl-a', text: '◀', title: '전날', onclick: () => invGo(addDays(d, -1)) }), di, el('span', { class: 'iv-wd', text: `(${invWd(d)})` }),
-        d < today() ? el('button', { type: 'button', class: 'cl-a', text: '▶', title: '다음 날', onclick: () => invGo(addDays(d, 1)) }) : null, d !== today() ? btn('오늘', '', () => invGo(today())) : null,
+      el('div', { class: 'iv-top' }, el('button', { type: 'button', class: 'iv-nav', text: '‹', title: '전날', onclick: () => invGo(addDays(d, -1)) }), el('label', { class: 'iv-dt' }, el('span', { class: 'iv-dtx', text: `${+d.slice(5, 7)}월 ${+d.slice(8)}일 ${invWd(d)}요일` }), di),
+        d < today() ? el('button', { type: 'button', class: 'iv-nav', text: '›', title: '다음 날', onclick: () => invGo(addDays(d, 1)) }) : null, d !== today() ? btn('오늘', '', () => invGo(today())) : null,
         el('span', { class: 'iv-st note', id: 'ivSt', text: d === today() ? '적으면 바로 저장돼요' : '지난 날짜를 고치는 중 · 적으면 바로 저장돼요' })),
       acts.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'iv-tb' }, el('thead', {}, el('tr', {}, el('th', { text: '약품' }), el('th', { text: '전날 재고' }), el('th', { class: 'iv-th-o', text: '출고 −' }), el('th', { class: 'iv-th-i', text: '입고 +' }), el('th', { text: '잔여' }), el('th', { text: '실사' }))), el('tbody', {}, ...trs)))
         : el('div', { class: 'empty', text: '이 분류에 등록된 약품이 없어요. 오른쪽 위 "약품 관리"에서 추가해 주세요' }),
@@ -3245,8 +3273,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       let b = from ? o.before(from) : cur; const pts = [b]; win.forEach(x => { if (o.m.has(x)) b = o.m.get(x).bal; pts.push(b); });
       const mx = Math.max(...pts, 1), mn = Math.min(...pts, 0), sp = el('span', {}); sp.innerHTML = pts.length > 2 ? `<svg class="iv-sp" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * 100).toFixed(1)} ${(15 - (v - mn) / (mx - mn || 1) * 14).toFixed(1)}`).join('')}"/></svg>` : '';
       const sub = low ? `안전재고 ${it.min_qty.toLocaleString()} 아래` : wk == null ? '기록이 더 쌓이면 추세가 보여요' : wk === 0 ? '최근 4주 출고 없음' : `주 ${Math.round(wk).toLocaleString()} 출고 · 약 ${left < 10 ? left.toFixed(1) : Math.round(left)}주분`;
-      return el('button', { type: 'button', class: 'iv-chip' + (low ? ' low' : ''), title: `${it.name} · 눌러서 안전재고 정하기${it.min_qty ? ' (지금 ' + it.min_qty + ')' : ''}`, onclick: () => invItems() },
-        el('span', { class: 'iv-cn' }, el('b', { text: it.name }), el('small', { text: sub }), sp.firstChild), el('strong', { text: cur.toLocaleString() })); }));
+      const lv = low || (left != null && left < 1.5) ? 'r' : left != null && left < 3 ? 'a' : left != null ? 'g' : 'n', g = el('span', { class: 'iv-g' }, el('i', { style: `width:${left == null ? 0 : Math.max(4, Math.min(left / 6, 1) * 100)}%` }));
+      return el('button', { type: 'button', class: 'iv-row ' + lv + (low ? ' low' : ''), title: `${it.name} · 눌러서 안전재고 정하기${it.min_qty ? ' (지금 ' + it.min_qty + ')' : ''}`, onclick: () => invItems() },
+        el('span', { class: 'iv-rn' }, el('b', { text: it.name }), el('small', { text: sub })), sp.firstChild || el('span'), el('strong', { text: cur.toLocaleString() }), g); }));
+    const lowN = acts.filter(it => it.min_qty > 0 && c.get(it.id).cur < it.min_qty).length;
+    const ph = $('#ivNowH'); if (ph) ph.replaceChildren(el('b', { text: '지금 재고' }), el('span', { class: 'note', text: `${acts.length}품목${lowN ? ` · 안전재고 아래 ${lowN}` : ''}` }));
     const hd = $('#ivHd'); if (hd) { const gap = last ? invGap(last, today()) : 0; hd.textContent = '원장님과 재고 담당만 볼 수 있어요' + (last ? ` · 마지막 기록 ${+last.slice(5, 7)}/${+last.slice(8)} (${invWd(last)})${gap > 1 ? ` · ${gap}일 전` : ''}` : ''); }
     const by = $('#ivBy'); if (by) { const tx = ctx.filter(t => t.day === INV.day && t.by && t.at).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0]; by.textContent = tx ? `마지막 수정 ${staffName(tx.by)} · ${fmtDT(tx.at)}` : ''; }
     const [y, m] = INV.month.split('-').map(Number), mf = INV.month + '-01', mt = localISO(new Date(y, m, 0)), notes = new Map(cdays.map(x => [x.day, x.note]));
@@ -3305,7 +3336,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '의약품 재고' }), el('div', { class: 'note', id: 'ivHd' })),
         el('div', { class: 'seg iv-seg' }, ...INV_CATS.map(([k, t]) => el('button', { type: 'button', class: INV.cat === k ? 'on' : '', text: t, onclick: () => invSetCat(k) }))),
         el('span', { style: 'display:flex;gap:6px' }, btn('엑셀로 내려받기', '', invExport), btn('약품 관리', '', () => invItems()))),
-      el('div', { id: 'ivNow', class: 'iv-now' }), invEntry(), el('div', { id: 'ivLed' }));
+      el('div', { class: 'iv-main' }, invEntry(), el('div', { class: 'card iv-panel' }, el('div', { class: 'iv-ph', id: 'ivNowH' }), el('div', { id: 'ivNow', class: 'iv-list' }), el('div', { class: 'iv-legend note', text: '막대 = 최근 4주 출고 속도로 본 남은 주(6주 이상이면 가득) · 누르면 안전재고 설정' }))), el('div', { id: 'ivLed' }));
     invSide();
   }
   async function renderLedger() {
