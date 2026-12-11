@@ -607,6 +607,10 @@
   .iv-ld{width:138px !important;margin:0 !important;padding:4px 6px !important;font-size:12.5px !important;min-height:0 !important;border-radius:7px !important;border-color:#cfe7d8 !important;background:#fff !important}.iv-ld:invalid,.iv-ld[value=""]{border-style:dashed !important}
   .iv-in.iv-lq{width:62px !important;margin:0 !important;display:inline-block;padding:4px 6px !important;font-size:12.5px !important;color:var(--ok)}.iv-lqt{min-width:28px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ok)}
   .iv-la,.iv-lx{border:0;background:none;font:inherit;font-size:11.5px;color:var(--muted);cursor:pointer;padding:2px 4px;border-radius:6px}.iv-la:hover,.iv-lx:hover{color:var(--ok);background:#e6f4ec}.iv-lx{font-size:14px;line-height:1}
+  .iv-tb th.iv-xph{white-space:nowrap}.iv-xph small{display:block;font-size:10px;font-weight:400}.iv-tb td.iv-xp{text-align:right;font-size:11.5px;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ink-2);padding-left:4px}.iv-xp .xp{display:block}.iv-xp .xs{display:none}
+  @media(min-width:641px){.iv-in{width:84px !important}.iv-in.k{width:64px !important}.iv-tb .iv-prev{min-width:56px}.iv-tb th:first-child,.iv-tb td:first-child{min-width:120px}.iv-tb td{padding:3px 6px}}
+  .xp.a{color:#b07a10;font-weight:600}.xp.r,.xp.x{color:var(--danger);font-weight:700}.xp.q{color:var(--muted)}.xs{color:#c4cad1}.iv-ex .xd{color:var(--muted);font-weight:400}.iv-ex .xd::before{content:'· '}
+  @media(max-width:640px){.iv-tb th.iv-xph,.iv-tb td.iv-xp{display:none}}
   .iv-lt .mx{font-size:9.5px;color:var(--muted);font-weight:400;letter-spacing:-.02em}.iv-lt .mx.q{color:var(--warn)}
   .il{min-width:min(520px,86vw)}.il h3 small{font-size:12.5px;font-weight:400;color:var(--muted)}.il-w{background:var(--warn-soft,#fff6e5);color:#8a5a00;border-radius:9px;padding:7px 10px;font-size:12.5px;margin:-2px 0 8px}
   .il-l{display:flex;flex-direction:column}.il-r{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line-2)}.il-r:last-child{border-bottom:0}
@@ -3291,6 +3295,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const invExp = e => e ? `${e.slice(2, 4)}.${e.slice(5, 7)}.${e.slice(8)}` : '';
   const invExpLv = e => { if (!e) return 'q'; const d = invGap(today(), e); return d < 0 ? 'x' : d <= 90 ? 'r' : d <= 180 ? 'a' : 'g'; };
   const invDday = e => { const d = invGap(today(), e); return d < 0 ? `만료 ${-d}일 지남` : d === 0 ? '오늘 만료' : `D-${d}`; };
+  // 남은 약의 유효기간을 "이전 입고 / 최근 입고" 두 개로만 보여 줌. 같으면 하나
+  function invPair(live, over) {
+    const b0 = live.reduce((m, l) => !m || l.day > m.day || (l.day === m.day && (l.id || 0) > (m.id || 0)) ? l : m, null), b = over && !(b0 && b0.day > over.day) ? over : b0, a = live[0] || b;
+    if (!a) return { a: null, nodes: [document.createTextNode('—')] };
+    const sp = l => el('span', { class: 'xp ' + invExpLv(l.exp), text: l.exp ? invExp(l.exp) : '미기록', title: l.exp ? `${+l.day.slice(5, 7)}/${+l.day.slice(8)} 입고 · ${invDday(l.exp)}` : `${+l.day.slice(5, 7)}/${+l.day.slice(8)} 입고 · 유효기간을 아직 안 적었어요` });
+    return { a, nodes: !b || a === b || (a.exp && a.exp === b.exp) ? [sp(a)] : [sp(a), el('span', { class: 'xs', text: ' / ' }), sp(b)] };
+  }
   function invLotCalc(c) {
     c = c || invCalc(); const res = new Map();
     INV.items.forEach(it => { const o = c.get(it.id), mine = INV.lots.filter(l => l.item === it.id && l.qty > 0).map(l => ({ ...l })), sum = new Map();
@@ -3334,16 +3345,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const calc = r.prev + i - o, b = k != null ? k : calc; r.bal.textContent = b.toLocaleString(); r.bal.classList.toggle('neg', b < 0);
     r.adj.textContent = k == null ? '' : k === calc ? '실사와 같음' : `장부보다 ${k > calc ? '+' : '−'}${Math.abs(k - calc).toLocaleString()}`; r.adj.classList.toggle('ok', k != null && k === calc);
     r.val = { item: r.it.id, out: o, in: i, cnt: k };
-    if (r.drawLots) { r.drawLots(i); if (i > 0) { const n = r.lots.length; let rest = i, bad = false;
-        const ls = r.lots.map((l, j) => { let q; if (j < n - 1) { q = invNum(l.q.value); if (isNaN(q) || q <= 0) bad = true; l.q.classList.toggle('bad', isNaN(q) || q <= 0); rest -= q || 0; } else { q = rest; if (l.qt) l.qt.textContent = n > 1 ? `${q.toLocaleString()}` : ''; if (q <= 0) bad = true; }
-          return { qty: q, exp: l.d.value || null, exp2: l.d.value && l.d.value === l.exp0 ? l.exp2 || null : null, kind: l.kind || 'in', note: l.note || null }; });
-        r.lotBad = bad; if (bad) { r.val = null; return; }
-        r.val.lots = n === 1 && !ls[0].exp && !ls[0].note ? [] : ls; } else r.lotBad = false; }
+    if (r.ld) { r.ltr.style.display = i > 0 ? '' : 'none';
+      if (i > 0) { const v = r.ld.value || null; if (!(v === r.exp0 && r.sum0 === i)) r.val.lots = v ? [{ qty: i, exp: v, exp2: v === r.exp0 ? r.s0.exp2 || null : null, kind: v === r.exp0 ? r.s0.kind || 'in' : 'in', note: v === r.exp0 ? r.s0.note || null : null }] : []; }
+      r.xp.replaceChildren(...invPair(r.L.live.filter(l => l.day !== INV.day), i > 0 ? { day: INV.day, exp: r.ld.value || null } : null).nodes); }
   }
   function invQueue() { clearTimeout(INV.timer); INV.dirty = true; const x = $('#ivSt'); if (x) x.textContent = '입력 중…'; INV.timer = setTimeout(invFlush, 900); }
   async function invFlush() {
     clearTimeout(INV.timer); if (!INV.dirty || !INV.refs) return true; const x = $('#ivSt');
-    if (INV.refs.some(r => !r.val)) { if (x) x.textContent = INV.refs.some(r => r.lotBad) ? '⚠️ 유효기간별로 나눈 수량이 입고 수량보다 많거나 비어 있어요' : '⚠️ 숫자만 적어 주세요 (30+28처럼 더하기는 돼요)'; return false; }
+    if (INV.refs.some(r => !r.val)) { if (x) x.textContent = '⚠️ 숫자만 적어 주세요 (30+28처럼 더하기는 돼요)'; return false; }
     const day = INV.day, cat = INV.cat, rows = INV.refs.map(r => r.val), note = INV.noteEl ? INV.noteEl.value : ''; INV.dirty = false; if (x) x.textContent = '저장 중…';
     try { await rpc('inv_save', { p_day: day, p_rows: rows, p_note: note, p_cat: cat });
       const old = new Map(INV.tx.filter(t => t.day === day).map(t => [t.item, t])), ids = new Set(rows.map(r => r.item)); INV.tx = INV.tx.filter(t => !(t.day === day && ids.has(t.item)));
@@ -3356,7 +3365,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   async function invGo(day) { if (day > today()) return; if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.day = day; INV.month = day.slice(0, 7); renderInv(); }
   function invEntry() {
-    const c = invCalc(), d = INV.day, acts = INV.items.filter(i => i.active && invIn(i)), refs = [];
+    const c = invCalc(), LC = invLotCalc(c), d = INV.day, acts = INV.items.filter(i => i.active && invIn(i)), refs = [];
     const mk = (cls, v, ti) => el('input', { class: 'iv-in ' + cls, inputmode: 'numeric', autocomplete: 'off', value: v, title: ti });
     const trs = acts.map((it, ri) => { const cur = c.get(it.id).m.get(d) || {}, r = { it, prev: c.get(it.id).before(d) };
       r.o = mk('o', cur.out ? String(cur.out) : '', '오늘 처방으로 나간 수량 (30+28처럼 더해서 적어도 돼요)'); r.i = mk('i', cur.in ? String(cur.in) : '', '오늘 들어온 수량'); r.k = mk('k', cur.cnt != null ? String(cur.cnt) : '', '실제로 세어 본 수량. 적으면 재고를 이 숫자로 맞춰요');
@@ -3365,17 +3374,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         inp.addEventListener('blur', () => { if (ci < 2 && inp.value.includes('+')) { const n = invNum(inp.value); if (!isNaN(n)) inp.value = n ? String(n) : ''; } });
         inp.addEventListener('focus', () => inp.select());
         inp.addEventListener('keydown', e => { const dir = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!dir) return; e.preventDefault(); const nx = refs[ri + dir]; if (nx) [nx.o, nx.i, nx.k][ci].focus(); else inp.blur(); }); });
-      const lbox = el('div', { class: 'iv-lots' }), ltr = el('tr', { class: 'iv-lotr', style: 'display:none' }, el('td', { colspan: '6' }, lbox)), ch = () => { invLive(r); invQueue(); };
-      const mkLot = l => { const o = { exp0: l.exp || '', exp2: l.exp2 || null, kind: l.kind, note: l.note, d: el('input', { type: 'date', class: 'iv-ld', value: l.exp || '', min: '2020-01-01', max: '2099-12-31', title: '유효기간' }), q: el('input', { class: 'iv-in iv-lq', inputmode: 'numeric', autocomplete: 'off', value: l.qty ? String(l.qty) : '', title: '이 유효기간으로 들어온 수량' }), qt: el('b', { class: 'iv-lqt' }) };
-        o.d.addEventListener('change', ch); o.q.addEventListener('input', ch); o.q.addEventListener('focus', () => o.q.select()); return o; };
-      const saved = INV.lots.filter(l => l.item === it.id && l.day === d && l.qty > 0).sort((a, b) => a.id - b.id); r.lots = (saved.length ? saved : [{}]).map(mkLot); let shown = null;
-      r.drawLots = n => { const key = n > 0 ? r.lots.length : 0; ltr.style.display = n > 0 ? '' : 'none'; if (key === shown) return; shown = key; if (!key) return; const many = r.lots.length > 1;
-        lbox.replaceChildren(el('span', { class: 'iv-ll', text: `${it.name} 입고분 유효기간` }), ...r.lots.map((l, j) => el('span', { class: 'iv-lc' }, many ? (j < r.lots.length - 1 ? l.q : l.qt) : null, many ? el('small', { text: '개' }) : null, l.d,
-            l.exp2 && l.d.value === l.exp0 ? el('small', { text: `/ ${invExp(l.exp2).slice(3)}`, title: '같은 날 두 가지 유효기간이 섞여 들어온 기록' }) : null, l.note ? el('small', { class: 'iv-ln', text: l.note }) : null,
-            many ? el('button', { type: 'button', class: 'iv-lx', text: '×', title: '이 줄 빼기', onclick: () => { r.lots.splice(j, 1); shown = null; ch(); } }) : null)),
-          r.lots.length < 4 ? el('button', { type: 'button', class: 'iv-la', text: '＋ 유효기간이 다른 묶음', title: '같은 날 유효기간이 다른 약이 함께 들어왔을 때', onclick: () => { const last = r.lots[r.lots.length - 1], nl = mkLot({}); if (r.lots.length === 1) last.q.value = ''; else last.q.value = last.qt.textContent.replace(/,/g, ''); r.lots.push(nl); shown = null; invLive(r); (r.lots[r.lots.length - 2].q.value ? nl.d : r.lots[r.lots.length - 2].q).focus(); } }) : null); };
+      const saved = INV.lots.filter(l => l.item === it.id && l.day === d && l.qty > 0).sort((a, b) => a.id - b.id);
+      r.s0 = saved[0] || {}; r.exp0 = r.s0.exp || null; r.sum0 = saved.reduce((a, l) => a + l.qty, 0); r.L = LC.get(it.id); r.xp = el('td', { class: 'iv-xp' });
+      r.ld = el('input', { type: 'date', class: 'iv-ld', value: r.exp0 || '', min: '2020-01-01', max: '2099-12-31', title: '오늘 들어온 약의 유효기간' }); r.ld.addEventListener('change', () => { invLive(r); invQueue(); });
+      r.ltr = el('tr', { class: 'iv-lotr', style: 'display:none' }, el('td', { colspan: '7' }, el('div', { class: 'iv-lots' }, el('span', { class: 'iv-ll', text: '유효기간' }), r.ld, saved.length > 1 || r.s0.exp2 || r.s0.note ? el('small', { class: 'iv-ln', text: [r.s0.exp2 ? `/ ${invExp(r.s0.exp2).slice(3)}` : '', saved.length > 1 ? `${saved.length}줄 기록` : '', r.s0.note || ''].filter(Boolean).join(' · ') }) : null)));
       invLive(r);
-      return [el('tr', {}, el('td', { class: 'iv-nm' }, el('b', { text: it.name }), el('small', { text: it.unit })), el('td', { class: 'num iv-prev', text: r.prev.toLocaleString() }), el('td', {}, r.o), el('td', {}, r.i), el('td', { class: 'num' }, r.bal, r.adj), el('td', {}, r.k)), ltr]; }).flat();
+      return [el('tr', {}, el('td', { class: 'iv-nm' }, el('b', { text: it.name }), el('small', { text: it.unit })), el('td', { class: 'num iv-prev', text: r.prev.toLocaleString() }), el('td', {}, r.o), el('td', {}, r.i), el('td', { class: 'num' }, r.bal, r.adj), el('td', {}, r.k), r.xp), r.ltr]; }).flat();
     INV.refs = refs; INV.dirty = false;
     const note = el('input', { type: 'text', maxlength: '300', placeholder: '비고 (예: 반품, 파손, 유효기간 폐기)', value: invNote(d) }); note.addEventListener('input', invQueue); INV.noteEl = note;
     const di = el('input', { type: 'date', class: 'lg-date', value: d, max: today() }); di.addEventListener('change', () => { if (di.value) invGo(di.value); });
@@ -3383,7 +3387,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'iv-top' }, el('button', { type: 'button', class: 'iv-nav', text: '‹', title: '전날', onclick: () => invGo(addDays(d, -1)) }), el('label', { class: 'iv-dt' }, el('span', { class: 'iv-dtx', text: `${+d.slice(5, 7)}월 ${+d.slice(8)}일 ${invWd(d)}요일` }), di),
         d < today() ? el('button', { type: 'button', class: 'iv-nav', text: '›', title: '다음 날', onclick: () => invGo(addDays(d, 1)) }) : null, d !== today() ? btn('오늘', '', () => invGo(today())) : null,
         el('span', { class: 'iv-st note', id: 'ivSt', text: d === today() ? '적으면 바로 저장돼요' : '지난 날짜를 고치는 중 · 적으면 바로 저장돼요' })),
-      acts.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'iv-tb' }, el('thead', {}, el('tr', {}, el('th', { text: '약품' }), el('th', { text: '전날 재고' }), el('th', { class: 'iv-th-o', text: '출고 −' }), el('th', { class: 'iv-th-i', text: '입고 +' }), el('th', { text: '잔여' }), el('th', { text: '실사' }))), el('tbody', {}, ...trs)))
+      acts.length ? el('div', { class: 'iv-wrap' }, el('table', { class: 'iv-tb' }, el('thead', {}, el('tr', {}, el('th', { text: '약품' }), el('th', { text: '전날 재고' }), el('th', { class: 'iv-th-o', text: '출고 −' }), el('th', { class: 'iv-th-i', text: '입고 +' }), el('th', { text: '잔여' }), el('th', { text: '실사' }), el('th', { class: 'iv-xph', title: '남은 약 가운데 이전에 들어온 것 / 가장 최근에 들어온 것의 유효기간' }, document.createTextNode('유효기간'), el('small', { text: '이전 · 최근' })))), el('tbody', {}, ...trs)))
         : el('div', { class: 'empty', text: '이 분류에 등록된 약품이 없어요. 오른쪽 위 "약품 관리"에서 추가해 주세요' }),
       el('div', { class: 'iv-foot' }, note, el('span', { class: 'note', id: 'ivBy' })));
   }
@@ -3399,7 +3403,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const mx = Math.max(...pts, 1), mn = Math.min(...pts, 0), sp = el('span', {}); sp.innerHTML = pts.length > 2 ? `<svg class="iv-sp" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"><path d="${pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * 100).toFixed(1)} ${(15 - (v - mn) / (mx - mn || 1) * 14).toFixed(1)}`).join('')}"/></svg>` : '';
       const sub = low ? `안전재고 ${it.min_qty.toLocaleString()} 아래` : wk == null ? '기록이 더 쌓이면 추세가 보여요' : wk === 0 ? '최근 4주 출고 없음' : `주 ${Math.round(wk).toLocaleString()} 출고 · 약 ${left < 10 ? left.toFixed(1) : Math.round(left)}주분`;
       const lv = low || (left != null && left < 1.5) ? 'r' : left != null && left < 3 ? 'a' : left != null ? 'g' : 'n', g = el('span', { class: 'iv-g' }, el('i', { style: `width:${left == null ? 0 : Math.max(4, Math.min(left / 6, 1) * 100)}%` }));
-      const risk = invRisk(L, wk), ex = cur > 0 ? el('small', { class: 'iv-ex ' + (nx ? invExpLv(nx.exp) : 'q') }, el('i'), document.createTextNode(nx ? `~${invExp(nx.exp)}${nx.rem < cur ? ` (${nx.rem.toLocaleString()}${it.unit})` : ''} · ${invDday(nx.exp)}` : '유효기간 미기록'), risk ? el('u', { text: `${risk.n.toLocaleString()} 남을 듯` }) : null, nx && L.missN ? el('u', { class: 'q', text: `미기록 ${L.missN.toLocaleString()}` }) : null) : null;
+      const risk = invRisk(L, wk), PR = invPair(L.live), ex = cur > 0 ? el('small', { class: 'iv-ex ' + (PR.a ? invExpLv(PR.a.exp) : 'q') }, el('i'), ...PR.nodes, PR.a && PR.a.exp ? el('span', { class: 'xd', text: invDday(PR.a.exp) }) : null, risk ? el('u', { text: `${risk.n.toLocaleString()} 남을 듯` }) : null) : null;
       return el('button', { type: 'button', class: 'iv-row ' + lv + (low ? ' low' : ''), title: `${it.name} · 눌러서 유효기간별 재고 보기`, onclick: () => invLotView(it) },
         el('span', { class: 'iv-rn' }, el('b', { text: it.name }), el('small', { text: sub }), ex), sp.firstChild || el('span'), el('strong', { text: cur.toLocaleString() }), g); }));
     const lowN = acts.filter(it => it.min_qty > 0 && c.get(it.id).cur < it.min_qty).length;
@@ -3509,7 +3513,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '재고 관리' }), el('div', { class: 'note', id: 'ivHd' })),
         el('div', { class: 'seg iv-seg' }, ...INV_CATS.map(([k, t]) => el('button', { type: 'button', class: INV.cat === k ? 'on' : '', text: t, onclick: () => invSetCat(k) }))),
         el('span', { style: 'display:flex;gap:6px' }, btn('엑셀로 내려받기', '', invExport), btn('약품 관리', '', () => invItems()))),
-      el('div', { class: 'iv-main' }, invEntry(), el('div', { class: 'card iv-panel' }, el('div', { class: 'iv-ph', id: 'ivNowH' }), el('div', { id: 'ivNow', class: 'iv-list' }), el('div', { class: 'iv-legend note', text: '막대 = 최근 4주 출고 속도로 본 남은 주(6주 이상이면 가득) · 유효 = 가장 먼저 끝나는 묶음(추정) · 누르면 유효기간별 재고' }))), el('div', { id: 'ivLed' }));
+      el('div', { class: 'iv-main' }, invEntry(), el('div', { class: 'card iv-panel' }, el('div', { class: 'iv-ph', id: 'ivNowH' }), el('div', { id: 'ivNow', class: 'iv-list' }), el('div', { class: 'iv-legend note', text: '막대 = 최근 4주 출고 속도로 본 남은 주(6주 이상이면 가득) · 유효기간 = 남은 약 중 이전 입고 / 최근 입고 · 누르면 유효기간별 재고' }))), el('div', { id: 'ivLed' }));
     invSide();
   }
   // ---------- 📄 월급명세서: 원장이 금고에서 PDF를 올리고(이름·생년월일·입사일 대조), 직원은 본인 것만 연다 ----------
