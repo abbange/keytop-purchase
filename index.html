@@ -3409,7 +3409,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const item = x => el('button', { type: 'button', class: 'lgc-it' + (x.done_at ? ' done' : ''), onclick: () => lgGoDay(x.day) },
       el('b', { text: (x.done_at ? '✓ ' : '📌 ') + lgDayTx(x.day) }), el('span', { text: x.done_at ? `${staffName(x.done_by)} 확인 · ${fmtDT(x.done_at)}${x.reply ? ' · ' + x.reply : ''}` : x.req }));
     openModal(el('div', { class: 'lgc-m' }, el('h3', { text: `원장님 확인 요청 ${open.length}일` }),
-      el('div', { class: 'note', text: '날짜를 누르면 그날 장부로 가요. 확인한 뒤 장부 위쪽의 "확인 완료"를 눌러 주세요.' }),
+      el('div', { class: 'note', text: '날짜를 누르면 그날 장부로 가요. 확인해서 수정한 뒤 장부 위쪽의 "확인 완료"를 눌러 주세요.' }),
       el('div', { class: 'lgc-list' }, ...(open.length ? open.map(item) : [el('div', { class: 'empty', text: '남은 확인 요청이 없어요' })])),
       done.length ? el('details', { class: 'lgc-done' }, el('summary', { text: `최근 확인 완료 ${done.length}일` }), el('div', { class: 'lgc-list' }, ...done.map(item))) : null,
       el('div', { class: 'actions' }, btn('닫기', '', closeModal))));
@@ -3420,17 +3420,17 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const now = c.diff === 0 ? '지금 차액 0 ✓' : `지금 차액 ${(c.diff > 0 ? '+' : '') + c.diff.toLocaleString()}원`;
     if (d.check_done_at) return el('div', { class: 'lgc-box done' }, el('b', { text: '✓ 확인 완료' }), el('span', { text: `${staffName(d.check_done_by)} · ${fmtDT(d.check_done_at)}${d.check_reply ? ' · ' + d.check_reply : ''}` }),
       el('span', { class: 'note', text: now }), btn('다시 확인 필요', 'sm', () => lgCheckDone(false, d.check_reply)), own ? btn('요청 지우기', 'sm', () => lgCheckSet('')) : null);
-    const ta = el('textarea', { rows: 2, maxlength: 500, placeholder: '확인한 내용 (예: 단말기 파일로 채움 / 현금으로 받은 건 카드로 잘못 입력해 고침)' }); ta.value = d.check_reply || '';
+    const ta = el('textarea', { rows: 2, maxlength: 500, placeholder: '고친 내용 (예: 단말기 금액 채움 / 카드로 잘못 입력한 현금 고침)' }); ta.value = d.check_reply || '';
     return el('div', { class: 'lgc-box' }, el('div', { class: 'lgc-h' }, el('b', { text: '📌 원장님 확인 요청' }), el('span', { class: 'note', text: d.check_req_at ? fmtDT(d.check_req_at) : '' }), el('span', { class: 'lgc-now ' + (c.diff === 0 ? 'ok' : 'bad'), text: now })),
       el('div', { class: 'lgc-req', text: d.check_req }), ta,
       el('div', { class: 'lgc-act' }, btn('확인 완료', 'primary sm', () => lgCheckDone(true, ta.value)), own ? btn('요청 고치기', 'sm', () => lgCheckAsk(c, d.check_req)) : null, own ? btn('요청 지우기', 'sm', () => lgCheckSet('')) : null));
   }
   async function lgCheckDone(done, reply) { if (!(await lgSave(true))) return;
-    if (done && lgCalc().diff !== 0 && !(reply || '').trim()) { toast('차액이 아직 남아 있어요. 이유를 확인 내용에 적어 주세요'); return; }
+    if (done && lgCalc().diff !== 0 && !(reply || '').trim()) { toast('차액이 아직 남아 있어요. 수정하거나, 그대로 맞으면 이유를 적어 주세요'); return; }
     try { await rpc('ledger_check_done', { p_day: LG.day, p_reply: reply || '', p_done: done }); toast(done ? '확인 완료로 표시했어요' : '다시 확인할 날로 돌렸어요'); await lgLoadDay(LG.day); await loadLgChecks(); renderLedger(); if (typeof renderHome === 'function') renderHome(); } catch (e) { toast(errMsg(e)); } }
   async function lgCheckSet(text) { if (!text && !confirm('이 날의 확인 요청을 지울까요?')) return;
     try { await rpc('ledger_check_request', { p_day: LG.day, p_text: text }); await lgLoadDay(LG.day); await loadLgChecks(); renderLedger(); toast(text ? '확인 요청을 남겼어요' : '확인 요청을 지웠어요'); } catch (e) { toast(errMsg(e)); } }
-  function lgCheckAsk(c, cur) { if (LG.d && LG.d._new) return; const ta = el('textarea', { rows: 3, maxlength: 500 }); ta.value = cur || `비트 카드와 카드기 합계가 ${Math.abs(c.diff).toLocaleString()}원 차이 나요(${c.diff > 0 ? '비트가 더 많음' : '카드기가 더 많음'}). 원인을 찾아 고치거나, 맞는 금액이면 이유를 회신에 남겨 주세요.`;
+  function lgCheckAsk(c, cur) { if (LG.d && LG.d._new) return; const ta = el('textarea', { rows: 3, maxlength: 500 }); ta.value = cur || `비트 카드와 카드기 합계가 ${Math.abs(c.diff).toLocaleString()}원 차이 나요(${c.diff > 0 ? '비트가 더 많음' : '카드기가 더 많음'}). 확인해서 수정해 주세요.`;
     openModal(el('div', {}, el('h3', { text: `${lgDayTx(LG.day)} 확인 요청` }), el('div', { class: 'note', text: '매출 장부 담당자(양지희·임지영)의 장부 화면과 홈 알림에 보여요' }), ta,
       el('div', { class: 'actions' }, btn('남기기', 'primary', async () => { const v = ta.value.trim(); if (!v) return; closeModal(); await lgCheckSet(v); }), btn('취소', '', closeModal)))); }
   const LG_INS = ['일반', '국민건강보험', '의료급여', '기타'];
