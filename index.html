@@ -523,6 +523,7 @@
   .lg-mr:hover{background:#fafbfa}.lg-mr.h{cursor:default;font-size:11.5px;color:var(--muted);border-top:0}.lg-mr .num{text-align:right;font-variant-numeric:tabular-nums}.lg-d.ok{color:var(--ok);font-size:12px}.lg-d.bad{color:var(--danger);font-weight:700;font-size:12px}
   .li-keep{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--ink-2);margin:10px 0 0;cursor:pointer;line-height:1.4}.li-keep input{width:auto;margin:2px 0 0}.li-keep small{color:var(--muted);font-size:11.5px}
   .lg-imp{display:flex;gap:6px;margin-left:auto}.my-add .ia-btn{flex:0 0 38px;height:38px}.my-add+.ia-strip:not(:empty){margin:8px 0 0}
+  #tab-ledger{position:relative}#tab-ledger.lg-over::after{content:'여기에 놓으면 불러와요 (비트 수납 · 단말기 내역 자동 구분)';position:absolute;inset:0;display:grid;place-items:center;background:rgba(31,111,95,.08);border:2px dashed var(--brand);border-radius:14px;color:var(--brand);font-weight:700;font-size:15px;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -2843,8 +2844,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       chip('차액', c.diff === 0 ? '0 ✓' : (c.diff > 0 ? '+' : '') + c.diff.toLocaleString(), c.diff === 0 ? 'ok' : 'bad', '비트 카드 − 카드기 합계 (0이어야 맞음)'),
       chip('비트 현금', won(c.emrCash)), chip('입금할 현금', won(c.deposit), 'hi', '비트 현금 − 지출'), chip('건수', c.n + '건'));
     const f = $('#lgFoot'); if (f) f.replaceChildren(el('td', { colspan: 3, text: '합계' }), ...['cash', 'card', 'cash_adj', 'card_adj'].map(k => el('td', { class: 'num', text: lgSum(k).toLocaleString() })), el('td', { colspan: 2 })); }
-  async function lgImportTerminal() {
-    const f = await pickFile('.xlsx,.xls,.csv'); if (!f) return;
+  async function lgImportTerminal(file) {
+    const f = file instanceof File ? file : await pickFile('.xlsx,.xls,.csv'); if (!f) return;
     try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array' }); const ws = wb.Sheets[wb.SheetNames[0]];
       const A = X.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }); const hi = A.findIndex(r => r.includes('거래일자') && r.includes('금액')); if (hi < 0) throw new Error('매출세부내역 파일 형식이 아니에요');
       const H = A[hi], col = n => H.indexOf(n), iD = col('거래일자'), iT = col('TID'), iG = col('구분'), iA = col('금액'), iC = col('차트번호');
@@ -2867,8 +2868,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     starts.forEach((h, bi) => { const end = Math.min(A.length, (starts[bi + 1] ?? A.length)); for (let i = h + 1; i < end; i++) { const r = A[i] || []; if (/합\s*계/.test(String(r[0] || '') + String(r[9] || ''))) continue; take(r, 1); take(r, 10); } });
     return { rows, term1: toNum((A[0] || [])[11]), term2: toNum((A[1] || [])[11]) };
   }
-  async function lgImportBit() {
-    const f = await pickFile('.xlsx,.xls'); if (!f) return;
+  async function lgImportBit(file) {
+    const f = file instanceof File ? file : await pickFile('.xlsx,.xls'); if (!f) return;
     try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
       const md = `${+LG.day.slice(5, 7)}.${+LG.day.slice(8)}`;
       let nm = wb.SheetNames.find(n => { const m = String(n).match(/(\d{1,2})[.\-/](\d{1,2})/); return m && `${+m[1]}.${+m[2]}` === md; });
@@ -2968,10 +2969,24 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     box.replaceChildren(head, el('div', { class: 'card lg-card' }, top, inputs, el('div', { class: 'lg-sum', id: 'lgSum' }), recon,
       el('div', { class: 'lg-wrap' }, table),
       closed ? el('div', { class: 'note', style: 'margin-top:8px', text: `마감됨${LG.d.closed_at ? ' · ' + fmtDT(LG.d.closed_at) : ''} · 고치려면 "다시 열어 고치기"` }) : el('div', { class: 'lg-add' }, btn('＋ 5줄 추가', 'sm', () => { for (let k = 0; k < 5; k++) LG.rows.push({ ins: '일반', chart: '', cash: 0, card: 0, cash_adj: 0, card_adj: 0, memo: '' }); drawRows(); }),
-        el('span', { class: 'note', text: '엑셀에서 줄을 복사해 표 아무 칸에 붙여넣으면 한 번에 들어가요(이름 칸은 자동으로 버림) · 입력하면 자동 저장' }))));
+        el('span', { class: 'note', text: '비트 수납 파일·단말기 내역 파일은 이 화면에 끌어다 놓아도 돼요(종류는 알아서 구분) · 엑셀 줄을 복사해 표에 붙여넣기도 가능 · 자동 저장' }))));
     lgSummary();
   }
   window.addEventListener('beforeunload', () => { if (LG.dirty) lgSave(true); });
+  // 파일을 장부 위로 끌어다 놓기: 내용을 보고 비트 수납 파일인지 단말기 내역 파일인지 알아서 구분
+  async function lgDropFiles(files) {
+    if (LG.mode !== 'day') { LG.mode = 'day'; await renderLedger(); }
+    if (LG.d && LG.d.status === 'closed') { toast('마감된 날이에요. "다시 열어 고치기"를 먼저 눌러 주세요'); return; }
+    for (const f of [...files].filter(f => /\.(xlsx|xls|csv)$/i.test(f.name))) {
+      try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+        const first = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }).slice(0, 6);
+        const isTerm = first.some(r => r.includes('거래일자') && r.includes('금액'));
+        if (isTerm) await lgImportTerminal(f); else await lgImportBit(f); } catch (e) { toast(`${f.name}: 읽지 못했어요`); } }
+  }
+  (() => { const z = $('#tab-ledger'); if (!z) return;
+    z.addEventListener('dragover', e => { if (![...e.dataTransfer.types].includes('Files') || !me || !me.ledger) return; e.preventDefault(); z.classList.add('lg-over'); });
+    z.addEventListener('dragleave', e => { if (!z.contains(e.relatedTarget)) z.classList.remove('lg-over'); });
+    z.addEventListener('drop', e => { z.classList.remove('lg-over'); if (!e.dataTransfer.files.length || !me || !me.ledger) return; e.preventDefault(); lgDropFiles(e.dataTransfer.files); }); })();
   function renderLodging() {
     const box = $('#lgBody'); if (!box) return;
     if (!wf.staff.length) { loadWelfare().then(() => wf.staff.length && renderLodging()); }
