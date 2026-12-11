@@ -383,7 +383,7 @@
   .rc-to{text-align:center;font-weight:700;margin:12px 0 2px}.rc-meta{text-align:center;font-size:10.5px;color:var(--muted);margin:4px 0 0}
   .sigpad{width:100%;height:auto;aspect-ratio:640/220;border:1.5px dashed #b9c0c7;border-radius:10px;background:#fcfcfc;touch-action:none;cursor:crosshair}
 .tk-note{font-size:13px;padding:6px 9px;border-radius:8px;background:#f3f4f6;color:#374151}.tk-note.ask{background:#fef3c7;color:#92400e}.tk-note.rep{background:#ecfdf5;color:#065f46}
-  #tab-todo{max-width:820px}
+  #tab-todo{max-width:1240px}#tab-todo #askWrap,#tab-todo #teamTodo,#tab-todo .tseg-wrap{max-width:820px}
   .tk{position:relative;padding:12px 14px}.tk.waiting{border-color:#fcd34d}.tk.now{border-color:#fca5a5}.tk.done{opacity:.6}
   .tk-h{display:flex;align-items:center;gap:10px}.tk-hm{flex:1;min-width:0}.tk-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
   .tk-kind{color:var(--muted)}.tk-pt{background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 7px;font-weight:700}
@@ -555,6 +555,9 @@
   .nt-sbox{margin-left:auto;display:flex;gap:6px}.nt-q{width:200px !important;margin:0 !important;padding:5px 10px !important}.nt-pages{display:flex;justify-content:center;gap:4px;margin-top:10px}
   .nt-pages button{border:0;background:none;font:inherit;font-size:14px;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--muted)}.nt-pages button.on{color:var(--ink);font-weight:800}.nt-pages button:hover{background:#f1f2f1}
   #tab-notice{max-width:920px}@media (max-width:640px){.nt-a{display:none}.nt-d{width:74px}.nt-q{width:130px !important}}
+  .my-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start;margin-top:12px}.my-split .my-h{margin-top:0}.my-split .my-h .my-sort{margin-left:auto}.my-listcol{min-width:0}.my-listcol .my-list{max-height:640px;overflow:auto}
+  .my-calcol .my-cal .day{min-height:68px}@media (max-width:980px){.my-split{grid-template-columns:1fr}}
+  .modal label > input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}
 </style>
 </head>
 <body>
@@ -1328,7 +1331,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         btn('기간 지우기', '', () => { closeModal(); onOk({ start: null, due: null, remind: null }); }), btn('취소', 'ghost', closeModal))));
   }
   let myView = 'list', myCalY, myCalM, myCalSel = null; try { myView = localStorage.getItem('kt_myview') || 'list'; } catch (e) {}
-  function myCalendar(list) {
+  function myCalendar(list, side) {
     const t = today(); if (myCalY == null) { myCalY = +t.slice(0, 4); myCalM = +t.slice(5, 7) - 1; }
     const ym = `${myCalY}-${String(myCalM + 1).padStart(2, '0')}`, start = new Date(myCalY, myCalM, 1).getDay(), days = new Date(myCalY, myCalM + 1, 0).getDate();
     const on = (x, k) => { const a = x.start_date || x.due, b = x.due || x.start_date; return a && a <= k && k <= b; };
@@ -1352,7 +1355,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return el('div', {}, el('div', { class: 'my-calh' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${myCalY}년 ${myCalM + 1}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
         nod ? el('span', { class: 'note', text: `날짜 없는 할 일 ${nod}개는 목록에서 보여요` }) : null),
       el('div', { class: 'cal my-cal' }, ...cells),
-      myCalSel ? el('div', { style: 'margin-top:8px' }, el('div', { class: 'note', style: 'margin-bottom:4px', text: `${md(myCalSel)} · ${sel.length}개` }), sel.length ? el('div', { class: 'my-list' }, ...sel.map(myRow)) : null) : null);
+      myCalSel && !side ? el('div', { style: 'margin-top:8px' }, el('div', { class: 'note', style: 'margin-bottom:4px', text: `${md(myCalSel)} · ${sel.length}개` }), sel.length ? el('div', { class: 'my-list' }, ...sel.map(myRow)) : null) : null);
   }
   function renderMyTodo() {
     if (!me) return;
@@ -1383,13 +1386,18 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       : (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at));
     const kids = [
       (addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add)), addRow), ia.strip,
-      el('div', { class: 'my-h' }, el('b', { text: `진행 중 ${open.length}` }), el('span', { class: 'note', text: '🔒 나만 보여요 · 👥 표시한 것만 팀에 공유' }),
-        el('div', { class: 'seg my-vseg' }, ...[['list', '목록'], ['cal', '달력']].map(([k, t0]) => el('button', { type: 'button', class: myView === k ? 'on' : '', text: t0, onclick: () => { myView = k; try { localStorage.setItem('kt_myview', k); } catch (e) {} renderMyTodo(); } }))), myView === 'list' ? sortSel : null),
-      myView === 'cal' ? myCalendar(mytodos) : open.length ? el('div', { class: 'my-list' }, ...sorted.map(myRow)) : el('div', { class: 'empty', text: '할 일이 없어요. 위에 적어 보세요' })];
-    if (done.length && myView === 'list') {
-      kids.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:10px', text: (myShowDone ? '▾' : '▸') + ` 완료 ${done.length} (60일 보관)`, onclick: () => { myShowDone = !myShowDone; renderMyTodo(); } }));
-      if (myShowDone) kids.push(el('div', { class: 'my-list done' }, ...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(myRow)));
+    ];
+    // 달력(왼쪽) + 목록(오른쪽). 날짜를 누르면 그날 걸친 할 일만 목록에 보임
+    const onDay = (x, k) => { const a = x.start_date || x.due, b = x.due || x.start_date; return a && a <= k && k <= b; };
+    const shown = myCalSel ? sorted.filter(x => onDay(x, myCalSel)) : sorted;
+    const right = [el('div', { class: 'my-h' }, el('b', { text: myCalSel ? `${md(myCalSel)} 할 일 ${shown.length}` : `진행 중 ${open.length}` }),
+        myCalSel ? el('button', { type: 'button', class: 'cl-a', text: '전체 보기', onclick: () => { myCalSel = null; renderMyTodo(); } }) : el('span', { class: 'note', text: '🔒 나만 · 👥 공유' }), sortSel),
+      shown.length ? el('div', { class: 'my-list' }, ...shown.map(myRow)) : el('div', { class: 'empty', text: myCalSel ? '이날 할 일이 없어요' : '할 일이 없어요. 위에 적어 보세요' })];
+    if (done.length && !myCalSel) {
+      right.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:10px', text: (myShowDone ? '▾' : '▸') + ` 완료 ${done.length} (60일 보관)`, onclick: () => { myShowDone = !myShowDone; renderMyTodo(); } }));
+      if (myShowDone) right.push(el('div', { class: 'my-list done' }, ...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(myRow)));
     }
+    kids.push(el('div', { class: 'my-split' }, el('div', { class: 'my-calcol' }, myCalendar(mytodos, true)), el('div', { class: 'my-listcol' }, ...right)));
     $('#myTodo').replaceChildren(el('div', { class: 'card my-card' }, ...kids));
   }
   function renderTeamTodo() {
@@ -2288,7 +2296,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const css = `@page{size:A5;margin:12mm}body{font-family:"Pretendard Variable","Malgun Gothic",sans-serif;margin:0}.rcdoc{page-break-after:always;border:1.5px solid #111;padding:22px 24px;max-width:520px;margin:0 auto 18px}
       .rcdoc h4{text-align:center;font-size:24px;letter-spacing:.4em;margin:4px 0 18px}.rcdoc table{width:100%;border-collapse:collapse}.rcdoc th,.rcdoc td{border:1px solid #111;padding:10px;font-size:15px}.rcdoc th{background:#e9e9e9;width:110px;font-weight:600}
       .rcdoc .amt{font-weight:700}.rc-st{text-align:center;margin:22px 0 8px}.rc-dt{text-align:center;margin:8px 0}.rc-sig{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:12px 0}.rc-sig img{height:60px}.rc-to{text-align:center;font-weight:700;font-size:17px;margin-top:22px}.rc-meta{font-size:10px;color:#666;text-align:center}`;
-    w.document.write(`<!doctype html><meta charset="utf-8"><title>${title}</title><style>${css}</style><body></body>`);
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>${title}</title><style>${css}  .modal label > input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}
+</style><body></body>`);
     list.forEach(r => w.document.body.append(w.document.importNode(rcDoc(r, true), true)));
     w.document.close(); setTimeout(() => w.print(), 400);
   }
