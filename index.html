@@ -559,6 +559,14 @@
   .my-calcol .my-cal .day{min-height:68px}@media (max-width:980px){.my-split{grid-template-columns:1fr}}
   .modal label > input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}
   .lg-tb thead th.c-bank{background:#e8f6ee;color:#166534}.lg-tb td.c-bank{background:#f5fbf7}.lg-tb tbody tr:nth-child(even) td.c-bank{background:#ecf7f0}.lg-tb tfoot td.c-bank{color:#166534}.lg-c.bk b{color:#166534}
+  .hc-card{padding:14px 16px !important}.hc-leg{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 10px}.hc-k{border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;padding:3px 10px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+  .hc-k i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted)}.hc-k.off{opacity:.4;text-decoration:line-through}
+  .hc-card .my-cal .day{min-height:104px}.hc-card .my-pt{font-size:11px}
+  .my-pt.hk-todo{background:#e6f4ee !important;color:#14553f !important}.my-pt.hk-ask{background:#eef0ff !important;color:#3730a3 !important}.my-pt.hk-buy{background:#fff1e0 !important;color:#9a4d00 !important}
+  .my-pt.hk-content{background:#fde8f3 !important;color:#9d174d !important}.my-pt.hk-edu{background:#e8f1fb !important;color:#1d4f80 !important}.my-pt.hk-leave{background:#e9f7ec !important;color:#166534 !important}
+  .my-pt.hk-bday{background:#fff0f5 !important;color:#be185d !important}.my-pt.hk-svc{background:#fef7e0 !important;color:#8a5a00 !important}.my-pt.ov{box-shadow:inset 3px 0 0 var(--danger)}.my-pt.pd{opacity:.6;border:1px dashed currentColor}
+  .hc-day{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.hc-dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .hc-di{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;font-size:13.5px;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer}.hc-di:hover{background:#f4f6f5}.hc-di small{color:var(--muted)}.hc-di .hc-go{margin-left:auto;color:#c3c7cc}.hc-di.ov span:first-child{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -1345,12 +1353,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     for (let i = 0; i < start; i++) cells.push(el('div', { class: 'day off' }));
     for (let d = 1; d <= days; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`, items = list.filter(x => on(x, k)).sort((a, b) => laneOf.get(a) - laneOf.get(b));
       const cell = el('div', { class: 'day' + (k === t ? ' today' : '') + (k === st.sel ? ' sel' : ''), onclick: () => { st.sel = st.sel === k ? null : k; o.rerender(); } }, el('div', { class: 'd', text: String(d) }));
-      const maxL = items.length ? Math.min(3, Math.max(...items.map(x => laneOf.get(x))) + 1) : 0;
+      const NL = o.lanes || 3, maxL = items.length ? Math.min(NL, Math.max(...items.map(x => laneOf.get(x))) + 1) : 0;
       for (let L = 0; L < maxL; L++) { const x = items.find(y => laneOf.get(y) === L); if (!x) { cell.append(el('div', { class: 'pt my-pt sp', text: ' ' })); continue; }
         const [a, b] = R.get(x), first = a === k, last = b === k;
         cell.append(el('div', { class: 'pt my-pt' + (o.cls ? ' ' + (o.cls(x) || '') : '') + (first ? ' f' : '') + (last ? ' l' : ''), title: o.text(x), text: first || new Date(k + 'T00:00:00').getDay() === 0 ? o.text(x) : ' ',
           onclick: e => { e.stopPropagation(); if (o.click) o.click(x); else { st.sel = k; o.rerender(); } } })); }
-      const hid = items.filter(x => laneOf.get(x) >= 3).length; if (hid) cell.append(el('div', { class: 'a', text: '+' + hid }));
+      const hid = items.filter(x => laneOf.get(x) >= (o.lanes || 3)).length; if (hid) cell.append(el('div', { class: 'a', text: '+' + hid }));
       cells.push(cell); }
     const mv = n => { st.m += n; if (st.m < 0) { st.m = 11; st.y--; } if (st.m > 11) { st.m = 0; st.y++; } st.sel = null; o.rerender(); };
     return el('div', {}, el('div', { class: 'my-calh' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${st.y}년 ${st.m + 1}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
@@ -2433,7 +2441,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const slim = el('div', { class: 'hm-slim' }, el('div', { class: 'hm-slim-l' }, el('span', { class: 'hm-slim-h', text: `${me.name}님, ${hello} 🌷` }),
         el('span', { class: 'hm-slim-d' }, '키탑과 함께한 지 ', el('b', { text: `${yy ? yy + '년 ' : ''}${dd}일` }), el('small', { text: ` · D+${dPlus.toLocaleString()}` }))),
       el('button', { type: 'button', class: 'hm-slim-go', onclick: () => showTab('family') }, el('span', { class: 'hm-slim-bq', text: '💐' }), el('span', { text: `키탑 식구들 ${team.length + 1}명 ›` })));
-    box.replaceChildren(slim, remindCard(), noticeCard(), homeUpcoming(team, t));
+    box.replaceChildren(slim, remindCard(), noticeCard(), homeUpcoming(team, t), homeCalendar());
     if ($('#tab-family') && $('#tab-family').style.display !== 'none') renderFamily(hero, team, t);
   }
 
@@ -2530,6 +2538,40 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (!hero) { renderHome(); if (!box.childElementCount) { const tt = today(), tm = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); } return; }
     box.replaceChildren(hero, el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
+  }
+  // ===== 홈 통합 달력: 해결할 것(할 일·직원 요청·구매·콘텐츠·의무교육) + 연차·생일·근속 =====
+  const HCST = {}; let hcOff = {}; try { hcOff = JSON.parse(localStorage.getItem('kt_hcoff') || '{}'); } catch (e) {}
+  const HCK = { todo: ['✅', '할 일'], ask: ['📨', '직원 요청'], buy: ['🛒', '구매'], content: ['🎬', '콘텐츠'], edu: ['📘', '의무교육'], leave: ['🌿', '연차'], bday: ['🎂', '생일'], svc: ['🎖', '근속'] };
+  function homeCalItems() {
+    const t = today(), own = isOwner(), out = [], add = (kind, d0, d1, text, go, extra) => { if (d0) out.push({ kind, d0, d1: d1 || d0, text: `${HCK[kind][0]} ${text}`, go, ...(extra || {}) }); };
+    mytodos.filter(x => !x.done && (x.due || x.start_date)).forEach(x => add('todo', x.start_date || x.due, x.due || x.start_date, x.body, () => { todoView = 'mine'; showTab('todo'); renderMyTodo(); setTimeout(() => myEdit(x), 50); }, { over: x.due && x.due < t }));
+    (own ? tasks.filter(x => x.status === 'open') : tasks.filter(x => x.status === 'reply' && x.from_id === me.id)).forEach(x => add('ask', localISO(x.created_at), null, (x.patient ? x.patient + ' · ' : '') + (x.body || x.kind), () => { todoView = 'ask'; showTab('todo'); renderMyTodo(); }, { over: x.due === 'now' }));
+    live().filter(i => ['requested', 'approved', 'hold'].includes(i.status) && (own || i.requester_id === me.id)).forEach(i => add('buy', localISO(i.created_at), null, `${STATUS[i.status] === '요청됨' ? '' : STATUS[i.status] + ' · '}${i.name}`, () => showTab('list')));
+    posts.filter(p => p.status !== 'published' && !p.deleted_at).forEach(p => {
+      if (p.planned_date) add('content', p.planned_date, null, `업로드 · ${p.title}`, () => postDetail(p.id), { over: p.planned_date < t });
+      const du = dueInfo(p); if (du && p.review_due) add('content', p.review_due, null, `검토 마감 · ${p.title}`, () => postDetail(p.id), { over: du.over }); });
+    { const y = +t.slice(0, 4), by = new Map(); eduTodo(y, own ? null : me.id).forEach(({ it, s: st }) => { const k = it.id; if (!by.has(k)) by.set(k, { it, n: 0 }); by.get(k).n++; });
+      by.forEach(({ it, n }) => add('edu', eduDue(it, y), null, `${it.name}${own ? ` (${n}명)` : ''}`, () => { showTab('edu'); })); }
+    const lv = {}; wf.leaves.filter(l => ['approved', 'pending'].includes(l.status)).forEach(l => { const k = l.staff_id + '|' + l.kind + '|' + l.status; (lv[k] = lv[k] || []).push(l.leave_date); });
+    Object.entries(lv).forEach(([k, ds]) => { const [sid, kind, st] = k.split('|'); ds.sort(); let a = ds[0], b = ds[0];
+      const flush = () => add('leave', a, b, `${staffName(sid)} ${LK_SHORT[kind] || '휴가'}${st === 'pending' ? ' (승인 전)' : ''}`, () => showTab('welfare'), { pend: st === 'pending' });
+      ds.slice(1).forEach(d => { if (d === addDays(b, 1)) b = d; else { flush(); a = b = d; } }); flush(); });
+    const yNow = +t.slice(0, 4);
+    wf.staff.filter(x => x.birthday && x.active !== false).forEach(x => [yNow - 1, yNow, yNow + 1].forEach(y => add('bday', `${y}-${x.birthday}`, null, `${x.name.slice(-2) === '원장' ? '원장님' : x.name} 생일`, () => showTab('family'))));
+    wf.staff.filter(x => x.role !== 'owner' && x.hire_date).forEach(x => svcList(x, t).forEach(m => add('svc', m.date, null, `${x.name} ${m.m}주년`, () => showTab('policy'))));
+    return out;
+  }
+  function homeCalendar() {
+    const all = homeCalItems(), list = all.filter(x => !hcOff[x.kind]), t = today();
+    if (HCST.y == null) { HCST.y = +t.slice(0, 4); HCST.m = +t.slice(5, 7) - 1; }
+    const mS = `${HCST.y}-${String(HCST.m + 1).padStart(2, '0')}-01`, mE = `${HCST.y}-${String(HCST.m + 1).padStart(2, '0')}-31`;
+    const legend = el('div', { class: 'hc-leg' }, ...Object.entries(HCK).map(([k, [ic, nm]]) => { const n = all.filter(x => x.kind === k && x.d0 <= mE && x.d1 >= mS).length;
+      return el('button', { type: 'button', class: 'hc-k k-' + k + (hcOff[k] ? ' off' : ''), title: hcOff[k] ? '눌러서 보이기' : '눌러서 숨기기', onclick: () => { hcOff[k] = !hcOff[k]; try { localStorage.setItem('kt_hcoff', JSON.stringify(hcOff)); } catch (e) {} renderHome(); } }, `${ic} ${nm}`, n ? el('i', { text: String(n) }) : null); }));
+    const cal = genCal(list, HCST, { range: x => [x.d0, x.d1], text: x => x.text, lanes: 4, cls: x => 'hk-' + x.kind + (x.over ? ' ov' : '') + (x.pend ? ' pd' : ''), click: x => x.go && x.go(), rerender: renderHome });
+    const sel = HCST.sel, day = sel ? list.filter(x => x.d0 <= sel && sel <= x.d1) : [];
+    return el('div', { class: 'card hc-card' }, el('div', { class: 'hm-jh' }, el('b', { text: '한눈에 보는 달력' }), el('span', { class: 'note', text: '해결할 일만 · 끝난 건 안 보여요 · 항목을 누르면 그 화면으로' })), legend, cal,
+      sel ? el('div', { class: 'hc-day' }, el('div', { class: 'hc-dh' }, el('b', { text: `${md(sel)} (${'일월화수목금토'[new Date(sel + 'T00:00:00').getDay()]}) · ${day.length}개` }), el('button', { type: 'button', class: 'cl-a', text: '닫기', onclick: () => { HCST.sel = null; renderHome(); } })),
+        ...(day.length ? day.map(x => el('button', { type: 'button', class: 'hc-di hk-' + x.kind + (x.over ? ' ov' : ''), onclick: () => x.go && x.go() }, el('span', { text: x.text }), x.d0 !== x.d1 ? el('small', { text: `${md(x.d0)}~${md(x.d1)}` }) : null, el('span', { class: 'hc-go', text: '›' }))) : [el('div', { class: 'note', text: '이날은 비어 있어요' })])) : null);
   }
   function homeUpcoming(team, t) {
     const items = [], wk = addDays(t, 7);
