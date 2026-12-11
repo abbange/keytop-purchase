@@ -614,11 +614,15 @@
   .iv-mgr{min-width:min(640px,86vw)}.iv-ml{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.iv-ml.hid{margin-top:6px;opacity:.7}
   .iv-mr{display:grid;grid-template-columns:22px minmax(0,1fr) 132px 74px 74px 52px 72px;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 6px}
   .iv-mr.drag{box-shadow:var(--sh-pop);border-color:var(--brand);position:relative;z-index:3}.iv-mr input,.iv-mr select{margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}
-  .iv-mr input.n{text-align:right}.iv-hd{cursor:grab;color:#a2a9b2;font-size:13px;letter-spacing:-2px;text-align:center;touch-action:none;user-select:none;padding:6px 0}.iv-mr.drag .iv-hd{cursor:grabbing}
+  .iv-mr input.n{text-align:right}.iv-hd{cursor:grab;display:grid;place-items:center;height:30px;border-radius:7px;background:#f1f3f2;touch-action:none;user-select:none}.iv-hd svg{width:10px;height:16px;fill:#6c7684}.iv-hd:hover{background:var(--brand-soft)}.iv-hd:hover svg{fill:var(--brand)}.iv-mr.drag .iv-hd{cursor:grabbing}
   .iv-mf{display:flex;align-items:center;gap:3px;margin:0}.iv-mf small{font-size:10.5px;color:var(--muted);white-space:nowrap}
   .iv-ma{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12px;padding:5px 4px;cursor:pointer;color:var(--muted);white-space:nowrap}.iv-ma:hover{color:var(--danger);border-color:#f0b9b3}
   .iv-ml.hid .iv-ma:hover{color:var(--brand);border-color:#bfdcd2}.iv-ml.hid .iv-hd{visibility:hidden}.iv-hw{margin-top:10px}.iv-hw summary{font-size:12.5px;color:var(--muted);cursor:pointer}
   @media(max-width:640px){.iv-mr{grid-template-columns:22px minmax(0,1fr) 72px;}.iv-mr select,.iv-mr .iv-mf,.iv-mr input.u{grid-column:2 / -1}}
+  .iv-vbar{margin:0 0 12px}#side .ss.iv-s2{padding-left:22px;font-size:12.5px}
+  .it-card{padding:10px 12px 12px !important;margin-bottom:12px}.it-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.it-h b{font-family:var(--serif);font-size:16px;font-weight:600}.it-h .btn{margin-left:auto}
+  .it-f{width:100%;height:min(720px,75vh);border:1px solid var(--line-2);border-radius:10px;background:#fff;display:block}
+  .it-er{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:6px;margin-bottom:6px}.it-er input{margin:0 !important;padding:6px 8px !important;font-size:13px !important;min-height:0 !important}
   .iv-seg{margin-left:auto}.iv-it .iv-cs{margin:0 !important;padding:5px 6px !important;font-size:12.5px !important;min-height:0 !important;width:auto}
   .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
 </style>
@@ -672,8 +676,8 @@
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
-  <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품 재고</span></span><span class="sb" id="sInv" style="display:none"></span></button>
-  <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button></div>
+  <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
+  <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
@@ -695,7 +699,7 @@
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="ledger" style="display:none">매출</button>
-      <button data-tab="inv" style="display:none">재고</button>
+      <button data-tab="inv" style="display:none">의약품</button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="more">더보기</button>
     </nav>
@@ -1132,7 +1136,7 @@
     if (name === 'ledger' && me && me.ledger) renderLedger();
     if (typeof INV !== 'undefined' && INV.dirty && name !== 'inv') invFlush();
     if (name === 'inv' && me && me.inv) renderInv(true);
-    document.querySelectorAll('#side .ss[data-invcat]').forEach(b => b.classList.toggle('on', name === 'inv' && b.dataset.invcat === INV.cat));
+    invSideOn(name === 'inv');
     if (name === 'notice' && me) renderNoticeBoard();
     if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -3215,11 +3219,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       X.writeFile(wb, `매출장부_${y}년.xlsx`); } catch (e) { toast(e.message || '내려받지 못했어요'); } }
   // ---------- 💊 의약품 재고: 하루 출고(−)·입고(+)만 적으면 잔여가 이어서 계산됨. 실사 수량을 적으면 그 숫자로 맞춤 ----------
   const INV_CATS = [['gh', 'Growth hormone'], ['gnrh', 'GnRH agonist']];
-  const INV = { cat: (() => { try { return localStorage.getItem('kt_invcat') === 'gnrh' ? 'gnrh' : 'gh'; } catch (e) { return 'gh'; } })(), items: [], tx: [], days: [], day: today(), month: today().slice(0, 7), loaded: false, timer: null, dirty: false, refs: null, noteEl: null };
+  const INV = { view: (() => { try { return localStorage.getItem('kt_invview') === 'temp' ? 'temp' : 'stock'; } catch (e) { return 'stock'; } })(), temps: null, cat: (() => { try { return localStorage.getItem('kt_invcat') === 'gnrh' ? 'gnrh' : 'gh'; } catch (e) { return 'gh'; } })(), items: [], tx: [], days: [], day: today(), month: today().slice(0, 7), loaded: false, timer: null, dirty: false, refs: null, noteEl: null };
   const invCat = it => it.cat === 'gnrh' ? 'gnrh' : 'gh';
   const invIn = it => invCat(it) === INV.cat;
   const invNote = d => (INV.days.find(x => x.day === d && (x.cat || 'gh') === INV.cat) || {}).note || '';
-  async function invSetCat(k) { if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.cat = k; try { localStorage.setItem('kt_invcat', k); } catch (e) {} if ($('#tab-inv').style.display === 'none') showTab('inv'); else { renderInv(); document.querySelectorAll('#side .ss[data-invcat]').forEach(b => b.classList.toggle('on', b.dataset.invcat === k)); } }
+  function invSideOn(here) { document.querySelectorAll('#side .ss[data-invcat]').forEach(b => b.classList.toggle('on', here && INV.view === 'stock' && b.dataset.invcat === INV.cat));
+    document.querySelectorAll('#side .ss[data-invview]').forEach(b => b.classList.toggle('on', here && b.dataset.invview === INV.view && INV.view === 'temp')); }
+  async function invSetView(v, k) { if (INV.dirty && !(await invFlush())) { toast('숫자를 먼저 확인해 주세요'); return; } INV.view = v; if (k) INV.cat = k; try { localStorage.setItem('kt_invview', v); if (k) localStorage.setItem('kt_invcat', k); } catch (e) {}
+    if ($('#tab-inv').style.display === 'none') showTab('inv'); else { renderInv(); invSideOn(true); } }
+  const invSetCat = k => invSetView('stock', k);
+  document.querySelectorAll('#side .ss[data-invview]').forEach(b => b.addEventListener('click', () => invSetView(b.dataset.invview)));
   document.querySelectorAll('#side .ss[data-invcat]').forEach(b => b.addEventListener('click', () => invSetCat(b.dataset.invcat)));
   async function loadInv() { if (!me || !me.inv) return; try { const r = await rpc('inv_all'); INV.items = (r.items || []).sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.id - b.id); INV.tx = r.tx || []; INV.days = r.days || []; INV.loaded = true; } catch (e) {} }
   const invWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
@@ -3326,7 +3335,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         mn: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.min_qty || 0) : '0', title: '안전재고' }), op: el('input', { type: 'text', class: 'n', inputmode: 'numeric', value: it ? String(it.opening || 0) : '0', title: '시작 재고' }),
         ct: el('select', { class: 'iv-cs', title: '분류' }, ...INV_CATS.map(([k, t]) => el('option', { value: k, text: t }))), on: it ? !!it.active : true };
       r.ct.value = it ? invCat(it) : INV.cat;
-      const hd = el('span', { class: 'iv-hd', title: '끌어서 순서 바꾸기', text: '⋮⋮' });
+      const hd = el('span', { class: 'iv-hd', title: '끌어서 순서 바꾸기' }); hd.innerHTML = '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg>';
       const act = el('button', { type: 'button', class: 'iv-ma' });
       const paint = () => { act.textContent = !r.on ? '다시 쓰기' : !it || !hasRec(it) ? '삭제' : '숨기기'; act.title = !r.on ? '목록에 다시 보이게' : !it ? '이 줄 지우기' : hasRec(it) ? '기록이 있어 숨기기만 돼요. 지난 기록은 그대로 남아요' : '기록이 없어 완전히 지워요'; };
       act.addEventListener('click', () => { if (!r.on) { r.on = true; body.append(r.tr); } else if (!it) { r.tr.remove(); rows.splice(rows.indexOf(r), 1); return; } else if (!hasRec(it)) { r.del = true; r.tr.remove(); } else { r.on = false; hidBox.append(r.tr); } paint(); hidWrap.style.display = hidBox.childElementCount ? '' : 'none'; });
@@ -3339,7 +3348,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     INV.items.filter(invIn).sort((a, b) => a.sort - b.sort || a.id - b.id).forEach(it => { const r = mk(it); (r.on ? body : hidBox).append(r.tr); });
     const hidWrap = el('details', { class: 'iv-hw', style: hidBox.childElementCount ? '' : 'display:none' }, el('summary', { text: '숨긴 약품 (지난 기록은 남아 있어요)' }), hidBox);
     openModal(el('div', { class: 'iv-mgr' }, el('h3', { text: `약품 관리 · ${cname}` }),
-      el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '⋮⋮를 끌어서 순서를 바꿔요 · 안전재고 아래로 내려가면 알려 줘요(0이면 끔) · 시작 재고는 장부를 시작한 날 전날 수량' }),
+      el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '왼쪽 점 손잡이를 끌어서 순서를 바꿔요 · 안전재고 아래로 내려가면 알려 줘요(0이면 끔) · 시작 재고는 장부를 시작한 날 전날 수량' }),
       body, btn('＋ 약품 추가', '', () => { const r = mk(null); body.append(r.tr); r.nm.focus(); }), hidWrap, msg,
       el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { const b = ev.currentTarget; b.disabled = true; msg.textContent = '';
         try { const order = [...body.children].map(x => x._r), base = INV.cat === 'gnrh' ? 100 : 0;
@@ -3362,11 +3371,36 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       X.writeFile(wb, `의약품재고_${today()}.xlsx`);
     } catch (e) { toast(e.message || '내려받지 못했어요'); }
   }
+  async function invTemp(box, vseg) {
+    if (!INV.temps) { box.replaceChildren(el('div', { class: 'iv-vbar' }, vseg), el('div', { class: 'note', text: '불러오는 중…' })); try { INV.temps = await rpc('inv_temp_list') || []; } catch (e) { box.replaceChildren(el('div', { class: 'empty', text: errMsg(e) })); return; } }
+    const T = INV.temps;
+    const frames = T.map(t => el('div', { class: 'card it-card' },
+      el('div', { class: 'it-h' }, el('b', { text: t.name }), el('span', { class: 'note', text: '라디오노드365 실시간 화면' }), el('a', { class: 'btn sm', href: t.url, target: '_blank', rel: 'noopener noreferrer', text: '새 창으로 열기' })),
+      el('iframe', { class: 'it-f', src: t.url, title: t.name + ' 온도', loading: 'lazy', referrerpolicy: 'no-referrer', sandbox: 'allow-scripts allow-same-origin allow-popups' })));
+    box.replaceChildren(el('div', { class: 'iv-vbar' }, vseg),
+      el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '온도 관리' }), el('div', { class: 'note', text: '냉장고 온도 센서 화면 · 이상 온도 문자·전화 알림은 라디오노드365에서 그대로 와요' })),
+        el('span', { style: 'display:flex;gap:6px' }, btn('↻ 새로고침', '', () => { box.querySelectorAll('iframe').forEach(f => { f.src = f.src; }); }), btn('센서 관리', '', invTempEdit))),
+      ...(T.length ? frames : [el('div', { class: 'empty', text: '등록된 센서 화면이 없어요. "센서 관리"에서 라디오노드365 공유 링크를 넣어 주세요' })]));
+  }
+  function invTempEdit() {
+    const rows = (INV.temps || []).map(t => ({ t, nm: el('input', { type: 'text', maxlength: '40', value: t.name }), u: el('input', { type: 'text', value: t.url }), del: false }));
+    const add = { t: null, nm: el('input', { type: 'text', maxlength: '40', placeholder: '이름 (예: 냉장고 2)' }), u: el('input', { type: 'text', placeholder: 'https://s2.radionode365.com/link/viewer_basic.html?key=…' }), del: false }, msg = el('div', { class: 'note' });
+    const line = r => { const tr = el('div', { class: 'it-er' }, r.nm, r.u, r.t ? btn('빼기', '', () => { r.del = true; tr.remove(); }) : el('span')); return tr; };
+    openModal(el('div', { style: 'min-width:min(620px,86vw)' }, el('h3', { text: '센서 화면 관리' }),
+      el('div', { class: 'note', style: 'margin:-4px 0 10px', text: '라디오노드365에서 만든 공유 링크(viewer)를 넣으면 이 화면에 함께 보여요. 링크는 원장님과 재고 담당만 볼 수 있게 저장돼요.' }),
+      ...rows.map(line), line(add), msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { ev.currentTarget.disabled = true; msg.textContent = '';
+        try { for (const r of rows) { if (r.del) { await rpc('inv_temp_save', { p: { id: r.t.id, delete: true } }); continue; } if (r.nm.value.trim() !== r.t.name || r.u.value.trim() !== r.t.url) await rpc('inv_temp_save', { p: { id: r.t.id, name: r.nm.value.trim() || r.t.name, url: r.u.value.trim() } }); }
+          if (add.u.value.trim()) await rpc('inv_temp_save', { p: { name: add.nm.value.trim() || `냉장고 ${rows.length + 1}`, url: add.u.value.trim(), sort: rows.length + 1 } });
+          INV.temps = null; closeModal(); renderInv(); toast('저장했어요'); } catch (e) { msg.textContent = /check/.test(e.message || '') ? '라디오노드365(https://…radionode365.com/) 링크만 넣을 수 있어요' : errMsg(e); ev.target.disabled = false; } }), btn('닫기', '', closeModal))));
+  }
   async function renderInv(reload) {
     const box = $('#invBody'); if (!box || !me || !me.inv) return;
     if (reload || !INV.loaded) { if (!INV.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); INV.loaded = false; await loadInv(); if (!INV.loaded) { box.replaceChildren(el('div', { class: 'empty', text: '재고를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요' })); return; } }
-    box.replaceChildren(
-      el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '의약품 재고' }), el('div', { class: 'note', id: 'ivHd' })),
+    const vseg = el('div', { class: 'seg' }, ...[['stock', '재고 관리'], ['temp', '온도 관리']].map(([k, t]) => el('button', { type: 'button', class: INV.view === k ? 'on' : '', text: t, onclick: () => invSetView(k) })));
+    if (INV.view === 'temp') return invTemp(box, vseg);
+    box.replaceChildren(el('div', { class: 'iv-vbar' }, vseg),
+      el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '재고 관리' }), el('div', { class: 'note', id: 'ivHd' })),
         el('div', { class: 'seg iv-seg' }, ...INV_CATS.map(([k, t]) => el('button', { type: 'button', class: INV.cat === k ? 'on' : '', text: t, onclick: () => invSetCat(k) }))),
         el('span', { style: 'display:flex;gap:6px' }, btn('엑셀로 내려받기', '', invExport), btn('약품 관리', '', () => invItems()))),
       el('div', { class: 'iv-main' }, invEntry(), el('div', { class: 'card iv-panel' }, el('div', { class: 'iv-ph', id: 'ivNowH' }), el('div', { id: 'ivNow', class: 'iv-list' }), el('div', { class: 'iv-legend note', text: '막대 = 최근 4주 출고 속도로 본 남은 주(6주 이상이면 가득) · 누르면 안전재고 설정' }))), el('div', { id: 'ivLed' }));
