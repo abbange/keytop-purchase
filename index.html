@@ -481,6 +481,15 @@
   nav button.on{background:transparent;color:var(--ink);font-weight:700;border-radius:0;box-shadow:inset 0 -2px 0 var(--brand)}
   nav button .badge{top:0;right:0;min-width:15px;font-size:9.5px;line-height:15px;padding:0 4px;font-weight:700}
   nav{padding-bottom:0}
+  /* 휴대폰: 메뉴를 한 줄에 억지로 끼우지 않고 옆으로 밀어 보기 */
+  @media (max-width:899px){
+    #mainNav{overflow-x:auto;overflow-y:hidden;gap:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 24px;margin:0 -14px;padding:0 14px;
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
+    #mainNav::-webkit-scrollbar{display:none}
+    #mainNav button{flex:0 0 auto;padding:11px 13px 10px;font-size:14.5px;letter-spacing:-.01em}
+    #mainNav button .badge{top:3px;right:1px}
+    #mainNav button:last-child{margin-right:12px}
+  }
   @media (max-width:760px){.hm-rgrid{grid-template-columns:minmax(0,1fr)}.hm-rtx{flex-wrap:wrap;white-space:normal}}
   #login{max-width:400px;margin:56px auto;padding:28px 24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
   #login h1{font-family:var(--serif);font-weight:600;letter-spacing:-.03em}
@@ -1230,6 +1239,7 @@
     let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
     document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : name)));
+    { const nb = $('#mainNav button.on'), nv = $('#mainNav'); if (nb && nv && nv.scrollWidth > nv.clientWidth) { const l = nb.offsetLeft - nv.offsetLeft, r = l + nb.offsetWidth; if (l < nv.scrollLeft + 16 || r > nv.scrollLeft + nv.clientWidth - 32) nv.scrollTo({ left: Math.max(0, l - nv.clientWidth / 2 + nb.offsetWidth / 2), behavior: 'smooth' }); } }
     document.querySelectorAll('#subNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     $('#subNav').style.display = inBuy ? 'flex' : 'none';
     $('#wfNav').style.display = WF_SUB.includes(name) ? 'flex' : 'none'; $('#admNav').style.display = ADM.includes(name) ? 'flex' : 'none'; document.querySelectorAll('#admNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); document.querySelectorAll('#wfNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
