@@ -503,6 +503,11 @@
   .rc-mact{display:flex;align-items:center;gap:8px}.rc-mact .cl-a.ghost{color:var(--muted)}.rc-sent{font-size:12px;color:var(--ok);font-weight:600}.rc-sent.part{color:#b45309}
   .rcs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:46vh;overflow:auto}.rcs-th{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.rcs-th img{display:block;width:100%}
   .m-in{width:110px !important;margin:0 !important;padding:4px 8px !important;text-align:right;font-size:13px !important;border-color:#f5d49a !important;background:#fffbf2 !important}.m-amt{cursor:pointer;border-bottom:1px dashed transparent}.m-amt:hover{border-bottom-color:var(--muted)}
+  .tk-row{display:flex;align-items:flex-end;gap:6px}.tk-row textarea{flex:1;min-width:0}.ia-btn{flex:0 0 34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font-size:15px}.ia-btn:hover{border-color:var(--brand)}
+  .ia-strip{display:flex;gap:6px;flex-wrap:wrap}.ia-strip:not(:empty){margin:0 0 6px}.ia-th{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.ia-th img{width:100%;height:100%;object-fit:cover}.ia-th button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+  .ia-over{outline:2px dashed var(--brand) !important;outline-offset:2px;background:var(--brand-soft) !important}
+  .ia-show{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.ia-show img{max-width:220px;max-height:180px;border-radius:8px;cursor:zoom-in;display:block;border:1px solid rgba(0,0,0,.06)}.ia-ph{width:80px;height:60px;display:grid;place-items:center;background:#f1f2f1;border-radius:8px;color:var(--muted)}
+  .ia-big img{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -1349,15 +1354,47 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.round(m / 60); if (h < 24) return h + '시간 전'; return fmtDate(iso); };
   // 대화형 카드: 요청(직원) → 원장 메모 → 직원 회신 … 말풍선으로
+  // ---------- 대화 사진: 드래그·붙여넣기·📎 → 줄여서(최대 1280px JPEG) DB 저장, 볼 수 있는 사람만 불러옴 ----------
+  const imgCache = new Map();
+  async function shrinkImg(file) {
+    const src = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, 1280 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+    let q = 0.82, out = c.toDataURL('image/jpeg', q); while (out.length > 600000 && q > 0.4) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+    return out;
+  }
+  function imgAttach(ta, zones) {
+    const files = [], strip = el('div', { class: 'ia-strip' });
+    const pick = el('input', { type: 'file', accept: 'image/*', multiple: '', style: 'display:none' });
+    const draw = () => strip.replaceChildren(...files.map((d, i) => el('span', { class: 'ia-th' }, el('img', { src: d }), el('button', { type: 'button', text: '×', title: '빼기', onclick: () => { files.splice(i, 1); draw(); } }))));
+    const add = async list => { for (const f of [...list].filter(f => /^image\//.test(f.type)).slice(0, 6 - files.length)) { try { files.push(await shrinkImg(f)); } catch (e) { toast('사진을 읽지 못했어요'); } } draw(); };
+    pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });
+    const clip = el('button', { type: 'button', class: 'ia-btn', title: '사진 첨부 (끌어다 놓거나 붙여넣기도 돼요)', text: '📎', onclick: () => pick.click() });
+    ta.addEventListener('paste', e => { const it = [...(e.clipboardData?.files || [])]; if (it.length) { e.preventDefault(); add(it); } });
+    (zones || [ta]).forEach(z => { z.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); z.classList.add('ia-over'); } });
+      z.addEventListener('dragleave', () => z.classList.remove('ia-over'));
+      z.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); z.classList.remove('ia-over'); add(e.dataTransfer.files); }); });
+    return { strip, clip, pick, has: () => files.length > 0, clear: () => { files.length = 0; draw(); },
+      upload: async (scope, ref) => { const ids = []; for (const d of files) { const id = await rpc('img_put', { p_scope: scope, p_ref: ref, p_data: d }); ids.push(id); imgCache.set(id, d); } return ids; } };
+  }
+  function imgThumbs(ids) {
+    if (!Array.isArray(ids) || !ids.length) return null;
+    const box = el('div', { class: 'ia-show' });
+    const put = () => box.replaceChildren(...ids.map(id => imgCache.has(id) ? el('img', { src: imgCache.get(id), alt: '사진', onclick: () => openModal(el('div', { class: 'ia-big' }, el('img', { src: imgCache.get(id), alt: '사진' }), el('div', { class: 'actions' }, el('a', { class: 'btn sm', href: imgCache.get(id), download: '사진.jpg', text: '저장' })))) }) : el('span', { class: 'ia-ph', text: '📷' })));
+    put(); const need = ids.filter(id => !imgCache.has(id));
+    if (need.length) rpc('img_get', { p_ids: need }).then(rows => { (rows || []).forEach(r => imgCache.set(r.id, r.data)); put(); }).catch(() => {});
+    return box;
+  }
   function taskCard(t) {
     const isDone = t.status === 'done', isWait = t.status === 'reply', own = isOwner(), mine = t.from_id === me.id;
     const who = id => id === me.id ? '나' : (staffName(id) || (id && wf.staff.find(x => x.id === id && x.role === 'owner') ? '원장' : '원장'));
     const ownerId = (wf.staff.find(x => x.role === 'owner') || {}).id;
     const th = Array.isArray(t.thread) && t.thread.length ? t.thread
       : [t.owner_note ? { by: ownerId, text: t.owner_note, at: t.done_at || t.created_at } : null, t.staff_reply ? { by: t.from_id, text: t.staff_reply, at: t.replied_at } : null].filter(Boolean);
-    const bub = (by, text, at, first, key) => { const right = by === me.id, isOwn = by === ownerId;
+    const bub = (by, text, at, first, key, imgs) => { const right = by === me.id, isOwn = by === ownerId;
       return el('div', { class: 'tb-row' + (right ? ' r' : '') }, el('div', { class: 'tb-col' },
-        el('div', { class: 'tb' + (isOwn ? ' o' : '') + (first ? ' f' : '') }, el('div', { class: 'tb-who', text: who(by) + (at ? ' · ' + ago(at) : '') }), el('div', { class: 'tb-tx', text: text })),
+        el('div', { class: 'tb' + (isOwn ? ' o' : '') + (first ? ' f' : '') }, el('div', { class: 'tb-who', text: who(by) + (at ? ' · ' + ago(at) : '') }), text ? el('div', { class: 'tb-tx', text: text }) : null, imgThumbs(imgs)),
         reactBar('task', `${t.id}:${key}`, right))); };
     const chk = el('button', { type: 'button', class: 'tk-chk' + (isDone ? ' on' : ''), text: isDone ? '✓' : '', title: own ? (isDone ? '완료 취소' : '완료') : '' });
     if (own) chk.addEventListener('click', () => isDone ? setTask(t, 'open') : setTask(t, 'done')); else chk.disabled = true;
@@ -1365,24 +1402,28 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const head = el('div', { class: 'tk-h' }, chk,
       el('div', { class: 'tk-hm' }, el('div', { class: 'tk-tags' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : 'week'), text: DUE[t.due] }), el('span', { class: 'tk-kind', text: t.kind }), t.patient ? el('span', { class: 'tk-pt', text: t.patient }) : null)),
       status);
-    const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i)));
+    const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i, m.imgs)));
     const box = el('div', { class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
     // 입력창
     if (own && !isDone && !isWait) {
-      const ta = el('textarea', { class: 'tk-in', placeholder: '메모 (비워도 완료할 수 있어요)', rows: 1 });
-      box.append(el('div', { class: 'tk-comp' }, ta, el('div', { class: 'tk-btns' },
-        btn('✓ 완료', 'primary sm', () => setTask(t, 'done', ta.value.trim())),
-        btn('💬 회신 요청', 'sm', () => { const v = ta.value.trim(); if (!v) { ta.focus(); ta.placeholder = '무엇을 회신받을지 적어 주세요'; return; } setTask(t, 'reply', v); }))));
+      const ta = el('textarea', { class: 'tk-in', placeholder: '메모 (비워도 완료할 수 있어요 · 사진은 끌어다 놓기)', rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
+      const go = async (st, v) => { try { const ids = ia.has() ? await ia.upload('task', t.id) : null; await setTask(t, st, v, ids); } catch (e) { toast(errMsg(e)); } };
+      comp.append(ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), el('div', { class: 'tk-btns' },
+        btn('✓ 완료', 'primary sm', () => go('done', ta.value.trim())),
+        btn('💬 회신 요청', 'sm', () => { const v = ta.value.trim(); if (!v && !ia.has()) { ta.focus(); ta.placeholder = '무엇을 회신받을지 적어 주세요'; return; } go('reply', v); })));
+      box.append(comp);
     } else if (own && isWait) box.append(el('div', { class: 'tk-btns end' }, btn('회신 없이 완료', 'ghost sm', () => setTask(t, 'done'))));
     else if (!own && isWait && mine) {
-      const ta = el('textarea', { class: 'tk-in', placeholder: '원장님께 회신', rows: 1 });
-      box.append(el('div', { class: 'tk-comp' }, ta, el('div', { class: 'tk-btns' }, btn('회신 보내기', 'primary sm', async () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } try { await rpc('task_reply', { p_id: t.id, p_text: v }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { toast(errMsg(e)); } }))));
+      const ta = el('textarea', { class: 'tk-in', placeholder: '원장님께 회신 (사진은 끌어다 놓기·📎)', rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
+      comp.append(ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), el('div', { class: 'tk-btns' }, btn('회신 보내기', 'primary sm', async ev => { const v = ta.value.trim(); if (!v && !ia.has()) { ta.focus(); return; } const b0 = ev.currentTarget; b0.disabled = true;
+        try { const ids = ia.has() ? await ia.upload('task', t.id) : null; await rpc('task_reply', { p_id: t.id, p_text: v, p_imgs: ids }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { b0.disabled = false; toast(errMsg(e)); } })));
+      box.append(comp);
     }
     if (own || (mine && !isDone)) box.append(el('button', { type: 'button', class: 'tk-del', title: '삭제', text: '삭제', onclick: async () => { try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } } }));
     box.querySelectorAll('textarea.tk-in').forEach(a => a.addEventListener('input', () => { a.style.height = 'auto'; a.style.height = Math.min(160, a.scrollHeight) + 'px'; }));
     return box;
   }
-  async function setTask(t, status, note) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); if (status === 'reply') toast('회신을 요청했어요'); } catch (e) { toast(errMsg(e)); } }
+  async function setTask(t, status, note, imgs) { try { await rpc('task_set', { p_id: t.id, p_status: status, p_note: note ?? null, p_imgs: imgs || null }); await loadTasks(); renderTasks(); if (status === 'done') toast('완료'); if (status === 'reply') toast('회신을 요청했어요'); } catch (e) { toast(errMsg(e)); } }
   function noteTask(t, mode) {
     const ask = mode === 'reply';
     const ta = el('textarea', { placeholder: ask ? '예: 수령증 출력해서 몇 장인지 알려 주세요' : '예: 전화드림, 다음 주 재검 예정' });
@@ -1663,8 +1704,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const p = posts.find(x => x.id === id); if (!p) return;
     const evBox = el('div', {}, el('div', { class: 'note', text: '기록 불러오는 중…' }));
     const ta = el('textarea', { placeholder: isOwner() ? '의견 (예: 1안으로 갑시다 / 둘째 줄만 수정)' : '댓글', style: 'min-height:52px' });
-    const send = async decision => { const body = ta.value.trim(); if (!decision && !body) { ta.focus(); return; }
-      try { await rpc('post_comment', { p_post: id, p_body: body, p_decision: decision || null }); toast(decision === 'approved' ? '승인했습니다' : decision === 'changes' ? '수정 요청을 보냈습니다' : decision === 'hold' ? '보류했습니다' : '댓글 등록'); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } };
+    const ia = imgAttach(ta, [ta, evBox]);
+    const send = async decision => { const body = ta.value.trim(); if (!decision && !body && !ia.has()) { ta.focus(); return; }
+      try { const ids = ia.has() ? await ia.upload('post', id) : null; await rpc('post_comment', { p_post: id, p_body: body, p_decision: decision || null, p_imgs: ids }); toast(decision === 'approved' ? '승인했습니다' : decision === 'changes' ? '수정 요청을 보냈습니다' : decision === 'hold' ? '보류했습니다' : '댓글 등록'); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } };
     const rv = RV[p.review], du = dueInfo(p);
     openModal(el('div', {},
       el('div', { class: 'head', style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start' }, el('h3', { text: p.title }), rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null),
@@ -1678,7 +1720,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         btn('수정', '', () => postForm(p)),
         p.status !== 'published' ? btn('업로드 완료로', 'ok', async () => { try { await rpc('post_save', { p: { ...formOf(p), status: 'published' } }); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } }) : null,
         (isOwner() || p.created_by === me.id) ? btn('삭제', 'danger', async () => { closeModal(); try { await rpc('post_delete', { p_post: id }); await loadPosts(); renderPosts(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }) : null),
-      el('div', { class: 'tgroup', text: '의견 · 대화' }), evBox, ta,
+      el('div', { class: 'tgroup', text: '의견 · 대화' }), evBox, ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta),
       el('div', { class: 'actions' },
         isOwner() ? btn('✓ 승인', 'primary', () => send('approved')) : null,
         isOwner() ? btn('✎ 수정 요청', '', () => send('changes')) : null,
@@ -1702,7 +1744,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           grp.forEach(x => { if (x.snapshot && x.kind === 'edit') { const sn = x.snapshot; line.append(el('details', {}, el('summary', { text: '수정 전 보기' }), el('div', { class: 'pbody', style: 'max-height:30vh;margin-top:4px;text-align:left', text: `[${sn.title}] 업로드 ${sn.planned_date || '미정'}${sn.review_due ? ' · 검토마감 ' + sn.review_due : ''}\n\n${sn.body || ''}` }))); } });
           out.push(line); i++; continue; }
         const mine = e.staff_id === me.id, d = DEC[e.kind];
-        const bub = el('div', { class: 'tb cv-b' + (d ? ' ' + d[1] : '') }, d ? el('span', { class: 'cv-tag ' + d[1], text: d[0] }) : null, el('div', { style: 'white-space:pre-wrap', text: e.body || '' }));
+        const bub = el('div', { class: 'tb cv-b' + (d ? ' ' + d[1] : '') }, d ? el('span', { class: 'cv-tag ' + d[1], text: d[0] }) : null, e.body ? el('div', { style: 'white-space:pre-wrap', text: e.body }) : null, imgThumbs(e.imgs));
         const acts = el('span', { class: 'cv-act' });
         const canEdit = mine && ['comment', 'approved', 'changes', 'hold'].includes(e.kind), canDel = (mine && (e.kind === 'comment' || e.body)) || (isOwner() && e.kind === 'comment' && !mine);
         if (canEdit) acts.append(el('button', { type: 'button', text: '수정', onclick: () => {
