@@ -2801,14 +2801,15 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const base = addDays(s.hire_date, ex - st), tn = tenure(base, t); let next = addYears(base, tn.y + 1);
     return { y: tn.y, m: tn.m, months: tn.months, next, dn: dayDiff(next) - dayDiff(t) };
   }
-  const ktAgeTx = a => a.y ? `${a.y}살${a.m ? ` ${a.m}개월` : ''}` : `${a.m}개월`;
+  // 학년: 함께한 첫해가 1학년. 1년이 지날 때마다 진급 (입사 기념일 = 진급일)
+  const ktAgeTx = a => `${a.y + 1}학년`;
   function ktPlayground(team, t) {
     const NS = 'http://www.w3.org/2000/svg', list = team.filter(s => s.hire_date).map((s, i) => ({ s, a: ktAge(s, t), look: KT_LOOK[s.id] || KT_DEF[i % 2] }));
     if (!list.length) return null;
     const byAge = list.slice().sort((a, b) => b.a.months - a.a.months), holders = byAge.slice(0, Math.min(2, list.length - 1 > 0 ? 2 : 0)), jumpers = list.filter(x => !holders.includes(x)).sort((a, b) => b.a.months - a.a.months);
     const W = 900, H = 250, G = 196, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'kt-pg'); svg.setAttribute('role', 'img');
     const add = (tag, at, txt, p) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; (p || svg).append(n); return n; };
-    add('title', {}, '키탑 운동장: 근속 기간을 키탑 나이로 나타낸 직원 피규어');
+    add('title', {}, '키탑 운동장: 함께한 기간을 학년으로 나타낸 직원 피규어');
     add('rect', { x: 0, y: 0, width: W, height: G, fill: '#eaf4fd' }); add('circle', { cx: W - 60, cy: 40, r: 18, fill: '#fde68a' });
     [[120, 44], [430, 30], [640, 58]].forEach(([x, y]) => { add('ellipse', { cx: x, cy: y, rx: 30, ry: 9, fill: '#fff' }); add('ellipse', { cx: x + 18, cy: y - 6, rx: 18, ry: 9, fill: '#fff' }); });
     add('rect', { x: 0, y: G - 2, width: W, height: H - G + 2, fill: '#f4e7cf' });
@@ -2833,15 +2834,15 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       add('path', { d: 'M-4 -99 q4 3.5 8 0', stroke: '#c2410c', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, null, b);
       add('circle', { cx: -10, cy: -100, r: 2.6, fill: '#f9a8b8', opacity: .7 }, null, b); add('circle', { cx: 10, cy: -100, r: 2.6, fill: '#f9a8b8', opacity: .7 }, null, b);
       const lb = add('g', { transform: `translate(${x} ${G + 22})` }); add('text', { x: 0, y: 0, 'text-anchor': 'middle', class: 'kt-nm' }, d.s.name, lb); add('text', { x: 0, y: 15, 'text-anchor': 'middle', class: 'kt-ag' }, ktAgeTx(d.a), lb);
-      const tip = `${d.s.name} · 키탑 나이 ${ktAgeTx(d.a)} · 다음 키탑 생일 ${fmtDate(d.a.next).slice(2)} (D-${d.a.dn})`; add('title', {}, tip, g); return { g, k }; };
+      const tip = `${d.s.name} · 키탑 ${ktAgeTx(d.a)} (함께한 지 ${d.a.y ? d.a.y + '년 ' : ''}${d.a.m}개월) · ${d.a.y + 2}학년 진급 ${fmtDate(d.a.next).slice(2)} (D-${d.a.dn})`; add('title', {}, tip, g); return { g, k }; };
     const n = jumpers.length, left = 90, right = W - 90;
     holders.forEach((d, i) => figure(i ? right : left, d, 'hold', 0));
     if (holders.length === 2) add('path', { d: `M${left + 8} ${G - 12} Q ${W / 2} ${G - 4} ${right - 8} ${G - 12}`, class: 'kt-rope', fill: 'none', stroke: '#f43f5e', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
     jumpers.forEach((d, i) => figure(left + (right - left) * (i + 1) / (n + 1), d, 'jump', (i * 0.37) % 1.4));
     const kOpen = tenure(KT_OPEN, t), nb = list.slice().sort((a, b) => a.a.dn - b.a.dn)[0];
-    return el('div', { class: 'card kt-card' }, el('div', { class: 'hm-jh' }, el('b', { text: '키탑 운동장' }), el('span', { class: 'note', text: `근속을 키탑 나이로 · 키탑은 올해 ${kOpen.y}살 ${kOpen.m}개월 · 오늘도 운동장은 해가 짧아요` })),
+    return el('div', { class: 'card kt-card' }, el('div', { class: 'hm-jh' }, el('b', { text: '키탑 운동장' }), el('span', { class: 'note', text: `함께한 해만큼 학년이 올라가요 · 키탑은 지금 ${kOpen.y + 1}학년 · 오늘도 운동장은 해가 짧아요` })),
       el('div', { class: 'kt-wrap' }, svg),
-      el('div', { class: 'kt-foot' }, ...list.slice().sort((a, b) => a.a.dn - b.a.dn).map(d => el('span', { class: 'kt-chip' + (d === nb ? ' near' : ''), title: `다음 키탑 생일 ${fmtDate(d.a.next)}` }, el('b', { text: d.s.name }), document.createTextNode(` ${ktAgeTx(d.a)} · 🎂 D-${d.a.dn}`)))));
+      el('div', { class: 'kt-foot' }, ...list.slice().sort((a, b) => a.a.dn - b.a.dn).map(d => el('span', { class: 'kt-chip' + (d === nb ? ' near' : ''), title: `${d.a.y + 2}학년 진급일 ${fmtDate(d.a.next)} · 함께한 지 ${d.a.y ? d.a.y + '년 ' : ''}${d.a.m}개월` }, el('b', { text: d.s.name }), document.createTextNode(` ${ktAgeTx(d.a)} · 🎒 ${d.a.y + 2}학년까지 D-${d.a.dn}`)))));
   }
   function renderFamily(hero, team, t) {
     const box = $('#famBody'); if (!box || !me) return;
