@@ -619,6 +619,7 @@
   .iv-ma{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12px;padding:5px 4px;cursor:pointer;color:var(--muted);white-space:nowrap}.iv-ma:hover{color:var(--danger);border-color:#f0b9b3}
   .iv-ml.hid .iv-ma:hover{color:var(--brand);border-color:#bfdcd2}.iv-ml.hid .iv-hd{visibility:hidden}.iv-hw{margin-top:10px}.iv-hw summary{font-size:12.5px;color:var(--muted);cursor:pointer}
   @media(max-width:640px){.iv-mr{grid-template-columns:22px minmax(0,1fr) 72px;}.iv-mr select,.iv-mr .iv-mf,.iv-mr input.u{grid-column:2 / -1}}
+  #side .ss.ss-grp{color:var(--ink-2)}
   .iv-vbar{margin:0 0 12px}#side .ss.iv-s2{padding-left:22px;font-size:12.5px}
   .it-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}.it-card{padding:10px 12px 12px !important;margin:0 !important;min-width:0}.it-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.it-h b{font-family:var(--serif);font-size:16px;font-weight:600}.it-h .btn{margin-left:auto}
   .it-f{width:100%;height:560px;border:1px solid var(--line-2);border-radius:10px;background:#fff;display:block}
@@ -671,7 +672,7 @@
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
   <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss" data-tab="rad" type="button">방사선 교육·검진</button><button class="ss" data-tab="equip" type="button">장비 검사</button></div>
+  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss ss-grp" data-tab="rad" type="button">방사선</button><button class="ss iv-s2" data-tab="rad" type="button">방사선 교육·검진</button><button class="ss iv-s2" data-tab="equip" type="button">장비 검사</button></div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
@@ -1121,7 +1122,7 @@
     document.querySelectorAll('#side .sn').forEach(b => b.classList.toggle('on', b.dataset.tab === (inBuy ? 'buy' : ADM.includes(name) ? 'edu' : name)));
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
-    document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+    document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
     ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
