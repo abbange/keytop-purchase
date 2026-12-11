@@ -509,6 +509,18 @@
   .ia-over{outline:2px dashed var(--brand) !important;outline-offset:2px;background:var(--brand-soft) !important}
   .ia-show{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.ia-show img{max-width:220px;max-height:180px;border-radius:8px;cursor:zoom-in;display:block;border:1px solid rgba(0,0,0,.06)}.ia-ph{width:80px;height:60px;display:grid;place-items:center;background:#f1f2f1;border-radius:8px;color:var(--muted)}
   .ia-big img{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px}
+  #tab-ledger{max-width:1000px}.lg-ml{max-width:720px}.lg-mr{grid-template-columns:90px 50px 110px 110px 110px 64px !important}.lg-ml{width:max-content;max-width:100%}.lg-seg{margin-left:auto}.lg-card{padding:12px 14px !important}.lg-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lg-date{width:auto !important;margin:0 !important;padding:5px 8px !important}
+  .lg-ins{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:10px 0 6px}.lg-ins label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted);margin:0}.lg-ins .lg-n{width:120px}
+  .lg-sum{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.lg-c{border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:#fff;display:flex;flex-direction:column}.lg-c small{font-size:10.5px;color:var(--muted)}.lg-c b{font-size:14px;font-variant-numeric:tabular-nums}
+  .lg-c.ok{background:#ecf8f1;border-color:#b7e3c9}.lg-c.ok b{color:var(--ok)}.lg-c.bad{background:#fdecec;border-color:#f3b4b4}.lg-c.bad b{color:var(--danger)}.lg-c.hi{background:var(--brand-soft);border-color:transparent}
+  .lg-recon{font-size:12.5px;border-radius:9px;padding:6px 10px;margin-bottom:8px}.lg-recon.ok{background:#ecf8f1;color:var(--ok)}.lg-recon.bad{background:#fff7e6;color:#92400e}
+  .lg-wrap{overflow-x:auto}.lg-tb{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}.lg-tb th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:4px;border-bottom:1px solid var(--line)}
+  .lg-tb td{padding:2px 3px;border-bottom:1px solid #f1f2f4}.lg-tb input,.lg-tb select{margin:0 !important;padding:4px 6px !important;font-size:13px !important;border-color:transparent !important;background:transparent !important;border-radius:6px !important;min-height:0 !important}
+  .lg-tb input:focus,.lg-tb select:focus{border-color:var(--brand) !important;background:#fff !important}.lg-tb tr:hover td{background:#fafbfa}.lg-tb .lg-n{text-align:right;width:100%;font-variant-numeric:tabular-nums}.lg-ch{width:96px}.lg-ins-s{width:70px}.lg-memo{width:100%;min-width:90px}
+  .lg-i{color:var(--muted);font-size:11.5px;width:24px;text-align:right}.lg-x{border:0;background:none;color:#c0c4ca;cursor:pointer;font-size:15px}.lg-x:hover{color:var(--danger)}
+  .lg-ft td{font-weight:700;padding:6px 6px;border-top:2px solid var(--line);font-variant-numeric:tabular-nums}.lg-ft .num{text-align:right}.lg-add{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .lg-mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.lg-ml{padding:4px 0 !important}.lg-mr{display:grid;grid-template-columns:90px 54px 1fr 1fr 120px 64px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid #f1f2f4;background:none;font:inherit;font-size:13px;padding:8px 14px;text-align:left;cursor:pointer}
+  .lg-mr:hover{background:#fafbfa}.lg-mr.h{cursor:default;font-size:11.5px;color:var(--muted);border-top:0}.lg-mr .num{text-align:right;font-variant-numeric:tabular-nums}.lg-d.ok{color:var(--ok);font-size:12px}.lg-d.bad{color:var(--danger);font-weight:700;font-size:12px}
 </style>
 </head>
 <body>
@@ -556,6 +568,7 @@
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
+  <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
@@ -574,6 +587,7 @@
       <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
+      <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="more">더보기</button>
     </nav>
@@ -725,6 +739,7 @@
   <section id="tab-receipt" style="display:none"><div id="rcBody"></div></section>
   <section id="tab-lodging" style="display:none"><div id="lgBody"></div></section>
 
+  <section id="tab-ledger" style="display:none"><div id="lgrBody"></div></section>
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
   <section id="tab-more" style="display:none">
@@ -888,6 +903,7 @@
     ['staffCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
+    document.querySelectorAll('[data-tab=ledger]').forEach(b => b.style.display = me.ledger ? '' : 'none');
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
   }
@@ -978,7 +994,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'lodging' && me) renderLodging();
@@ -989,6 +1005,7 @@
     if (qaFocus) setTimeout(() => $('#paste').focus(), 50);
     if (typeof renderProjects === 'function' && me) try { renderProjects(); } catch (e) {}
     if (name === 'vault' && isOwner()) renderVault();
+    if (name === 'ledger' && me && me.ledger) renderLedger();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
   }
 
@@ -2769,6 +2786,155 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('label', { text: '정산 일수' }), d, el('label', { text: '메모' }), n,
       el('div', { class: 'actions' }, btn('정산 완료로 표시', 'primary', async () => { try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.start, kind: 'payout', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); if ($('#tab-lodging').style.display !== 'none') renderLodging(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
   }
+
+  // ================= 매출 장부 (원장·양지희·임지영만) =================
+  // 환자 이름은 저장하지 않음(차트번호만). 엑셀·단말기 파일은 이 기기 안에서만 읽고 이름·생년월일·카드번호는 버림.
+  const LG = { mode: 'day', day: today(), month: today().slice(0, 7), d: null, rows: [], dirty: false, timer: null, list: [] };
+  const LG_INS = ['일반', '국민건강보험', '의료급여', '기타'];
+  const insShort = v => v === '국민건강보험' ? '건보' : v === '의료급여' ? '급여' : v;
+  const toNum = v => { const n = Number(String(v ?? '').replace(/[,\s원₩]/g, '')); return isFinite(n) ? Math.round(n) : 0; };
+  const lgSum = k => LG.rows.reduce((a, r) => a + toNum(r[k]), 0);
+  function lgCalc() { const d = LG.d || {}, cardAdj = lgSum('card_adj');
+    const machine = toNum(d.term1) + toNum(d.term2) + toNum(d.term_etc) + cardAdj, emrCard = lgSum('card'), emrCash = lgSum('cash');
+    return { machine, emrCard, emrCash, cardAdj, cashAdj: lgSum('cash_adj'), diff: emrCard - machine, deposit: emrCash - toNum(d.expense), n: LG.rows.filter(r => r.chart || toNum(r.cash) || toNum(r.card)).length }; }
+  let xlsxP = null;
+  const loadXLSX = () => xlsxP || (xlsxP = new Promise((res, rej) => { if (window.XLSX) return res(window.XLSX); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = () => res(window.XLSX); sc.onerror = () => { xlsxP = null; rej(new Error('엑셀 도구를 불러오지 못했어요')); }; document.head.append(sc); }));
+  const pickFile = accept => new Promise(res => { const i = el('input', { type: 'file', accept }); i.addEventListener('change', () => res(i.files[0] || null)); i.click(); });
+  async function lgLoadDay(day) { LG.day = day; const r = await rpc('ledger_get', { p_day: day });
+    LG.d = r.day || { day, term1: 0, term2: 0, term_etc: 0, expense: 0, status: 'draft', _new: true };
+    LG.rows = (r.rows || []).map(x => ({ ins: x.ins, chart: x.chart || '', cash: x.cash || 0, card: x.card || 0, cash_adj: x.cash_adj || 0, card_adj: x.card_adj || 0, memo: x.memo || '' }));
+    if (!LG.rows.length) LG.rows = Array.from({ length: 5 }, () => ({ ins: '일반', chart: '', cash: 0, card: 0, cash_adj: 0, card_adj: 0, memo: '' })); LG.dirty = false; }
+  async function lgSave(quiet) { clearTimeout(LG.timer); if (!LG.dirty || !LG.d || LG.d.status === 'closed') return true;
+    const rows = LG.rows.filter(r => r.chart || toNum(r.cash) || toNum(r.card) || toNum(r.cash_adj) || toNum(r.card_adj) || r.memo).map(r => ({ ...r, cash: toNum(r.cash), card: toNum(r.card), cash_adj: toNum(r.cash_adj), card_adj: toNum(r.card_adj) }));
+    try { await rpc('ledger_save', { p_day: LG.day, p: { term1: toNum(LG.d.term1), term2: toNum(LG.d.term2), term_etc: toNum(LG.d.term_etc), expense: toNum(LG.d.expense), note: LG.d.note || '' }, p_rows: rows });
+      LG.dirty = false; delete LG.d._new; const st = $('#lgSaved'); if (st) st.textContent = '저장됨 ' + new Date().toTimeString().slice(0, 5); if (!quiet) toast('저장했어요'); return true; } catch (e) { toast(errMsg(e)); return false; } }
+  const lgTouch = () => { LG.dirty = true; const st = $('#lgSaved'); if (st) st.textContent = '저장 중…'; clearTimeout(LG.timer); LG.timer = setTimeout(() => lgSave(true), 1200); lgSummary(); };
+  // 붙여넣기: 기존 엑셀 표(순번·보험유형·챠트번호·수진자명·현금·카드·현금입금취소·카드입금취소)에서 이름은 버리고 읽음
+  function lgParse(text) { const out = [];
+    text.split(/\r?\n/).forEach(line => { const t = line.split('\t').map(x => x.trim()); if (!t.some(Boolean)) return;
+      let i = 0; const insIdx = t.findIndex(x => /일반|건강보험|건보|의료급여|급여|보호|산재|자보|기타/.test(x)); let ins = '일반';
+      if (insIdx >= 0) { const v = t[insIdx]; ins = /건강보험|건보/.test(v) ? '국민건강보험' : /의료급여|급여|보호/.test(v) ? '의료급여' : /일반/.test(v) ? '일반' : '기타'; i = insIdx + 1; } else if (/^\d{1,3}$/.test(t[0]) && t.length > 4) i = 1;
+      const rest = t.slice(i); let chart = ''; const nums = [];
+      rest.forEach(x => { if (!x) { if (chart) nums.push(0); return; } const isNum = /^-?[\d,]+$/.test(x);
+        if (!chart && /^[A-Za-z0-9-]{2,}$/.test(x)) { chart = x; return; } if (isNum) nums.push(toNum(x)); });
+      if (!chart && !nums.some(Boolean)) return;
+      out.push({ ins, chart, cash: nums[0] || 0, card: nums[1] || 0, cash_adj: nums[2] || 0, card_adj: nums[3] || 0, memo: '' }); });
+    return out; }
+  function lgSummary() { const c = lgCalc(), box = $('#lgSum'); if (!box) return;
+    const chip = (k, v, cls, tip) => el('div', { class: 'lg-c ' + (cls || ''), title: tip || '' }, el('small', { text: k }), el('b', { text: v }));
+    box.replaceChildren(chip('카드기 합계', won(c.machine), '', '단말기1+단말기2+기타+카드 입금·취소'), chip('비트 카드', won(c.emrCard)),
+      chip('차액', c.diff === 0 ? '0 ✓' : (c.diff > 0 ? '+' : '') + c.diff.toLocaleString(), c.diff === 0 ? 'ok' : 'bad', '비트 카드 − 카드기 합계 (0이어야 맞음)'),
+      chip('비트 현금', won(c.emrCash)), chip('입금할 현금', won(c.deposit), 'hi', '비트 현금 − 지출'), chip('건수', c.n + '건'));
+    const f = $('#lgFoot'); if (f) f.replaceChildren(el('td', { colspan: 3, text: '합계' }), ...['cash', 'card', 'cash_adj', 'card_adj'].map(k => el('td', { class: 'num', text: lgSum(k).toLocaleString() })), el('td', { colspan: 2 })); }
+  async function lgImportTerminal() {
+    const f = await pickFile('.xlsx,.xls,.csv'); if (!f) return;
+    try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array' }); const ws = wb.Sheets[wb.SheetNames[0]];
+      const A = X.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }); const hi = A.findIndex(r => r.includes('거래일자') && r.includes('금액')); if (hi < 0) throw new Error('매출세부내역 파일 형식이 아니에요');
+      const H = A[hi], col = n => H.indexOf(n), iD = col('거래일자'), iT = col('TID'), iG = col('구분'), iA = col('금액'), iC = col('차트번호');
+      const day = LG.day, byT = {}, byChart = {}; let n = 0;
+      A.slice(hi + 1).forEach(r => { const d = String(r[iD] || '').replace(/[./]/g, '-').slice(0, 10); if (d && d !== day && !d.endsWith(day.slice(5))) return; if (!r[iA]) return;
+        let amt = Math.abs(toNum(r[iA])); if (/취소/.test(r[iG] || '') || toNum(r[iA]) < 0) amt = -amt; const t = String(r[iT] || '단말기');
+        byT[t] = (byT[t] || 0) + amt; const ch = String(r[iC] || '').trim(); if (ch) byChart[ch] = (byChart[ch] || 0) + amt; n++; });
+      if (!n) { toast(`${day} 거래가 파일에 없어요`); return; }
+      let map = {}; try { map = JSON.parse(localStorage.getItem('kt_tid') || '{}'); } catch (e) {}
+      const tids = Object.keys(byT).sort(); tids.forEach(t => { if (!map[t]) map[t] = Object.values(map).includes(1) ? (Object.values(map).includes(2) ? 3 : 2) : 1; });
+      try { localStorage.setItem('kt_tid', JSON.stringify(map)); } catch (e) {}
+      LG.d.term1 = 0; LG.d.term2 = 0; LG.d.term_etc = 0; tids.forEach(t => { const k = map[t] === 1 ? 'term1' : map[t] === 2 ? 'term2' : 'term_etc'; LG.d[k] = toNum(LG.d[k]) + byT[t]; });
+      LG.termChart = byChart; lgTouch(); renderLedger();
+      toast(`단말기 거래 ${n}건을 불러왔어요 (이름·카드번호는 저장하지 않음)`); } catch (e) { toast(e.message || '파일을 읽지 못했어요'); } }
+  async function lgImportWorkbook() {
+    const f = await pickFile('.xlsx,.xls'); if (!f) return;
+    try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); const found = [];
+      wb.SheetNames.forEach(nm => { const ws = wb.Sheets[nm], A = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        const m = String(nm).match(/(\d{1,2})[.\-/](\d{1,2})/); if (!m) return; const a0 = A[0] && A[0][0], yr = a0 instanceof Date ? new Date(a0.getTime() + 43200000).getFullYear() : +LG.month.slice(0, 4);
+        const d = `${yr}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+        const rows = []; const take = (r, c0) => { const ins = String(r[c0] || ''), chart = String(r[c0 + 1] ?? '').trim(); const v = [r[c0 + 3], r[c0 + 4], r[c0 + 5], r[c0 + 6]].map(toNum);
+          if (!chart && !v.some(Boolean)) return; rows.push({ ins: /건강보험|건보/.test(ins) ? '국민건강보험' : /급여/.test(ins) ? '의료급여' : ins ? (LG_INS.includes(ins) ? ins : '기타') : '일반', chart, cash: v[0], card: v[1], cash_adj: v[2], card_adj: v[3], memo: '' }); };
+        for (let i = 7; i < Math.min(A.length, 134); i++) { if (i === 67 || i === 68 || i === 69) continue; const r = A[i] || []; take(r, 1); take(r, 10); }
+        const row1 = A[0] || [], row2 = A[1] || [];
+        if (rows.length) found.push({ day: d, rows, term1: toNum(row1[11]), term2: toNum(row2[11]) }); });
+      if (!found.length) { toast('불러올 날짜 시트가 없어요'); return; }
+      found.sort((a, b) => a.day.localeCompare(b.day));
+      const lst = el('div', { class: 'note', style: 'max-height:40vh;overflow:auto;line-height:1.8', text: found.map(x => `${x.day} · ${x.rows.length}건 · 카드 ${won(x.rows.reduce((a, r) => a + r.card, 0))}`).join('\n') }); lst.style.whiteSpace = 'pre-line';
+      openModal(el('div', {}, el('h3', { text: `${found.length}일치를 불러올까요?` }), el('div', { class: 'note', style: 'margin-bottom:8px', text: '수진자명은 버리고 보험유형·차트번호·금액만 가져옵니다. 이미 있는 날은 덮어쓰고, 마감된 날은 건너뜁니다.' }), lst,
+        el('div', { class: 'actions' }, btn('불러오기', 'primary', async ev => { ev.currentTarget.disabled = true; let ok = 0, skip = 0;
+          for (const x of found) { try { await rpc('ledger_save', { p_day: x.day, p: { term1: x.term1, term2: x.term2, term_etc: 0, expense: 0, note: '' }, p_rows: x.rows }); ok++; } catch (e) { skip++; } }
+          closeModal(); toast(`${ok}일 불러옴${skip ? ` · ${skip}일 건너뜀(마감)` : ''}`); LG.mode = 'month'; renderLedger(); }), btn('취소', '', closeModal)))); } catch (e) { toast(e.message || '파일을 읽지 못했어요'); } }
+  async function lgExport() {
+    try { const X = await loadXLSX(); const [y, m] = LG.month.split('-').map(Number), last = new Date(y, m, 0).getDate(); const wb = X.utils.book_new(); const summary = [['날짜', '건수', '비트 카드', '카드기 합계', '차액', '비트 현금', '지출', '입금할 현금', '상태']];
+      for (const it of LG.list) { const r = await rpc('ledger_get', { p_day: it.day }); const d = r.day || {}, rows = r.rows || [];
+        const sm = k => rows.reduce((a, x) => a + (Number(x[k]) || 0), 0), machine = (d.term1 || 0) + (d.term2 || 0) + (d.term_etc || 0) + sm('card_adj');
+        const aoa = [[it.day, '', '단말기1', d.term1 || 0, '단말기2', d.term2 || 0, '기타', d.term_etc || 0], ['카드기 합계', machine, '비트 카드', sm('card'), '차액', sm('card') - machine], ['비트 현금', sm('cash'), '지출', d.expense || 0, '입금할 현금', sm('cash') - (d.expense || 0)], [],
+          ['순번', '보험유형', '차트번호', '현금금액', '카드금액', '현금 입금및취소', '카드 입금및취소', '메모'], ...rows.map((x, i) => [i + 1, x.ins, x.chart || '', x.cash || 0, x.card || 0, x.cash_adj || 0, x.card_adj || 0, x.memo || '']),
+          ['합계', '', '', sm('cash'), sm('card'), sm('cash_adj'), sm('card_adj')]];
+        X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), `${+it.day.slice(5, 7)}.${+it.day.slice(8)}`);
+        summary.push([it.day, rows.length, sm('card'), machine, sm('card') - machine, sm('cash'), d.expense || 0, sm('cash') - (d.expense || 0), d.status === 'closed' ? '마감' : '작성 중']); }
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(summary), '월 합계'); wb.SheetNames.unshift(wb.SheetNames.pop());
+      X.writeFile(wb, `매출장부_${LG.month}.xlsx`); } catch (e) { toast(e.message || '내려받지 못했어요'); } }
+  async function renderLedger() {
+    const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
+    const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기']].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '매출 장부' }), el('div', { class: 'note', text: '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), seg);
+    if (LG.mode === 'month') {
+      const [y, m] = LG.month.split('-').map(Number), from = `${LG.month}-01`, to = localISO(new Date(y, m, 0));
+      box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' }));
+      try { LG.list = await rpc('ledger_months', { p_from: from, p_to: to }) || []; } catch (e) { box.replaceChildren(head, el('div', { class: 'empty', text: errMsg(e) })); return; }
+      const mv = n => { const d = new Date(y, m - 1 + n, 1); LG.month = localISO(d).slice(0, 7); renderLedger(); };
+      const tot = LG.list.reduce((a, x) => ({ card: a.card + x.card, cash: a.cash + x.cash, n: a.n + x.n }), { card: 0, cash: 0, n: 0 });
+      const rows = LG.list.map(x => { const machine = x.term1 + x.term2 + x.term_etc + x.card_adj, diff = x.card - machine;
+        return el('button', { type: 'button', class: 'lg-mr', onclick: async () => { LG.mode = 'day'; await lgLoadDay(x.day); renderLedger(); } },
+          el('b', { text: `${+x.day.slice(8)}일 (${'일월화수목금토'[new Date(x.day + 'T00:00:00').getDay()]})` }), el('span', { text: `${x.n}건` }), el('span', { class: 'num', text: won(x.card) }), el('span', { class: 'num', text: won(x.cash) }),
+          el('span', { class: 'lg-d ' + (diff === 0 ? 'ok' : 'bad'), text: diff === 0 ? '차액 0' : `차액 ${diff.toLocaleString()}` }), el('span', { class: 'pill ' + (x.status === 'closed' ? 'purchased' : 'requested'), text: x.status === 'closed' ? '마감' : '작성 중' })); });
+      box.replaceChildren(head,
+        el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
+          el('span', { class: 'note', text: `${LG.list.length}일 · ${tot.n}건 · 카드 ${won(tot.card)} · 현금 ${won(tot.cash)}` }),
+          el('span', { style: 'margin-left:auto;display:flex;gap:6px' }, btn('엑셀로 내려받기', 'sm', lgExport), btn('기존 엑셀 불러오기', 'sm', lgImportWorkbook))),
+        el('div', { class: 'card lg-ml' }, el('div', { class: 'lg-mr h' }, ...['날짜', '건수', '카드', '현금', '대조', '상태'].map(t => el('span', { class: ['카드', '현금'].includes(t) ? 'num' : '', text: t }))), ...(rows.length ? rows : [el('div', { class: 'empty', text: '이 달 기록이 없어요' })])));
+      return; }
+    if (!LG.d || LG.d.day !== LG.day) { box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' })); try { await lgLoadDay(LG.day); } catch (e) { box.replaceChildren(head, el('div', { class: 'empty', text: errMsg(e) })); return; } }
+    const closed = LG.d.status === 'closed';
+    const go = async n => { if (!(await lgSave(true))) return; await lgLoadDay(addDays(LG.day, n)); renderLedger(); };
+    const dIn = el('input', { type: 'date', value: LG.day, class: 'lg-date' }); dIn.addEventListener('change', async () => { if (!(await lgSave(true))) return; await lgLoadDay(dIn.value); renderLedger(); });
+    const numIn = (obj, k, cls) => { const i = el('input', { type: 'text', inputmode: 'numeric', class: 'lg-n ' + (cls || ''), value: toNum(obj[k]) ? toNum(obj[k]).toLocaleString() : '' }); if (closed) i.disabled = true;
+      i.addEventListener('focus', () => { i.value = toNum(i.value) ? String(toNum(i.value)) : ''; i.select(); });
+      i.addEventListener('blur', () => { i.value = toNum(i.value) ? toNum(i.value).toLocaleString() : ''; });
+      i.addEventListener('input', () => { obj[k] = toNum(i.value); lgTouch(); }); return i; };
+    const top = el('div', { class: 'lg-top' },
+      el('button', { type: 'button', class: 'cl-a', text: '◀', title: '전날', onclick: () => go(-1) }), dIn, el('button', { type: 'button', class: 'cl-a', text: '▶', title: '다음날', onclick: () => go(1) }),
+      el('span', { class: 'pill ' + (closed ? 'purchased' : 'requested'), text: closed ? '✓ 마감' : '작성 중' }), el('span', { class: 'note', id: 'lgSaved', text: LG.d._new ? '새 장부' : '' }),
+      el('span', { style: 'margin-left:auto;display:flex;gap:6px' },
+        closed ? btn('다시 열어 고치기', '', async () => { try { await rpc('ledger_close', { p_day: LG.day, p_close: false }); LG.d.status = 'draft'; toast('다시 열었어요. 고친 뒤 다시 마감해 주세요'); renderLedger(); } catch (e) { toast(errMsg(e)); } })
+          : btn('마감', 'primary', async () => { if (!(await lgSave(true))) return; const c = lgCalc(); if (c.diff !== 0 && !confirm(`차액이 ${c.diff.toLocaleString()}원이에요. 그래도 마감할까요?`)) return;
+              if (LG.d._new) { LG.dirty = true; if (!(await lgSave(true))) return; } try { await rpc('ledger_close', { p_day: LG.day, p_close: true }); LG.d.status = 'closed'; toast('마감했어요'); renderLedger(); } catch (e) { toast(errMsg(e)); } })));
+    const inputs = el('div', { class: 'lg-ins' },
+      el('label', {}, el('span', { text: '단말기 1' }), numIn(LG.d, 'term1')), el('label', {}, el('span', { text: '단말기 2' }), numIn(LG.d, 'term2')), el('label', {}, el('span', { text: '기타' }), numIn(LG.d, 'term_etc')),
+      el('label', {}, el('span', { text: '지출' }), numIn(LG.d, 'expense')),
+      closed ? null : btn('📥 단말기 내역 파일', 'sm', lgImportTerminal));
+    // 단말기 파일과 차트번호별 대조
+    let recon = null;
+    if (LG.termChart) { const emr = {}; LG.rows.forEach(r => { if (r.chart) emr[r.chart] = (emr[r.chart] || 0) + toNum(r.card) + toNum(r.card_adj); });
+      const keys = [...new Set([...Object.keys(emr), ...Object.keys(LG.termChart)])].filter(k => (emr[k] || 0) !== (LG.termChart[k] || 0));
+      recon = el('div', { class: 'lg-recon ' + (keys.length ? 'bad' : 'ok') }, keys.length ? el('b', { text: `차트번호별로 맞지 않는 ${keys.length}건` }) : el('b', { text: '✓ 단말기 내역과 차트번호별 카드 금액이 모두 맞아요' }),
+        ...keys.slice(0, 12).map(k => el('div', { text: `차트 ${k}: 장부 ${(emr[k] || 0).toLocaleString()} · 단말기 ${(LG.termChart[k] || 0).toLocaleString()}` }))); }
+    const tbody = el('tbody'), foot = el('tr', { id: 'lgFoot', class: 'lg-ft' });
+    const drawRows = () => tbody.replaceChildren(...LG.rows.map((r, i) => { const ins = el('select', { class: 'lg-ins-s' }, ...LG_INS.map(v => { const o = el('option', { value: v, text: insShort(v) }); if (v === r.ins) o.selected = true; return o; }));
+      ins.addEventListener('change', () => { r.ins = ins.value; lgTouch(); }); const ch = el('input', { type: 'text', class: 'lg-ch', value: r.chart || '', placeholder: '차트번호' }); ch.addEventListener('input', () => { r.chart = ch.value.trim(); lgTouch(); });
+      const memo = el('input', { type: 'text', class: 'lg-memo', value: r.memo || '', placeholder: '' }); memo.addEventListener('input', () => { r.memo = memo.value; lgTouch(); });
+      if (closed) [ins, ch, memo].forEach(x => x.disabled = true);
+      return el('tr', {}, el('td', { class: 'lg-i', text: String(i + 1) }), el('td', {}, ins), el('td', {}, ch), ...['cash', 'card', 'cash_adj', 'card_adj'].map(k => el('td', {}, numIn(r, k))), el('td', {}, memo),
+        el('td', {}, closed ? null : el('button', { type: 'button', class: 'lg-x', text: '×', title: '줄 삭제', onclick: () => { LG.rows.splice(i, 1); lgTouch(); drawRows(); } }))); }));
+    drawRows();
+    const table = el('table', { class: 'lg-tb' }, el('thead', {}, el('tr', {}, ...['#', '보험', '차트번호', '현금', '카드', '현금 입금·취소', '카드 입금·취소', '메모', ''].map(t => el('th', { text: t })))), tbody, el('tfoot', {}, foot));
+    table.addEventListener('paste', e => { if (closed) return; const t = e.clipboardData.getData('text'); if (!/\t|\n/.test(t)) return; const got = lgParse(t); if (!got.length) return; e.preventDefault();
+      const cur = LG.rows.findIndex(r => !r.chart && !toNum(r.cash) && !toNum(r.card)); const at = cur < 0 ? LG.rows.length : cur;
+      const full = r => r.chart || toNum(r.cash) || toNum(r.card) || toNum(r.cash_adj) || toNum(r.card_adj) || r.memo; LG.rows.splice(at, 0, ...got); LG.rows = [...LG.rows.filter(full), ...Array.from({ length: 3 }, () => ({ ins: '일반', chart: '', cash: 0, card: 0, cash_adj: 0, card_adj: 0, memo: '' }))]; lgTouch(); drawRows(); toast(`${got.length}줄 붙여넣었어요 (이름은 버림)`); });
+    box.replaceChildren(head, el('div', { class: 'card lg-card' }, top, inputs, el('div', { class: 'lg-sum', id: 'lgSum' }), recon,
+      el('div', { class: 'lg-wrap' }, table),
+      closed ? el('div', { class: 'note', style: 'margin-top:8px', text: `마감됨${LG.d.closed_at ? ' · ' + fmtDT(LG.d.closed_at) : ''} · 고치려면 "다시 열어 고치기"` }) : el('div', { class: 'lg-add' }, btn('＋ 5줄 추가', 'sm', () => { for (let k = 0; k < 5; k++) LG.rows.push({ ins: '일반', chart: '', cash: 0, card: 0, cash_adj: 0, card_adj: 0, memo: '' }); drawRows(); }),
+        el('span', { class: 'note', text: '엑셀에서 줄을 복사해 표 아무 칸에 붙여넣으면 한 번에 들어가요(이름 칸은 자동으로 버림) · 입력하면 자동 저장' }))));
+    lgSummary();
+  }
+  window.addEventListener('beforeunload', () => { if (LG.dirty) lgSave(true); });
   function renderLodging() {
     const box = $('#lgBody'); if (!box) return;
     if (!wf.staff.length) { loadWelfare().then(() => wf.staff.length && renderLodging()); }
@@ -3175,7 +3341,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
