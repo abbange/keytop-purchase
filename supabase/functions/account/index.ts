@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
 
     if (body.action === "legacy_names") {
-      const { data } = await admin.from("staff").select("id,name").eq("active", true).is("user_id", null).not("name", "like", "\\_%").order("sort");
+      const { data } = await admin.from("staff").select("id,name").eq("active", true).eq("hidden", false).is("user_id", null).not("name", "like", "\\_%").order("sort");
       return json({ staff: data ?? [] });
     }
 

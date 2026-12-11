@@ -636,6 +636,8 @@
   .ps-pub{display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:#ecd9a6 !important;background:#fffaf0 !important}
   .ps-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}.ps-fd{padding:8px 12px !important;margin:0 !important}.ps-fd summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:14px}.ps-fd summary::-webkit-details-marker{display:none}.ps-fd summary .note{margin-left:auto}
   .ps-m{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 2px;border-top:1px solid var(--line-2);margin-top:6px;font-size:13px}.ps-ma{margin-left:auto;display:flex;gap:4px}
+  .lim-only{display:none !important}body.lim .lim-only{display:flex !important}body.lim #mainNav .lim-only{display:inline-flex !important}
+  body.lim #side .sn:not(.lim-only):not([data-tab=more]),body.lim #side .sub,body.lim #mainNav button:not(.lim-only):not([data-tab=more]),body.lim .lim-hide,body.lim #wfNav,body.lim #admNav{display:none !important}
   .iv-seg{margin-left:auto}.iv-it .iv-cs{margin:0 !important;padding:5px 6px !important;font-size:12.5px !important;min-height:0 !important;width:auto}
   .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
 </style>
@@ -682,7 +684,7 @@
   </div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="payslip" type="button" style="display:none">내 명세서<span class="sb" id="sPay" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="payslip" type="button" style="display:none">급여명세서<span class="sb" id="sPay" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
   <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss ss-grp" data-tab="rad" type="button">방사선</button><button class="ss iv-s2" data-tab="rad" type="button">방사선 교육·검진</button><button class="ss iv-s2" data-tab="equip" type="button">장비 검사</button></div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
@@ -692,6 +694,7 @@
   <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
   <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
+  <button class="sn lim-only" data-tab="payslip" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg><span class="sn-t">급여명세서</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
 </aside>
@@ -714,6 +717,7 @@
       <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="inv" style="display:none">의약품</button>
       <button data-tab="vault" style="display:none">금고</button>
+      <button data-tab="payslip" class="lim-only">급여명세서</button>
       <button data-tab="more">더보기</button>
     </nav>
     <div class="filters" id="subNav" style="display:none;margin:0;padding:2px 0 8px">
@@ -723,7 +727,7 @@
     <div class="filters" id="wfNav" style="display:none;margin:0;padding:2px 0 8px">
       <button data-tab="welfare">연차</button>
       <button data-tab="receipt">수령증</button>
-      <button data-tab="payslip" style="display:none">내 명세서</button>
+      <button data-tab="payslip" style="display:none">급여명세서</button>
       <button data-tab="lodging">숙박 지원</button>
       <button data-tab="policy">장기근속</button>
     </div>
@@ -874,7 +878,7 @@
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
   <section id="tab-more" style="display:none">
-    <div class="card">
+    <div class="card lim-hide">
       <h3 style="margin:0 0 6px;font-size:16px">휴지통 <span class="note" id="trashCnt"></span></h3>
       <div class="note">삭제한 항목은 30일 뒤 자동으로 지워집니다.</div>
       <div id="trash" style="margin-top:8px"></div>
@@ -1046,9 +1050,11 @@
     $('#settleBtn').style.display = isOwner() ? '' : 'none';
     document.querySelectorAll('[data-tab=vault]').forEach(b => b.style.display = isOwner() ? '' : 'none');
     document.querySelectorAll('[data-tab=ledger]').forEach(b => b.style.display = me.ledger ? '' : 'none');
-    document.querySelectorAll('[data-tab=payslip]').forEach(b => b.style.display = 'none');
+    document.body.classList.toggle('lim', !!me.limited);
+    document.querySelectorAll('[data-tab=payslip]:not(.lim-only)').forEach(b => b.style.display = isOwner() || me.limited ? 'none' : '');
     document.querySelectorAll('[data-tab=inv]').forEach(b => b.style.display = me.inv ? '' : 'none'); $('#sInvSub').style.display = me.inv ? '' : 'none';
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
+    if (me.limited) { refresh(); showTab('payslip'); refreshPushUI(); return; }
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
   }
 
@@ -1094,6 +1100,7 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
   async function refresh(silent) {
     if (!me) return;
+    if (me.limited) { await loadPayMine(); renderPayslip(true); return; }
     try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
@@ -2178,7 +2185,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (typeof bkLog !== 'undefined') { const la = (bkLog || []).filter(b => b.source === 'auto')[0], hrs = la ? (Date.now() - new Date(la.created_at)) / 3600000 : Infinity;
         if (hrs > 48) add(la ? 'warn' : 'info', '💾', la ? `자동 백업이 ${Math.round(hrs / 24)}일째 없어요` : '자동 백업이 아직 한 번도 안 됐어요', '더보기 → 백업', 'more', 1); }
     } else {
-      { const np = PS.mine.filter(x => !x.seen).length; if (np) add('info', '📄', '급여명세서가 도착했어요', '복지 → 내 명세서에서 본인만 볼 수 있어요', 'payslip', np); }
+      { const np = PS.mine.filter(x => !x.seen).length; if (np) add('info', '📄', '급여명세서가 도착했어요', '복지 → 급여명세서에서 본인만 볼 수 있어요', 'payslip', np); }
       const rq = tasks.filter(x => x.status === 'reply' && x.from_id === me.id);
       if (rq.length) add('danger', '💬', `원장님 회신 요청 ${rq.length}건`, rq.map(x => x.owner_note || '').slice(0, 2).join(', '), 'todo', rq.length, () => { todoView = 'ask'; try { localStorage.setItem('kt_todoview', 'ask'); } catch (e) {} showTab('todo'); renderMyTodo(); });
       const mine = live().filter(i => i.requester_id === me.id);
@@ -2222,7 +2229,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4), eduKind = 'edu';
   const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선 교육 · 검진', ic: '☢️', m: it => it.kind === 'radiation' }, equip: { t: '장비 검사', ic: '🛠', m: it => it.kind === 'equipment' } };
   async function loadEdu() { try { edu = await rpc('comp_data') || edu; } catch (e) { console.error(e); } }
-  const eduPeople = withOwner => wf.staff.filter(s => (withOwner || s.role !== 'owner') && s.active !== false).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : firstJoin(a).localeCompare(firstJoin(b))));
+  const eduStaff = () => wf.staff.concat((edu.hidden_staff || []).filter(h => !wf.staff.some(s => s.id === h.id)));
+  const eduPeople = withOwner => eduStaff().filter(s => (withOwner || s.role !== 'owner') && s.active !== false).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : firstJoin(a).localeCompare(firstJoin(b))));
   const eduPeopleFor = it => it.target === 'device' ? wf.staff.filter(s => s.role === 'owner') : eduPeople(it.target === 'pick' || it.kind === 'health');
   const eduApplies = (it, s) => { if (it.target === 'device') return s.role === 'owner'; const x = edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id); return it.target === 'pick' ? x : !x; };  // pick: 고른 사람만 해당
   const eduDone = (it, s, y) => edu.done.filter(d => d.item_id === it.id && d.staff_id === s.id && d.year <= y && d.year > y - (it.cycle_years || 1)).sort((a, b) => b.year - a.year)[0];  // 주기 안에 이수했으면 완료
@@ -3522,7 +3530,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     wrap.replaceChildren(...kids);
   }
   // ----- 직원: 내 명세서 -----
-  async function loadPayMine() { if (!me || isOwner()) return; try { PS.mine = await rpc('payslip_mine') || []; } catch (e) { PS.mine = []; } document.querySelectorAll('[data-tab=payslip]').forEach(x => x.style.display = PS.mine.length ? '' : 'none'); const n = PS.mine.filter(x => !x.seen).length, b = $('#sPay'); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }
+  async function loadPayMine() { if (!me || isOwner()) return; try { PS.mine = await rpc('payslip_mine') || []; } catch (e) { PS.mine = []; } const n = PS.mine.filter(x => !x.seen).length, b = $('#sPay'); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }
   async function psOpen(r) {
     const done = d => { psShow(d); r.seen = true; loadPayMine().then(() => { renderPayslip(true); try { renderHome(); } catch (e) {} }); };
     try { done(await rpc('payslip_get', { p_id: r.id, p_ua: navigator.userAgent })); return; } catch (e) { if (!/PW_AGAIN/.test(e.message || '')) { toast(/NOT_FOUND/.test(e.message || '') ? '명세서를 찾지 못했어요' : errMsg(e)); return; } }
@@ -3538,10 +3546,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const box = $('#payBody'); if (!box || !me) return;
     if (isOwner()) { box.replaceChildren(el('div', { class: 'empty', text: '원장님은 원장 금고 → 월급명세서에서 올리고 확인해요' })); return; }
     if (!keep) await loadPayMine();
-    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '내 급여명세서' }), el('div', { class: 'note', text: `${me.name}님 본인 것만 보여요 · 다른 직원은 볼 수 없어요 · 로그인 후 10분이 지나면 비밀번호를 다시 확인해요` }))),
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '급여명세서' }), el('div', { class: 'note', text: `${me.name}님 본인 것만 보여요 · 다른 직원은 볼 수 없어요 · 로그인 후 10분이 지나면 비밀번호를 다시 확인해요` }))),
       PS.mine.length ? el('div', { class: 'card ps-list' }, ...PS.mine.map(r => el('button', { type: 'button', class: 'ps-r', onclick: () => psOpen(r) }, el('span', { text: '📄' }), el('b', { text: `${psYm(r.ym)} 급여명세서` }), r.seen ? null : el('i', { class: 'ps-new', text: '새 명세서' }),
         el('small', { text: `${fmtDate(r.published_at).slice(5)} 도착` }), el('span', { class: 'ps-go', text: '열기 ›' }))))
-        : el('div', { class: 'empty', text: '아직 받은 명세서가 없어요' }));
+        : el('div', { class: 'empty', text: '아직 받은 명세서가 없어요. 원장님이 공개하면 여기에 나타나고 알림이 와요' }));
   }
   async function renderLedger() {
     const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
@@ -4090,7 +4098,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
