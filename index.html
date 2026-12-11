@@ -610,6 +610,7 @@
   .iv-lt tbody tr:nth-child(even):not(.cf) td{background:#fcfcfb}.iv-lt th:first-child,.iv-lt td:first-child{position:sticky;left:0;background:#fff;z-index:1}.iv-lt tr.cf td:first-child{background:#fafbfa}
   #pcal .day{min-height:112px;padding:7px 7px 8px;gap:4px;font-size:13px}#pcal .day .pt{font-size:12px;line-height:1.45;padding:2px 7px;border-radius:6px}#pcal .dow{padding:8px 0;font-size:12.5px}
   @media(max-width:700px){#pcal .day{min-height:78px;padding:4px}#pcal .day .pt{font-size:10.5px;padding:1px 4px}}
+  .edu-tb th.es.eq{min-width:360px;text-align:left;font-size:11.5px;color:var(--muted);font-weight:600}
   .iv-seg{margin-left:auto}.iv-it .iv-cs{margin:0 !important;padding:5px 6px !important;font-size:12.5px !important;min-height:0 !important;width:auto}
   .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
 </style>
@@ -658,7 +659,7 @@
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
   <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss" data-tab="rad" type="button">방사선 교육·검사</button></div>
+  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss" data-tab="rad" type="button">방사선 교육·검진</button><button class="ss" data-tab="equip" type="button">장비 검사</button></div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
@@ -704,6 +705,7 @@
       <button data-tab="edu">의무교육</button>
       <button data-tab="health">검진</button>
       <button data-tab="rad">방사선</button>
+      <button data-tab="equip">장비 검사</button>
     </div>
   </div>
 </header>
@@ -1095,7 +1097,7 @@
     g.sn.classList.toggle('open', open); g.subs.forEach(x => x.classList.toggle('shut', !open));
     g.c.classList.toggle('dot', !open && g.subs.some(x => [...x.querySelectorAll('.sb')].some(b => b.style.display !== 'none' && b.textContent.trim()))); }); }
   new MutationObserver(() => sideGroups()).observe($('#side'), { subtree: true, attributes: true, attributeFilter: ['style'] });
-  const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy'], ADM = ['edu', 'health', 'rad'];
+  const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy'], ADM = ['edu', 'health', 'rad', 'equip'];
   function showTab(name) {
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
@@ -2187,7 +2189,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   // ----- 📚 의무교육 · 검진 · 면허신고 -----
   let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4), eduKind = 'edu';
-  const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선 교육 · 검사', ic: '☢️', m: it => it.kind === 'radiation' } };
+  const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선 교육 · 검진', ic: '☢️', m: it => it.kind === 'radiation' }, equip: { t: '장비 검사', ic: '🛠', m: it => it.kind === 'equipment' } };
   async function loadEdu() { try { edu = await rpc('comp_data') || edu; } catch (e) { console.error(e); } }
   const eduPeople = withOwner => wf.staff.filter(s => (withOwner || s.role !== 'owner') && s.active !== false).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : firstJoin(a).localeCompare(firstJoin(b))));
   const eduPeopleFor = it => it.target === 'device' ? wf.staff.filter(s => s.role === 'owner') : eduPeople(it.target === 'pick' || it.kind === 'health');
@@ -2199,7 +2201,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function renderEdu() {
     const box = $('#eduBody'); if (!box || !me) return;
-    const y = eduYear, ed = edu.editor, t = today(), K = EK[eduKind] || EK.edu, items = edu.items.filter(K.m), ppl = eduPeople(eduKind === 'health' || items.some(it => it.target === 'pick'));
+    const y = eduYear, ed = edu.editor, t = today(), K = EK[eduKind] || EK.edu, items = edu.items.filter(K.m), ppl = eduKind === 'equip' ? wf.staff.filter(s => s.role === 'owner') : eduPeople(eduKind === 'health' || items.some(it => it.target === 'pick')), EQ = eduKind === 'equip';
     const badge = $('#sEdu'); const myLeft = new Set(eduTodo(+t.slice(0, 4), ed ? null : me.id).filter(x => dayDiff(eduDue(x.it, +t.slice(0, 4))) <= 14).map(x => x.it.id)).size;
     if (badge) { badge.textContent = myLeft; badge.style.display = myLeft ? '' : 'none'; }
     if ($('#tab-edu').style.display === 'none') return;
@@ -2228,7 +2230,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const bar = el('div', { class: 'edu-bar' }, el('i', { style: `width:${tot ? dn / tot * 100 : 0}%` }));
     const table = el('table', { class: 'edu-tb' },
       el('thead', {}, el('tr', {}, el('th', { class: 'ei', text: '항목' }), el('th', { class: 'ed', text: '마감' }),
-        ...ppl.map(s => el('th', { class: 'es' + (s.id === me.id ? ' me' : '') }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
+        ...(EQ ? [el('th', { class: 'es eq', text: '검사 기록' })] : ppl).map(s => s instanceof Node ? s : el('th', { class: 'es' + (s.id === me.id ? ' me' : '') }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
       el('tbody', {}, ...items.map(it => { const due = eduDue(it, y), n = dayDiff(due), app = ppl.filter(s => eduApplies(it, s)), k = app.filter(s => eduDone(it, s, y)).length, all = app.length && k === app.length;
         const dev = it.target === 'device', dOwner = dev ? ppl.find(s => s.role === 'owner') : null, dd = dOwner ? eduDone(it, dOwner, y) : null;
         return el('tr', { class: (all ? 'all' : '') + (dev ? ' dev' : '') },
@@ -2238,7 +2240,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           ...(dev ? [el('td', { class: 'ec-dev', colspan: String(ppl.length) }, el('button', { type: 'button', class: 'ec-db' + (dd ? ' on' : ''), ...(ed && dOwner ? {} : { disabled: '' }),
               onclick: ed && dOwner ? () => { if (!dd) return toggle(it, dOwner, true); if (dd.year !== y) return toast(`${dd.year}년 검사 · 다음은 ${dd.year + it.cycle_years}년`); openModal(el('div', {}, el('h3', { text: it.name }), el('div', { class: 'note', text: `${fmtDate(dd.done_on)} 검사 완료로 기록됨` }), el('div', { class: 'actions' }, btn('완료 취소', 'danger', () => { closeModal(); toggle(it, dOwner, false); }), btn('닫기', '', closeModal)))); } : null },
               el('span', { class: 'ec-dk', text: '장비' }), el('span', { text: dd ? `${fmtDate(dd.done_on)} 검사 완료 · 다음 ${dd.year + (it.cycle_years || 1)}년 ${it.due_md.replace('-', '/')}` : (ed ? '검사 완료로 표시하기' : '검사 전') }))) ] : ppl.map(s => cell(it, s)))); })),
-      el('tfoot', {}, el('tr', {}, el('td', { class: 'ei', text: '개인별' }), el('td', {}),
+      EQ ? null : el('tfoot', {}, el('tr', {}, el('td', { class: 'ei', text: '개인별' }), el('td', {}),
         ...ppl.map(s => { const app = items.filter(it => it.target !== 'device' && eduApplies(it, s)), k = app.filter(it => eduDone(it, s, y)).length; return el('td', { class: 'ef' + (app.length && k === app.length ? ' ok' : ''), text: app.length ? `${k}/${app.length}` : '—' }); }))));
     // 면허 신고
     const lic = el('div', { class: 'clist' }, ...ppl.map(s => { const l = edu.licenses.find(x => x.staff_id === s.id) || {}, n = l.next_due ? dayDiff(l.next_due) : null;
@@ -2252,12 +2254,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 빨간 테두리 = 마감 지남 · — = 해당 없음' }),
         ed ? el('div', { class: 'actions' }, btn('＋ 항목 추가', 'sm', () => itemForm(null))) : null),
       ...(eduKind === 'edu' ? [el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic] : []),
-      eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '발생장치 정기검사는 3년마다, 방사선관계종사자 건강진단은 2년마다 받습니다. 정기검사는 장비가 받는 검사라 사람 칸 대신 한 줄로 표시해요. 안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : '');
+      eduKind === 'equip' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '진단용 방사선 발생장치 정기검사는 3년마다 받습니다. 사람이 아니라 장비가 받는 검사라 장비 기준으로 기록해요. 칸을 누르면 오늘 날짜로 완료됩니다.' }) : eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '방사선관계종사자 건강진단은 2년마다 받습니다. 안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : '');
   }
   function itemForm(it) {
-    const f = it || { name: '', kind: { edu: 'edu', health: 'health', rad: 'radiation' }[eduKind] || 'edu', due_md: '12-30', target: eduKind === 'rad' ? 'pick' : 'all', cycle_years: 1 };
+    const f = it || { name: '', kind: { edu: 'edu', health: 'health', rad: 'radiation', equip: 'equipment' }[eduKind] || 'edu', due_md: '12-30', target: eduKind === 'rad' ? 'pick' : eduKind === 'equip' ? 'device' : 'all', cycle_years: 1 };
     const name = el('input', { value: f.name, placeholder: '예: 감염관리 교육' });
-    const kind = el('select', {}, ...[['edu', '의무교육'], ['health', '검진'], ['radiation', '방사선 교육·검사'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
+    const kind = el('select', {}, ...[['edu', '의무교육'], ['health', '검진'], ['radiation', '방사선 교육·검진'], ['equipment', '장비 검사'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
     const due = el('input', { value: f.due_md.replace('-', '/'), placeholder: '12/30' });
     const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사'], ['pick', '직접 고르기 (원장 포함)'], ['device', '장비 (사람 아님)']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
     const cyc = el('select', {}, ...[[1, '매년'], [2, '2년마다'], [3, '3년마다']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === (f.cycle_years || 1)) o.selected = true; return o; }));
@@ -3886,7 +3888,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
