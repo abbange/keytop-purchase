@@ -400,7 +400,7 @@
   .tk .tk-st{margin-right:34px}
   @media (max-width:640px){.tk-comp{flex-direction:column;align-items:stretch}.tk-btns{justify-content:flex-end}.tk-del{display:block}}
   .tseg-wrap{margin-bottom:10px}.tseg button{padding:6px 14px;font-size:13.5px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tsc.red{color:#dc2626 !important}
-.my-add{display:grid;grid-template-columns:1fr 150px auto auto;gap:8px;align-items:center}
+.my-add{display:grid;grid-template-columns:38px 1fr 150px auto auto;gap:8px;align-items:center}
   .my-shr{display:flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer;margin:0}.my-shr input{width:auto;margin:0}
   .my-tag.sh{background:#e0f2fe;color:#075985}.my-av{flex:0 0 28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
   .my-who-n{font-size:12px;font-weight:700;color:#374151}.my-who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -413,7 +413,7 @@
   .my-tx{flex:1;min-width:0;cursor:pointer}.my-b{font-size:14px;white-space:pre-wrap;word-break:break-word}.is-done .my-b{color:#9ca3af;text-decoration:line-through}
   .my-m{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:2px;flex-wrap:wrap}.my-tag{background:#f3f4f6;border-radius:5px;padding:0 5px}
   .my-d{flex:0 0 auto;font-size:12px;font-weight:700;color:#4b5563;background:#f3f4f6;border-radius:6px;padding:2px 7px;margin-top:2px}.my-d.soon{color:#b45309;background:#fef3c7}.my-d.over{color:#b91c1c;background:#fee2e2}
-  @media (max-width:640px){.my-add{grid-template-columns:1fr auto}.my-add input[type=date]{grid-column:1;grid-row:2}.my-shr{grid-column:2;grid-row:2}}
+  @media (max-width:640px){.my-add{grid-template-columns:38px 1fr auto}.my-add input[type=date]{grid-column:2;grid-row:2}.my-shr{grid-column:3;grid-row:2}}
   .seg{display:inline-flex;background:#e9ebed;border-radius:10px;padding:3px;gap:2px}.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted)}.seg button:hover{color:var(--ink)}.seg button.on{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(23,32,46,.14)}
   @media (min-width:640px){.modal-bg{align-items:center}.modal{border-radius:16px}}
   #side{display:none}
@@ -522,6 +522,7 @@
   .lg-mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.lg-ml{padding:4px 0 !important}.lg-mr{display:grid;grid-template-columns:90px 54px 1fr 1fr 120px 64px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid #f1f2f4;background:none;font:inherit;font-size:13px;padding:8px 14px;text-align:left;cursor:pointer}
   .lg-mr:hover{background:#fafbfa}.lg-mr.h{cursor:default;font-size:11.5px;color:var(--muted);border-top:0}.lg-mr .num{text-align:right;font-variant-numeric:tabular-nums}.lg-d.ok{color:var(--ok);font-size:12px}.lg-d.bad{color:var(--danger);font-weight:700;font-size:12px}
   .li-keep{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:var(--ink-2);margin:10px 0 0;cursor:pointer;line-height:1.4}.li-keep input{width:auto;margin:2px 0 0}.li-keep small{color:var(--muted);font-size:11.5px}
+  .lg-imp{display:flex;gap:6px;margin-left:auto}.my-add .ia-btn{flex:0 0 38px;height:38px}.my-add+.ia-strip:not(:empty){margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -1283,14 +1284,17 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const inp = el('input', { placeholder: '할 일을 적고 Enter (예: 유나쌤 3주년 챙길 준비)', maxlength: 500 }), due = el('input', { type: 'date' });
     const shr = el('input', { type: 'checkbox' }); try { shr.checked = localStorage.getItem('kt_myshare') === '1'; } catch (e) {}
     shr.addEventListener('change', () => { try { localStorage.setItem('kt_myshare', shr.checked ? '1' : '0'); } catch (e) {} });
-    const add = async () => { const body = inp.value.trim(); if (!body) { inp.focus(); return; } try { await rpc('mytodo_save', { p: { body, due: due.value, shared: shr.checked } }); inp.value = ''; due.value = ''; await loadMyTodos(); renderMyTodo(); $('#myTodo input')?.focus(); } catch (e) { toast(errMsg(e)); } };
+    const addRow = el('div', { class: 'my-add' }), ia = imgAttach(inp, [inp, addRow]);
+    const add = async () => { let body = inp.value.trim(); if (!body && !ia.has()) { inp.focus(); return; } if (!body) body = '📷 사진';
+      try { const id = await rpc('mytodo_save', { p: { body, due: due.value, shared: shr.checked } }); if (ia.has()) { const ids = await ia.upload('todo', id); await rpc('mytodo_imgs', { p_id: id, p_imgs: ids }); }
+        inp.value = ''; due.value = ''; ia.clear(); await loadMyTodos(); renderMyTodo(); $('#myTodo input')?.focus(); } catch (e) { toast(errMsg(e)); } };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
     const sortSel = el('select', { class: 'my-sort' }, ...[['due', '마감순'], ['new', '최신순'], ['old', '오래된순']].map(([k, t]) => { const o = el('option', { value: k, text: t }); if (k === mySort) o.selected = true; return o; }));
     sortSel.addEventListener('change', () => { mySort = sortSel.value; try { localStorage.setItem('kt_mysort', mySort); } catch (e) {} renderMyTodo(); });
     const sorted = open.slice().sort(mySort === 'new' ? (a, b) => b.created_at.localeCompare(a.created_at) : mySort === 'old' ? (a, b) => a.created_at.localeCompare(b.created_at)
       : (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at));
     const kids = [
-      el('div', { class: 'my-add' }, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add)),
+      (addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add)), addRow), ia.strip,
       el('div', { class: 'my-h' }, el('b', { text: `진행 중 ${open.length}` }), el('span', { class: 'note', text: '🔒 나만 보여요 · 👥 표시한 것만 팀에 공유' }), sortSel),
       open.length ? el('div', { class: 'my-list' }, ...sorted.map(myRow)) : el('div', { class: 'empty', text: '할 일이 없어요. 위에 적어 보세요' })];
     if (done.length) {
@@ -1308,7 +1312,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const row = t => { const d = !t.done && myDue(t.due), when = new Date(t.created_at);
       return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
         el('span', { class: 'my-av', style: `--c:${staffColor(wf.staff.find(x => x.id === t.staff_id) || { name: t.name })}`, text: t.name.slice(-2) }),
-        el('div', { class: 'my-tx', style: 'cursor:default' }, el('div', { class: 'my-who-n', text: t.name }), el('div', { class: 'my-b', text: t.body }),
+        el('div', { class: 'my-tx', style: 'cursor:default' }, el('div', { class: 'my-who-n', text: t.name }), el('div', { class: 'my-b', text: t.body }), imgThumbs(t.imgs),
           el('div', { class: 'my-m' }, t.done ? el('span', { class: 'my-tag', text: '완료' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: `${when.getMonth() + 1}월 ${when.getDate()}일` }), t.due ? el('span', { text: `· ${fmtDate(t.due)}까지` }) : null)),
         d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null); };
     $('#teamTodo').replaceChildren(el('div', { class: 'card my-card' },
@@ -1322,7 +1326,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const when = new Date(t.created_at), wtx = `${when.getMonth() + 1}월 ${when.getDate()}일(${'일월화수목금토'[when.getDay()]}) ${when.getHours() < 12 ? '오전' : '오후'} ${(when.getHours() % 12) || 12}:${String(when.getMinutes()).padStart(2, '0')}`;
     return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
       el('button', { type: 'button', class: 'my-chk', title: t.done ? '완료 취소' : '완료', text: t.done ? '✓' : '', onclick: toggle }),
-      el('div', { class: 'my-tx', onclick: () => myEdit(t) }, el('div', { class: 'my-b', text: t.body }),
+      el('div', { class: 'my-tx', onclick: e => { if (e.target.closest('.ia-show')) return; myEdit(t); } }, el('div', { class: 'my-b', text: t.body }), imgThumbs(t.imgs),
         el('div', { class: 'my-m' }, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), t.due ? el('span', { text: `· ${fmtDate(t.due)}까지` }) : null)),
       d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null);
   }
@@ -2855,17 +2859,37 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       LG.d.term1 = 0; LG.d.term2 = 0; LG.d.term_etc = 0; tids.forEach(t => { const k = map[t] === 1 ? 'term1' : map[t] === 2 ? 'term2' : 'term_etc'; LG.d[k] = toNum(LG.d[k]) + byT[t]; });
       LG.termChart = byChart; lgTouch(); renderLedger();
       toast(`단말기 거래 ${n}건을 불러왔어요 (이름·카드번호는 저장하지 않음)`); } catch (e) { toast(e.message || '파일을 읽지 못했어요'); } }
+  function lgBitSheet(A) {
+    const rows = []; const take = (r, c0) => { const ins = String(r[c0] || '').trim(), chart = String(r[c0 + 1] ?? '').trim(); const v = [r[c0 + 3], r[c0 + 4], r[c0 + 5], r[c0 + 6]].map(toNum);
+      if (!chart && !v.some(Boolean)) return; rows.push({ ins: /건강보험|건보/.test(ins) ? '국민건강보험' : /급여/.test(ins) ? '의료급여' : ins ? (LG_INS.includes(ins) ? ins : '기타') : '일반', chart, cash: v[0], card: v[1], cash_adj: v[2], card_adj: v[3], memo: '' }); };
+    const blocks = []; A.forEach((r, i) => { if ((r || []).some(x => /^순번$/.test(String(x).trim()))) blocks.push(i); });
+    const starts = blocks.length ? blocks : [6, 69];
+    starts.forEach((h, bi) => { const end = Math.min(A.length, (starts[bi + 1] ?? A.length)); for (let i = h + 1; i < end; i++) { const r = A[i] || []; if (/합\s*계/.test(String(r[0] || '') + String(r[9] || ''))) continue; take(r, 1); take(r, 10); } });
+    return { rows, term1: toNum((A[0] || [])[11]), term2: toNum((A[1] || [])[11]) };
+  }
+  async function lgImportBit() {
+    const f = await pickFile('.xlsx,.xls'); if (!f) return;
+    try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+      const md = `${+LG.day.slice(5, 7)}.${+LG.day.slice(8)}`;
+      let nm = wb.SheetNames.find(n => { const m = String(n).match(/(\d{1,2})[.\-/](\d{1,2})/); return m && `${+m[1]}.${+m[2]}` === md; });
+      if (!nm) nm = wb.SheetNames.find(n => { const a = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }); const d = a[0] && a[0][0]; return d instanceof Date && localISO(new Date(d.getTime() + 43200000)) === LG.day; });
+      if (!nm && wb.SheetNames.length === 1) nm = wb.SheetNames[0];
+      if (!nm) { toast(`파일에 ${md} 시트가 없어요`); return; }
+      const got = lgBitSheet(X.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: '' }));
+      if (!got.rows.length) { toast(`${nm} 시트에 적힌 줄이 없어요`); return; }
+      const has = LG.rows.some(r => r.chart || toNum(r.cash) || toNum(r.card));
+      if (has && !confirm(`지금 표에 적힌 내용을 비트 파일(${nm}) ${got.rows.length}줄로 바꿀까요?`)) return;
+      LG.rows = [...got.rows, ...Array.from({ length: 3 }, () => ({ ins: '일반', chart: '', cash: 0, card: 0, cash_adj: 0, card_adj: 0, memo: '' }))];
+      if (!toNum(LG.d.term1) && got.term1) LG.d.term1 = got.term1; if (!toNum(LG.d.term2) && got.term2) LG.d.term2 = got.term2;
+      lgTouch(); renderLedger(); toast(`비트 수납 ${got.rows.length}줄을 불러왔어요 (수진자명은 버림)`); } catch (e) { toast(e.message || '파일을 읽지 못했어요'); } }
   async function lgImportWorkbook() {
     const f = await pickFile('.xlsx,.xls'); if (!f) return;
     try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); const found = [];
       wb.SheetNames.forEach(nm => { const ws = wb.Sheets[nm], A = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
         const m = String(nm).match(/(\d{1,2})[.\-/](\d{1,2})/); if (!m) return; const a0 = A[0] && A[0][0], yr = a0 instanceof Date ? new Date(a0.getTime() + 43200000).getFullYear() : +LG.month.slice(0, 4);
         const d = `${yr}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
-        const rows = []; const take = (r, c0) => { const ins = String(r[c0] || ''), chart = String(r[c0 + 1] ?? '').trim(); const v = [r[c0 + 3], r[c0 + 4], r[c0 + 5], r[c0 + 6]].map(toNum);
-          if (!chart && !v.some(Boolean)) return; rows.push({ ins: /건강보험|건보/.test(ins) ? '국민건강보험' : /급여/.test(ins) ? '의료급여' : ins ? (LG_INS.includes(ins) ? ins : '기타') : '일반', chart, cash: v[0], card: v[1], cash_adj: v[2], card_adj: v[3], memo: '' }); };
-        for (let i = 7; i < Math.min(A.length, 134); i++) { if (i === 67 || i === 68 || i === 69) continue; const r = A[i] || []; take(r, 1); take(r, 10); }
-        const row1 = A[0] || [], row2 = A[1] || [];
-        if (rows.length) found.push({ day: d, rows, term1: toNum(row1[11]), term2: toNum(row2[11]) }); });
+        const g = lgBitSheet(A);
+        if (g.rows.length) found.push({ day: d, rows: g.rows, term1: g.term1, term2: g.term2 }); });
       if (!found.length) { toast('불러올 날짜 시트가 없어요'); return; }
       found.sort((a, b) => a.day.localeCompare(b.day));
       const lst = el('div', { class: 'note', style: 'max-height:40vh;overflow:auto;line-height:1.8', text: found.map(x => `${x.day} · ${x.rows.length}건 · 카드 ${won(x.rows.reduce((a, r) => a + r.card, 0))}`).join('\n') }); lst.style.whiteSpace = 'pre-line';
@@ -2922,7 +2946,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const inputs = el('div', { class: 'lg-ins' },
       el('label', {}, el('span', { text: '단말기 1' }), numIn(LG.d, 'term1')), el('label', {}, el('span', { text: '단말기 2' }), numIn(LG.d, 'term2')), el('label', {}, el('span', { text: '기타' }), numIn(LG.d, 'term_etc')),
       el('label', {}, el('span', { text: '지출' }), numIn(LG.d, 'expense')),
-      closed ? null : btn('📥 단말기 내역 파일', 'sm', lgImportTerminal));
+      closed ? null : el('span', { class: 'lg-imp' }, btn('📥 비트 수납 파일', 'sm', lgImportBit), btn('📥 단말기 내역 파일', 'sm', lgImportTerminal)));
     // 단말기 파일과 차트번호별 대조
     let recon = null;
     if (LG.termChart) { const emr = {}; LG.rows.forEach(r => { if (r.chart) emr[r.chart] = (emr[r.chart] || 0) + toNum(r.card) + toNum(r.card_adj); });
