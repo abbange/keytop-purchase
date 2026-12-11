@@ -567,6 +567,7 @@
   .my-pt.hk-bday{background:#fff0f5 !important;color:#be185d !important}.my-pt.hk-svc{background:#fef7e0 !important;color:#8a5a00 !important}.my-pt.ov{box-shadow:inset 3px 0 0 var(--danger)}.my-pt.pd{opacity:.6;border:1px dashed currentColor}
   .hc-day{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.hc-dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
   .hc-di{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;font-size:13.5px;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer}.hc-di:hover{background:#f4f6f5}.hc-di small{color:var(--muted)}.hc-di .hc-go{margin-left:auto;color:#c3c7cc}.hc-di.ov span:first-child{color:var(--danger)}
+  .lg-prog{height:6px;background:#eef0ef;border-radius:99px;overflow:hidden;margin-top:8px}.lg-prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
 </style>
 </head>
 <body>
@@ -2426,10 +2427,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const dPlus = dayDiff(t) - dayDiff(OPEN_DATE) + 1;
     const togetherDays = team.reduce((a, s) => a + Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), 0);
     const ty = Math.floor(togetherDays / 365), tm = Math.floor((togetherDays % 365) / 30.4);
-    const hello = (() => { const hr = new Date().getHours(); return hr < 11 ? '좋은 아침이에요' : hr < 17 ? '오늘도 수고 많아요' : '오늘 하루 고생했어요'; })();
+    const hello = '우리 모두 수고가 많아요';
     const petals = el('div', { class: 'hm-petals', 'aria-hidden': 'true' }, ...Array.from({ length: 12 }, (_, i) => el('i', { style: `left:${(i * 83) % 100}%;animation-delay:${(i * 1.7) % 9}s;animation-duration:${9 + (i % 5) * 2}s;--s:${.6 + (i % 4) * .2}` })));
     const hero = el('div', { class: 'hm-hero' }, petals, el('div', { class: 'hm-hero-in' }, el('div', { class: 'hm-hero-txt' },
-      el('div', { class: 'hm-hello', text: `${me.name}님, ${hello} 🌷` }),
+      el('div', { class: 'hm-hello', text: `${hello} 🌷` }),
       (() => { let yy = 0; while (addYears(OPEN_DATE, yy + 1) <= t) yy++; const dd = dayDiff(t) - dayDiff(addYears(OPEN_DATE, yy));
         return el('div', { class: 'hm-d' }, el('span', { text: '키탑과 함께한 지' }), el('b', {}, yy ? el('span', { class: 'hm-n', text: String(yy) }) : null, yy ? el('span', { class: 'hm-u', text: '년 ' }) : null, el('span', { class: 'hm-n', text: String(dd) }), el('span', { class: 'hm-u', text: '일' })), el('small', { class: 'hm-dp', text: `D+${dPlus.toLocaleString()}` })); })(),
       el('div', { class: 'hm-sub', text: `2023년 5월 16일 개원 · 지금 ${team.length + 1}명이 함께 걷고 있어요` }),
@@ -2438,7 +2439,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', {}, el('b', { text: `${team.length}명` }), el('span', { text: '원장님과 함께하는 동료' })))),
       el('div', { class: 'hm-bq-wrap' }, bouquetSvg(team), el('div', { class: 'hm-bq-cap', text: `우리 키탑 꽃다발 · ${team.length + 1}송이` }))));
     let yy = 0; while (addYears(OPEN_DATE, yy + 1) <= t) yy++; const dd = dayDiff(t) - dayDiff(addYears(OPEN_DATE, yy));
-    const slim = el('div', { class: 'hm-slim' }, el('div', { class: 'hm-slim-l' }, el('span', { class: 'hm-slim-h', text: `${me.name}님, ${hello} 🌷` }),
+    const slim = el('div', { class: 'hm-slim' }, el('div', { class: 'hm-slim-l' }, el('span', { class: 'hm-slim-h', text: `${hello} 🌷` }),
         el('span', { class: 'hm-slim-d' }, '키탑과 함께한 지 ', el('b', { text: `${yy ? yy + '년 ' : ''}${dd}일` }), el('small', { text: ` · D+${dPlus.toLocaleString()}` }))),
       el('button', { type: 'button', class: 'hm-slim-go', onclick: () => showTab('family') }, el('span', { class: 'hm-slim-bq', text: '💐' }), el('span', { text: `키탑 식구들 ${team.length + 1}명 ›` })));
     box.replaceChildren(slim, remindCard(), noticeCard(), homeUpcoming(team, t), homeCalendar());
@@ -3128,6 +3129,18 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         summary.push([it.day, rows.length, sm('card'), machine, sm('card') - machine, sm('cash'), sm('bank'), d.expense || 0, sm('cash') - (d.expense || 0), d.status === 'closed' ? '마감' : '작성 중']); }
       X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(summary), '월 합계'); wb.SheetNames.unshift(wb.SheetNames.pop());
       X.writeFile(wb, `매출장부_${LG.month}.xlsx`); } catch (e) { toast(e.message || '내려받지 못했어요'); } }
+  async function lgExportYear(y) {
+    try { toast('만드는 중…'); const X = await loadXLSX(); const r = await rpc('ledger_range', { p_from: `${y}-01-01`, p_to: `${y}-12-31` }); const D = r.days || [], R = r.rows || [];
+      if (!D.length) { toast(`${y}년 기록이 없어요`); return; }
+      const by = {}; R.forEach(x => (by[x.day] = by[x.day] || []).push(x)); const sm = (a, k) => a.reduce((q, x) => q + (Number(x[k]) || 0), 0);
+      const daily = [['날짜', '건수', '비트 현금', '비트 카드', '계좌입금', '현금 입금·취소', '카드 입금·취소', '단말기1', '단말기2', '기타', '카드기 합계', '차액', '지출', '입금할 현금', '상태']];
+      D.forEach(d => { const a = by[d.day] || [], mach = (d.term1 || 0) + (d.term2 || 0) + (d.term_etc || 0) + sm(a, 'card_adj');
+        daily.push([d.day, a.length, sm(a, 'cash'), sm(a, 'card'), sm(a, 'bank'), sm(a, 'cash_adj'), sm(a, 'card_adj'), d.term1 || 0, d.term2 || 0, d.term_etc || 0, mach, sm(a, 'card') - mach, d.expense || 0, sm(a, 'cash') - (d.expense || 0), d.status === 'closed' ? '마감' : '작성 중']); });
+      const monthly = [['월', '일수', '비트 현금', '비트 카드', '계좌입금', '지출']]; const mm = {}; D.forEach(d => { const k = d.day.slice(0, 7), a = by[d.day] || []; const o = mm[k] = mm[k] || [k, 0, 0, 0, 0, 0]; o[1]++; o[2] += sm(a, 'cash'); o[3] += sm(a, 'card'); o[4] += sm(a, 'bank'); o[5] += d.expense || 0; });
+      Object.values(mm).forEach(o => monthly.push(o));
+      const rows = [['날짜', '순번', '보험유형', '차트번호', '현금', '카드', '계좌입금', '현금 입금·취소', '카드 입금·취소', '메모'], ...R.map(x => [x.day, x.seq, x.ins, x.chart || '', x.cash || 0, x.card || 0, x.bank || 0, x.cash_adj || 0, x.card_adj || 0, x.memo || ''])];
+      const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(monthly), '월별 합계'); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(daily), '일별 합계'); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(rows), '전체 내역');
+      X.writeFile(wb, `매출장부_${y}년.xlsx`); } catch (e) { toast(e.message || '내려받지 못했어요'); } }
   async function renderLedger() {
     const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
     const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기']].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
@@ -3145,7 +3158,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       box.replaceChildren(head,
         el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
           el('span', { class: 'note', text: `${LG.list.length}일 · ${tot.n}건 · 카드 ${won(tot.card)} · 현금 ${won(tot.cash)}${tot.bank ? ' · 계좌 ' + won(tot.bank) : ''}` }),
-          el('span', { style: 'margin-left:auto;display:flex;gap:6px' }, btn('엑셀로 내려받기', 'sm', lgExport), btn('기존 엑셀 불러오기', 'sm', lgImportWorkbook))),
+          el('span', { style: 'margin-left:auto;display:flex;gap:6px;flex-wrap:wrap' }, btn('이 달 엑셀', 'sm', lgExport), btn(`${y}년 전체 엑셀`, 'sm', () => lgExportYear(y)), btn('📦 여러 파일 불러오기', 'primary sm', async () => { const i = el('input', { type: 'file', accept: '.xlsx,.xls,.csv', multiple: '' }); i.addEventListener('change', () => lgBulk(i.files)); i.click(); }))),
+        el('div', { class: 'note', style: 'margin:-2px 0 8px', text: '과거 자료는 이 화면에 월별 비트 파일과 매출세부내역 파일을 한꺼번에 끌어다 놓으세요(여러 개 가능)' }),
         el('div', { class: 'card lg-ml' }, el('div', { class: 'lg-mr h' }, ...['날짜', '건수', '카드', '현금', '대조', '상태'].map(t => el('span', { class: ['카드', '현금'].includes(t) ? 'num' : '', text: t }))), ...(rows.length ? rows : [el('div', { class: 'empty', text: '이 달 기록이 없어요' })])));
       return; }
     if (!LG.d || LG.d.day !== LG.day) { box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' })); try { await lgLoadDay(LG.day); } catch (e) { box.replaceChildren(head, el('div', { class: 'empty', text: errMsg(e) })); return; } }
@@ -3211,13 +3225,57 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   window.addEventListener('beforeunload', () => { if (LG.dirty) lgSave(true); });
   // 파일을 장부 위로 끌어다 놓기: 내용을 보고 비트 수납 파일인지 단말기 내역 파일인지 알아서 구분
+  // ---- 여러 파일 한꺼번에: 월별 비트 파일(날짜 시트 여러 장) + 매출세부내역(여러 날) → 날짜별로 모아 저장 ----
+  const lgIsTerm = (name, first) => /매출세부내역/.test(name) || (!/\d{1,2}\s*월/.test(name) && first.some(r => r.includes('거래일자') && r.includes('금액')));
+  const lgD = v => { if (v instanceof Date) return localISO(new Date(v.getTime() + 43200000)); const m = String(v || '').match(/(20\d\d)[.\-/년\s]*(\d{1,2})[.\-/월\s]*(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null; };
+  async function lgBulk(files) {
+    files = [...files].filter(f => /\.(xlsx|xls|csv)$/i.test(f.name)); if (!files.length) return;
+    const st = el('div', { class: 'note', text: '파일 읽는 중…' }), bar = el('div', { class: 'lg-prog' }, el('i'));
+    openModal(el('div', {}, el('h3', { text: `파일 ${files.length}개 불러오기` }), st, bar));
+    const X = await loadXLSX(); const days = new Map(), warn = [], tidMap = (() => { try { return JSON.parse(localStorage.getItem('kt_tid') || '{}'); } catch (e) { return {}; } })();
+    const D = d => { if (!days.has(d)) days.set(d, { day: d, rows: null, bt: null, tt: null }); return days.get(d); };
+    let nb = 0, nt = 0;
+    for (let fi = 0; fi < files.length; fi++) { const f = files[fi]; st.textContent = `읽는 중 ${fi + 1}/${files.length} · ${f.name}`; bar.firstChild.style.width = `${(fi + 1) / files.length * 50}%`;
+      try { const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true }); const first = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }).slice(0, 6);
+        if (lgIsTerm(f.name, first)) { nt++;
+          const A = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }); const hi = A.findIndex(r => r.includes('거래일자') && r.includes('금액')); if (hi < 0) { warn.push(`${f.name}: 머리줄을 못 찾음`); continue; }
+          const H = A[hi], iD = H.indexOf('거래일자'), iT = H.indexOf('TID'), iG = H.indexOf('구분'), iA = H.indexOf('금액');
+          A.slice(hi + 1).forEach(r => { const d = lgD(r[iD]); if (!d || r[iA] === '' || r[iA] == null) return; let amt = Math.abs(toNum(r[iA])); if (/취소/.test(r[iG] || '') || toNum(r[iA]) < 0) amt = -amt;
+            const t = String(r[iT] || '단말기'); if (!tidMap[t]) tidMap[t] = Object.values(tidMap).includes(1) ? (Object.values(tidMap).includes(2) ? 3 : 2) : 1;
+            const o = D(d); o.tt = o.tt || { term1: 0, term2: 0, term_etc: 0 }; o.tt[tidMap[t] === 1 ? 'term1' : tidMap[t] === 2 ? 'term2' : 'term_etc'] += amt; });
+        } else { nb++; const yF = (f.name.match(/(20\d\d)/) || [])[1];
+          wb.SheetNames.forEach(nm => { const A = X.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true, defval: '' }); const a0 = A[0] && A[0][0];
+            let d = a0 instanceof Date ? lgD(a0) : lgD(a0); if (!d) { const m = String(nm).match(/(\d{1,2})[.\-/](\d{1,2})/); if (m && yF) d = `${yF}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; }
+            const g = lgBitSheet(A); if (!g.rows.length) return; if (!d) { warn.push(`${f.name} · ${nm}: 날짜(연도)를 몰라 건너뜀`); return; }
+            const o = D(d); o.rows = g.rows; o.bt = { term1: g.term1, term2: g.term2 }; }); } } catch (e) { warn.push(`${f.name}: 읽지 못함`); } }
+    try { localStorage.setItem('kt_tid', JSON.stringify(tidMap)); } catch (e) {}
+    const list = [...days.values()].sort((a, b) => a.day.localeCompare(b.day)); if (!list.length) { closeModal(); toast('불러올 날짜를 찾지 못했어요' + (warn.length ? ` (${warn[0]})` : '')); return; }
+    st.textContent = '이미 있는 날 확인 중…'; let ex = { days: [], rows: [] }; try { ex = await rpc('ledger_range', { p_from: list[0].day, p_to: list[list.length - 1].day }); } catch (e) {}
+    const exD = new Map((ex.days || []).map(d => [d.day, d])), exR = {}; (ex.rows || []).forEach(r => (exR[r.day] = exR[r.day] || []).push(r));
+    const closed = list.filter(x => exD.get(x.day) && exD.get(x.day).status === 'closed').length, already = list.filter(x => exD.get(x.day) && exD.get(x.day).status !== 'closed').length;
+    const ow = el('input', { type: 'checkbox' });
+    openModal(el('div', {}, el('h3', { text: `${list.length}일치를 불러올까요?` }),
+      el('div', { class: 'note', style: 'line-height:1.8', text: `${list[0].day} ~ ${list[list.length - 1].day}\n비트 파일 ${nb}개 → ${list.filter(x => x.rows).length}일 · 단말기 파일 ${nt}개 → ${list.filter(x => x.tt).length}일\n수진자명·생년월일·카드번호는 읽지 않고 버립니다.${closed ? `\n마감된 ${closed}일은 건너뜁니다.` : ''}`, style: 'white-space:pre-line;line-height:1.8' }),
+      already ? el('label', { class: 'li-keep' }, ow, el('span', { text: `이미 적혀 있는 ${already}일도 파일 내용으로 덮어쓰기 (끄면 그날은 단말기 금액만 채우고 표는 그대로)` })) : null,
+      warn.length ? el('details', { style: 'margin-top:6px' }, el('summary', { class: 'note', text: `확인 필요 ${warn.length}건` }), el('div', { class: 'note', style: 'white-space:pre-line', text: warn.join('\n') })) : null,
+      el('div', { class: 'actions' }, btn('불러오기', 'primary', async ev => { ev.currentTarget.disabled = true; const bar2 = el('div', { class: 'lg-prog' }, el('i')), st2 = el('div', { class: 'note' }); ev.currentTarget.closest('.actions').after(st2, bar2);
+        let ok = 0, skip = 0;
+        for (let i = 0; i < list.length; i++) { const x = list[i], e0 = exD.get(x.day); bar2.firstChild.style.width = `${(i + 1) / list.length * 100}%`; st2.textContent = `저장 중 ${i + 1}/${list.length} · ${x.day}`;
+          if (e0 && e0.status === 'closed') { skip++; continue; }
+          const keepRows = e0 && !ow.checked; const rows = keepRows || !x.rows ? (exR[x.day] || []).map(r => ({ ins: r.ins, chart: r.chart, cash: r.cash, card: r.card, bank: r.bank, cash_adj: r.cash_adj, card_adj: r.card_adj, memo: r.memo })) : x.rows;
+          const terms = x.tt || (keepRows && e0 ? { term1: e0.term1, term2: e0.term2, term_etc: e0.term_etc } : x.bt) || (e0 ? { term1: e0.term1, term2: e0.term2, term_etc: e0.term_etc } : { term1: 0, term2: 0, term_etc: 0 });
+          try { await rpc('ledger_save', { p_day: x.day, p: { term1: terms.term1 || 0, term2: terms.term2 || 0, term_etc: terms.term_etc || 0, expense: e0 ? e0.expense : 0, note: e0 ? e0.note || '' : '' }, p_rows: rows }); ok++; } catch (e) { skip++; } }
+        closeModal(); toast(`${ok}일 저장${skip ? ` · ${skip}일 건너뜀` : ''}`); LG.d = null; LG.mode = 'month'; LG.month = list[list.length - 1].day.slice(0, 7); renderLedger(); }), btn('취소', '', closeModal))));
+  }
   async function lgDropFiles(files) {
+    const fl = [...files].filter(f => /\.(xlsx|xls|csv)$/i.test(f.name));
+    if (LG.mode === 'month' || fl.length > 2) return lgBulk(fl);
     if (LG.mode !== 'day') { LG.mode = 'day'; await renderLedger(); }
     if (LG.d && LG.d.status === 'closed') { toast('마감된 날이에요. "다시 열어 고치기"를 먼저 눌러 주세요'); return; }
     for (const f of [...files].filter(f => /\.(xlsx|xls|csv)$/i.test(f.name))) {
       try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array' });
         const first = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }).slice(0, 6);
-        const isTerm = /매출세부내역/.test(f.name) || (!/\d{1,2}월/.test(f.name) && first.some(r => r.includes('거래일자') && r.includes('금액')));
+        const isTerm = lgIsTerm(f.name, first);
         if (isTerm) await lgImportTerminal(f); else await lgImportBit(f); } catch (e) { toast(`${f.name}: 읽지 못했어요`); } }
   }
   (() => { const z = $('#tab-ledger'); if (!z) return;
