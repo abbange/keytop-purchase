@@ -621,6 +621,7 @@
 <aside id="side">
   <div class="brand"><img src="logo.png" alt="키탑소아청소년과의원" class="side-logo"><small>워크스페이스</small></div>
   <button class="sn" data-tab="home" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="sn-t">홈</span></span></button>
+  <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
   <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="buy" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8.5h11.6l.9 11H5.3z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="sn-t">구매</span></span><span class="sb" id="sBuy" style="display:none"></span></button>
@@ -632,11 +633,10 @@
   <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
   <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss" data-tab="rad" type="button">방사선 교육</button></div>
+  <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss" data-tab="rad" type="button">방사선 교육·검사</button></div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
-  <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
   <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품 재고</span></span><span class="sb" id="sInv" style="display:none"></span></button>
   <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button></div>
@@ -652,6 +652,7 @@
     </div>
     <nav id="mainNav">
       <button data-tab="home" class="on">홈</button>
+      <button data-tab="family">식구들</button>
       <button data-tab="notice">공지<span class="badge" id="ntCnt" style="display:none"></span></button>
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
@@ -659,7 +660,6 @@
       <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
-      <button data-tab="family">식구들</button>
       <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="inv" style="display:none">재고</button>
       <button data-tab="vault" style="display:none">금고</button>
@@ -678,7 +678,7 @@
     <div class="filters" id="admNav" style="display:none;margin:0;padding:2px 0 8px">
       <button data-tab="edu">의무교육</button>
       <button data-tab="health">검진</button>
-      <button data-tab="rad">방사선 교육</button>
+      <button data-tab="rad">방사선</button>
     </div>
   </div>
 </header>
@@ -2162,10 +2162,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   // ----- 📚 의무교육 · 검진 · 면허신고 -----
   let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4), eduKind = 'edu';
-  const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선사 · 안전관리책임자 교육', ic: '☢️', m: it => it.kind === 'radiation' } };
+  const EK = { edu: { t: '의무교육', ic: '📘', m: it => it.kind === 'edu' || it.kind === 'other' }, health: { t: '검진', ic: '🩺', m: it => it.kind === 'health' }, rad: { t: '방사선 교육 · 검사', ic: '☢️', m: it => it.kind === 'radiation' } };
   async function loadEdu() { try { edu = await rpc('comp_data') || edu; } catch (e) { console.error(e); } }
   const eduPeople = withOwner => wf.staff.filter(s => (withOwner || s.role !== 'owner') && s.active !== false).sort((a, b) => (a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : firstJoin(a).localeCompare(firstJoin(b))));
-  const eduPeopleFor = it => eduPeople(it.target === 'pick');
+  const eduPeopleFor = it => eduPeople(it.target === 'pick' || it.kind === 'health');
   const eduApplies = (it, s) => { const x = edu.exempt.some(e => e.item_id === it.id && e.staff_id === s.id); return it.target === 'pick' ? x : !x; };  // pick: 고른 사람만 해당
   const eduDone = (it, s, y) => edu.done.filter(d => d.item_id === it.id && d.staff_id === s.id && d.year <= y && d.year > y - (it.cycle_years || 1)).sort((a, b) => b.year - a.year)[0];  // 주기 안에 이수했으면 완료
   const eduDue = (it, y) => `${y}-${it.due_md}`;
@@ -2174,7 +2174,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function renderEdu() {
     const box = $('#eduBody'); if (!box || !me) return;
-    const y = eduYear, ed = edu.editor, t = today(), K = EK[eduKind] || EK.edu, items = edu.items.filter(K.m), ppl = eduPeople(items.some(it => it.target === 'pick'));
+    const y = eduYear, ed = edu.editor, t = today(), K = EK[eduKind] || EK.edu, items = edu.items.filter(K.m), ppl = eduPeople(eduKind === 'health' || items.some(it => it.target === 'pick'));
     const badge = $('#sEdu'); const myLeft = new Set(eduTodo(+t.slice(0, 4), ed ? null : me.id).filter(x => dayDiff(eduDue(x.it, +t.slice(0, 4))) <= 14).map(x => x.it.id)).size;
     if (badge) { badge.textContent = myLeft; badge.style.display = myLeft ? '' : 'none'; }
     if ($('#tab-edu').style.display === 'none') return;
@@ -2224,12 +2224,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 빨간 테두리 = 마감 지남 · — = 해당 없음' }),
         ed ? el('div', { class: 'actions' }, btn('＋ 항목 추가', 'sm', () => itemForm(null))) : null),
       ...(eduKind === 'edu' ? [el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic] : []),
-      eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : null);
+      eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '발생장치 정기검사는 3년마다, 방사선관계종사자 건강진단은 2년마다 받습니다. 정기검사는 기관 단위라 원장님 칸에만 표시해요. 안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : '');
   }
   function itemForm(it) {
     const f = it || { name: '', kind: { edu: 'edu', health: 'health', rad: 'radiation' }[eduKind] || 'edu', due_md: '12-30', target: eduKind === 'rad' ? 'pick' : 'all', cycle_years: 1 };
     const name = el('input', { value: f.name, placeholder: '예: 감염관리 교육' });
-    const kind = el('select', {}, ...[['edu', '의무교육'], ['health', '검진'], ['radiation', '방사선 교육'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
+    const kind = el('select', {}, ...[['edu', '의무교육'], ['health', '검진'], ['radiation', '방사선 교육·검사'], ['other', '기타']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.kind) o.selected = true; return o; }));
     const due = el('input', { value: f.due_md.replace('-', '/'), placeholder: '12/30' });
     const tg = el('select', {}, ...[['all', '모두 해당'], ['medical', '의료인·의료기사'], ['pick', '직접 고르기 (원장 포함)']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === f.target) o.selected = true; return o; }));
     const cyc = el('select', {}, ...[[1, '매년'], [2, '2년마다'], [3, '3년마다']].map(([v, t]) => { const o = el('option', { value: v, text: t }); if (v === (f.cycle_years || 1)) o.selected = true; return o; }));
