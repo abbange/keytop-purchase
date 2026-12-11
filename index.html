@@ -2855,8 +2855,6 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const rope = add('path', { fill: 'none', stroke: ROPE, 'stroke-linecap': 'round' }, null, backL);
     const hands = holders.length === 2 ? holders.map(() => add('circle', { r: 3.2, fill: ROPE }, null, frontL)) : [];
     const fx = add('g', {}); // 먼지·음표
-    const tag = add('g', { transform: 'translate(14 12)' }); add('rect', { x: 0, y: 0, width: 196, height: 24, rx: 12, fill: '#fff', opacity: .88 }, null, tag);
-    const tagT = add('text', { x: 12, y: 16.5, class: 'kt-tag' }, '', tag);
     if (!holders.length) { rope.remove(); }
     // ---- 움직임: 양 끝 두 사람이 줄을 크게 돌리고, 줄이 발밑을 지날 때 모두 함께 뛴다 ----
     const P = 1.15, HY = G - 58, D = 112, SP = 0.24; // 한 바퀴 시간(초), 손 높이, 줄이 도는 폭, 손이 그리는 원 반지름 비율
@@ -2885,7 +2883,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           else { const land = q >= w ? q - w : null; if (land != null && land < .5) sy = 1 - .06 * Math.sin(Math.PI * land / .5); } }
         f.b.setAttribute('transform', `translate(0 ${y.toFixed(2)}) scale(1 ${sy.toFixed(3)})`);
         f.sh.setAttribute('rx', (f.shRx * (1 - .4 * air)).toFixed(1)); f.sh.setAttribute('opacity', (.1 - .05 * air).toFixed(3)); });
-      if (count !== lastCount) { lastCount = count; tagT.textContent = still ? '다 같이 긴 줄넘기' : `다 같이 긴 줄넘기 · ${count}번째`;
+      if (count !== lastCount) { lastCount = count;
         if (!still && count > 0 && holders.length === 2) { puff((hx0 + hx1) / 2); if (count % 10 === 0 && js.length) { js.forEach(f => note(f.x + 12, G - f.h - 6)); } } }
     };
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
