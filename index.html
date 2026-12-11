@@ -2420,11 +2420,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (kids.length === 1 + (own ? 1 : 0)) kids.push(el('div', { class: 'empty', text: own ? '아직 수령증이 없어요. "수령증 보내기"로 직원에게 서명을 요청하세요' : '아직 수령증이 없어요. 받은 것이 있으면 "수령증 작성"으로 내 주세요' }));
     $('#rcBody').replaceChildren(...kids);
   }
+  function rcDelete(r) {
+    openModal(el('div', {}, el('h3', { text: '수령증을 삭제할까요?' }),
+      el('div', { class: 'note', style: 'line-height:1.7', text: `${rcName(r)} · ${r.content} · ${won(r.amount)} · ${fmtDate(r.issued_on)}` + (r.status === 'signed' ? '\n서명까지 끝난 수령증이에요. 삭제하면 서명과 함께 완전히 지워지고 되돌릴 수 없어요.' + (r.sent_tax_at ? '\n세무사에게 이미 보낸 것으로 표시돼 있어요.' : '') : '\n삭제하면 되돌릴 수 없어요.'), style: 'white-space:pre-line;line-height:1.7' }),
+      el('div', { class: 'actions' }, btn('삭제', 'danger', async ev => { ev.currentTarget.disabled = true; try { await rpc('receipt_delete', { p_id: r.id }); closeModal(); await loadReceipts(); renderReceipts(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); closeModal(); } }), btn('취소', '', closeModal))));
+  }
   function rcView(r) {
     openModal(el('div', {}, rcDoc(r), el('div', { class: 'actions' },
       r.status === 'signed' && isOwner() ? btn('📤 사진으로 보내기', 'primary', () => rcSend([r], `수령증 · ${rcName(r)}`)) : null,
       r.status === 'signed' ? btn('인쇄·PDF', isOwner() ? '' : 'primary', () => rcPrint([r], `수령증 ${rcName(r)} ${r.issued_on}`)) : null,
-      isOwner() ? btn(r.status === 'signed' ? '무효 처리' : '요청 취소', 'danger', async ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말요?'; return; } try { await rpc('receipt_void', { p_id: r.id }); closeModal(); await loadReceipts(); renderReceipts(); } catch (e) { toast(errMsg(e)); } }) : null,
+      isOwner() || (r.staff_id === me.id && r.origin === 'staff') ? btn('삭제', 'danger', () => rcDelete(r)) : null,
       btn('닫기', '', closeModal))));
   }
   // ================= 공지사항 (누구나 작성 · 삭제·고정은 원장·실장) =================
