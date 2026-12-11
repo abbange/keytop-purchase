@@ -200,7 +200,7 @@
   @media (max-width:760px){.hm-hero-in{grid-template-columns:1fr}.hm-bq-wrap{order:-1}.hm-bq{max-width:210px}}
   @media (prefers-reduced-motion:reduce){.hm-sway,.hm-bloom,.hm-petals i{animation:none}}
   .hm-spark{opacity:.8;filter:drop-shadow(0 0 3px #fff)}.hm-bud{opacity:.95}
-  .kt-card{padding:16px 18px}.kt-wrap{overflow:hidden;border-radius:12px;margin-top:4px}.kt-pg{display:block;width:100%;height:auto}
+  .kt-card{padding:16px 18px}.kt-wrap{overflow:hidden;border-radius:12px;margin-top:4px}.kt-pg{display:block;width:100%;height:auto}@media(max-width:640px){.kt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.kt-pg{width:640px;max-width:none}}
   .kt-nm{font-size:13px;font-weight:700;fill:#374151}.kt-ag{font-size:11.5px;fill:#6b7280}.kt-fig{cursor:default}
   .kt-jump{animation:ktJump 1.4s cubic-bezier(.3,.6,.4,1) infinite}.kt-sh{animation:ktSh 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.kt-hold{animation:ktSway 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
   .kt-rope{animation:ktRope 1.4s ease-in-out infinite}
@@ -1117,7 +1117,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; psReset(); memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; psReset(); KT_FIGS = null; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -2803,6 +2803,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   // 학년: 함께한 첫해가 1학년. 1년이 지날 때마다 진급 (입사 기념일 = 진급일)
   const ktAgeTx = a => `${a.y + 1}학년`;
+  // 피규어 그림(Runway로 만든 저학년 모습, 배경 제거 webp)은 DB kt_figs에 두고 로그인 뒤 한 번만 받아 둔다
+  let KT_FIGS = null, ktFigsP = null;
+  function ktLoadFigs() { if (KT_FIGS || ktFigsP || !me) return ktFigsP; ktFigsP = rpc('kt_figs_get').then(r => { KT_FIGS = r || {}; }).catch(() => { KT_FIGS = {}; }).finally(() => { ktFigsP = null; }); return ktFigsP; }
   function ktPlayground(team, t) {
     const NS = 'http://www.w3.org/2000/svg', list = team.filter(s => s.hire_date).map((s, i) => ({ s, a: ktAge(s, t), look: KT_LOOK[s.id] || KT_DEF[i % 2] }));
     if (!list.length) return null;
@@ -2815,7 +2818,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     add('rect', { x: 0, y: G - 2, width: W, height: H - G + 2, fill: '#f4e7cf' });
     [[60, 214, 40], [290, 236, 26], [600, 222, 34], [840, 238, 22]].forEach(([x, y, w]) => add('ellipse', { cx: x, cy: y, rx: w, ry: 3, fill: '#e9d7b4' }));
     add('path', { d: `M30 ${G + 34} q 40 -8 80 0 t 80 0`, stroke: '#fff', 'stroke-width': 2, fill: 'none', opacity: .7 });
-    const figure = (x, d, role, delay) => { const k = 0.62 + Math.min(d.a.months, 60) / 60 * 0.5, L = d.look, g = add('g', { transform: `translate(${x} ${G}) scale(${k})`, class: 'kt-fig' }), b = add('g', { class: role === 'jump' ? 'kt-jump' : 'kt-hold', style: `animation-delay:${delay}s` }, null, g);
+    const figure = (x, d, role, delay) => { const k = 0.62 + Math.min(d.a.months, 60) / 60 * 0.5, L = d.look, pic = KT_FIGS && KT_FIGS[d.s.id];
+      if (pic) { // 그림 피규어: 학년이 높을수록 조금 더 크게(키 112~150)
+        const h = 112 + Math.min(d.a.months, 60) / 60 * 38, g = add('g', { transform: `translate(${x} ${G})`, class: 'kt-fig' });
+        add('ellipse', { cx: 0, cy: 1, rx: h * 0.2, ry: 4.5, fill: '#000', opacity: .1, class: 'kt-sh', style: `animation-delay:${delay}s` }, null, g);
+        const b = add('g', { class: role === 'jump' ? 'kt-jump' : 'kt-hold', style: `animation-delay:${delay}s` }, null, g);
+        add('image', { href: pic, x: -h * 0.32, y: -h + 4, width: h * 0.64, height: h, preserveAspectRatio: 'xMidYMax meet' }, null, b);
+        const lb = add('g', { transform: `translate(${x} ${G + 22})` }); add('text', { x: 0, y: 0, 'text-anchor': 'middle', class: 'kt-nm' }, d.s.name, lb); add('text', { x: 0, y: 15, 'text-anchor': 'middle', class: 'kt-ag' }, ktAgeTx(d.a), lb);
+        add('title', {}, `${d.s.name} · 키탑 ${ktAgeTx(d.a)} (함께한 지 ${d.a.y ? d.a.y + '년 ' : ''}${d.a.m}개월) · ${d.a.y + 2}학년 진급 ${fmtDate(d.a.next).slice(2)} (D-${d.a.dn})`, g); return { g, k };
+      }
+      const g = add('g', { transform: `translate(${x} ${G}) scale(${k})`, class: 'kt-fig' }), b = add('g', { class: role === 'jump' ? 'kt-jump' : 'kt-hold', style: `animation-delay:${delay}s` }, null, g);
       add('ellipse', { cx: 0, cy: 2, rx: 18, ry: 4, fill: '#000', opacity: .08, class: 'kt-sh', style: `animation-delay:${delay}s` }, null, g);
       add('rect', { x: -10, y: -38, width: 8, height: 38, rx: 4, fill: L.legs, stroke: L.dress ? '#e5e7eb' : 'none' }, null, b); add('rect', { x: 2, y: -38, width: 8, height: 38, rx: 4, fill: L.legs, stroke: L.dress ? '#e5e7eb' : 'none' }, null, b);
       add('ellipse', { cx: -6, cy: -1, rx: 7, ry: 3.5, fill: '#2b2b2b' }, null, b); add('ellipse', { cx: 6, cy: -1, rx: 7, ry: 3.5, fill: '#2b2b2b' }, null, b);
@@ -2848,6 +2860,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const box = $('#famBody'); if (!box || !me) return;
     if (!hero) { renderHome(); if (!box.childElementCount) { const tt = today(), tm = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); } return; }
     let pg = null; try { pg = ktPlayground(team, t); } catch (e) { console.error(e); }
+    if (!KT_FIGS) { const p = ktLoadFigs(); if (p) p.then(() => { if (KT_FIGS && Object.keys(KT_FIGS).length && $('#tab-family') && $('#tab-family').style.display !== 'none' && box.contains(pg)) { try { const n = ktPlayground(team, t); if (n) pg.replaceWith(n); } catch (e) {} } }); }
     box.replaceChildren(hero, ...(pg ? [pg] : []), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
   }
