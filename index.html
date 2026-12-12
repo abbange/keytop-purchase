@@ -719,6 +719,7 @@
   .modal:has(.it-m){max-width:min(1140px,96vw);width:min(1140px,96vw)}.it-m{width:100%}.it-big{width:100%;height:min(78vh,760px);border:1px solid var(--line-2);border-radius:10px;display:block;background:#fff}
   @media(max-width:640px){.it-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.it-tile{padding:6px}.it-zm{display:none}}
   .it-er{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:6px;margin-bottom:6px}.it-er input{margin:0 !important;padding:6px 8px !important;font-size:13px !important;min-height:0 !important}
+  .ps-phone{display:flex;gap:14px;align-items:flex-start;padding:18px}.ps-phi{font-size:30px;line-height:1}.ps-dev{margin:-4px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pk-adm summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}.pk-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0 3px;border-top:1px solid var(--line-2);margin-top:6px;font-size:13px}.pk-r>b{min-width:54px}
   #tab-payslip{max-width:640px}.ps-list{padding:4px 0 !important}.ps-r{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line-2);background:none;font:inherit;font-size:14px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--ink)}
   .ps-r:last-child{border-bottom:0}.ps-r:hover{background:#fafbfa}.ps-r small{color:var(--muted);font-size:12px;margin-left:auto}.ps-go{color:var(--brand);font-weight:700;font-size:13px}.ps-new{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--danger);border-radius:99px;padding:1px 8px}
   .modal:has(.ps-view){max-width:min(860px,96vw);width:min(860px,96vw)}.ps-pg{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.ps-cv{display:block;width:100%;height:auto}.ps-f{width:100%;height:70vh;border:0;display:block}
@@ -4003,8 +4004,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     box.replaceChildren(head, crEntry(), el('div', { class: 'cr-main' }, crCal(), crDay()), crList());
   }
   // ---------- 📄 월급명세서: 원장이 금고에서 PDF를 올리고(이름·생년월일·입사일 대조), 직원은 본인 것만 연다 ----------
-  const PS = { rows: [], staff: [], age: null, mine: [], pend: null };
-  function psReset() { PS.rows = []; PS.staff = []; PS.mine = []; PS.pend = null; const b = $('#payBody'); if (b) b.replaceChildren(); }
+  const PS = { rows: [], staff: [], age: null, mine: [], pend: null, pk: null, grantAt: 0, pkAdm: [] };
+  function psReset() { PS.rows = []; PS.staff = []; PS.mine = []; PS.pend = null; PS.pk = null; PS.grantAt = 0; PS.pkAdm = []; const b = $('#payBody'); if (b) b.replaceChildren(); }
   const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/'; let pdfjsP = null;
   const loadPdfjs = () => pdfjsP || (pdfjsP = new Promise((res, rej) => { if (window.pdfjsLib) return res(window.pdfjsLib); const sc = document.createElement('script'); sc.src = PDFJS + 'build/pdf.min.js';
     sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'build/pdf.worker.min.js'; res(window.pdfjsLib); }; sc.onerror = () => { pdfjsP = null; rej(new Error('PDF 읽기 도구를 불러오지 못했어요')); }; document.head.append(sc); }));
@@ -4057,12 +4058,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ----- 원장: 금고 안 -----
   function payView() {
     const wrap = el('div', { class: 'ps-adm' }, el('div', { class: 'note', text: '불러오는 중…' }));
-    (async () => { try { const r = await rpc('payslip_admin'); PS.rows = r.rows || []; PS.staff = r.staff || []; PS.age = r.session_age; } catch (e) { wrap.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; } payDraw(wrap); })();
+    (async () => { try { const [r, k] = await Promise.all([rpc('payslip_admin'), rpc('pk_admin').catch(() => [])]); PS.rows = r.rows || []; PS.staff = r.staff || []; PS.age = r.session_age; PS.pkAdm = k || []; } catch (e) { wrap.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; } payDraw(wrap); })();
     return wrap;
   }
   function payDraw(wrap) {
     touchVault();
-    const reload = async () => { try { const r = await rpc('payslip_admin'); PS.rows = r.rows || []; PS.staff = r.staff || []; } catch (e) { toast(errMsg(e)); } payDraw(wrap); };
+    const reload = async () => { try { const [r, k] = await Promise.all([rpc('payslip_admin'), rpc('pk_admin').catch(() => PS.pkAdm)]); PS.rows = r.rows || []; PS.staff = r.staff || []; PS.pkAdm = k || []; } catch (e) { toast(errMsg(e)); } payDraw(wrap); };
     const pick = el('input', { type: 'file', accept: 'application/pdf,.pdf', multiple: '', style: 'display:none' });
     const take = async files => { const fl = [...files].filter(f => /\.pdf$/i.test(f.name)); if (!fl.length) { toast('PDF 파일만 올릴 수 있어요'); return; } drop.textContent = `${fl.length}개 읽는 중…`; const list = []; for (const f of fl) list.push(await psRead(f)); PS.pend = psCheck(list); payDraw(wrap); };
     pick.addEventListener('change', () => take(pick.files));
@@ -4070,7 +4071,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
     drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); });
     const kids = [el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '명세서 올리기' }), el('span', { class: 'note', text: '올려도 바로 보이지 않아요. 확인 → 초안 저장 → 공개 순서예요' })), drop, pick,
-      el('div', { class: 'note', style: 'margin-top:6px', text: PS.age == null ? '⚠️ 로그인 세션 정보를 읽지 못했어요. 이 상태면 직원 열람이 막히니 알려 주세요.' : '✓ 본인 확인용 세션 점검 정상 · 직원은 본인 것만, 로그인 10분이 지나면 비밀번호를 다시 넣어야 열려요' }))];
+      el('div', { class: 'note', style: 'margin-top:6px', text: PS.age == null ? '⚠️ 로그인 세션 정보를 읽지 못했어요. 이 상태면 직원 열람이 막히니 알려 주세요.' : '✓ 직원은 본인 것만, 등록한 본인 휴대폰에서 지문·얼굴로 확인해야 열려요 · 병원 PC에는 표시되지 않아요' }))];
     if (PS.pend) { const L = PS.pend, bad = L.filter(x => x.err.length).length, ym = (L.find(x => x.ym) || {}).ym, got = new Set(L.map(x => x.staff && x.staff.id).filter(Boolean)), miss = PS.staff.filter(s => !got.has(s.id) && !(ym && PS.rows.some(r => r.staff_id === s.id && r.ym === ym)));
       const msg = el('div', { class: 'note' });
       kids.push(el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: `올리기 전 확인${ym ? ' · ' + psYm(ym) : ''}` }), el('span', { class: 'note', text: bad ? `문제 ${bad}건 · 모두 해결돼야 저장할 수 있어요` : `${L.length}건 모두 이름·생년월일·입사일이 직원 정보와 일치해요` })),
@@ -4089,6 +4090,15 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         btn('직원에게 공개', 'primary', () => openModal(el('div', {}, el('h3', { text: `${psYm(ym)} 명세서를 공개할까요?` }),
           el('div', { class: 'note', style: 'white-space:pre-line;line-height:1.7', text: `${ds.map(r => r.doc_name).join(', ')} (${ds.length}명)\n각자 본인 명세서만 볼 수 있고, 알림에는 금액이 나오지 않아요.` + (ds.some(r => !(PS.staff.find(s => s.id === r.staff_id) || {}).has_account) ? '\n계정이 없는 직원은 앱에서 볼 수 없으니 인쇄해서 전달해 주세요.' : '') }),
           el('div', { class: 'actions' }, btn('공개', 'primary', async ev => { ev.currentTarget.disabled = true; try { const n = await rpc('payslip_publish', { p_ym: ym }); closeModal(); toast(`${n}건 공개했어요`); await reload(); } catch (e) { toast(errMsg(e)); closeModal(); } }), btn('취소', '', closeModal))))))); });
+    // 직원 인증 기기: 누가 휴대폰을 등록했는지, 초기화(휴대폰 교체·분실), 비밀번호 방식 허용
+    if (PS.pkAdm.length) { const nReg = PS.pkAdm.filter(x => x.n > 0).length;
+      kids.push(el('details', { class: 'card ps-card pk-adm', ...(nReg < PS.pkAdm.filter(x => x.has_account).length ? { open: '' } : {}) }, el('summary', {}, el('b', { text: '🔐 직원 인증 기기' }), el('span', { class: 'note', text: `휴대폰 등록 ${nReg}/${PS.pkAdm.filter(x => x.has_account).length}명 · 등록한 휴대폰의 지문·얼굴로만 명세서가 열려요` })),
+        ...PS.pkAdm.map(x => el('div', { class: 'pk-r' }, el('b', { text: x.name }),
+          el('span', { class: 'pill ' + (x.n ? 'purchased' : x.pw_ok ? 'week' : 'hold'), text: !x.has_account ? '계정 없음' : x.n ? '등록됨' : x.pw_ok ? '비밀번호 방식' : '미등록' }),
+          el('span', { class: 'note', text: x.n ? `${x.label || '휴대폰'} · ${fmtDate(localISO(x.created_at)).slice(5)} 등록${x.last_used_at ? ' · 마지막 확인 ' + fmtDT(x.last_used_at) : ''}` : x.pw_ok ? '휴대폰에서 열 때마다 비밀번호 확인' : x.has_account ? '명세서를 처음 열 때 등록해요' : '' }),
+          el('span', { class: 'ps-ma' }, x.n ? btn('초기화', '', ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말 초기화?'; b.classList.add('danger'); setTimeout(() => { b._s = 0; b.textContent = '초기화'; b.classList.remove('danger'); }, 3000); return; } rpc('pk_admin_reset', { p_target: x.id }).then(() => { toast(`${x.name} 인증 기기를 초기화했어요. 다시 등록하면 돼요`); return reload(); }).catch(e => toast(errMsg(e))); }) : null,
+            x.has_account && !x.n ? btn(x.pw_ok ? '비밀번호 방식 끄기' : '비밀번호 방식 허용', '', () => { if (!x.pw_ok && !confirm(`${x.name}: 지문·얼굴 인증이 안 되는 휴대폰일 때만 켜 주세요.\n켜면 휴대폰에서 로그인 비밀번호만으로 명세서가 열려요.`)) return; rpc('pk_admin_pw', { p_target: x.id, p_on: !x.pw_ok }).then(reload).catch(e => toast(errMsg(e))); }) : null))),
+        el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6', text: '휴대폰을 바꾸거나 잃어버린 직원은 "초기화"한 뒤 새 휴대폰에서 다시 등록하면 돼요. 등록·초기화 때 본인과 원장님에게 알림이 가요.' }))); }
     // 직원별 폴더
     const open = async r => { try { psShow(await rpc('payslip_get', { p_id: r.id, p_ua: 'owner' })); } catch (e) { toast(errMsg(e)); } };
     kids.push(el('div', { class: 'tgroup', text: '직원별 폴더' }), el('div', { class: 'ps-folders' }, ...PS.staff.map(st => { const mine = PS.rows.filter(r => r.staff_id === st.id).sort((a, b) => b.ym.localeCompare(a.ym));
@@ -4099,23 +4109,94 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     wrap.replaceChildren(...kids);
   }
   // ----- 직원: 내 명세서 -----
-  async function loadPayMine() { if (!me || isOwner()) return; try { PS.mine = await rpc('payslip_mine') || []; } catch (e) { PS.mine = []; } const n = PS.mine.filter(x => !x.seen).length, b = $('#sPay'); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }
+  async function loadPayMine() { if (!me || isOwner()) return; try { const [m, k] = await Promise.all([rpc('payslip_mine'), rpc('pk_my').catch(() => null)]); PS.mine = m || []; if (k) { PS.pk = k; if (k.grant_left > 0) PS.grantAt = Date.now() - (300 - k.grant_left) * 1000; } } catch (e) { PS.mine = []; } const n = PS.mine.filter(x => !x.seen).length, b = $('#sPay'); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }
+  // ----- 🔐 지문·얼굴 인증(패스키): 명세서는 본인이 등록한 휴대폰에서 확인해야만 열린다 -----
+  const PK_URL = SUPABASE_URL + '/functions/v1/passkey';
+  const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const pkUA = () => (isPhone() && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iPad ' : '') + navigator.userAgent;
+  const b64u = { enc: buf => { const u = new Uint8Array(buf); let t = ''; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+    dec: str => { const t = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - str.length % 4) % 4)); const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; } };
+  async function callPk(body) {
+    const { data: { session } } = await sb.auth.getSession(); if (!session) throw Object.assign(new Error('AUTH'), { code: 'AUTH' });
+    const r = await fetch(PK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ ...body, touch: isPhone() }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'SERVER'), { code: j.error || 'SERVER' }); return j;
+  }
+  const pkExt = c => { try { return c.getClientExtensionResults ? c.getClientExtensionResults() : {}; } catch (e) { return {}; } };
+  async function pkCreate(o) {
+    const c = await navigator.credentials.create({ publicKey: { ...o, challenge: b64u.dec(o.challenge), user: { ...o.user, id: b64u.dec(o.user.id) }, excludeCredentials: (o.excludeCredentials || []).map(x => ({ ...x, id: b64u.dec(x.id) })) } }), r = c.response;
+    return { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined, clientExtensionResults: pkExt(c),
+      response: { clientDataJSON: b64u.enc(r.clientDataJSON), attestationObject: b64u.enc(r.attestationObject), transports: r.getTransports ? r.getTransports() : undefined } };
+  }
+  async function pkGet(o) {
+    const c = await navigator.credentials.get({ publicKey: { ...o, challenge: b64u.dec(o.challenge), allowCredentials: (o.allowCredentials || []).map(x => ({ ...x, id: b64u.dec(x.id) })) } }), r = c.response;
+    return { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined, clientExtensionResults: pkExt(c),
+      response: { clientDataJSON: b64u.enc(r.clientDataJSON), authenticatorData: b64u.enc(r.authenticatorData), signature: b64u.enc(r.signature), userHandle: r.userHandle && r.userHandle.byteLength ? b64u.enc(r.userHandle) : undefined } };
+  }
+  const pkSupported = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+  const PK_MSG = { PHONE_ONLY: '급여명세서는 본인 휴대폰에서만 열려요', ALREADY: '이미 등록된 휴대폰이 있어요. 휴대폰을 바꿨으면 원장님께 초기화를 부탁해 주세요', PW_AGAIN: '비밀번호를 확인한 지 5분이 지났어요. 처음부터 다시 해 주세요',
+    EXPIRED: '시간이 지났어요. 다시 눌러 주세요', VERIFY: '확인하지 못했어요. 다시 눌러 주세요', NO_CRED: '등록된 휴대폰이 없어요. 다시 열어서 등록해 주세요', AUTH: '로그인이 풀렸어요. 다시 로그인해 주세요', SERVER: '서버에서 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요' };
+  const pkErr = e => e && e.code && PK_MSG[e.code] ? PK_MSG[e.code] : e && e.name === 'NotAllowedError' ? '취소됐거나 시간이 지났어요. 다시 눌러 주세요' : e && e.name === 'InvalidStateError' ? '이 휴대폰은 이미 등록돼 있어요'
+    : e && (e.name === 'NotSupportedError' || e.name === 'SecurityError') ? '이 브라우저에서는 지문·얼굴 인증을 쓸 수 없어요. 크롬·사파리·삼성 인터넷으로 열어 주세요' : e && /fetch|network/i.test(e.message || '') ? '인터넷 연결을 확인해 주세요' : '확인하지 못했어요. 다시 눌러 주세요';
+  const psPhoneOnly = () => openModal(el('div', {}, el('h3', { text: '📱 본인 휴대폰에서 열어 주세요' }), el('div', { class: 'note', style: 'line-height:1.7', text: '급여명세서는 본인 휴대폰에서 지문·얼굴로 확인해야만 열려요. 병원 PC에는 표시되지 않아요.' }), el('div', { class: 'actions' }, btn('확인', 'primary', closeModal))));
   async function psOpen(r) {
+    if (!isPhone()) { psPhoneOnly(); return; }
     const done = d => { psShow(d); r.seen = true; loadPayMine().then(() => { renderPayslip(true); try { renderHome(); } catch (e) {} }); };
-    try { done(await rpc('payslip_get', { p_id: r.id, p_ua: navigator.userAgent })); return; } catch (e) { if (!/PW_AGAIN/.test(e.message || '')) { toast(/NOT_FOUND/.test(e.message || '') ? '명세서를 찾지 못했어요' : errMsg(e)); return; } }
-    const pw = el('input', { type: 'password', placeholder: '로그인 비밀번호', autocomplete: 'current-password' }), msg = el('div', { class: 'note', style: 'color:var(--danger)' });
+    const get = async () => done(await rpc('payslip_get', { p_id: r.id, p_ua: pkUA() }));
+    const route = e => { const m = (e && e.message) || ''; if (/PK_SETUP/.test(m)) psPkSetup(get); else if (/PK_AGAIN/.test(m)) psPkVerify(get, false); else if (/PW_AGAIN/.test(m)) psPwAgain(get); else if (/PHONE_ONLY/.test(m)) psPhoneOnly(); else toast(/NOT_FOUND/.test(m) ? '명세서를 찾지 못했어요' : errMsg(e)); };
+    // 등록된 휴대폰이고 최근 확인(5분)이 없으면 서버에 묻지 않고 바로 지문·얼굴 확인으로
+    if (PS.pk && PS.pk.devices.length && Date.now() - PS.grantAt > 280000) { psPkVerify(get, true, route); return; }
+    try { await get(); } catch (e) { route(e); }
+  }
+  // 지문·얼굴 확인: 먼저 창 없이 바로 시도하고, 안 되면 버튼이 있는 창을 띄운다(아이폰은 버튼을 직접 눌러야 할 때가 있음)
+  async function psPkVerify(get, auto, route) {
+    const run = async () => { const o = await callPk({ action: 'auth_options', purpose: 'payslip' }); const resp = await pkGet(o.options); await callPk({ action: 'auth_verify', purpose: 'payslip', response: resp }); PS.grantAt = Date.now(); };
+    const open = async () => { try { await get(); } catch (e) { PS.grantAt = 0; (route || (x => toast(errMsg(x))))(e); } };
+    let first = '';
+    if (auto) { try { await run(); await open(); return; } catch (e) { if (e && e.code === 'NO_CRED') { PS.pk = null; psPkSetup(get); return; } first = pkErr(e); } }
+    const msg = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px', text: first }), b = btn('🔓 지문·얼굴로 열기', 'primary', async () => { b.disabled = true; msg.textContent = '';
+      try { await run(); closeModal(); await open(); } catch (e) { b.disabled = false; if (e && e.code === 'NO_CRED') { closeModal(); PS.pk = null; psPkSetup(get); return; } msg.textContent = pkErr(e); } });
+    openModal(el('div', {}, el('h3', { text: '본인 확인' }), el('div', { class: 'note', style: 'line-height:1.7', text: `${me.name}님의 급여명세서예요. 등록한 이 휴대폰의 지문·얼굴(또는 휴대폰 잠금 번호)로 확인해 주세요.` }), msg, el('div', { class: 'actions' }, b, btn('취소', '', closeModal))));
+  }
+  // 처음 한 번: 비밀번호 확인 → 이 휴대폰 등록
+  function psPkSetup(get) {
+    if (!pkSupported()) { openModal(el('div', {}, el('h3', { text: '이 브라우저에서는 열 수 없어요' }), el('div', { class: 'note', style: 'line-height:1.7', text: '지문·얼굴 인증을 지원하지 않는 브라우저예요. 크롬·사파리·삼성 인터넷으로 열어 주세요(카카오톡·네이버 앱 안에서 연 화면은 안 돼요). 그래도 안 되면 원장님께 말씀해 주세요.' }), el('div', { class: 'actions' }, btn('확인', 'primary', closeModal)))); return; }
+    const pw = el('input', { type: 'password', placeholder: '로그인 비밀번호', autocomplete: 'current-password' }), msg = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' });
+    const step2 = o => { const m2 = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' }), b = btn('📱 이 휴대폰 등록하기', 'primary', async () => { b.disabled = true; m2.textContent = '';
+        try { const resp = await pkCreate(o.options); await callPk({ action: 'reg_verify', response: resp }); PS.grantAt = Date.now(); closeModal(); toast('이 휴대폰을 등록했어요'); loadPayMine().then(() => renderPayslip(true)); try { await get(); } catch (e) { toast(errMsg(e)); } }
+        catch (e) { b.disabled = false; m2.textContent = e && e.name === 'NotAllowedError' ? '취소됐어요. 휴대폰에 화면 잠금(지문·얼굴·PIN·패턴)이 설정돼 있어야 등록돼요' : pkErr(e); } });
+      $('#modal').lastChild.replaceChildren(el('h3', { text: '🔐 이 휴대폰 등록 (2/2)' }), el('div', { class: 'note', style: 'line-height:1.7', text: '비밀번호를 확인했어요. 아래 버튼을 누르면 휴대폰이 지문·얼굴(또는 잠금 번호)을 물어봐요. 지문 정보는 휴대폰 밖으로 나가지 않아요.' }), m2, el('div', { class: 'actions' }, b, btn('취소', '', closeModal))); };
+    const go = async () => { if (!pw.value) return; msg.textContent = ''; nb.disabled = true;
+      try { const { error } = await sb.auth.signInWithPassword({ email: emailOf(me.login_id), password: pw.value }); if (error) { msg.textContent = '비밀번호가 맞지 않아요'; pw.value = ''; pw.focus(); nb.disabled = false; return; }
+        step2(await callPk({ action: 'reg_options' })); } catch (e) { nb.disabled = false; msg.textContent = pkErr(e); } };
+    const nb = btn('다음', 'primary', go); pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    openModal(el('div', {}, el('h3', { text: '🔐 이 휴대폰 등록 (1/2)' }),
+      el('div', { class: 'note', style: 'line-height:1.7;white-space:pre-line', text: '급여명세서는 등록한 본인 휴대폰에서 지문·얼굴로 확인해야만 열려요. 병원 PC에서는 열리지 않아요.\n처음 한 번만 등록하면 돼요. 본인 확인을 위해 로그인 비밀번호를 넣어 주세요.' }), pw, msg, el('div', { class: 'actions' }, nb, btn('취소', '', closeModal))));
+    setTimeout(() => pw.focus(), 50);
+  }
+  // 원장님이 '비밀번호 방식'을 허용한 직원(지문·얼굴 인증이 안 되는 휴대폰)만: 열 때마다 비밀번호
+  function psPwAgain(get) {
+    const pw = el('input', { type: 'password', placeholder: '로그인 비밀번호', autocomplete: 'off' }), msg = el('div', { class: 'note', style: 'color:var(--danger)' });
     const go = async () => { if (!pw.value) return; msg.textContent = '';
       try { const { error } = await sb.auth.signInWithPassword({ email: emailOf(me.login_id), password: pw.value }); if (error) { msg.textContent = '비밀번호가 맞지 않아요'; pw.value = ''; pw.focus(); return; }
-        done(await rpc('payslip_get', { p_id: r.id, p_ua: navigator.userAgent })); } catch (e) { msg.textContent = errMsg(e); } };
+        closeModal(); await get(); } catch (e) { msg.textContent = errMsg(e); } };
     pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-    openModal(el('div', {}, el('h3', { text: '본인 확인' }), el('div', { class: 'note', text: `${me.name}님의 급여명세서를 열려면 로그인 비밀번호를 한 번 더 넣어 주세요.` }), pw, msg, el('div', { class: 'actions' }, btn('열기', 'primary', go), btn('취소', '', closeModal))));
+    openModal(el('div', {}, el('h3', { text: '본인 확인' }), el('div', { class: 'note', text: `${me.name}님의 급여명세서를 열려면 로그인 비밀번호를 넣어 주세요. 열 때마다 확인해요.` }), pw, msg, el('div', { class: 'actions' }, btn('열기', 'primary', go), btn('취소', '', closeModal))));
     setTimeout(() => pw.focus(), 50);
   }
   async function renderPayslip(keep) {
     const box = $('#payBody'); if (!box || !me) return;
     if (isOwner()) { box.replaceChildren(el('div', { class: 'empty', text: '원장님은 원장 금고 → 월급명세서에서 올리고 확인해요' })); return; }
     if (!keep) await loadPayMine();
-    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '급여명세서' }), el('div', { class: 'note', text: `${me.name}님 본인 것만 보여요 · 다른 직원은 볼 수 없어요 · 로그인 후 10분이 지나면 비밀번호를 다시 확인해요` }))),
+    const nNew = PS.mine.filter(x => !x.seen).length;
+    if (!isPhone()) { box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '급여명세서' }), el('div', { class: 'note', text: `${me.name}님 본인 것만 볼 수 있어요` }))),
+        el('div', { class: 'card ps-phone' }, el('div', { class: 'ps-phi', text: '📱' }), el('div', {}, el('b', { text: '급여명세서는 본인 휴대폰에서만 열려요' }),
+          el('div', { class: 'note', style: 'line-height:1.7;margin-top:4px', text: '휴대폰에서 키탑 워크스페이스에 로그인한 뒤 급여명세서를 눌러 주세요. 지문·얼굴로 확인하면 열려요. 이 PC에는 명세서가 표시되지 않아요.' }),
+          nNew ? el('div', { class: 'ps-new', style: 'display:inline-block;margin-top:8px', text: `새 명세서 ${nNew}건이 도착해 있어요` }) : null))); return; }
+    const k = PS.pk, dev = k && k.devices.length ? k.devices[0] : null;
+    const st = dev ? `🔐 등록된 휴대폰: ${dev.label || '휴대폰'} · ${fmtDate(localISO(dev.created_at)).slice(5)} 등록` : k && k.pw_ok ? '🔑 열 때마다 로그인 비밀번호를 확인해요' : '🔐 처음 열 때 이 휴대폰을 한 번 등록해요 (지문·얼굴)';
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '급여명세서' }), el('div', { class: 'note', text: `${me.name}님 본인 것만 보여요 · 이 휴대폰의 지문·얼굴로 확인해야 열려요` }))),
+      el('div', { class: 'ps-dev' }, el('span', { class: 'note', text: st }),
+        dev ? btn('인증 시험', 'ghost sm', () => psPkVerify(async () => toast('✓ 지문·얼굴 확인이 잘 돼요'), true)) : k && !k.pw_ok ? btn('지금 미리 등록', 'sm', () => psPkSetup(async () => {})) : null),
       PS.mine.length ? el('div', { class: 'card ps-list' }, ...PS.mine.map(r => el('button', { type: 'button', class: 'ps-r', onclick: () => psOpen(r) }, el('span', { text: '📄' }), el('b', { text: `${psYm(r.ym)} 급여명세서` }), r.seen ? null : el('i', { class: 'ps-new', text: '새 명세서' }),
         el('small', { text: `${fmtDate(r.published_at).slice(5)} 도착` }), el('span', { class: 'ps-go', text: '열기 ›' }))))
         : el('div', { class: 'empty', text: '아직 받은 명세서가 없어요. 원장님이 공개하면 여기에 나타나고 알림이 와요' }));
