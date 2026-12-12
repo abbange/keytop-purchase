@@ -719,6 +719,8 @@
   .modal:has(.it-m){max-width:min(1140px,96vw);width:min(1140px,96vw)}.it-m{width:100%}.it-big{width:100%;height:min(78vh,760px);border:1px solid var(--line-2);border-radius:10px;display:block;background:#fff}
   @media(max-width:640px){.it-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.it-tile{padding:6px}.it-zm{display:none}}
   .it-er{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:6px;margin-bottom:6px}.it-er input{margin:0 !important;padding:6px 8px !important;font-size:13px !important;min-height:0 !important}
+  .li-or{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 8px}#li-alt .btn{margin-top:0}.qr-t{font-weight:700;font-size:16px;margin-bottom:10px;text-align:center}.qr-w{display:flex;gap:16px;align-items:center;justify-content:center;margin-bottom:12px}.qr-img{width:190px;height:190px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:6px;background:#fff;text-align:center}.qr-img svg{width:100%;height:100%;shape-rendering:crispEdges}.qr-side{text-align:center}.qr-code{font-size:46px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--brand);line-height:1.2;min-height:56px}
+  .qra-q{font-weight:700;margin:14px 0 8px}.qra-ns{display:flex;gap:10px}.qra-n{flex:1;font:inherit;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;padding:14px 0;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}.qra-n.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}.qra-ok{font-size:15px;color:var(--ink);font-weight:600}
   .vpk-open{margin-top:12px}.vpk-open .btn{width:100%}.vpk-or{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 -4px}.vpk-m{min-width:min(520px,86vw)}
   .ps-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.ps-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 11px 5px 8px;font:inherit;font-size:13px;cursor:pointer}.ps-chip i{font-style:normal;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:transparent}.ps-chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--ink);font-weight:600}.ps-chip.on i{background:var(--brand);border-color:var(--brand);color:#fff}.ps-chip em{font-style:normal;font-size:11px;color:var(--warn)}.ps-chipall{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px 6px}
   .ps-phone{display:flex;gap:14px;align-items:flex-start;padding:18px}.ps-phi{font-size:30px;line-height:1}.ps-dev{margin:-4px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pk-adm summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}.pk-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0 3px;border-top:1px solid var(--line-2);margin-top:6px;font-size:13px}.pk-r>b{min-width:54px}
@@ -750,8 +752,17 @@
     <label>비밀번호</label><input id="li-pw" type="password" autocomplete="current-password">
     <label class="li-keep"><input type="checkbox" id="li-keep"> <span>이 기기에서 로그인 유지 <small>(내 휴대폰만 · 병원 공용 PC는 체크하지 마세요)</small></span></label>
     <div class="actions"><button class="btn primary block" id="li-btn" type="submit">로그인</button></div>
+    <div id="li-alt" style="display:none"><div class="li-or">또는</div>
+      <button type="button" class="btn block" id="li-pk" style="display:none">🔓 지문·얼굴로 로그인</button>
+      <button type="button" class="btn block" id="li-qr" style="display:none">📱 휴대폰으로 로그인 (QR)</button></div>
     <button type="button" class="btn ghost sm" id="toMigrate" style="margin-top:10px">아직 아이디가 없나요? 예전 이름·PIN으로 계정 만들기</button>
   </form>
+  <div id="qrBox" style="display:none">
+    <div class="qr-t">휴대폰 카메라로 QR을 찍어 주세요</div>
+    <div class="qr-w"><div id="qrImg" class="qr-img"></div><div class="qr-side"><div class="note">휴대폰에서 이 숫자를 고르세요</div><div id="qrCode" class="qr-code"></div><div class="note" id="qrLeft"></div></div></div>
+    <div class="note" style="line-height:1.7">급여명세서용으로 등록한 본인 휴대폰이어야 해요. 휴대폰에서 지문·얼굴로 승인하면 이 PC가 로그인돼요.</div>
+    <div class="actions"><button class="btn" type="button" id="qrAgain" style="display:none">QR 다시 만들기</button><button class="btn ghost" type="button" id="qrCancel">비밀번호로 로그인</button></div>
+  </div>
   <form id="otpBox" style="display:none">
     <div class="note">원장 계정입니다. 휴대폰 OTP 앱의 6자리 코드를 입력하세요.</div>
     <label>6자리 코드</label><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
@@ -1072,7 +1083,7 @@
   const FN_URL = SUPABASE_URL + '/functions/v1/account';
   try { localStorage.removeItem('kt_me'); } catch (e) {}  // 예전 PIN 저장분 삭제
   const loginMsg = t => { $('#loginMsg').textContent = t || ''; };
-  const showLogin = box => { ['loginForm', 'otpBox', 'migrateBox'].forEach(id => $('#' + id).style.display = id === box ? '' : 'none'); $('#login').style.display = ''; $('#app').style.display = 'none'; };
+  const showLogin = box => { if (box !== 'qrBox' && typeof qrStop === 'function') qrStop(); ['loginForm', 'otpBox', 'migrateBox', 'qrBox'].forEach(id => $('#' + id).style.display = id === box ? '' : 'none'); $('#login').style.display = ''; $('#app').style.display = 'none'; };
   async function callAccount(body) {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(FN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (session ? session.access_token : SUPABASE_KEY) }, body: JSON.stringify(body) });
@@ -1111,6 +1122,67 @@
   });
   $('#otpCancel').addEventListener('click', async () => { await sb.auth.signOut(); showLogin('loginForm'); });
 
+  // ----- 지문·얼굴 로그인(휴대폰) · QR 로그인(PC) — 비밀번호 로그인은 그대로 둔다 -----
+  // 휴대폰: 급여명세서용으로 등록한 그 휴대폰이 서명하면 서버가 누구인지 알고 일회용 로그인 토큰을 준다.
+  // PC: 화면의 QR을 본인 휴대폰으로 찍어 지문·얼굴로 승인하면, QR을 만든 이 PC만 토큰을 받아 간다.
+  async function pkPub(body) {
+    const r = await fetch(PK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, body: JSON.stringify({ ...body, touch: isPhone() }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'SERVER'), { code: j.error || 'SERVER' }); return j;
+  }
+  async function pkSession(tokenHash) { let r = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'email' }); if (r.error) r = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' }); if (r.error) throw Object.assign(new Error('SESSION'), { code: 'SESSION' }); }
+  const keepFromBox = () => { try { if ($('#li-keep').checked) localStorage.setItem(KEEP_K, '1'); else localStorage.removeItem(KEEP_K); } catch (e) {} };
+  const pkLoginErr = e => e && e.code === 'NO_CRED' ? '이 휴대폰 등록이 초기화됐어요. 비밀번호로 로그인한 뒤 급여명세서 화면에서 다시 등록해 주세요'
+    : e && e.name === 'NotAllowedError' ? '취소됐거나, 이 휴대폰이 아직 등록되지 않았어요. 처음에는 비밀번호로 로그인한 뒤 급여명세서 화면에서 "지금 미리 등록"을 해 주세요'
+    : e && e.code === 'BUSY' ? '요청이 몰렸어요. 잠시 뒤 다시 해 주세요' : e && e.code === 'SESSION' ? '로그인 처리에 실패했어요. 비밀번호로 로그인해 주세요' : pkErr(e);
+  let pkPre = null;   // 휴대폰: 버튼을 누르자마자 지문 창이 뜨도록 요청을 미리 받아 둠(100초까지)
+  const pkPrefetch = () => { pkPre = { at: Date.now(), p: pkPub({ action: 'login_options' }).catch(() => null) }; };
+  function loginAltInit(pre) { const sup = pkSupported(), ph = isPhone(); $('#li-alt').style.display = sup || !ph ? '' : 'none'; $('#li-pk').style.display = ph && sup ? '' : 'none'; $('#li-qr').style.display = ph ? 'none' : ''; if (pre && ph && sup && !me && (!pkPre || Date.now() - pkPre.at > 100000)) pkPrefetch(); }
+  $('#li-pk').addEventListener('click', async () => { loginMsg(''); const b = $('#li-pk'); b.disabled = true; keepFromBox();
+    try { let o = pkPre && Date.now() - pkPre.at < 100000 ? await pkPre.p : null; pkPre = null; if (!o) o = await pkPub({ action: 'login_options' });
+      const resp = await pkGet(o.options); const r = await pkPub({ action: 'login_verify', rid: o.rid, response: resp }); await pkSession(r.token_hash); await afterSignIn(); }
+    catch (e) { loginMsg(pkLoginErr(e)); pkPrefetch(); } finally { b.disabled = false; } });
+  // PC QR
+  let qrP = null; const loadQR = () => qrP || (qrP = new Promise((res, rej) => { if (window.qrcode) return res(window.qrcode); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; sc.onload = () => res(window.qrcode); sc.onerror = () => { qrP = null; rej(new Error('QR 도구를 불러오지 못했어요')); }; document.head.append(sc); }));
+  const QR = { rid: null, key: null, timer: null, until: 0, busy: false };
+  function qrStop(cancel) { clearInterval(QR.timer); QR.timer = null; if (cancel !== false && QR.rid && QR.key) pkPub({ action: 'qr_cancel', rid: QR.rid, poll_key: QR.key }).catch(() => {}); QR.rid = QR.key = null; }
+  function qrDraw(text, lib) { const q = lib(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${n + 8} ${n + 8}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '로그인용 QR');
+    let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    const bg = document.createElementNS(NS, 'rect'); bg.setAttribute('width', n + 8); bg.setAttribute('height', n + 8); bg.setAttribute('fill', '#fff'); const pth = document.createElementNS(NS, 'path'); pth.setAttribute('d', d); pth.setAttribute('fill', '#111'); svg.append(bg, pth); return svg; }
+  async function qrStart() { qrStop(); loginMsg(''); keepFromBox(); showLogin('qrBox'); $('#qrAgain').style.display = 'none'; $('#qrImg').replaceChildren(el('div', { class: 'note', text: 'QR을 만드는 중…' })); $('#qrCode').textContent = ''; $('#qrLeft').textContent = '';
+    try { const [lib, r] = await Promise.all([loadQR(), pkPub({ action: 'qr_start' })]); QR.rid = r.rid; QR.key = r.poll_key; QR.until = Date.now() + (r.ttl || 120) * 1000;
+      $('#qrImg').replaceChildren(qrDraw(location.origin + location.pathname + '#qr=' + r.rid, lib)); $('#qrCode').textContent = r.code;
+      const end = t => { clearInterval(QR.timer); QR.timer = null; QR.rid = QR.key = null; $('#qrImg').replaceChildren(el('div', { class: 'note', text: t })); $('#qrCode').textContent = ''; $('#qrLeft').textContent = ''; $('#qrAgain').style.display = ''; };
+      let n = 0; QR.timer = setInterval(async () => { const left = Math.max(0, Math.ceil((QR.until - Date.now()) / 1000)); $('#qrLeft').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 남음`;
+        if (!left) { end('시간이 지났어요. QR을 다시 만들어 주세요'); return; } if (++n % 2 || QR.busy) return; QR.busy = true;
+        try { const rid = QR.rid, t = await pkPub({ action: 'qr_poll', rid, poll_key: QR.key }); if (rid !== QR.rid) return;
+          if (t.status === 'ok') { clearInterval(QR.timer); QR.timer = null; QR.rid = QR.key = null; $('#qrImg').replaceChildren(el('div', { class: 'note', text: '승인됐어요. 로그인하는 중…' })); try { await pkSession(t.token_hash); await afterSignIn(); } catch (e) { showLogin('loginForm'); loginMsg(pkLoginErr(e)); } }
+          else if (t.status === 'cancelled') end('휴대폰에서 고른 숫자가 달라 취소됐어요. QR을 다시 만들어 주세요'); else if (t.status === 'expired') end('시간이 지났어요. QR을 다시 만들어 주세요'); }
+        catch (e) {} finally { QR.busy = false; } }, 1000);
+    } catch (e) { showLogin('loginForm'); loginMsg(e && e.code ? pkLoginErr(e) : (e.message || 'QR을 만들지 못했어요')); } }
+  $('#li-qr').addEventListener('click', qrStart); $('#qrAgain').addEventListener('click', qrStart); $('#qrCancel').addEventListener('click', () => { showLogin('loginForm'); loginMsg(''); });
+  // 휴대폰: QR을 찍어 들어온 화면(#qr=요청번호). 로그인 여부와 상관없이 등록된 휴대폰의 지문·얼굴로 승인한다.
+  async function qrApproveOpen(rid) {
+    const box = el('div', { class: 'qra' }, el('h3', { text: '💻 PC 로그인 승인' }), el('div', { class: 'note', text: '확인하는 중…' })); openModal(box);
+    const say = (t, ok) => box.replaceChildren(el('h3', { text: '💻 PC 로그인 승인' }), el('div', { class: ok ? 'qra-ok' : 'note', style: 'line-height:1.7', text: t }), el('div', { class: 'actions' }, btn('닫기', 'primary', closeModal)));
+    if (!pkSupported()) { say('이 브라우저에서는 지문·얼굴 인증을 쓸 수 없어요. 크롬·사파리·삼성 인터넷으로 열어 주세요.'); return; }
+    let info; try { info = await pkPub({ action: 'qr_info', rid }); } catch (e) { say('이 QR은 시간이 지났어요. PC에서 QR을 다시 만들어 주세요.'); return; }
+    if (info.status !== 'pending' || !info.choices) { say(info.status === 'used' || info.status === 'approved' ? '이미 승인된 QR이에요.' : '이 QR은 시간이 지났어요. PC에서 QR을 다시 만들어 주세요.'); return; }
+    let pick = null, opt = null; const msg = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' });
+    const ok = btn('지문·얼굴로 승인', 'primary', async () => { if (!pick) return; ok.disabled = true; msg.textContent = '';
+      try { const o = opt ? await opt : null, options = o && o.options ? o.options : (await pkPub({ action: 'qr_options', rid })).options; opt = null;
+        const resp = await pkGet(options); const r = await pkPub({ action: 'qr_approve', rid, code: pick, response: resp }); say(`${r.name || ''}님으로 승인했어요. PC가 곧 로그인돼요. 이 화면은 닫아도 돼요.`, true); }
+      catch (e) { if (e && e.code === 'WRONG_CODE') { say('고른 숫자가 PC 화면과 달라서 이 로그인 요청을 취소했어요. PC에서 QR을 다시 만들어 주세요.'); return; }
+        if (e && (e.code === 'EXPIRED' || e.code === 'CANCELLED')) { say('이 QR은 시간이 지났어요. PC에서 QR을 다시 만들어 주세요.'); return; }
+        ok.disabled = false; msg.textContent = pkLoginErr(e); opt = pkPub({ action: 'qr_options', rid }).catch(() => null); } });
+    ok.disabled = true;
+    const chips = info.choices.map(c => el('button', { type: 'button', class: 'qra-n', text: c, onclick: ev => { pick = c; chips.forEach(x => x.classList.toggle('on', x === ev.currentTarget)); ok.disabled = false; if (!opt) opt = pkPub({ action: 'qr_options', rid }).catch(() => null); } }));
+    box.replaceChildren(el('h3', { text: '💻 PC 로그인 승인' }), el('div', { class: 'note', style: 'line-height:1.7', text: `${info.pc_label || 'PC'}에서 키탑 워크스페이스에 로그인하려고 해요.` }),
+      el('div', { class: 'qra-q', text: 'PC 화면에 보이는 숫자를 눌러 주세요' }), el('div', { class: 'qra-ns' }, ...chips), msg,
+      el('div', { class: 'note', style: 'line-height:1.7;color:var(--danger)', text: '지금 PC 앞에서 본인이 직접 찍은 QR일 때만 승인하세요. 다른 사람이 보내 준 링크나 부탁받은 QR은 승인하지 마세요.' }),
+      el('div', { class: 'actions' }, ok, btn('취소', '', closeModal)));
+  }
+  function qrFromHash() { const m = /^#qr=([0-9a-f-]{36})$/i.exec(location.hash || ''); if (!m) return false; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} qrApproveOpen(m[1]); return true; }
+
   // 기존 이름+PIN → 아이디·비밀번호 계정 만들기
   $('#toMigrate').addEventListener('click', async () => {
     showLogin('migrateBox'); loginMsg('불러오는 중…');
@@ -1139,11 +1211,13 @@
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
-  $('#logoutBtn').addEventListener('click', logout);
+  $('#logoutBtn').addEventListener('click', async () => { await logout(); try { loginAltInit(true); } catch (e) {} });
 
   async function boot() {
+    try { loginAltInit(false); qrFromHash(); } catch (e) { console.error(e); }
     const { data: { session } } = await sb.auth.getSession();
     if (session) { try { await afterSignIn(); return; } catch (e) { console.error(e); } }
+    try { loginAltInit(true); } catch (e) {}
     showLogin('loginForm');
   }
   function enterApp() {
@@ -4836,7 +4910,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
     if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
