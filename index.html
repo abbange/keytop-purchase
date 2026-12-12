@@ -1234,7 +1234,12 @@
     g.c.classList.toggle('dot', !open && g.subs.some(x => [...x.querySelectorAll('.sb')].some(b => b.style.display !== 'none' && b.textContent.trim()))); }); }
   new MutationObserver(() => sideGroups()).observe($('#side'), { subtree: true, attributes: true, attributeFilter: ['style'] });
   const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy', 'payslip'], ADM = ['edu', 'health', 'rad', 'equip'];
-  function showTab(name) {
+  // 뒤로 가기: 메뉴 이동과 창 열기를 브라우저 기록에 남겨, 휴대폰 뒤로 가기·스와이프·백스페이스로 이전 화면/창으로 돌아가게
+  const NAV = { cur: null, init: false, depth: 0, pop: false };
+  function showTab(name, o) { _showTab(name); if (o && o.pop) { NAV.cur = name; return; }
+    try { if (!NAV.init) { NAV.init = true; history.replaceState({ kt: 'tab', tab: name }, ''); } else if (NAV.cur !== name) { history.pushState({ kt: 'tab', tab: name }, ''); NAV.depth++; } } catch (e) {}
+    NAV.cur = name; }
+  function _showTab(name) {
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
     const inBuy = BUY.includes(name); if (inBuy) lastBuy = name;
@@ -1499,10 +1504,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!price.value) { price.focus(); return; } closeModal(); try { await rpc('req_set_price', { p_id: i.id, p_price: Number(price.value), p_date: date.value || null }); toast('금액 저장'); refresh(true); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
     setTimeout(() => price.focus(), 50);
   }
-  function openModal(c) { const x = el('button', { type: 'button', class: 'm-x', 'aria-label': '닫기', title: '닫기 (Esc)', onclick: closeModal }); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; $('#modal').replaceChildren(x, c); $('#modalBg').classList.add('show'); }
+  function openModal(c) { if (!$('#modalBg').classList.contains('show') && NAV.init) { try { history.pushState({ kt: 'modal', tab: NAV.cur }, ''); NAV.depth++; } catch (e) {} }
+    const x = el('button', { type: 'button', class: 'm-x', 'aria-label': '닫기', title: '닫기 (Esc)', onclick: closeModal }); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; $('#modal').replaceChildren(x, c); $('#modalBg').classList.add('show'); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalBg').classList.contains('show')) closeModal(); });
   let modalCleanup = null;
-  function closeModal() { $('#modalBg').classList.remove('show'); if (modalCleanup) { const f = modalCleanup; modalCleanup = null; try { f(); } catch (e) {} } }
+  function closeModal(o) { const was = $('#modalBg').classList.contains('show'); $('#modalBg').classList.remove('show');
+    if (was && !(o && o.pop) && history.state && history.state.kt === 'modal') { try { history.replaceState({ kt: 'tab', tab: NAV.cur, dup: true }, ''); } catch (e) {} } // 창을 버튼으로 닫으면 그 기록은 '건너뛸 칸'으로 바꿔 둠
+    if (modalCleanup) { const f = modalCleanup; modalCleanup = null; try { f(); } catch (e) {} } }
   $('#modalBg').addEventListener('click', e => { if (e.target === $('#modalBg')) closeModal(); });
 
   // ---------- 할일 ----------
@@ -4672,8 +4680,17 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
+  window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
+    if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
+    if (!st || !st.kt) { if (NAV.cur !== 'home') showTab(me.limited ? 'payslip' : 'home', { pop: true }); return; }
+    if (st.kt === 'modal' || st.tab === NAV.cur) { if (NAV.depth > 0) history.back(); else if (st.tab && st.tab !== NAV.cur) showTab(st.tab, { pop: true }); return; }
+    if (st.tab && st.tab !== NAV.cur) showTab(st.tab, { pop: true }); });
+  // PC 백스페이스: 글자 입력 칸이 아닐 때만 뒤로 가기 (창이 열려 있으면 창 닫기)
+  document.addEventListener('keydown', e => { if (e.key !== 'Backspace' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !me) return;
+    const t = e.target, tag = t && t.tagName; if (t && (t.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT')) return;
+    e.preventDefault(); if ($('#modalBg').classList.contains('show')) { if (history.state && history.state.kt === 'modal') history.back(); else closeModal(); return; } if (NAV.depth > 0) history.back(); });
   const b64ToU8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
   async function currentSub() { try { const r = swReg || await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (e) { return null; } }
   async function enablePush() {
