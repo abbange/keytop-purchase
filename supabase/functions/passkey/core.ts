@@ -23,28 +23,33 @@ export class Fail extends Error {
   constructor(public code: string, public status = 400) { super(code); }
 }
 
-const PURPOSES = ["payslip"];           // 인증으로 열 수 있는 것
-const REG_FRESH_S = 300;                // 기기 등록은 비밀번호를 방금(5분 안) 넣은 세션에서만
+const PURPOSES = ["payslip", "vault"];  // 인증으로 열 수 있는 것: 직원 급여명세서(휴대폰만), 원장 금고(원장 기기)
+const REG_FRESH_S = 300;                // 직원 기기 등록은 비밀번호를 방금(5분 안) 넣은 세션에서만
+// 원장 기기는 금고용이다. 금고는 서버가 아니라 금고 비밀번호·기기 비밀값으로 잠겨 있어(등록할 때 금고 비밀번호 필요)
+// 등록만으로는 아무것도 열리지 않으므로, 휴대폰 전용·세션 신선도 조건을 두지 않는다.
 const maxCreds = (role: string) => (role === "owner" ? 5 : 1);
 const enc = new TextEncoder();
 
-function label(ua: string) {
+function label(ua: string, mobile: boolean) {
   const a = /Android [\d.]+; ([^;)]+)/.exec(ua);
   if (a) return ("Android " + a[1].trim()).slice(0, 40);
   if (/iPhone/.test(ua)) return "iPhone";
-  if (/iPad|Macintosh/.test(ua)) return "iPad";
-  return "휴대폰";
+  if (/iPad/.test(ua) || (mobile && /Macintosh/.test(ua))) return "iPad";
+  if (/Macintosh/.test(ua)) return "Mac";
+  if (/Windows/.test(ua)) return "Windows PC";
+  return mobile ? "휴대폰" : "PC";
 }
 
 export async function handle(store: Store, cfg: Cfg, who: Who, body: Record<string, unknown>) {
   const ctx = await store.ctx(who.user_id, who.session_id);
   if (!ctx || ctx.session_age == null) throw new Fail("AUTH", 401);
   const action = String(body.action ?? "");
+  const owner = ctx.role === "owner";
 
   if (action === "reg_options") {
-    if (!who.mobile) throw new Fail("PHONE_ONLY", 403);
+    if (!owner && !who.mobile) throw new Fail("PHONE_ONLY", 403);
     if (ctx.creds.length >= maxCreds(ctx.role)) throw new Fail("ALREADY", 409);
-    if (ctx.session_age > REG_FRESH_S) throw new Fail("PW_AGAIN", 403);
+    if (!owner && ctx.session_age > REG_FRESH_S) throw new Fail("PW_AGAIN", 403);
     const options = await generateRegistrationOptions({
       rpName: cfg.rpName, rpID: cfg.rpID,
       userName: ctx.login_id || ctx.name, userDisplayName: ctx.name, userID: enc.encode(who.user_id),
@@ -57,9 +62,9 @@ export async function handle(store: Store, cfg: Cfg, who: Who, body: Record<stri
   }
 
   if (action === "reg_verify") {
-    if (!who.mobile) throw new Fail("PHONE_ONLY", 403);
+    if (!owner && !who.mobile) throw new Fail("PHONE_ONLY", 403);
     if (ctx.creds.length >= maxCreds(ctx.role)) throw new Fail("ALREADY", 409);
-    if (ctx.session_age > REG_FRESH_S) throw new Fail("PW_AGAIN", 403);
+    if (!owner && ctx.session_age > REG_FRESH_S) throw new Fail("PW_AGAIN", 403);
     const ch = await store.takeChallenge(who.user_id, "reg");
     if (!ch) throw new Fail("EXPIRED", 400);
     let v;
@@ -75,15 +80,16 @@ export async function handle(store: Store, cfg: Cfg, who: Who, body: Record<stri
     await store.addCred(who.user_id, who.session_id, {
       cred_id: c.id, public_key: isoBase64URL.fromBuffer(c.publicKey), counter: c.counter,
       transports: c.transports ?? null, device_type: info.credentialDeviceType, backed_up: info.credentialBackedUp,
-      label: label(who.ua), ua: who.ua.slice(0, 200),
+      label: label(who.ua, who.mobile), ua: who.ua.slice(0, 200),
     });
-    return { ok: true, label: label(who.ua) };
+    return { ok: true, label: label(who.ua, who.mobile) };
   }
 
   if (action === "auth_options" || action === "auth_verify") {
     const purpose = String(body.purpose ?? "");
     if (!PURPOSES.includes(purpose)) throw new Fail("BAD_PURPOSE", 400);
     if (purpose === "payslip" && !who.mobile) throw new Fail("PHONE_ONLY", 403);
+    if (purpose === "vault" && !owner) throw new Fail("FORBIDDEN", 403);
     if (!ctx.creds.length) throw new Fail("NO_CRED", 409);
 
     if (action === "auth_options") {

@@ -2,6 +2,8 @@
 //  급여명세서는 본인이 등록한 휴대폰에서 지문·얼굴(또는 휴대폰 잠금)로 확인해야만 열린다.
 //  - reg_options / reg_verify   : 이 휴대폰 등록 (직원 1대, 비밀번호를 방금 넣은 세션에서만)
 //  - auth_options / auth_verify : 확인 → 이 로그인 세션에만 5분짜리 열람 허용(pk_grants)을 남김
+//  원장 금고: 원장이 등록한 기기(휴대폰·PC)로 확인하면 그 세션에 2분짜리 'vault' 허용을 남긴다.
+//    금고 열쇠 자체는 기기 비밀값(PRF)으로 감싸 브라우저에서만 풀린다. 서버는 풀 수 없다.
 //  검증은 공개 라이브러리 SimpleWebAuthn이 하고, DB는 서비스 롤 전용 SQL 함수(_pk_*)로만 건드린다.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";

@@ -719,6 +719,7 @@
   .modal:has(.it-m){max-width:min(1140px,96vw);width:min(1140px,96vw)}.it-m{width:100%}.it-big{width:100%;height:min(78vh,760px);border:1px solid var(--line-2);border-radius:10px;display:block;background:#fff}
   @media(max-width:640px){.it-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.it-tile{padding:6px}.it-zm{display:none}}
   .it-er{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:6px;margin-bottom:6px}.it-er input{margin:0 !important;padding:6px 8px !important;font-size:13px !important;min-height:0 !important}
+  .vpk-open{margin-top:12px}.vpk-open .btn{width:100%}.vpk-or{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 -4px}.vpk-m{min-width:min(520px,86vw)}
   .ps-phone{display:flex;gap:14px;align-items:flex-start;padding:18px}.ps-phi{font-size:30px;line-height:1}.ps-dev{margin:-4px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pk-adm summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}.pk-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0 3px;border-top:1px solid var(--line-2);margin-top:6px;font-size:13px}.pk-r>b{min-width:54px}
   #tab-payslip{max-width:640px}.ps-list{padding:4px 0 !important}.ps-r{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line-2);background:none;font:inherit;font-size:14px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--ink)}
   .ps-r:last-child{border-bottom:0}.ps-r:hover{background:#fafbfa}.ps-r small{color:var(--muted);font-size:12px;margin-left:auto}.ps-go{color:var(--brand);font-weight:700;font-size:13px}.ps-new{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--danger);border-radius:99px;padding:1px 8px}
@@ -1133,7 +1134,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; psReset(); NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -4122,19 +4123,21 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'SERVER'), { code: j.error || 'SERVER' }); return j;
   }
   const pkExt = c => { try { return c.getClientExtensionResults ? c.getClientExtensionResults() : {}; } catch (e) { return {}; } };
-  async function pkCreate(o) {
-    const c = await navigator.credentials.create({ publicKey: { ...o, challenge: b64u.dec(o.challenge), user: { ...o.user, id: b64u.dec(o.user.id) }, excludeCredentials: (o.excludeCredentials || []).map(x => ({ ...x, id: b64u.dec(x.id) })) } }), r = c.response;
-    return { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined, clientExtensionResults: pkExt(c),
-      response: { clientDataJSON: b64u.enc(r.clientDataJSON), attestationObject: b64u.enc(r.attestationObject), transports: r.getTransports ? r.getTransports() : undefined } };
+  // 기기 비밀값(PRF)은 금고 열쇠를 푸는 데만 쓰고 서버로 보내지 않는다: JSON에 실리지 않는 속성(prf)으로만 돌려준다
+  const pkOut = (c, body) => { const x = pkExt(c), { prf, ...rest } = x; return Object.defineProperty({ ...body, clientExtensionResults: rest }, 'prf', { value: prf, enumerable: false }); };
+  async function pkCreate(o, ext) {
+    const c = await navigator.credentials.create({ publicKey: { ...o, challenge: b64u.dec(o.challenge), user: { ...o.user, id: b64u.dec(o.user.id) }, excludeCredentials: (o.excludeCredentials || []).map(x => ({ ...x, id: b64u.dec(x.id) })), extensions: { ...(o.extensions || {}), ...(ext || {}) } } }), r = c.response;
+    return pkOut(c, { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined,
+      response: { clientDataJSON: b64u.enc(r.clientDataJSON), attestationObject: b64u.enc(r.attestationObject), transports: r.getTransports ? r.getTransports() : undefined } });
   }
-  async function pkGet(o) {
-    const c = await navigator.credentials.get({ publicKey: { ...o, challenge: b64u.dec(o.challenge), allowCredentials: (o.allowCredentials || []).map(x => ({ ...x, id: b64u.dec(x.id) })) } }), r = c.response;
-    return { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined, clientExtensionResults: pkExt(c),
-      response: { clientDataJSON: b64u.enc(r.clientDataJSON), authenticatorData: b64u.enc(r.authenticatorData), signature: b64u.enc(r.signature), userHandle: r.userHandle && r.userHandle.byteLength ? b64u.enc(r.userHandle) : undefined } };
+  async function pkGet(o, ext) {
+    const c = await navigator.credentials.get({ publicKey: { ...o, challenge: b64u.dec(o.challenge), allowCredentials: (o.allowCredentials || []).map(x => ({ ...x, id: b64u.dec(x.id) })), extensions: { ...(o.extensions || {}), ...(ext || {}) } } }), r = c.response;
+    return pkOut(c, { id: c.id, rawId: b64u.enc(c.rawId), type: c.type, authenticatorAttachment: c.authenticatorAttachment || undefined,
+      response: { clientDataJSON: b64u.enc(r.clientDataJSON), authenticatorData: b64u.enc(r.authenticatorData), signature: b64u.enc(r.signature), userHandle: r.userHandle && r.userHandle.byteLength ? b64u.enc(r.userHandle) : undefined } });
   }
   const pkSupported = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
   const PK_MSG = { PHONE_ONLY: '급여명세서는 본인 휴대폰에서만 열려요', ALREADY: '이미 등록된 휴대폰이 있어요. 휴대폰을 바꿨으면 원장님께 초기화를 부탁해 주세요', PW_AGAIN: '비밀번호를 확인한 지 5분이 지났어요. 처음부터 다시 해 주세요',
-    EXPIRED: '시간이 지났어요. 다시 눌러 주세요', VERIFY: '확인하지 못했어요. 다시 눌러 주세요', NO_CRED: '등록된 휴대폰이 없어요. 다시 열어서 등록해 주세요', AUTH: '로그인이 풀렸어요. 다시 로그인해 주세요', SERVER: '서버에서 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요' };
+    EXPIRED: '시간이 지났어요. 다시 눌러 주세요', FORBIDDEN: '원장님만 할 수 있어요', NO_PRF: '이 기기는 지문·얼굴로 금고를 여는 기능을 지원하지 않아요. 금고 비밀번호로 열어 주세요', VERIFY: '확인하지 못했어요. 다시 눌러 주세요', NO_CRED: '등록된 휴대폰이 없어요. 다시 열어서 등록해 주세요', AUTH: '로그인이 풀렸어요. 다시 로그인해 주세요', SERVER: '서버에서 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요' };
   const pkErr = e => e && e.code && PK_MSG[e.code] ? PK_MSG[e.code] : e && e.name === 'NotAllowedError' ? '취소됐거나 시간이 지났어요. 다시 눌러 주세요' : e && e.name === 'InvalidStateError' ? '이 휴대폰은 이미 등록돼 있어요'
     : e && (e.name === 'NotSupportedError' || e.name === 'SecurityError') ? '이 브라우저에서는 지문·얼굴 인증을 쓸 수 없어요. 크롬·사파리·삼성 인터넷으로 열어 주세요' : e && /fetch|network/i.test(e.message || '') ? '인터넷 연결을 확인해 주세요' : '확인하지 못했어요. 다시 눌러 주세요';
   const psPhoneOnly = () => openModal(el('div', {}, el('h3', { text: '📱 본인 휴대폰에서 열어 주세요' }), el('div', { class: 'note', style: 'line-height:1.7', text: '급여명세서는 본인 휴대폰에서 지문·얼굴로 확인해야만 열려요. 병원 PC에는 표시되지 않아요.' }), el('div', { class: 'actions' }, btn('확인', 'primary', closeModal))));
@@ -4524,7 +4527,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
 
   // ---------- 🔒 원장 금고: 급여 추세 · 통근 지도 (원장 기기에서 암호화 → 서버에는 암호문만) ----------
-  const VB = { key: null, meta: null, items: [], timer: null, view: 'salary', sal: null, mapReady: false, map: null, layer: null };
+  const VB = { key: null, meta: null, items: [], timer: null, view: 'salary', sal: null, mapReady: false, map: null, layer: null, pk: [] };
   const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
   const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   async function vDerive(pass, saltB64, iters) {
@@ -4533,6 +4536,68 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   async function vEnc(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))); return { iv: b64(iv), data: b64(ct) }; }
   async function vDec(key, iv, data) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(iv) }, key, ub64(data)); return JSON.parse(new TextDecoder().decode(pt)); }
+  // ----- 금고를 지문·얼굴로 열기 -----
+  // 등록한 기기만 만들 수 있는 비밀값(PRF)으로 금고 열쇠를 한 번 더 잠가 서버에 맡겨 둔다. 서버·백업으로는 풀 수 없고, 금고 비밀번호는 예비로 그대로 쓴다.
+  const VPK_EXT = () => ({ prf: { eval: { first: new TextEncoder().encode('keytop-vault-prf-v1') } } });
+  const vpkOut = r => { const o = r && r.prf && r.prf.results && r.prf.results.first; return o ? new Uint8Array(o.buffer ? o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength) : o) : null; };
+  async function vDeriveRaw(pass, saltB64, iters) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: ub64(saltB64), iterations: iters, hash: 'SHA-256' }, base, 256)); }
+  const vImport = raw => crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  async function vpkWrapKey(out) { const k = await crypto.subtle.importKey('raw', out, 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('keytop-vault-wrap-v1') }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
+  async function vaultLoad(key) { const d = await rpc('vault_get'); VB.items = []; for (const it of d.items) { try { VB.items.push({ ...(await vDec(key, it.iv, it.data)), id: it.id }); } catch (e) { console.error('decrypt', it.id); } } VB.key = key; touchVault(); renderVault(); }
+  async function vaultPkOpen() {
+    const meta = VB.meta, ready = new Set(VB.pk.filter(x => x.ready).map(x => x.cred_id));
+    const o = await callPk({ action: 'auth_options', purpose: 'vault' });
+    const resp = await pkGet({ ...o.options, allowCredentials: (o.options.allowCredentials || []).filter(c => ready.has(c.id)) }, VPK_EXT());
+    await callPk({ action: 'auth_verify', purpose: 'vault', response: resp });
+    const out = vpkOut(resp); if (!out) throw Object.assign(new Error('NO_PRF'), { code: 'NO_PRF' });
+    const w = await rpc('vault_wrap_get', { p_cred_id: resp.id }), wk = await vpkWrapKey(out); out.fill(0);
+    let key; try { const raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(w.iv) }, wk, ub64(w.data))); key = await vImport(raw); raw.fill(0); await vDec(key, meta.check_iv, meta.check_data); }
+    catch (e) { throw Object.assign(new Error('STALE'), { code: 'STALE' }); }
+    await vaultLoad(key);
+  }
+  const vpkErr = e => e && e.code === 'STALE' ? '금고 비밀번호가 바뀐 뒤라 이 기기 등록이 맞지 않아요. 금고 비밀번호로 연 뒤 다시 등록해 주세요' : /NO_WRAP/.test((e && e.message) || '') ? '이 기기는 등록이 끝나지 않았어요. 금고 비밀번호로 연 뒤 다시 등록해 주세요' : e && e.name === 'NotAllowedError' ? '취소됐거나, 이 기기가 등록돼 있지 않아요. 금고 비밀번호로 열 수 있어요' : pkErr(e);
+  // 금고를 연 상태에서: 등록 기기 관리
+  async function vaultPkManage() {
+    try { VB.pk = await rpc('vault_pk_list') || []; } catch (e) { toast(errMsg(e)); return; }
+    const rows = VB.pk.map(x => el('div', { class: 'pk-r' }, el('b', { text: x.label || '기기' }), el('span', { class: 'pill ' + (x.ready ? 'purchased' : 'hold'), text: x.ready ? '사용 중' : '등록 미완료' }),
+      el('span', { class: 'note', text: `${fmtDate(localISO(x.created_at)).slice(5)} 등록${x.last_used_at ? ' · 마지막 ' + fmtDT(x.last_used_at) : ''}` }),
+      el('span', { class: 'ps-ma' }, btn('삭제', '', ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말 삭제?'; b.classList.add('danger'); setTimeout(() => { b._s = 0; b.textContent = '삭제'; b.classList.remove('danger'); }, 3000); return; } rpc('vault_pk_remove', { p_cred_id: x.cred_id }).then(() => { toast('삭제했어요'); vaultPkManage(); }).catch(e => toast(errMsg(e))); }))));
+    openModal(el('div', { class: 'vpk-m' }, el('h3', { text: '🔐 지문·얼굴로 금고 열기' }),
+      el('div', { class: 'note', style: 'line-height:1.7', text: '등록한 기기에서는 금고 비밀번호를 치지 않고 지문·얼굴로 열 수 있어요. 금고 비밀번호는 예비로 그대로 쓸 수 있어요.' }),
+      ...(rows.length ? rows : [el('div', { class: 'empty', style: 'padding:12px', text: '아직 등록한 기기가 없어요' })]),
+      el('div', { class: 'note', style: 'margin-top:10px;line-height:1.7;color:var(--danger)', text: '원장님만 쓰는 기기에서만 등록하세요. 병원 공용 PC처럼 다른 사람이 잠금을 풀 수 있는 기기는 등록하지 마세요.' }),
+      el('div', { class: 'actions' }, VB.pk.length < 5 ? btn('이 기기 등록', 'primary', vaultPkAdd) : null, btn('닫기', '', closeModal))));
+  }
+  function vaultPkAdd() {
+    if (!pkSupported()) { toast('이 브라우저는 지문·얼굴 인증을 지원하지 않아요'); return; }
+    const pw = el('input', { type: 'password', placeholder: '금고 비밀번호', autocomplete: 'off' }), msg = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' });
+    let raw = null, credId = null;
+    const body = (...kids) => $('#modal').lastChild.replaceChildren(...kids);
+    const fail = async t => { if (credId) { try { await rpc('vault_pk_remove', { p_cred_id: credId }); } catch (e) {} } if (raw) raw.fill(0); body(el('h3', { text: '이 기기는 등록할 수 없어요' }), el('div', { class: 'note', style: 'line-height:1.7', text: t }), el('div', { class: 'actions' }, btn('확인', 'primary', vaultPkManage))); };
+    const finish = async out => { const wk = await vpkWrapKey(out), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, wk, raw); out.fill(0); raw.fill(0);
+      await rpc('vault_wrap_put', { p_cred_id: credId, p_iv: b64(iv), p_data: b64(ct) }); toast('등록했어요. 다음부터 이 기기에서는 지문·얼굴로 금고를 열 수 있어요'); vaultPkManage(); };
+    const step3 = ao => { const m3 = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' }), b = btn('한 번 더 확인하기', 'primary', async () => { b.disabled = true; m3.textContent = '';
+        try { const r2 = await pkGet({ ...ao.options, allowCredentials: (ao.options.allowCredentials || []).filter(c => c.id === credId) }, VPK_EXT()); await callPk({ action: 'auth_verify', purpose: 'vault', response: r2 });
+          const out = vpkOut(r2); if (!out) { await fail('이 기기(또는 브라우저)는 지문·얼굴로 금고 열쇠를 보관하는 기능을 지원하지 않아요. 금고 비밀번호로 열어 주세요.'); return; } await finish(out); }
+        catch (e) { b.disabled = false; m3.textContent = pkErr(e); } });
+      body(el('h3', { text: '🔐 이 기기 등록 (3/3)' }), el('div', { class: 'note', style: 'line-height:1.7', text: '기기는 등록됐어요. 금고 열쇠를 이 기기에 맡기려면 지문·얼굴을 한 번 더 확인해야 해요.' }), m3, el('div', { class: 'actions' }, b, btn('취소', '', () => fail('등록을 취소했어요.')))); };
+    const step2 = o => { const m2 = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' }), b = btn('이 기기 등록하기', 'primary', async () => { b.disabled = true; m2.textContent = '';
+        try { const resp = await pkCreate(o.options, VPK_EXT()); await callPk({ action: 'reg_verify', response: resp }); credId = resp.id;
+          const out = vpkOut(resp); if (out) { await finish(out); return; }
+          if (resp.prf && resp.prf.enabled === false) { await fail('이 기기(또는 브라우저)는 지문·얼굴로 금고 열쇠를 보관하는 기능을 지원하지 않아요. 금고 비밀번호로 열어 주세요.'); return; }
+          step3(await callPk({ action: 'auth_options', purpose: 'vault' })); }
+        catch (e) { b.disabled = false; m2.textContent = e && e.name === 'NotAllowedError' ? '취소됐어요. 이 기기에 지문·얼굴이나 화면 잠금이 설정돼 있어야 해요' : pkErr(e); if (credId) fail(pkErr(e)); } });
+      body(el('h3', { text: '🔐 이 기기 등록 (2/3)' }), el('div', { class: 'note', style: 'line-height:1.7', text: '금고 비밀번호를 확인했어요. 아래 버튼을 누르면 이 기기가 지문·얼굴(또는 잠금 번호)을 물어봐요.' }), m2, el('div', { class: 'actions' }, b, btn('취소', '', () => { if (raw) raw.fill(0); vaultPkManage(); }))); };
+    const go = async () => { if (!pw.value) return; nb.disabled = true; msg.textContent = '';
+      try { const meta = (await rpc('vault_get')).meta; raw = await vDeriveRaw(pw.value, meta.salt, meta.iterations); pw.value = '';
+        try { await vDec(await vImport(raw), meta.check_iv, meta.check_data); } catch (e) { raw.fill(0); raw = null; msg.textContent = '금고 비밀번호가 맞지 않습니다'; nb.disabled = false; pw.focus(); return; }
+        step2(await callPk({ action: 'reg_options' })); } catch (e) { nb.disabled = false; msg.textContent = e && e.code ? pkErr(e) : errMsg(e); } };
+    const nb = btn('다음', 'primary', go); pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    openModal(el('div', {}, el('h3', { text: '🔐 이 기기 등록 (1/3)' }), el('div', { class: 'note', style: 'line-height:1.7', text: '금고 열쇠를 이 기기에 맡기려면 금고 비밀번호가 한 번 필요해요. 비밀번호는 이 기기 안에서만 쓰이고 서버로 가지 않아요.' }), pw, msg, el('div', { class: 'actions' }, nb, btn('취소', '', vaultPkManage))));
+    setTimeout(() => pw.focus(), 50);
+  }
   function lockVault() { VB.key = null; VB.items = []; clearTimeout(VB.timer); if (typeof PS !== 'undefined') { PS.pend = null; PS.rows = []; if (document.querySelector('#modal .ps-view')) closeModal(); } if (VB.map) { VB.map.remove(); VB.map = null; } if (me && isOwner()) renderVault(); }
   function touchVault() { clearTimeout(VB.timer); VB.timer = setTimeout(() => { lockVault(); toast('10분간 사용하지 않아 금고를 잠갔습니다'); }, 10 * 60 * 1000); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && VB.key) { VB.hiddenAt = Date.now(); } else if (VB.key && VB.hiddenAt && Date.now() - VB.hiddenAt > 3 * 60 * 1000) { lockVault(); } });
@@ -4542,7 +4607,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   async function renderVault() {
     const box = $('#vaultBody'); if (!box || !isOwner()) return;
     if (!VB.key) {
-      let meta = null; try { meta = (await rpc('vault_get')).meta; } catch (e) { box.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; }
+      let meta = null; try { const [g, k] = await Promise.all([rpc('vault_get'), rpc('vault_pk_list').catch(() => [])]); meta = g.meta; VB.pk = k || []; } catch (e) { box.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; }
       VB.meta = meta;
       const pw = el('input', { type: 'password', placeholder: '금고 비밀번호', autocomplete: 'off' });
       if (!meta) {
@@ -4556,20 +4621,21 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
             const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iterations = 600000, key = await vDerive(pw.value, salt, iterations), chk = await vEnc(key, { v: 'keytop-vault' });
             try { await rpc('vault_init', { p: { salt, iterations, check_iv: chk.iv, check_data: chk.data } }); VB.key = key; VB.items = []; touchVault(); toast('금고를 만들었습니다'); renderVault(); } catch (e) { toast(errMsg(e)); } }))));
       } else {
-        const go = async () => { try { const key = await vDerive(pw.value, meta.salt, meta.iterations); await vDec(key, meta.check_iv, meta.check_data);
-            const d = await rpc('vault_get'); VB.items = []; for (const it of d.items) { try { VB.items.push({ ...(await vDec(key, it.iv, it.data)), id: it.id }); } catch (e) { console.error('decrypt', it.id); } }
-            VB.key = key; pw.value = ''; touchVault(); renderVault(); } catch (e) { toast('금고 비밀번호가 맞지 않습니다'); } };
+        const go = async () => { let key; try { key = await vDerive(pw.value, meta.salt, meta.iterations); await vDec(key, meta.check_iv, meta.check_data); } catch (e) { toast('금고 비밀번호가 맞지 않습니다'); return; }
+          pw.value = ''; try { await vaultLoad(key); } catch (e) { toast(errMsg(e)); } };
         pw.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
         box.replaceChildren(el('div', { class: 'card', style: 'max-width:420px' }, el('h3', { style: 'margin:0 0 6px', text: '🔒 원장 금고' }), el('div', { class: 'note', text: '급여 추세와 직원 통근 지도는 금고 비밀번호를 넣어야 열립니다. 10분간 쓰지 않으면 다시 잠깁니다.' }),
-          el('label', { text: '금고 비밀번호' }), pw, el('div', { class: 'actions' }, btn('열기', 'primary', go))));
-        setTimeout(() => pw.focus(), 50);
+          (() => { if (!VB.pk.some(x => x.ready) || !pkSupported()) return null; const m = el('div', { class: 'note', style: 'color:var(--danger);min-height:16px;margin-top:6px' }), b = btn('🔓 지문·얼굴로 열기', 'primary', async () => { b.disabled = true; m.textContent = ''; try { await vaultPkOpen(); } catch (e) { b.disabled = false; m.textContent = vpkErr(e); } });
+            return el('div', { class: 'vpk-open' }, b, m, el('div', { class: 'vpk-or', text: '또는 금고 비밀번호로' })); })(),
+          el('label', { text: '금고 비밀번호' }), pw, el('div', { class: 'actions' }, btn('열기', VB.pk.some(x => x.ready) && pkSupported() ? '' : 'primary', go))));
+        if (!(VB.pk.some(x => x.ready) && pkSupported())) setTimeout(() => pw.focus(), 50);
       }
       return;
     }
     touchVault();
     const tabs = el('div', { class: 'seg', style: 'margin-bottom:10px' }, ...[['salary', '💰 급여 추세'], ['pay', '📄 월급명세서'], ['map', '🗺 통근 지도']].map(([k, t]) => el('button', { type: 'button', class: VB.view === k ? 'on' : '', text: t, onclick: () => { VB.view = k; renderVault(); } })));
     const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, tabs,
-      el('div', { style: 'display:flex;gap:6px' }, btn('금고 비밀번호 변경', 'ghost', changeVaultPw), btn('🔒 잠그기', '', lockVault)));
+      el('div', { style: 'display:flex;gap:6px' }, btn('🔐 지문·얼굴 등록', 'ghost', vaultPkManage), btn('금고 비밀번호 변경', 'ghost', changeVaultPw), btn('🔒 잠그기', '', lockVault)));
     box.replaceChildren(head, VB.view === 'salary' ? salaryView() : VB.view === 'pay' ? payView() : mapView());
     if (VB.view === 'map') initMap();
   }
@@ -4748,7 +4814,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         if (a.value.length < 10 || a.value !== b.value) { toast('10자 이상, 두 칸이 같아야 합니다'); return; }
         const salt = b64(crypto.getRandomValues(new Uint8Array(16))), iterations = 600000, key = await vDerive(a.value, salt, iterations), chk = await vEnc(key, { v: 'keytop-vault' });
         const items = []; for (const it of VB.items) { const { id, ...obj } = it; items.push({ id, ...(await vEnc(key, obj)) }); }
-        try { await rpc('vault_init', { p: { rekey: true, salt, iterations, check_iv: chk.iv, check_data: chk.data, items } }); VB.key = key; closeModal(); toast('금고 비밀번호를 바꿨습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+        try { await rpc('vault_init', { p: { rekey: true, salt, iterations, check_iv: chk.iv, check_data: chk.data, items } }); VB.key = key; const had = VB.pk.length; VB.pk = VB.pk.map(x => ({ ...x, ready: false })); closeModal(); toast(had ? '금고 비밀번호를 바꿨습니다. 지문·얼굴 등록은 다시 해 주세요' : '금고 비밀번호를 바꿨습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
   }
 
   // ---------- 앱 설치 · 푸시 알림 ----------
