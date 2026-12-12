@@ -3866,13 +3866,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   async function invTemp(box, vseg) {
     if (!INV.temps) { box.replaceChildren(el('div', { class: 'iv-vbar' }, vseg), el('div', { class: 'note', text: '불러오는 중…' })); try { INV.temps = await rpc('inv_temp_list') || []; } catch (e) { box.replaceChildren(el('div', { class: 'empty', text: errMsg(e) })); return; } }
-    const T = INV.temps.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.id - b.id), VW = 480, VH = 760, CROP = 400;
-    // 작은 칸: 센서 화면을 휴대폰 폭(480)으로 띄워 위쪽(현재 온도·그래프 앞부분)만 칸 너비에 맞춰 보여 줌. 누르면 크게
+    const T = INV.temps.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.id - b.id), VW = 480, VH = 900, TOP = 190, CROP = 440;
+    // 작은 칸: 센서 화면을 휴대폰 폭(480)으로 띄우고, 위쪽 로고·제목(TOP)은 잘라 낸 뒤 현재 온도·그래프(CROP)만 칸 너비에 맞춰 보여 줌. 누르면 크게
     const big = t => { const f = el('iframe', { class: 'it-big', src: t.url, title: t.name + ' 온도', referrerpolicy: 'no-referrer', sandbox: 'allow-scripts allow-same-origin allow-popups' });
       openModal(el('div', { class: 'it-m' }, el('div', { class: 'it-h' }, el('b', { text: t.name }), el('span', { class: 'note', text: '라디오노드365 실시간 화면' }),
         el('a', { class: 'btn sm', href: t.url, target: '_blank', rel: 'noopener noreferrer', text: '새 창으로 열기' })), f)); };
     const tiles = T.map(t => { const f = el('iframe', { class: 'it-f', src: t.url, title: t.name + ' 온도', loading: 'lazy', tabindex: '-1', referrerpolicy: 'no-referrer', sandbox: 'allow-scripts allow-same-origin', style: `width:${VW}px;height:${VH}px` }), win = el('div', { class: 'it-win' }, f);
-      const fit = () => { const w = win.clientWidth; if (!w) return; const k = w / VW; f.style.transform = `scale(${k})`; win.style.height = Math.round(CROP * k) + 'px'; };
+      const fit = () => { const w = win.clientWidth; if (!w) return; const k = w / VW; f.style.transform = `translateY(${-Math.round(TOP * k)}px) scale(${k})`; win.style.height = Math.round(CROP * k) + 'px'; };
       try { new ResizeObserver(fit).observe(win); } catch (e) { setTimeout(fit, 0); }
       return el('button', { type: 'button', class: 'it-tile', title: `${t.name} · 눌러서 크게 보기`, onclick: () => big(t) }, el('div', { class: 'it-th' }, el('b', { text: t.name }), el('span', { class: 'it-zm', text: '크게 ↗' })), win); });
     box.replaceChildren(el('div', { class: 'iv-vbar' }, vseg),
