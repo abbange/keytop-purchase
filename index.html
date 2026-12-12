@@ -720,6 +720,7 @@
   @media(max-width:640px){.it-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.it-tile{padding:6px}.it-zm{display:none}}
   .it-er{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:6px;margin-bottom:6px}.it-er input{margin:0 !important;padding:6px 8px !important;font-size:13px !important;min-height:0 !important}
   .vpk-open{margin-top:12px}.vpk-open .btn{width:100%}.vpk-or{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 -4px}.vpk-m{min-width:min(520px,86vw)}
+  .ps-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.ps-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 11px 5px 8px;font:inherit;font-size:13px;cursor:pointer}.ps-chip i{font-style:normal;width:15px;height:15px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:transparent}.ps-chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--ink);font-weight:600}.ps-chip.on i{background:var(--brand);border-color:var(--brand);color:#fff}.ps-chip em{font-style:normal;font-size:11px;color:var(--warn)}.ps-chipall{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px 6px}
   .ps-phone{display:flex;gap:14px;align-items:flex-start;padding:18px}.ps-phi{font-size:30px;line-height:1}.ps-dev{margin:-4px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pk-adm summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}.pk-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0 3px;border-top:1px solid var(--line-2);margin-top:6px;font-size:13px}.pk-r>b{min-width:54px}
   #tab-payslip{max-width:640px}.ps-list{padding:4px 0 !important}.ps-r{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line-2);background:none;font:inherit;font-size:14px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--ink)}
   .ps-r:last-child{border-bottom:0}.ps-r:hover{background:#fafbfa}.ps-r small{color:var(--muted);font-size:12px;margin-left:auto}.ps-go{color:var(--brand);font-weight:700;font-size:13px}.ps-new{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--danger);border-radius:99px;padding:1px 8px}
@@ -4006,7 +4007,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   // ---------- 📄 월급명세서: 원장이 금고에서 PDF를 올리고(이름·생년월일·입사일 대조), 직원은 본인 것만 연다 ----------
   const PS = { rows: [], staff: [], age: null, mine: [], pend: null, pk: null, grantAt: 0, pkAdm: [] };
-  function psReset() { PS.rows = []; PS.staff = []; PS.mine = []; PS.pend = null; PS.pk = null; PS.grantAt = 0; PS.pkAdm = []; const b = $('#payBody'); if (b) b.replaceChildren(); }
+  function psReset() { PS.rows = []; PS.staff = []; PS.mine = []; PS.pend = null; PS.pk = null; PS.grantAt = 0; PS.pkAdm = []; PS.sel = {}; const b = $('#payBody'); if (b) b.replaceChildren(); }
   const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/'; let pdfjsP = null;
   const loadPdfjs = () => pdfjsP || (pdfjsP = new Promise((res, rej) => { if (window.pdfjsLib) return res(window.pdfjsLib); const sc = document.createElement('script'); sc.src = PDFJS + 'build/pdf.min.js';
     sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'build/pdf.worker.min.js'; res(window.pdfjsLib); }; sc.onerror = () => { pdfjsP = null; rej(new Error('PDF 읽기 도구를 불러오지 못했어요')); }; document.head.append(sc); }));
@@ -4071,7 +4072,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const drop = el('button', { type: 'button', class: 'ps-drop', text: '급여명세서 PDF를 여기에 끌어다 놓거나 눌러서 고르세요 (직원별 1장씩, 여러 개 한꺼번에)', onclick: () => pick.click() });
     drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over'));
     drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); });
-    const kids = [el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '명세서 올리기' }), el('span', { class: 'note', text: '올려도 바로 보이지 않아요. 확인 → 초안 저장 → 공개 순서예요' })), drop, pick,
+    const kids = [el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '명세서 올리기' }), el('span', { class: 'note', text: '올려도 바로 보이지 않아요. 확인 → 초안 저장 → 전송 순서예요' })), drop, pick,
       el('div', { class: 'note', style: 'margin-top:6px', text: PS.age == null ? '⚠️ 로그인 세션 정보를 읽지 못했어요. 이 상태면 직원 열람이 막히니 알려 주세요.' : '✓ 직원은 본인 것만, 등록한 본인 휴대폰에서 지문·얼굴로 확인해야 열려요 · 병원 PC에는 표시되지 않아요' }))];
     if (PS.pend) { const L = PS.pend, bad = L.filter(x => x.err.length).length, ym = (L.find(x => x.ym) || {}).ym, got = new Set(L.map(x => x.staff && x.staff.id).filter(Boolean)), miss = PS.staff.filter(s => !got.has(s.id) && !(ym && PS.rows.some(r => r.staff_id === s.id && r.ym === ym)));
       const msg = el('div', { class: 'note' });
@@ -4085,12 +4086,20 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
             try { for (const x of L) await rpc('payslip_put', { p: { staff_id: x.staff.id, ym: x.ym, file_name: x.file.name.normalize('NFC'), pdf: x.b64, doc_name: x.name, doc_birth: x.birth, doc_hire: x.hire } }); PS.pend = null; toast('초안으로 저장했어요'); await reload(); }
             catch (e) { msg.textContent = '저장 중 서버가 거부했어요: ' + (e.message || '') + ' · 이미 저장된 초안은 아래 목록에서 확인해 주세요'; msg.style.color = 'var(--danger)'; b.disabled = false; } }); if (bad) b.disabled = true; return b; })(),
           btn('취소', '', () => { PS.pend = null; payDraw(wrap); })))); }
-    // 초안 → 공개
-    [...new Set(PS.rows.filter(r => r.status === 'draft').map(r => r.ym))].sort().forEach(ym => { const ds = PS.rows.filter(r => r.ym === ym && r.status === 'draft');
-      kids.push(el('div', { class: 'card ps-card ps-pub' }, el('div', {}, el('b', { text: `${psYm(ym)} 초안 ${ds.length}건` }), el('div', { class: 'note', text: `${ds.map(r => r.doc_name).join(', ')} · 아직 직원에게 보이지 않아요` })),
-        btn('직원에게 공개', 'primary', () => openModal(el('div', {}, el('h3', { text: `${psYm(ym)} 명세서를 공개할까요?` }),
-          el('div', { class: 'note', style: 'white-space:pre-line;line-height:1.7', text: `${ds.map(r => r.doc_name).join(', ')} (${ds.length}명)\n각자 본인 명세서만 볼 수 있고, 알림에는 금액이 나오지 않아요.` + (ds.some(r => !(PS.staff.find(s => s.id === r.staff_id) || {}).has_account) ? '\n계정이 없는 직원은 앱에서 볼 수 없으니 인쇄해서 전달해 주세요.' : '') }),
-          el('div', { class: 'actions' }, btn('공개', 'primary', async ev => { ev.currentTarget.disabled = true; try { const n = await rpc('payslip_publish', { p_ym: ym }); closeModal(); toast(`${n}건 공개했어요`); await reload(); } catch (e) { toast(errMsg(e)); closeModal(); } }), btn('취소', '', closeModal))))))); });
+    // 초안 → 전송: 전체 전송 또는 고른 사람만 전송
+    PS.sel = PS.sel || {};
+    [...new Set(PS.rows.filter(r => r.status === 'draft').map(r => r.ym))].sort().forEach(ym => { const ds = PS.rows.filter(r => r.ym === ym && r.status === 'draft').sort((x, y) => x.doc_name.localeCompare(y.doc_name));
+      const sel = PS.sel[ym] = new Set([...(PS.sel[ym] || ds.map(r => r.id))].filter(id => ds.some(r => r.id === id)));
+      const acct = r => (PS.staff.find(s => s.id === r.staff_id) || {}).has_account;
+      const send = list => openModal(el('div', {}, el('h3', { text: `${psYm(ym)} 명세서 ${list.length}건을 전송할까요?` }),
+        el('div', { class: 'note', style: 'white-space:pre-line;line-height:1.7', text: `${list.map(r => r.doc_name).join(', ')} (${list.length}명)\n각자 본인 명세서만 볼 수 있고, 알림에는 금액이 나오지 않아요.` + (list.length < ds.length ? `\n나머지 ${ds.length - list.length}건은 초안으로 남아요.` : '') + (list.some(r => !acct(r)) ? '\n계정이 없는 직원은 앱에서 볼 수 없으니 인쇄해서 전달해 주세요.' : '') }),
+        el('div', { class: 'actions' }, btn('전송', 'primary', async ev => { ev.currentTarget.disabled = true; try { const n = await rpc('payslip_publish', list.length === ds.length ? { p_ym: ym } : { p_ym: ym, p_ids: list.map(r => r.id) }); delete PS.sel[ym]; closeModal(); toast(`${n}건 전송했어요`); await reload(); } catch (e) { toast(errMsg(e)); closeModal(); } }), btn('취소', '', closeModal))));
+      const bSel = btn('', '', () => { const list = ds.filter(r => sel.has(r.id)); if (list.length) send(list); }), bAll = btn(`전체 전송 (${ds.length}명)`, 'primary', () => send(ds));
+      const paint = () => { bSel.textContent = `선택 전송 (${sel.size}명)`; bSel.disabled = !sel.size || sel.size === ds.length; chips.forEach(c => { const on = sel.has(c._id); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); allBtn.textContent = sel.size === ds.length ? '모두 해제' : '모두 선택'; };
+      const chips = ds.map(r => { const c = el('button', { type: 'button', class: 'ps-chip', title: r.file_name, onclick: () => { sel.has(r.id) ? sel.delete(r.id) : sel.add(r.id); paint(); } }, el('i', { text: '✓' }), el('span', { text: r.doc_name }), acct(r) ? null : el('em', { text: '계정 없음' })); c._id = r.id; return c; });
+      const allBtn = el('button', { type: 'button', class: 'ps-chipall', onclick: () => { if (sel.size === ds.length) sel.clear(); else ds.forEach(r => sel.add(r.id)); paint(); } });
+      kids.push(el('div', { class: 'card ps-card ps-send' }, el('div', { class: 'ps-h' }, el('b', { text: `${psYm(ym)} 초안 ${ds.length}건` }), el('span', { class: 'note', text: '아직 직원에게 보이지 않아요 · 보낼 사람을 눌러 고를 수 있어요' })),
+        el('div', { class: 'ps-chips' }, ...chips, allBtn), el('div', { class: 'actions', style: 'margin-top:10px' }, bAll, bSel))); paint(); });
     // 직원 인증 기기: 누가 휴대폰을 등록했는지, 초기화(휴대폰 교체·분실), 비밀번호 방식 허용
     if (PS.pkAdm.length) { const nReg = PS.pkAdm.filter(x => x.n > 0).length;
       kids.push(el('details', { class: 'card ps-card pk-adm', ...(nReg < PS.pkAdm.filter(x => x.has_account).length ? { open: '' } : {}) }, el('summary', {}, el('b', { text: '🔐 직원 인증 기기' }), el('span', { class: 'note', text: `휴대폰 등록 ${nReg}/${PS.pkAdm.filter(x => x.has_account).length}명 · 등록한 휴대폰의 지문·얼굴로만 명세서가 열려요` })),
