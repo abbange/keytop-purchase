@@ -402,7 +402,7 @@
 .ib-f{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}.ib-f button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2)}.ib-f button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}.ib-f button b{margin-left:3px}
 .ib-g{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink-2);margin:14px 2px 5px}.ib-g small{font-weight:500;color:var(--muted)}
 .ib-r{display:grid;grid-template-columns:24px 52px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid #f1f2f4;cursor:pointer;font-size:13.5px}.ib-r:first-child{border-top:0}.ib-r:hover{background:#fafafa}
-.ib-ic{font-size:16px;text-align:center}.ib-who{font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:2px 0;text-align:center;white-space:nowrap;overflow:hidden}
+.ib-ic{font-size:16px;text-align:center}.ib-who{font-size:11.5px;letter-spacing:-.02em;font-weight:700;color:#fff;border-radius:999px;padding:2px 0;text-align:center;white-space:nowrap;overflow:hidden}
 .ib-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib-t small{color:var(--muted);margin-left:6px}
 .ib-age{font-size:11.5px;color:var(--muted);white-space:nowrap}.ib-age.old{color:#b91c1c;font-weight:700}
 .ib-a{display:flex;gap:4px}.ib-a .btn{padding:3px 9px;font-size:12px;min-height:0}
@@ -2885,10 +2885,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       acts: [['열기', 'primary', () => openPostsFor([p])]], go: () => openPostsFor([p]) }));
     (receipts || []).filter(r => r.unpaid_at && r.status !== 'void').forEach(r => add('receipt', { ic: '💸', who: r.staff_id, title: `${r.content} ${won(r.amount)}`, sub: '입금 확인 요청' + (r.unpaid_note ? ' · ' + r.unpaid_note : ''), at: r.unpaid_at, urgent: true,
       acts: [['입금했어요', 'primary', async () => { try { await rpc('receipt_paid', { p_id: r.id }); toast(`${rcName(r)} 님께만 알렸어요`); await loadReceipts(); renderReceipts(); renderInbox(); renderHome(); } catch (e) { toast(errMsg(e)); } }]], go: () => { showTab('receipt'); rcView(r); } }));
+    // 원장님이 챙길 것(직원이 기다리는 돈·처리): 생일 상여금, 근속 포상금, 미사용 연차 수당, 쿠팡 결제내역, 오래 보류된 구매
+    try { remindItems().filter(r => ['🎂', '🎖', '💰', '🧾', '⏸'].includes(r.ic)).forEach(r => add('etc', { ic: r.ic, who: null, title: r.title, sub: r.sub || '', at: null, urgent: r.lv === 'danger',
+      acts: [['열기', '', () => r.go ? r.go() : showTab(r.tab)]], go: () => r.go ? r.go() : showTab(r.tab) })); } catch (e) { console.error(e); }
     out.forEach(x => { x.age = days(x.at); x.name = nm(x.who); });
     return out;
   }
-  const IBC = { buy: ['🛒', '구매 승인'], pay: ['💳', '결제 대기'], task: ['✅', '할일 요청'], leave: ['🌿', '휴가 신청'], content: ['🎬', '콘텐츠 검토'], receipt: ['💸', '입금 확인'] };
+  const IBC = { buy: ['🛒', '구매 승인'], pay: ['💳', '결제 대기'], task: ['✅', '할일 요청'], leave: ['🌿', '휴가 신청'], content: ['🎬', '콘텐츠 검토'], receipt: ['💸', '수령증 미수령'], etc: ['📌', '원장님이 챙길 것'] };
   function renderInbox() {
     const L = inboxItems(), n = L.length;
     [['#ibCnt', n], ['#sInbox', n]].forEach(([q, v]) => { const b = $(q); if (b) { b.textContent = v; b.style.display = v ? '' : 'none'; } });
@@ -2899,12 +2902,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       ...Object.entries(IBC).filter(([c]) => cnt(c)).map(([c, [ic, t]]) => el('button', { type: 'button', class: ibCat === c ? 'on' : '', onclick: () => { ibCat = c; renderInbox(); } }, `${ic} ${t}`, el('b', { text: cnt(c) }))));
     const sw = s => { const st = (wf.staff || []).find(x => x.id === s); return st ? staffColor(st) : '#9ca3af'; };
     const row = x => el('div', { class: 'ib-r', onclick: e => { if (e.target.closest('.ib-a')) return; x.go && x.go(); } },
-      el('span', { class: 'ib-ic', text: x.ic }), el('span', { class: 'ib-who', style: `background:${sw(x.who)}`, text: (x.name || '직원').slice(-2) }),
+      el('span', { class: 'ib-ic', text: x.ic }), x.who ? el('span', { class: 'ib-who', style: `background:${sw(x.who)}`, text: (x.name || '직원').slice(-2) }) : el('span', { class: 'ib-who', style: 'background:#e5e7eb;color:#4b5563', text: '챙길 것' }),
       el('div', { class: 'ib-t', title: x.title + (x.sub ? ' · ' + x.sub : '') }, el('b', { text: x.title }), x.sub ? el('small', { text: x.sub }) : null),
-      el('span', { class: 'ib-age' + (x.age >= 2 || x.urgent ? ' old' : ''), text: x.age <= 0 ? '오늘' : `${x.age}일째` }),
+      el('span', { class: 'ib-age' + (x.age >= 2 || x.urgent ? ' old' : ''), text: !x.at ? '' : x.age <= 0 ? '오늘' : `${x.age}일째` }),
       el('div', { class: 'ib-a' }, ...(x.acts || []).map(([t, c, f]) => btn(t, c + ' sm', ev => { ev.stopPropagation(); f(); }))));
     const kids = [el('div', { class: 'ib-top' }, el('div', {}, el('h2', { text: '📥 받은 요청' }), el('div', { class: 'note', text: n ? `처리를 기다리는 ${n}건${old ? ` · 오래됐거나 급한 것 ${old}건` : ''} · 오래된 순` : '' })),
-      el('div', { class: 'note', text: '직원들이 원장님께 보낸 것만 모았어요 · 원장님만 보여요' })), n ? chips : null];
+      el('div', { class: 'note', text: '직원이 보낸 요청과 원장님이 챙길 것을 모두 모았어요 · 원장님만 보여요' })), n ? chips : null];
     if (!n) kids.push(el('div', { class: 'card ib-empty', text: '기다리는 요청이 없어요 👍' }));
     Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && cnt(c)).forEach(c => {
       const g = L.filter(x => x.cat === c).sort((a, b) => (b.urgent - a.urgent) || String(a.at).localeCompare(String(b.at)));
