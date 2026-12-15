@@ -1279,7 +1279,7 @@
   async function enrollMfa(backup) {
     const { data: old } = await sb.auth.mfa.listFactors(); for (const f of (old && old.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
     const n = (old && old.totp || []).filter(x => x.status === 'verified').length;
-    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: n ? `백업 ${n} (${today().slice(5)})` : '키탑 워크스페이스' });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: '키탑 워크스페이스', friendlyName: n ? `백업 ${n} (${today().slice(5)})` : '키탑 워크스페이스' });
     if (error) { toast(error.message); return; }
     const code = el('input', { inputmode: 'numeric', placeholder: '앱에 뜬 6자리', maxlength: '6', autocomplete: 'one-time-code' });
     openModal(el('div', {}, el('h3', { text: 'OTP 켜기' }),
