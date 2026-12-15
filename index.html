@@ -406,8 +406,8 @@
 .ib-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib-t small{color:var(--muted);margin-left:6px}
 .ib-age{font-size:11.5px;color:var(--muted);white-space:nowrap}.ib-age.old{color:#b91c1c;font-weight:700}
 .ib-a{display:flex;gap:4px}.ib-a .btn{padding:3px 9px;font-size:12px;min-height:0}
-.ib-f button.zero{color:#9ca3af}.ib-r.zero{cursor:default;opacity:.75}.ib-r.zero:hover{background:none}.ib-z{font-size:12px;color:var(--muted);white-space:nowrap}
-@media (max-width:700px){.ib-r{grid-template-columns:22px 44px minmax(0,1fr) auto}.ib-a{grid-column:3/5;justify-content:flex-start}.ib-age{grid-column:4;grid-row:1}}
+.ib-f button.zero{color:#9ca3af}.ib-r.zero{grid-template-columns:24px 120px minmax(0,1fr);cursor:default;opacity:.75}.ib-r.zero:hover{background:none}.ib-z{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (max-width:700px){.ib-r{grid-template-columns:22px 44px minmax(0,1fr) auto}.ib-r.zero{grid-template-columns:22px 104px minmax(0,1fr)}.ib-a{grid-column:3/5;justify-content:flex-start}.ib-age{grid-column:4;grid-row:1}}
 .rc-up{font-size:11.5px;font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px;white-space:nowrap}.rc-up.ok{color:var(--ok);background:#e7f4ee}.rc-unote{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4f4;border:1px solid #fecaca;font-size:13.5px;line-height:1.6}
 .rc-pay{border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.rc-pay:hover{background:#fff4f4}.rc-pay.on{background:#b91c1c;border-color:#b91c1c;color:#fff}.rc-pay.ok{border-color:#cfe7dc;color:var(--ok);background:#f3faf6;cursor:default}.rc-pay.none{border-color:transparent;color:#c0c4cc;cursor:default;background:none;font-weight:500}
 .rc-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-2);cursor:pointer}.rc-r:first-child{border-top:0}.rc-r:hover{background:#fafbfb}
@@ -2921,7 +2921,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'ib-a' }, ...(x.acts || []).map(([t, c, f]) => btn(t, c + ' sm', ev => { ev.stopPropagation(); f(); }))));
     const kids = [el('div', { class: 'ib-top' }, el('div', {}, el('h2', { text: '📥 받은 요청' }), el('div', { class: 'note', text: n ? `처리를 기다리는 ${n}건${old ? ` · 오래됐거나 급한 것 ${old}건` : ''} · 오래된 순` : '모두 처리했어요' })),
       el('div', { class: 'note', text: '직원이 보낸 요청과 원장님이 챙길 것을 모두 모았어요 · 원장님만 보여요' })), chips];
-    const EMPTY = { buy: '승인 기다리는 구매 없음', pay: '결제 기다리는 것 없음', task: '처리할 할일 없음', leave: '승인 기다리는 휴가 없음', content: '검토 요청 없음', receipt: '입금 확인 요청 없음 (직원이 수령증에서 "아직 입금 안 됐어요"를 누르면 여기 와요)', etc: '챙길 것 없음' };
+    const EMPTY = { buy: '승인 기다리는 구매 없음', pay: '결제 기다리는 것 없음', task: '처리할 할일 없음', leave: '승인 기다리는 휴가 없음', content: '검토 요청 없음', receipt: '미수령 알림 없음 (직원이 수령증에서 "💸 미수령 알리기"를 누르면 여기 와요)', etc: '챙길 것 없음' };
     const zeros = Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && !cnt(c));
     Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && cnt(c)).forEach(c => {
       const g = L.filter(x => x.cat === c).sort((a, b) => (b.urgent - a.urgent) || String(a.at).localeCompare(String(b.at)));
