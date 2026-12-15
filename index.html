@@ -280,6 +280,16 @@
   .kinds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
   .kinds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink-2)}
   .kinds button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  .dp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:#fafaf8}
+  .dp-q{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+  .dp-q.on{background:#e6f1ee;border-color:var(--brand);color:var(--brand);font-weight:700}
+  .dp input[type=date]{width:auto;padding:4px 8px;font-size:13px;height:auto}
+  .dp-chips{display:flex;flex-wrap:wrap;gap:5px;width:100%}
+  .dp-chip{display:inline-flex;align-items:center;gap:3px;background:var(--brand);color:#fff;border-radius:999px;padding:3px 4px 3px 10px;font-size:12.5px;font-weight:700}
+  .dp-chip button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;width:18px;height:18px;line-height:16px;padding:0;cursor:pointer;font-size:13px}
+  .dp-none{font-size:12.5px;color:var(--ink-3,#888)}
+  .tk-ser{font-size:11.5px;color:var(--ink-3,#888);font-weight:600}
+  .tgroup.later{cursor:pointer;user-select:none}
   .ch{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;color:#fff;white-space:nowrap}
   .cal .day .pt{font-size:11px;line-height:1.35;border-radius:5px;padding:1px 5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pbody{white-space:pre-wrap;word-break:break-word;font-size:14px;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
@@ -880,8 +890,9 @@
       <div class="kinds" id="tKinds"></div>
       <div class="row">
         <div><label>환자 (차트번호·이니셜 권장)</label><input id="t-patient" placeholder="예: 1234 / 김OO"></div>
-        <div><label>언제까지</label><select id="t-due"><option value="after">진료 끝나고</option><option value="now">지금 바로(진료 중이라도)</option><option value="today">오늘 중</option><option value="week">이번 주</option></select></div>
+        <div><label>언제까지</label><select id="t-due"><option value="after">진료 끝나고</option><option value="now">지금 바로(진료 중이라도)</option><option value="today">오늘 중</option><option value="week">이번 주</option><option value="date">📅 날짜 지정</option></select></div>
       </div>
+      <div id="t-dates" style="display:none"></div>
       <label>내용 *</label>
       <textarea id="t-body" placeholder="예: 어머님께 검사 결과 전화 회신 부탁드려요 (010-…)"></textarea>
       <div class="actions"><button class="btn primary" type="button" id="tAddBtn">보내기</button></div>
@@ -1604,8 +1615,27 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
 
   // ---------- 할일 ----------
   const KINDS = ['전화 회신', '처방·약', '서류·소견서', '검사 결과', '예약·일정', '기타'];
-  const DUE = { now: '지금 바로', after: '진료 끝나고', today: '오늘 중', week: '이번 주' };
-  let tasks = [], tKind = '기타', showDone = false;
+  const DUE = { now: '지금 바로', after: '진료 끝나고', today: '오늘 중', week: '이번 주', date: '📅 날짜 지정' };
+  const DOWK = ['일', '월', '화', '수', '목', '금', '토'];
+  const isoAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return localISO(d.toISOString()); };
+  const dLabel = iso => { const d = new Date(iso + 'T12:00:00'), t0 = today(); return `${d.getMonth() + 1}/${d.getDate()}(${DOWK[d.getDay()]})` + (iso === t0 ? ' 오늘' : iso === isoAdd(t0, 1) ? ' 내일' : ''); };
+  const dueText = t => t.due === 'date' && t.due_date ? '📅 ' + dLabel(t.due_date) : DUE[t.due];
+  const taskLater = t => t.due === 'date' && t.due_date > today(); // 아직 오지 않은 날짜 → 그날 아침에 알림
+  // 날짜 고르기: 빠른 버튼(내일·모레·3일 뒤·1주 뒤) + 달력에서 직접. multi면 여러 날
+  function datePick(init, multi) {
+    let ds = [...(init || [])]; const box = el('div', { class: 'dp' });
+    const set = d => { if (!d || d < today()) return; if (!multi) ds = [d]; else if (ds.includes(d)) ds = ds.filter(x => x !== d); else if (ds.length < 20) ds.push(d); ds.sort(); draw(); };
+    const draw = () => { const t0 = today(), Q = [['내일', 1], ['모레', 2], ['3일 뒤', 3], ['1주 뒤', 7], ['2주 뒤', 14]];
+      const inp = el('input', { type: 'date', min: t0, title: '다른 날 고르기' }); inp.addEventListener('change', () => { set(inp.value); });
+      box.replaceChildren(...Q.map(([k, n]) => { const d = isoAdd(t0, n); return el('button', { type: 'button', class: 'dp-q' + (ds.includes(d) ? ' on' : ''), text: k, title: dLabel(d), onclick: () => set(d) }); }), inp,
+        el('div', { class: 'dp-chips' }, ...(ds.length ? ds.map(d => el('span', { class: 'dp-chip' }, dLabel(d), multi ? el('button', { type: 'button', text: '×', title: '빼기', onclick: () => { ds = ds.filter(x => x !== d); draw(); } }) : null))
+          : [el('span', { class: 'dp-none', text: multi ? '날짜를 고르세요 · 여러 날 고르면 날마다 따로 알려 드려요 (그날 아침 8시 반)' : '날짜를 고르세요' })]),
+          multi && ds.length > 1 ? el('span', { class: 'dp-none', text: `${ds.length}번 · 날마다 따로 확인` }) : null)); };
+    draw(); return { node: box, get: () => ds.slice(), clear: () => { ds = []; draw(); } };
+  }
+  const tDates = datePick([], true); $('#t-dates').append(tDates.node);
+  $('#t-due').addEventListener('change', () => { $('#t-dates').style.display = $('#t-due').value === 'date' ? '' : 'none'; });
+  let tasks = [], tKind = '기타', showDone = false, showLater = true;
   $('#tKinds').replaceChildren(...KINDS.map(k => el('button', { type: 'button', text: k, class: k === tKind ? 'on' : '', onclick: () => { tKind = k; document.querySelectorAll('#tKinds button').forEach(b => b.classList.toggle('on', b.textContent === k)); } })));
   // ----- 📝 내 할 일 (본인만 보임) -----
   let teamtodos = [], teamWho = 'all', mytodos = [], todoView = 'mine', myShowDone = false, mySort = 'due';
@@ -1664,7 +1694,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function renderMyTodo() {
     if (!me) return;
     const v = todoView || (isOwner() ? 'ask' : 'mine');
-    { const n = isOwner() ? tasks.filter(x => x.status === 'open').length : tasks.filter(x => x.status === 'reply').length;
+    { const n = isOwner() ? tasks.filter(x => x.status === 'open' && !taskLater(x)).length : tasks.filter(x => x.status === 'reply').length;
       $('#askSegBtn').replaceChildren(isOwner() ? '직원 요청' : '원장님께 부탁', n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
     const open = mytodos.filter(t => !t.done), done = mytodos.filter(t => t.done);
     $('#myCnt').textContent = open.length ? open.length : '';
@@ -1768,12 +1798,15 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   $('#tAddBtn').addEventListener('click', async () => {
     const body = $('#t-body').value.trim(); if (!body) { $('#t-body').focus(); return; }
     $('#tAddBtn').disabled = true;
-    try { await rpc('task_add', { p: { patient: $('#t-patient').value, body, kind: tKind, due: $('#t-due').value } });
-      $('#t-body').value = ''; $('#t-patient').value = ''; $('#t-due').value = 'after'; toast(isOwner() ? '추가했습니다' : '원장님께 보냈습니다'); await loadTasks(); renderTasks(); }
+    const due = $('#t-due').value, dates = due === 'date' ? tDates.get() : null;
+    if (due === 'date' && !dates.length) { toast('날짜를 골라 주세요'); $('#tAddBtn').disabled = false; return; }
+    try { await rpc('task_add', { p: { patient: $('#t-patient').value, body, kind: tKind, due, dates } });
+      $('#t-body').value = ''; $('#t-patient').value = ''; $('#t-due').value = 'after'; $('#t-dates').style.display = 'none'; tDates.clear();
+      toast(dates ? `${dates.length > 1 ? dates.length + '번 나눠 ' : ''}${isOwner() ? '날짜에 넣었습니다' : '원장님께 보냈습니다'} · 그날 아침에 알려 드려요` : isOwner() ? '추가했습니다' : '원장님께 보냈습니다'); await loadTasks(); renderTasks(); }
     catch (e) { toast(errMsg(e)); } finally { $('#tAddBtn').disabled = false; }
   });
   function renderTasks() {
-    const open = tasks.filter(t => t.status === 'open'), done = tasks.filter(t => t.status === 'done'), wait = tasks.filter(t => t.status === 'reply');
+    const openAll = tasks.filter(t => t.status === 'open'), later = openAll.filter(taskLater), open = openAll.filter(t => !taskLater(t)), done = tasks.filter(t => t.status === 'done'), wait = tasks.filter(t => t.status === 'reply');
     const badge = isOwner() ? open.length : wait.length;
     const b = $('#todoCnt'); b.textContent = badge; b.style.display = badge ? '' : 'none';
     try { document.title = (isOwner() && open.length ? `(${open.length}) ` : '') + '키탑 워크스페이스'; } catch (e) {}
@@ -1784,10 +1817,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const kids = [];
     if (!isOwner() && wait.length) kids.push(el('div', { class: 'tgroup', style: 'color:#b45309', text: `원장님 회신 요청 · ${wait.length}` }), ...wait.map(taskCard));
     if (!open.length) kids.push(el('div', { class: 'empty', text: isOwner() ? '남은 할일이 없습니다 👍' : '보낸 할일이 모두 처리됐습니다' }));
-    ['now', 'after', 'today', 'week'].forEach(d => {
-      const g = open.filter(t => t.due === d).sort((a, b) => a.created_at.localeCompare(b.created_at));
-      if (g.length) kids.push(el('div', { class: 'tgroup', text: `${DUE[d]} · ${g.length}` }), ...g.map(taskCard));
+    ['now', 'date', 'after', 'today', 'week'].forEach(d => {
+      const g = open.filter(t => t.due === d).sort((a, b) => d === 'date' ? a.due_date.localeCompare(b.due_date) || a.created_at.localeCompare(b.created_at) : a.created_at.localeCompare(b.created_at));
+      if (g.length) kids.push(el('div', { class: 'tgroup', text: `${d === 'date' ? '📅 오늘 할 일(지정한 날)' : DUE[d]} · ${g.length}` }), ...g.map(taskCard));
     });
+    if (later.length) { kids.push(el('div', { class: 'tgroup later', text: `${showLater ? '▾' : '▸'} 📅 다가오는 날짜 · ${later.length}  (그날 아침에 위로 올라와요)`, onclick: () => { showLater = !showLater; renderTasks(); } }));
+      if (showLater) kids.push(...later.sort((a, b) => a.due_date.localeCompare(b.due_date)).map(taskCard)); }
     if (isOwner() && wait.length) kids.push(el('div', { class: 'tgroup', text: `직원 회신 기다리는 중 · ${wait.length}` }), ...wait.map(taskCard));
     if (done.length) {
       kids.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:12px', text: (showDone ? '▾' : '▸') + ` 완료된 일 ${done.length}건 (30일 보관)`, onclick: () => { showDone = !showDone; renderTasks(); } }));
@@ -1795,11 +1830,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     }
     // 달력(요청일~완료일) + 목록. 날짜를 누르면 그날 들어온 요청만
     const TL = $('#todoList'); if (!TL.parentElement.classList.contains('my-listcol')) { const sp = el('div', { class: 'my-split ask-split' }, el('div', { class: 'my-calcol', id: 'askCal' }), el('div', { class: 'my-listcol' })); TL.before(sp); sp.lastChild.append(TL); }
-    const dayOf = x => localISO(x.created_at), sel = ASKST.sel;
+    const dayOf = x => x.due === 'date' && x.due_date ? x.due_date : localISO(x.created_at), sel = ASKST.sel;
     $('#askCal').replaceChildren(genCal(tasks, ASKST, { range: x => [dayOf(x), dayOf(x)], text: x => (x.patient ? x.patient + ' · ' : '') + (x.body || x.kind || ''),
-      cls: x => x.status === 'done' ? 'dn' : x.status === 'reply' ? 'rp' : x.due === 'now' ? 'ov' : '', rerender: renderTasks, note: '요청한 날 기준' }));
-    if (sel) { const sk = [el('div', { class: 'my-h', style: 'margin-top:0' }, el('b', { text: `${md(sel)} 들어온 요청 ${tasks.filter(x => dayOf(x) === sel).length}` }), el('button', { type: 'button', class: 'cl-a', text: '전체 보기', onclick: () => { ASKST.sel = null; renderTasks(); } }))];
-      const L = tasks.filter(x => dayOf(x) === sel); TL.replaceChildren(...sk, ...(L.length ? L.map(taskCard) : [el('div', { class: 'empty', text: '이날 들어온 요청이 없어요' })])); }
+      cls: x => x.status === 'done' ? 'dn' : x.status === 'reply' ? 'rp' : x.due === 'now' ? 'ov' : '', rerender: renderTasks, note: '요청한 날 · 📅 지정한 날' }));
+    if (sel) { const sk = [el('div', { class: 'my-h', style: 'margin-top:0' }, el('b', { text: `${md(sel)} 요청 ${tasks.filter(x => dayOf(x) === sel).length}` }), el('button', { type: 'button', class: 'cl-a', text: '전체 보기', onclick: () => { ASKST.sel = null; renderTasks(); } }))];
+      const L = tasks.filter(x => dayOf(x) === sel); TL.replaceChildren(...sk, ...(L.length ? L.map(taskCard) : [el('div', { class: 'empty', text: '이날 요청이 없어요' })])); }
     else TL.replaceChildren(...kids);
     if (typeof renderMyTodo === 'function' && me) try { renderMyTodo(); } catch (e) {}
   }
@@ -1851,7 +1886,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (own) chk.addEventListener('click', () => isDone ? setTask(t, 'open') : setTask(t, 'done')); else chk.disabled = true;
     const status = isDone ? el('span', { class: 'tk-st done', text: '완료' }) : isWait ? el('span', { class: 'tk-st wait', text: own ? '직원 회신 대기' : '회신해 주세요' }) : (th.length && th[th.length - 1].by !== ownerId && own ? el('span', { class: 'tk-st new', text: '회신 도착' }) : null);
     const head = el('div', { class: 'tk-h' }, chk,
-      el('div', { class: 'tk-hm' }, el('div', { class: 'tk-tags' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : 'week'), text: DUE[t.due] }), el('span', { class: 'tk-kind', text: t.kind }), t.patient ? el('span', { class: 'tk-pt', text: t.patient }) : null)),
+      el('div', { class: 'tk-hm' }, el('div', { class: 'tk-tags' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : t.due === 'date' && !isDone && t.due_date < today() ? 'urgent' : 'week'), text: dueText(t) + (t.due === 'date' && !isDone && t.due_date < today() ? ' 지남' : '') }), el('span', { class: 'tk-kind', text: t.kind }), t.patient ? el('span', { class: 'tk-pt', text: t.patient }) : null, serTag(t))),
       status);
     const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i, m.imgs)));
     const box = el('div', { class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
@@ -1876,15 +1911,20 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     box.querySelectorAll('textarea.tk-in').forEach(a => a.addEventListener('input', () => { a.style.height = 'auto'; a.style.height = Math.min(160, a.scrollHeight) + 'px'; }));
     return box;
   }
+  function serTag(t) { if (!t.series) return null; const g = tasks.filter(x => x.series === t.series).sort((a, b) => a.due_date.localeCompare(b.due_date)); if (g.length < 2) return null;
+    return el('span', { class: 'tk-ser', title: g.map(x => dLabel(x.due_date) + (x.status === 'done' ? ' ✓' : '')).join(' · '), text: `${g.indexOf(t) + 1}/${g.length}회` }); }
   function taskEdit(t) {
     let kind = t.kind || '기타'; const kinds = el('div', { class: 'kinds' }), paint = () => kinds.replaceChildren(...KINDS.map(k => el('button', { type: 'button', text: k, class: k === kind ? 'on' : '', onclick: () => { kind = k; paint(); } }))); paint();
     const pt = el('input', { value: t.patient || '', placeholder: '예: 1234 / 김OO' }), due = el('select', {}, ...Object.entries(DUE).map(([k, v]) => el('option', { value: k, text: v }))); due.value = t.due;
+    const dp = datePick(t.due_date && t.due_date >= today() ? [t.due_date] : [], false), dpw = el('div', { style: t.due === 'date' ? '' : 'display:none' }, dp.node);
+    due.addEventListener('change', () => { dpw.style.display = due.value === 'date' ? '' : 'none'; });
     const body = el('textarea', { rows: 4 }); body.value = t.body || ''; const msg = el('div', { class: 'note' });
     openModal(el('div', { style: 'min-width:min(520px,86vw)' }, el('h3', { text: '요청 고치기' }), kinds,
-      el('div', { class: 'row' }, el('div', {}, el('label', { text: '환자 (차트번호·이니셜 권장)' }), pt), el('div', {}, el('label', { text: '언제까지' }), due)),
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '환자 (차트번호·이니셜 권장)' }), pt), el('div', {}, el('label', { text: '언제까지' }), due)), dpw,
       el('label', { text: '내용 *' }), body, msg,
       el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { if (!body.value.trim()) { msg.textContent = '내용을 적어 주세요'; body.focus(); return; } const b = ev.currentTarget; b.disabled = true;
-          try { await rpc('task_edit', { p_id: t.id, p: { patient: pt.value, body: body.value, kind, due: due.value } }); closeModal(); await loadTasks(); renderTasks(); toast('고쳤어요'); } catch (e) { msg.textContent = /FORBIDDEN/.test(e.message || '') ? '완료된 요청은 고칠 수 없어요' : errMsg(e); b.disabled = false; } }), btn('취소', '', closeModal))));
+          const dd = due.value === 'date' ? (dp.get()[0] || t.due_date) : null; if (due.value === 'date' && !dd) { msg.textContent = '날짜를 골라 주세요'; b.disabled = false; return; }
+          try { await rpc('task_edit', { p_id: t.id, p: { patient: pt.value, body: body.value, kind, due: due.value, due_date: dd } }); closeModal(); await loadTasks(); renderTasks(); toast('고쳤어요'); } catch (e) { msg.textContent = /FORBIDDEN/.test(e.message || '') ? '완료된 요청은 고칠 수 없어요' : errMsg(e); b.disabled = false; } }), btn('취소', '', closeModal))));
     setTimeout(() => body.focus(), 30);
   }
   // ---------- 📝 내 메모: 직원 각자만 보는 메모장 + 검색 ----------
@@ -2427,7 +2467,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (low.length) add('danger', '💊', `안전재고 아래로 내려간 약품 ${low.length}개`, low.slice(0, 3).map(i => `${i.name} ${c.get(i.id).cur.toLocaleString()}${i.unit}`).join(', '), 'inv', low.length);
       const LC = invLotCalc(c), soon = invExpSoon(c, LC); if (soon.length) add('warn', '⏳', `유효기간이 90일 안에 끝나는 약품 ${soon.length}개`, soon.slice(0, 3).map(i => { const n = LC.get(i.id).next; return `${i.name} ${n.rem.toLocaleString()}${i.unit} ~${invExp(n.exp)}`; }).join(', '), 'inv', soon.length); }
     if (own) {
-      const ot = tasks.filter(x => x.status === 'open'), old = ot.filter(x => ago(x.created_at) >= 1);
+      const ot = tasks.filter(x => x.status === 'open' && !taskLater(x)), old = ot.filter(x => x.due === 'date' ? x.due_date < today() : ago(x.created_at) >= 1);
       if (ot.length) add(old.length ? 'warn' : 'info', '✅', `할일 ${ot.length}건 처리 전`, old.length ? `${old.length}건은 하루 넘게 지남 · ${ot.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0].body.slice(0, 26)}…` : ot[0].body.slice(0, 30), 'todo', ot.length);
       const rq = live().filter(i => i.status === 'requested'), rqOld = rq.filter(i => ago(i.created_at) >= 2);
       if (rq.length) add(rqOld.length ? 'warn' : 'info', '🛒', `구매 요청 ${rq.length}건 승인 전`, rqOld.length ? `${rqOld.length}건은 2일 넘게 기다리는 중 · ${rqOld[0].name}` : rq.map(i => i.name).slice(0, 3).join(', '), 'list', rq.length);
@@ -3029,7 +3069,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function homeCalItems() {
     const t = today(), own = isOwner(), out = [], add = (kind, d0, d1, text, go, extra) => { if (d0) out.push({ kind, d0, d1: d1 || d0, text: `${HCK[kind][0]} ${text}`, go, ...(extra || {}) }); };
     mytodos.filter(x => !x.done && (x.due || x.start_date)).forEach(x => add('todo', x.start_date || x.due, x.due || x.start_date, x.body, () => { todoView = 'mine'; showTab('todo'); renderMyTodo(); setTimeout(() => myEdit(x), 50); }, { over: x.due && x.due < t }));
-    (own ? tasks.filter(x => x.status === 'open') : tasks.filter(x => x.status === 'reply' && x.from_id === me.id)).forEach(x => add('ask', localISO(x.created_at), null, (x.patient ? x.patient + ' · ' : '') + (x.body || x.kind), () => { todoView = 'ask'; showTab('todo'); renderMyTodo(); }, { over: x.due === 'now' }));
+    (own ? tasks.filter(x => x.status === 'open') : tasks.filter(x => x.status === 'reply' && x.from_id === me.id)).forEach(x => add('ask', x.due === 'date' && x.due_date ? x.due_date : localISO(x.created_at), null, (x.patient ? x.patient + ' · ' : '') + (x.body || x.kind), () => { todoView = 'ask'; showTab('todo'); renderMyTodo(); }, { over: x.due === 'now' || (x.due === 'date' && x.due_date < t) }));
     live().filter(i => ['requested', 'approved', 'hold'].includes(i.status) && (own || i.requester_id === me.id)).forEach(i => add('buy', localISO(i.created_at), null, `${STATUS[i.status] === '요청됨' ? '' : STATUS[i.status] + ' · '}${i.name}`, () => showTab('list')));
     posts.filter(p => p.status !== 'published' && !p.deleted_at).forEach(p => {
       if (p.planned_date) add('content', p.planned_date, null, `업로드 · ${p.title}`, () => postDetail(p.id), { over: p.planned_date < t });
@@ -5115,7 +5155,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   }
   function updateAppBadge() {
     if (!('setAppBadge' in navigator) || !me) return;
-    const n = isOwner() ? tasks.filter(t => t.status === 'open').length + live().filter(i => i.status === 'requested').length : 0;
+    const n = isOwner() ? tasks.filter(t => t.status === 'open' && !taskLater(t)).length + live().filter(i => i.status === 'requested').length : 0;
     try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
   }
 
