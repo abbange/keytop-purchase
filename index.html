@@ -398,6 +398,7 @@
   @media (max-width:640px){.lic-l,.cl-r.lic .cl-t{display:none}
     .edu-tb{font-size:12px;min-width:560px}.edu-tb td.ei,.edu-tb th.ei{min-width:130px;max-width:150px;box-shadow:1px 0 0 var(--line-2)}.ei-b em,.ei-c,.ei-k{display:none}
     .edu-tb .ed{width:46px}.edu-tb th.es{width:46px}.ec-b{width:24px;height:24px}}
+.rc-up{font-size:11.5px;font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px;white-space:nowrap}.rc-up.ok{color:var(--ok);background:#e7f4ee}.rc-unote{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4f4;border:1px solid #fecaca;font-size:13.5px;line-height:1.6}
 .rc-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-2);cursor:pointer}.rc-r:first-child{border-top:0}.rc-r:hover{background:#fafbfb}
   .rc-k{font-size:12px;font-weight:700;color:var(--ink-2);background:#f1f3f4;border-radius:6px;padding:2px 0;text-align:center}.rc-m b{display:block;font-size:14px}.rc-m small{color:var(--muted);font-size:12px}.rc-a{font-size:14px}
   #tab-receipt{max-width:860px}
@@ -2509,7 +2510,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         add(over.length ? 'danger' : 'warn', '📚', ed ? `병원 행정 ${soon.length}건 미완료` : `병원 행정 ${soon.length}건 남음`, (ed ? ppl.slice(0, 4).join(', ') + ' · ' : '') + [...new Set(soon.map(x => x.it.name))].slice(0, 2).join(', '), 'edu', soon.length); }
       (edu.licenses || []).forEach(l => { if (!l.next_due || (!ed && l.staff_id !== me.id)) return; const n = dayDiff(l.next_due); if (n <= 90) add(n < 0 ? 'danger' : 'warn', '🪪', `${staffName(l.staff_id)} 면허 신고 ${n < 0 ? '기한 지남' : 'D-' + n}`, fmtDate(l.next_due) + '까지', 'edu', 1); }); }
     { const rp = (typeof receipts !== 'undefined' ? receipts : []).filter(r => r.status === 'requested' && r.staff_id === me.id);
-      if (rp.length) add('warn', '🧾', `수령증 ${rp.length}건 서명해 주세요`, rp.map(r => r.content).slice(0, 2).join(', '), 'receipt', rp.length); }
+      if (rp.length) add('warn', '🧾', `수령증 ${rp.length}건 서명해 주세요`, rp.map(r => r.content).slice(0, 2).join(', '), 'receipt', rp.length);
+      if (isOwner()) { const up = (typeof receipts !== 'undefined' ? receipts : []).filter(r => r.unpaid_at && r.status !== 'void');
+        if (up.length) add('danger', '💸', `수령증 입금 확인 요청 ${up.length}건`, up.map(r => `${rcName(r)} ${won(r.amount)}`).slice(0, 3).join(', '), 'receipt', up.length); } }
     const rank = { danger: 0, warn: 1, info: 2 };
     return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
   }
@@ -2738,7 +2741,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function renderReceipts() {
     const own = isOwner(), pend = receipts.filter(r => r.status === 'requested' && (own || r.staff_id === me.id));
-    const myPend = receipts.filter(r => r.status === 'requested' && r.staff_id === me.id).length;
+    const myPend = own ? receipts.filter(r => r.unpaid_at && r.status !== 'void').length : receipts.filter(r => r.status === 'requested' && r.staff_id === me.id).length;
     [['#sRc', myPend], ['#rcCnt', myPend]].forEach(([s, n]) => { const b = $(s); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } });
     if (!$('#tab-receipt') || $('#tab-receipt').style.display === 'none') return;
     let list = receipts.filter(r => r.status !== 'void');
@@ -2746,12 +2749,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const months = [...new Set(list.map(r => r.issued_on.slice(0, 7)))].sort().reverse();
     const row = r => el('div', { class: 'rc-r ' + r.status, onclick: () => r.status === 'requested' && r.staff_id === me.id ? signDialog(r) : rcView(r) },
       el('span', { class: 'rc-k', text: RK[r.kind] }),
-      el('div', { class: 'rc-m' }, el('b', { text: r.content }), el('small', { text: (own ? rcName(r) + ' · ' : '') + fmtDate(r.issued_on) + (r.origin === 'staff' ? ' · 직원 작성' : '') })),
+      el('div', { class: 'rc-m' }, el('b', {}, r.content, r.unpaid_at ? el('span', { class: 'rc-up', style: 'margin-left:6px', text: '💸 입금 확인 요청' }) : null), el('small', { text: (own ? rcName(r) + ' · ' : '') + fmtDate(r.issued_on) + (r.origin === 'staff' ? ' · 직원 작성' : '') + (r.unpaid_at ? ` · 요청 ${fmtDate(localISO(r.unpaid_at)).slice(5)}` : '') })),
       el('b', { class: 'rc-a', text: won(r.amount) }),
       r.status === 'signed' ? el('span', { class: 'pill purchased', text: own && r.sent_tax_at ? '전송 ✓' : '서명 완료' }) : r.staff_id === me.id ? el('span', { class: 'btn primary sm', text: '서명하기' }) : el('span', { class: 'pill hold', text: '서명 대기' }));
-    const kids = [el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '수령증' }), el('div', { class: 'note', text: own ? '직원별 수령증 · 서명은 본인과 원장님만 볼 수 있어요 · 직원이 직접 작성해 낼 수도 있어요' : '원장님이 보낸 수령증에 서명하거나, 직접 작성해 낼 수 있어요 · 원장님과 나만 봐요' })),
+    const kids = [el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '수령증' }), el('div', { class: 'note', text: own ? '직원별 수령증 · 서명은 본인과 원장님만 볼 수 있어요 · 직원이 직접 작성해 낼 수도 있어요' : '원장님이 보낸 수령증에 서명하거나, 직접 작성해 낼 수 있어요 · 원장님과 나만 봐요 · 입금이 안 됐으면 수령증을 눌러 "입금 확인 요청"' })),
       el('div', { style: 'display:flex;gap:6px' }, own ? btn('＋ 수령증 보내기', 'primary sm', rcForm) : btn('＋ 수령증 작성', 'primary sm', rcStaffForm)))];
     if (own) kids.push(el('div', { class: 'kinds', style: 'margin-bottom:10px' }, ...[['all', '전체'], ...wf.staff.filter(s => s.role !== 'owner' && s.active !== false).map(s => [s.id, s.name])].map(([id, n]) => el('button', { type: 'button', class: rcFilter === id ? 'on' : '', text: n, onclick: () => { rcFilter = id; renderReceipts(); } }))));
+    const unp = list.filter(r => r.unpaid_at);
+    if (unp.length) kids.push(el('div', { class: 'tgroup', style: 'color:#b91c1c', text: own ? `💸 입금 확인 요청 · ${unp.length}  (눌러서 "입금했어요")` : `💸 입금 확인 요청한 것 · ${unp.length}  (원장님만 봐요)` }), el('div', { class: 'bl' }, ...unp.map(row)));
     if (pend.length) kids.push(el('div', { class: 'tgroup', style: 'color:var(--warn)', text: own ? `서명 기다리는 중 · ${pend.length}` : `서명해 주세요 · ${pend.length}` }), el('div', { class: 'bl' }, ...pend.map(row)));
     months.forEach(m => { const g = list.filter(r => r.status === 'signed' && r.issued_on.startsWith(m)); if (!g.length) return;
       kids.push(el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: `${m.replace('-', '년 ')}월 · ${g.length}건 · ${won(g.reduce((a, r) => a + r.amount, 0))}` }),
@@ -2765,8 +2770,22 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'note', style: 'line-height:1.7', text: `${rcName(r)} · ${r.content} · ${won(r.amount)} · ${fmtDate(r.issued_on)}` + (r.status === 'signed' ? '\n서명까지 끝난 수령증이에요. 삭제하면 서명과 함께 완전히 지워지고 되돌릴 수 없어요.' + (r.sent_tax_at ? '\n세무사에게 이미 보낸 것으로 표시돼 있어요.' : '') : '\n삭제하면 되돌릴 수 없어요.'), style: 'white-space:pre-line;line-height:1.7' }),
       el('div', { class: 'actions' }, btn('삭제', 'danger', async ev => { ev.currentTarget.disabled = true; try { await rpc('receipt_delete', { p_id: r.id }); closeModal(); await loadReceipts(); renderReceipts(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); closeModal(); } }), btn('취소', '', closeModal))));
   }
+  async function rcUnpaid(r, on, note) { try { await rpc('receipt_unpaid', { p_id: r.id, p_on: on, p_note: note || null }); closeModal(); toast(on ? '원장님께만 입금 확인을 요청했어요' : '받은 것으로 표시했어요'); await loadReceipts(); renderReceipts(); renderHome(); } catch (e) { toast(errMsg(e)); } }
+  function rcUnpaidAsk(r) {
+    const ta = el('textarea', { rows: 2, placeholder: '메모 (선택) 예: 12/10 제출했는데 아직 안 들어왔어요' });
+    openModal(el('div', {}, el('h3', { text: '💸 입금 확인 요청' }), el('div', { class: 'note', text: `${r.content} · ${won(r.amount)} · ${fmtDate(r.issued_on)}` }),
+      el('div', { class: 'note', style: 'margin:8px 0', text: '원장님께만 알림이 가요. 다른 직원은 이 요청도, 수령증도 볼 수 없어요.' }), ta,
+      el('div', { class: 'actions' }, btn('요청 보내기', 'primary', () => rcUnpaid(r, true, ta.value)), btn('취소', '', closeModal))));
+    setTimeout(() => ta.focus(), 30);
+  }
   function rcView(r) {
-    openModal(el('div', {}, rcDoc(r), el('div', { class: 'actions' },
+    const mine = r.staff_id === me.id && !isOwner(), live = r.status !== 'void';
+    const up = r.unpaid_at ? el('div', { class: 'rc-unote' }, el('b', { text: `💸 ${isOwner() ? rcName(r) + ' 님이' : '내가'} 입금 확인을 요청했어요 · ${fmtDT(r.unpaid_at)}` }), r.unpaid_note ? el('div', { text: r.unpaid_note }) : null)
+      : r.paid_at ? el('div', { class: 'note', style: 'margin:8px 0', text: `✓ 입금 확인됨 · ${fmtDT(r.paid_at)}` }) : null;
+    openModal(el('div', {}, rcDoc(r), up, el('div', { class: 'actions' },
+      mine && live && !r.unpaid_at ? btn('💸 아직 입금 안 됐어요', 'danger', () => rcUnpaidAsk(r)) : null,
+      mine && r.unpaid_at ? btn('받았어요 (요청 취소)', 'ok', () => rcUnpaid(r, false)) : null,
+      isOwner() && r.unpaid_at ? btn('입금했어요', 'primary', async () => { try { await rpc('receipt_paid', { p_id: r.id }); closeModal(); toast(`${rcName(r)} 님께만 알렸어요`); await loadReceipts(); renderReceipts(); renderHome(); } catch (e) { toast(errMsg(e)); } }) : null,
       r.status === 'signed' && isOwner() ? btn('📤 사진으로 보내기', 'primary', () => rcSend([r], `수령증 · ${rcName(r)}`)) : null,
       r.status === 'signed' ? btn('인쇄·PDF', isOwner() ? '' : 'primary', () => rcPrint([r], `수령증 ${rcName(r)} ${r.issued_on}`)) : null,
       isOwner() || (r.staff_id === me.id && r.origin === 'staff') ? btn('삭제', 'danger', () => rcDelete(r)) : null,
