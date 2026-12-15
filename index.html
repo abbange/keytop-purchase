@@ -642,6 +642,13 @@
   @media(min-width:641px){.iv-in{width:84px !important}.iv-in.k{width:64px !important}.iv-tb .iv-prev{min-width:56px}.iv-tb th:first-child,.iv-tb td:first-child{min-width:120px}.iv-tb td{padding:3px 6px}}
   .xp.a{color:#b07a10;font-weight:600}.xp.r,.xp.x{color:var(--danger);font-weight:700}.xp.q{color:var(--muted)}.xs{color:#c4cad1}.iv-ex .xd{color:var(--muted);font-weight:400}.iv-ex .xd::before{content:'· '}
   @media(max-width:640px){.iv-tb th.iv-xph,.iv-tb td.iv-xp{display:none}}
+  #tab-ghc{max-width:1080px}.gh-bar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end}.gh-kg{display:flex;align-items:center;gap:8px;font-weight:600}.gh-kg span{font-size:13px;color:var(--muted);font-weight:500}.gh-kg input{width:5.2em;font-size:24px;font-weight:700;text-align:right;padding:4px 8px}.gh-lb{font-size:12.5px;color:var(--muted);margin-bottom:4px}.gh-fix{font-size:13px;color:var(--ink-2)}
+  .gh-list{padding:6px}.gh-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.1fr);gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;font:inherit;color:inherit;padding:9px 10px;border-radius:9px;cursor:pointer}.gh-row:hover{background:#f6f7f8}.gh-row.on{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}.gh-h{cursor:default;font-size:12px;color:var(--muted);padding:4px 10px}.gh-h:hover{background:transparent}.gh-y{text-align:right}.gh-h span:last-child{text-align:right}
+  .gh-say{background:var(--brand-soft);border-color:transparent}.gh-say ol{margin:0;padding-left:1.3em;display:grid;gap:6px;font-size:15px}.gh-say b{color:var(--brand-ink)}
+  .gh-mk{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.gh-mk label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}.gh-mk input{width:9em}.gh-mk select{width:12em}.gh-wide{flex-basis:100%}
+  .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
+  .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
+  @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
   #tab-care{max-width:1240px}#tab-care .edu-head{margin-bottom:16px}#tab-care .card{padding:18px 20px;margin-bottom:16px}#tab-care .lg-mbar{margin-bottom:12px}
   .cr-eh{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:14px}.cr-et{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.02em}
   .cr-hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px}.cr-hint span{background:var(--brand-soft);color:var(--brand);font-weight:600;border-radius:99px;padding:4px 13px}.cr-hint .bad{color:var(--danger);font-weight:600}.cr-hint .prev{color:var(--warn);font-weight:500}
@@ -804,6 +811,7 @@
   <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
+  <button class="sn" data-tab="ghc" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h2M13.5 12h2M8.5 15.5h2M13.5 15.5h2"/></svg><span class="sn-t">약값 상담</span></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn lim-only" data-tab="payslip" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg><span class="sn-t">급여명세서</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
@@ -828,6 +836,7 @@
       <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="inv" style="display:none">의약품</button>
       <button data-tab="care" style="display:none">신환<span class="badge" id="careCnt" style="display:none"></span></button>
+      <button data-tab="ghc" style="display:none">약값</button>
       <button data-tab="vault" style="display:none">금고</button>
       <button data-tab="payslip" class="lim-only">급여명세서</button>
       <button data-tab="more">더보기</button>
@@ -988,6 +997,7 @@
   <section id="tab-ledger" style="display:none"><div id="lgrBody"></div></section>
   <section id="tab-inv" style="display:none"><div id="invBody"></div></section>
   <section id="tab-care" style="display:none"><div id="careBody"></div></section>
+  <section id="tab-ghc" style="display:none"><div id="ghcBody"></div></section>
   <section id="tab-payslip" style="display:none"><div id="payBody"></div></section>
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
@@ -1231,6 +1241,7 @@
     document.querySelectorAll('[data-tab=payslip]:not(.lim-only)').forEach(b => b.style.display = isOwner() || me.limited ? 'none' : '');
     document.querySelectorAll('[data-tab=inv]').forEach(b => b.style.display = me.inv ? '' : 'none'); $('#sInvSub').style.display = me.inv ? '' : 'none';
     document.querySelectorAll('[data-tab=care]').forEach(b => b.style.display = me.care ? '' : 'none'); $('#sCareSub').style.display = me.care ? '' : 'none';
+    document.querySelectorAll('[data-tab=ghc]').forEach(b => b.style.display = me.gh ? '' : 'none');
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     if (me.limited) { refresh(); showTab('payslip'); refreshPushUI(); return; }
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
@@ -1329,7 +1340,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
-    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ghc', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'lodging' && me) renderLodging();
@@ -1347,6 +1358,7 @@
     invSideOn(name === 'inv');
     if (name === 'care' && me && me.care) renderCare(true);
     crSideOn(name === 'care');
+    if (name === 'ghc' && me && me.gh) renderGhc(true);
     if (name === 'notice' && me) renderNoticeBoard();
     if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -3912,6 +3924,130 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const crAct = r => r.cat === 'gnrh' ? '알림톡' : '해피콜', crIc = r => r.cat === 'gnrh' ? '💬' : '📞';
   const crIn = r => CR.view === 'all' || CR.view === 'stat' || r.cat === CR.view || r.cat === 'both';
   const crMD = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, crWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
+  // ---------- 약값 상담 (성장호르몬 첫 처방 · 원장 + staff.gh) ----------
+  // 계산만 하고 환자 정보는 저장하지 않는다. 저장되는 것은 약 가격(gh_prices)뿐.
+  const GHC = { items: [], loaded: false, kg: 30, basis: 'fill', sel: 0, cmp: '', at: null, by: null, edit: null, busy: false };
+  const GHC_D = [0.8, 0.9], GHC_INC = [3, 5], GHC_WK = 13;
+  const ghcMan = x => Math.round(x / 10000).toLocaleString('ko-KR');
+  const ghcDn = x => (Math.floor(x / 100000) * 10).toLocaleString('ko-KR'), ghcUp = x => (Math.ceil(x / 100000) * 10).toLocaleString('ko-KR');
+  const ghcIU = o => GHC.basis === 'fill' && o.fill > 0 ? o.fill : o.iu;
+  function ghcCalc(o, kg) {
+    const u = o.p / ghcIU(o), w = (inc, q) => kg + inc * q / 4;
+    const qs = [0, 1, 2, 3].map(q => ({ lo: w(GHC_INC[0], q) * GHC_D[0] * GHC_WK * u, hi: w(GHC_INC[1], q) * GHC_D[1] * GHC_WK * u }));
+    return { o, u, qs, f0: qs[0].lo, f1: qs[0].hi, y0: qs.reduce((s, x) => s + x.lo, 0), y1: qs.reduce((s, x) => s + x.hi, 0),
+      v0: kg * GHC_D[0] * GHC_WK / ghcIU(o), v1: kg * GHC_D[1] * GHC_WK / ghcIU(o) };
+  }
+  async function loadGhc() { if (!me || !me.gh) return; try { const r = await rpc('gh_prices_get'); GHC.items = (r.items || []).map(o => ({ n: o.n, p: +o.p, iu: +o.iu, fill: +o.fill || 0 })); GHC.at = r.at; GHC.by = r.by; GHC.loaded = true; } catch (e) {} }
+  async function renderGhc(reload) {
+    const box = $('#ghcBody'); if (!box || !me || !me.gh) return;
+    if (reload || !GHC.loaded) { if (!GHC.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); await loadGhc(); if (!GHC.loaded) { box.replaceChildren(el('div', { class: 'empty', text: '불러오지 못했어요. 잠시 뒤 다시 열어 주세요' })); return; } }
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '약값 상담' }), el('div', { class: 'note', text: '성장호르몬 첫 처방 · 상담실장 전용 화면이에요. 보호자에게 화면을 보여 주지 마세요' })));
+    const kgIn = el('input', { type: 'number', inputmode: 'decimal', min: '5', max: '150', step: '0.1', value: String(GHC.kg), 'aria-label': '현재 체중 kg' });
+    kgIn.addEventListener('input', () => { GHC.kg = parseFloat(kgIn.value); ghcResults(); });
+    const seg = el('div', { class: 'seg' }, ...[['fill', '충진 포함'], ['orig', '오리지널']].map(([k, t]) => el('button', { type: 'button', class: GHC.basis === k ? 'on' : '', text: t, onclick: () => { GHC.basis = k; renderGhc(); } })));
+    const bar = el('div', { class: 'card gh-bar' }, el('label', { class: 'gh-kg' }, el('span', { text: '현재 체중' }), kgIn, el('b', { text: 'kg' })),
+      el('div', {}, el('div', { class: 'gh-lb', text: '단가 기준' }), seg),
+      el('div', { class: 'gh-fix' }, '투여량 ', el('b', { text: '0.8~0.9' }), ' IU/kg/주 · 1년 체중 ', el('b', { text: '+3~5' }), ' kg · 3개월마다 그날 체중으로 다시 계산'));
+    box.replaceChildren(head, bar, el('div', { id: 'ghcRes' }), ghcPrices());
+    ghcResults();
+  }
+  function ghcResults() {
+    const out = $('#ghcRes'); if (!out) return; const kg = GHC.kg, list = GHC.items.filter(o => o.n && o.p > 0 && o.iu > 0);
+    if (!(kg > 0) || !list.length) { out.replaceChildren(el('div', { class: 'empty', text: list.length ? '체중을 넣어 주세요' : '약 가격을 먼저 넣어 주세요' })); return; }
+    if (GHC.sel >= list.length) GHC.sel = 0; if (GHC.cmp !== '' && (+GHC.cmp >= list.length || +GHC.cmp === GHC.sel)) GHC.cmp = '';
+    const R = list.map(o => ghcCalc(o, kg)), S = R[GHC.sel];
+    const rows = el('div', { class: 'card gh-list' }, el('div', { class: 'gh-row gh-h' }, el('span', { text: '약제' }), el('span', { text: '1병 · 1 IU' }), el('span', { text: '첫 3개월' }), el('span', { text: '3개월 사용량' }), el('span', { text: '1년 예상' })),
+      ...R.map((r, i) => el('button', { type: 'button', class: 'gh-row' + (i === GHC.sel ? ' on' : ''), 'aria-pressed': String(i === GHC.sel), onclick: () => { GHC.sel = i; ghcResults(); } },
+        el('b', { text: r.o.n }), el('span', { class: 'note', text: `${won(r.o.p)} · ${won(Math.round(r.u))}` }),
+        el('span', { text: `${ghcDn(r.f0)}~${ghcUp(r.f1)}만` }), el('span', { text: `${r.v0.toFixed(1)}~${r.v1.toFixed(1)}병` }), el('b', { class: 'gh-y', text: `${ghcDn(r.y0)}~${ghcUp(r.y1)}만 원` }))));
+    const say = el('div', { class: 'card gh-say' }, el('div', { class: 'gh-lb', text: '안내 멘트 · ' + S.o.n }), el('ol', {},
+      el('li', {}, '처음 3개월분 약값은 약 ', el('b', { text: `${ghcDn(S.f0)}만~${ghcUp(S.f1)}만 원` }), '입니다. (정확한 금액은 세부내역서로 안내)'),
+      el('li', {}, '아이가 자라면서 체중이 늘면 약값도 조금씩 늘어서, 1년이면 약 ', el('b', { text: `${ghcDn(S.y0)}만~${ghcUp(S.y1)}만 원` }), ' 범위로 예상됩니다.'),
+      el('li', { text: '성장호르몬 용량은 아이의 치료 효과에 따라 늘거나 줄 수 있고, 이는 치료 중 보편적인 경우입니다. 체중이 같아도 용량이 바뀔 수 있으며, 그때마다 다시 안내드립니다.' }),
+      el('li', { text: '그래서 정확한 약값을 미리 확정해 드릴 수 없는 점 양해 부탁드립니다.' })));
+    const chart = el('input', { inputmode: 'numeric', autocomplete: 'off', placeholder: '필수', 'aria-label': '차트번호' }), nm = el('input', { autocomplete: 'off', placeholder: '선택', 'aria-label': '아이 이름' });
+    const cmp = el('select', { 'aria-label': '비교할 약제' }, el('option', { value: '', text: '비교 안 함' }), ...R.map((r, i) => i === GHC.sel ? null : el('option', { value: String(i), text: r.o.n })));
+    cmp.value = GHC.cmp; cmp.addEventListener('change', () => { GHC.cmp = cmp.value; });
+    const st = el('span', { class: 'note' });
+    const go = el('button', { type: 'button', class: 'btn primary', text: '안내지 PDF 받기', onclick: () => ghcPdf(chart.value.trim(), nm.value.trim(), S, GHC.cmp !== '' ? R[+GHC.cmp] : null, kg, st, go) });
+    const mk = el('div', { class: 'card gh-mk' }, el('label', {}, el('span', { text: '차트번호' }), chart), el('label', {}, el('span', { text: '아이 이름' }), nm), el('label', {}, el('span', { text: '비교할 약제 (최대 2개)' }), cmp), go, st,
+      el('div', { class: 'note gh-wide', text: '위에서 고른 약제로 만들어져요. 인쇄해서 보호자에게 드리고, 같은 파일을 EMR 외부차트에 올려 주세요. 안내지는 첫 처방 때 1회만 드립니다. 차트번호·이름은 저장되지 않아요.' }));
+    const labs = ['처음', '3개월 뒤', '6개월 뒤', '9개월 뒤'], rg = (a, b) => ghcMan(a) === ghcMan(b) ? ghcMan(a) + '만' : ghcMan(a) + '~' + ghcMan(b) + '만';
+    const vt = el('details', { class: 'card gh-vt' }, el('summary', { text: '내원할 때마다 3개월 약값 (직원 참고용)' }), el('div', { class: 'scroll' }, el('table', { class: 'edu-tb' },
+      el('thead', {}, el('tr', {}, el('th', { text: '내원' }), ...R.map(r => el('th', { text: r.o.n })))),
+      el('tbody', {}, ...labs.map((l, q) => el('tr', {}, el('td', { text: l }), ...R.map(r => el('td', { text: rg(r.qs[q].lo, r.qs[q].hi) })))),
+        el('tr', { class: 'gh-sum' }, el('td', { text: '1년 합계' }), ...R.map(r => el('td', { text: rg(r.y0, r.y1) })))))));
+    out.replaceChildren(rows, say, mk, vt);
+  }
+  function ghcPrices() {
+    const d = el('details', { class: 'card gh-pr' }); if (GHC.edit) d.open = true;
+    const rowsOf = () => (GHC.edit || GHC.items).map(o => ({ ...o }));
+    const draw = () => {
+      const items = GHC.edit || GHC.items, owner = GHC.at ? `마지막 수정 ${fmtDate(GHC.at)}${GHC.by ? ' · ' + GHC.by : ''}` : '';
+      const tb = el('tbody', {}, ...items.map((o, i) => { const f = (k, ph, mode) => { const x = el('input', { value: o[k] ?? '', inputmode: mode || 'decimal', placeholder: ph || '', 'aria-label': ph || k }); x.addEventListener('input', () => { if (!GHC.edit) GHC.edit = rowsOf(); GHC.edit[i][k] = k === 'n' ? x.value : parseFloat(x.value); }); return x; };
+        return el('tr', {}, el('td', {}, f('n', '제품', 'text')), el('td', {}, f('p', '1병 가격', 'numeric')), el('td', {}, f('iu', '표시 IU')), el('td', {}, f('fill', '충진 포함 IU')),
+          el('td', {}, el('button', { type: 'button', class: 'btn sm ghost', text: '삭제', onclick: () => { GHC.edit = rowsOf(); GHC.edit.splice(i, 1); draw(); } }))); }));
+      d.replaceChildren(el('summary', { text: '약 가격 수정' }), el('div', { class: 'note', text: '1병 가격이 바뀌면 여기서 고치고 저장하세요. 충진 포함 단가 = 1병 가격 ÷ 충진 포함 IU. ' + owner }),
+        el('div', { class: 'scroll' }, el('table', { class: 'edu-tb gh-pt' }, el('thead', {}, el('tr', {}, ...['제품', '1병 가격(원)', '표시 용량(IU)', '충진 포함 IU', ''].map(t => el('th', { text: t })))), tb)),
+        el('div', { class: 'gh-acts' }, btn('저장', 'primary', ghcSave), btn('제품 추가', '', () => { GHC.edit = rowsOf(); GHC.edit.push({ n: '', p: 0, iu: 0, fill: 0 }); draw(); }), GHC.edit ? btn('취소', 'ghost', () => { GHC.edit = null; draw(); }) : null));
+    };
+    draw(); return d;
+  }
+  async function ghcSave() {
+    const items = (GHC.edit || GHC.items).map(o => ({ n: String(o.n || '').trim(), p: Math.round(+o.p || 0), iu: +o.iu || 0, fill: +o.fill || 0 }));
+    if (!items.length || items.some(o => !o.n || o.p <= 0 || o.iu <= 0)) { toast('제품 이름, 1병 가격, 표시 용량을 모두 채워 주세요'); return; }
+    try { const r = await rpc('gh_prices_save', { p_items: items }); GHC.items = (r.items || []).map(o => ({ n: o.n, p: +o.p, iu: +o.iu, fill: +o.fill || 0 })); GHC.at = r.at; GHC.by = r.by; GHC.edit = null; toast('약 가격을 저장했어요'); renderGhc(); }
+    catch (e) { toast('저장하지 못했어요'); }
+  }
+  let ghcLibP = null;
+  const ghcLibs = () => ghcLibP || (ghcLibP = Promise.all(['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']
+    .map(src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }))).catch(e => { ghcLibP = null; throw e; }));
+  const ghcEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function ghcSheet(S, S2, kg, chart, name) {
+    const d = new Date(), day = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+    const C = 'font-size:12px;color:#5F6D66', V = 'font-size:17px;font-weight:700;margin-top:4px', cell = 'padding:12px 16px;border-right:1px solid #DCE6E1';
+    const dot = n => `<span style="flex:none;width:22px;height:22px;border-radius:11px;background:#46B99A;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span>`;
+    const li = (n, t) => `<div style="display:flex;gap:12px;font-size:14px;line-height:1.6">${dot(n)}<span>${t}</span></div>`;
+    const svg = (c, p) => `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    const box = (ic, h, t) => `<div style="border:1px solid #DCE6E1;border-radius:14px;padding:20px 18px;display:flex;flex-direction:column;gap:10px">${ic}<div style="font-size:16px;font-weight:800">${h}</div><div style="font-size:13px;line-height:1.6;color:#3A4641">${t}</div></div>`;
+    const one = `<div style="margin-top:30px"><div style="font-size:15px;font-weight:500;color:#5F6D66">1년 예상 약값 범위</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:8px;color:#204FA1"><span style="font-size:22px;font-weight:700">약</span><span style="font-size:68px;font-weight:800;line-height:1;letter-spacing:-0.02em">${ghcDn(S.y0)}</span><span style="font-size:34px;font-weight:700">~</span><span style="font-size:68px;font-weight:800;line-height:1;letter-spacing:-0.02em">${ghcUp(S.y1)}</span><span style="font-size:28px;font-weight:800">만 원</span></div><div style="display:flex;gap:28px;margin-top:14px;font-size:14px;color:#3A4641"><span>처음 3개월분 <b style="color:#1F2A26">약 ${ghcDn(S.f0)}만~${ghcUp(S.f1)}만 원</b></span><span style="color:#5F6D66">오늘 체중 기준의 예상치이며, 청구 금액이 아닙니다.</span></div></div>`;
+    const two = `<div style="margin-top:22px"><div style="font-size:15px;font-weight:500;color:#5F6D66">1년 예상 약값 범위 · 2종 비교</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px">${[S, S2].map(X => `<div style="border:1px solid #DCE6E1;border-top:4px solid #46B99A;border-radius:12px;padding:14px 18px"><div style="font-size:18px;font-weight:800">${ghcEsc(X.o.n)}</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:10px;color:#204FA1"><span style="font-size:18px;font-weight:700">약</span><span style="font-size:40px;font-weight:800;line-height:1;letter-spacing:-0.02em">${ghcDn(X.y0)}~${ghcUp(X.y1)}</span><span style="font-size:20px;font-weight:800">만 원</span></div><div style="font-size:14px;color:#3A4641;margin-top:8px">처음 3개월분 <b style="color:#1F2A26">약 ${ghcDn(X.f0)}만~${ghcUp(X.f1)}만 원</b></div></div>`).join('')}</div><div style="font-size:14px;color:#5F6D66;margin-top:8px">오늘 체중 기준의 예상치이며, 청구 금액이 아닙니다.</div></div>`;
+    return `<div style="width:794px;height:1123px;box-sizing:border-box;padding:56px 64px 48px;display:flex;flex-direction:column;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;color:#1F2A26;background:#fff;position:relative">
+<div style="position:absolute;left:0;top:0;width:794px;height:8px;background:#46B99A"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;border-bottom:1px solid #DCE6E1"><img src="gh-logo.png" style="height:46px;width:auto;display:block"><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#2E8F74">성장호르몬 치료</div><div style="font-size:20px;font-weight:800;margin-top:2px">약값 안내</div></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px;border:1px solid #DCE6E1;border-radius:12px;overflow:hidden">
+<div style="${cell}"><div style="${C}">${name ? '보호자 안내 대상' : '차트번호'}</div><div style="${V}">${name ? ghcEsc(name) + ' <span style="font-weight:400;font-size:14px">어린이</span>' : ghcEsc(chart)}</div></div>
+<div style="${cell}"><div style="${C}">안내일</div><div style="${V}">${day}</div></div>
+<div style="${cell}"><div style="${C}">기준 체중</div><div style="${V}">${ghcEsc(kg.toFixed(1))} kg</div></div>
+<div style="padding:12px 16px"><div style="${C}">약제</div><div style="${V}">${S2 ? '2종 비교' : ghcEsc(S.o.n)}</div></div></div>
+${S2 ? two : one}
+<div style="margin-top:32px"><div style="font-size:15px;font-weight:700;margin-bottom:14px">약값이 달라지는 세 가지 이유</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+${box(svg('#46B99A', '<path d="M12 20V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/>'), '자라는 체중', '용량은 체중에 맞춰 정하므로, 아이가 자라면 약값도 함께 늘어납니다.')}
+${box(svg('#204FA1', '<path d="M4 7h10"/><path d="M4 17h6"/><circle cx="17" cy="7" r="3"/><circle cx="13" cy="17" r="3"/>'), '치료 효과에 따른 용량', '체중이 같아도 치료 효과에 따라 용량을 늘리거나 줄일 수 있습니다.')}
+${box(svg('#5F6D66', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/>'), '약값 변동', '약값은 바뀔 수 있습니다. 변동 전 사전 고지합니다.')}</div></div>
+<div style="margin-top:28px;background:#F6FAF8;border-radius:14px;padding:22px 26px"><div style="font-size:15px;font-weight:700;color:#204FA1;margin-bottom:12px">꼭 알아두세요</div><div style="display:flex;flex-direction:column;gap:10px">
+${li(1, '성장호르몬 용량은 <b>아이의 치료 효과에 따라 늘거나 줄 수 있으며</b>, 이는 치료 중 보편적인 경우입니다. 용량이 바뀌면 약값도 달라지며, 그때마다 다시 안내드립니다.')}
+${li(2, '위 금액은 오늘 체중을 기준으로 한 <b>예상 범위</b>이며, 진료비·검사비는 포함되어 있지 않습니다.')}
+${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>로 안내드립니다.')}</div>
+<div style="margin-top:16px;padding-top:14px;border-top:1px solid #DCE6E1;font-size:14px;line-height:1.65">성장호르몬 약값은 아이의 체중 변화와 치료 효과에 따라 달라지기 때문에, <b>정확한 약값을 미리 확정해 드릴 수 없는 점</b> 너그러운 양해 부탁드립니다.</div></div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #DCE6E1;padding-top:14px;font-size:12px;line-height:1.7;color:#5F6D66"><div>키탑소아청소년과의원 · 법원로 128 SKV1GL메트로시티 B동 3층</div><div>안내 기록 · 차트번호 ${ghcEsc(chart)} · ${day} · 이 안내지와 같은 내용이 병원에 함께 보관됩니다.</div><div style="color:#1F2A26;font-weight:700">이 안내지는 성장호르몬 첫 처방 시 1회만 제공됩니다. 재발급·추가 견적·다른 약제 비교 요청은 받지 않으며, 이후 금액은 처방일 세부내역서로만 안내드립니다.</div></div></div>`;
+  }
+  async function ghcPdf(chart, name, S, S2, kg, st, go) {
+    if (GHC.busy) return; if (!chart) { toast('차트번호를 넣어 주세요'); return; } if (!(kg > 0)) { toast('체중을 넣어 주세요'); return; }
+    GHC.busy = true; go.disabled = true; st.textContent = '만드는 중…'; const host = el('div', { class: 'gh-sheet', 'aria-hidden': 'true' });
+    try {
+      await ghcLibs(); if (document.fonts) await document.fonts.ready;
+      host.innerHTML = ghcSheet(S, S2, kg, chart, name); document.body.append(host);
+      const img = host.querySelector('img'); if (img && !img.complete) await new Promise(r => { img.onload = img.onerror = r; });
+      const cv = await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#fff', onclone: d => { const h = d.querySelector('.gh-sheet'); if (h) h.style.left = '0px'; } });
+      const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' }); pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+      const p = n => String(n).padStart(2, '0'), d = new Date();
+      pdf.save(`약값안내_${S2 ? '비교_' : ''}${chart.replace(/[^0-9A-Za-z가-힣_-]/g, '')}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.pdf`);
+      st.textContent = '저장됨 · 인쇄 후 같은 파일을 외부차트에 올려 주세요';
+    } catch (e) { st.textContent = 'PDF를 만들지 못했어요. 다시 눌러 주세요'; }
+    finally { host.remove(); GHC.busy = false; go.disabled = false; }
+  }
   async function loadCare() { if (!me || !me.care) return; try { CR.rows = await rpc('care_all') || []; CR.loaded = true; crIndex(); crBadge(); } catch (e) {} }
   function crIndex() { const m = new Map(); CR.rows.slice().sort((a, b) => a.day.localeCompare(b.day) || a.id - b.id).forEach(r => { const l = m.get(r.chart) || []; CR.prev.set(r.id, l.slice()); l.push(r); m.set(r.chart, l); }); CR.byChart = m; }
   const crBefore = r => CR.prev.get(r.id) || [];
@@ -4910,7 +5046,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
     if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
