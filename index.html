@@ -4238,7 +4238,7 @@ We kindly request that customs and security personnel allow the patient to carry
     // 원장 12-16: 일수 1~31·개월 1~12를 눌러 고르게
     const PER_D=Array.from({length:31},(_,i)=>i+1), PER_M=Array.from({length:12},(_,i)=>i+1);
     let sdKeep='';   // 시작일 — 한 번 고르면 이 화면을 연 동안 그대로(저장하지 않음)
-    const S={fc:0.7,f:0.7,d:7,cov:'비급여',rnd:'near',pen:'e48',pick:0,mode:'one',per:'m12',wg:'pct',n:3,sp:0,rem:'join'};
+    const S={fc:0.7,f:0.7,d:6,cov:'비급여',rnd:'near',pen:'e48',pick:0,mode:'one',per:'m12',wg:'pct',n:3,sp:0,rem:'join'};
   
     // ---------- 계산 (값은 모두 0.1 단위 정수: 35 = 3.5) ----------
     const t1=v=>(v/10).toFixed(1), f2=v=>v.toFixed(2);
@@ -4456,7 +4456,7 @@ We kindly request that customs and security personnel allow the patient to carry
     let lastFocus=null;
     function open(){ lastFocus=document.activeElement; const t=fromTx(), lw=latestWt();
       ctx={};
-      Object.assign(S,{fc:0.7,f:0.7,d:t.d||7,cov:t.cov||'비급여',rnd:'near',pen:t.pen||'e48',pick:0,mode:'one',per:'m12',n:3,sp:0,rem:'join'}); S.wg='manual'; $('ghcDep').value=''; $('ghcRet').value=''; $('ghcKg').value='';
+      Object.assign(S,{fc:0.7,f:0.7,d:t.d||6,cov:t.cov||'비급여',rnd:'near',pen:t.pen||'e48',pick:0,mode:'one',per:'m12',n:3,sp:0,rem:'join'}); S.wg='manual'; $('ghcDep').value=''; $('ghcRet').value=''; $('ghcKg').value='';
       $('ghcW').value=lw?Math.round(lw.w):''; $('ghcWsrc').textContent='저장되지 않습니다 · 정수 kg'; $('ghcFx').value=''; $('ghcSd').value=sdKeep||today();
       back.hidden=false; draw(); setTimeout(()=>{ try{ $('ghcW').focus(); $('ghcW').select(); }catch(e){} },0); }
     function close(){ back.hidden=true; $('ghcW').value=''; $('ghcCh').textContent=''; $('ghcLCh').value=''; $('ghcKg').value=''; ctx={}; if(lastFocus&&lastFocus.focus) try{ lastFocus.focus(); }catch(e){} }
