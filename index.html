@@ -4321,7 +4321,7 @@ We kindly request that customs and security personnel allow the patient to carry
         <div class="res" id="ghcLong" hidden>
           <div id="ghcLBand" aria-live="polite" class="lband"></div>
           <div><h3>몸무게 단계별 1회 용량 <span style="font-weight:400;color:var(--muted)">· 그 몸무게가 되면 바꿈</span></h3>
-            <table id="ghcSteps"><thead><tr><th>몸무게</th><th class="r">1회</th><th class="r">그 몸무게에서 IU/kg/주</th><th class="r">예상 시기</th></tr></thead><tbody></tbody></table></div>
+            <table id="ghcSteps"><thead><tr><th>몸무게</th><th class="r">1회</th><th class="r">그 몸무게에서 IU/kg/주</th><th class="r">예상 시기</th><th class="r">주사 횟수</th></tr></thead><tbody></tbody></table></div>
           <div><h3>펜별 필요한 개수 <span style="font-weight:400;color:var(--muted)">· 줄을 누르면 그 펜으로</span></h3>
             <table><thead><tr><th>펜</th><th>단계별 1회</th><th class="r">펜 개수</th></tr></thead><tbody id="ghcLTb"></tbody></table></div>
           <div><h3>차트·처방 기록 (복사만)</h3><div class="chart"><textarea id="ghcLCh" readonly spellcheck="false"></textarea><button class="btn small" type="button" id="ghcLCp">복사</button></div></div>
@@ -4401,8 +4401,8 @@ We kindly request that customs and security personnel allow the patient to carry
     function period(){ const td=tripDays(); const v=td?'d'+td:S.per, n=+v.slice(1), day=v[0]==='d';
       const wk=day?n/7:n*WPY/12, N=Math.ceil(wk*S.d-1e-9), wkTxt=(Math.round(wk*10)/10).toString();
       const trip=td?` (${md($('ghcDep').value)}~${md($('ghcRet').value)})`:'';
-      return {wk,N,lab:day?`${n}일`:`${n}개월`,chart:day?`${n}일${trip}`:`${n}개월(${wkTxt}주)`,
-        hint:td?`출국 ${md($('ghcDep').value)} → 귀국 ${md($('ghcRet').value)} · ${n}일 · 주사 ${N}번`:day?`${n}일 · 주사 ${N}번`:`${n}개월 = ${wkTxt}주 · 주사 ${N}번`}; }
+      return {wk,N,lab:day?`${n}일(${wkTxt}주)`:`${n}개월(${wkTxt}주)`,chart:day?`${n}일(${wkTxt}주)${trip}`:`${n}개월(${wkTxt}주)`,
+        hint:td?`출국 ${md($('ghcDep').value)} → 귀국 ${md($('ghcRet').value)} · ${n}일 = ${wkTxt}주 · 주사 ${N}번`:day?`${n}일 = ${wkTxt}주 · 주사 ${N}번`:`${n}개월 = ${wkTxt}주 · 주사 ${N}번`}; }
     function plan(p,w0,path,P){
       const at=i=>path(wk2mo(i/S.d)), wEnd=path(wk2mo(P.wk)); const pts=[];
       for(let i=0;i<S.n;i++){ const x=S.n===1?w0:w0+(wEnd-w0)*i/(S.n-1); const r=Math.round(x); if(!pts.length||r>pts[pts.length-1]) pts.push(r); }
@@ -4410,8 +4410,9 @@ We kindly request that customs and security personnel allow the patient to carry
       steps=steps.filter((x,i)=>i===0||x.v!==steps[i-1].v||false); // 같은 용량이 이어지면 앞 단계로 합침
       for(const x of steps){ x.at=null; for(let i=0;i<=P.N;i++) if(at(i)>=x.sw-1e-9){ x.at=i; break; } } steps[0].at=0;   // x.at = 몇 번째 주사부터
       const hi=v=>merged(p,v)?v+1:v, capT=p.cap*10/(p.mg?3:1); let tot=0, pens=0, rem=0, n=0;
-      for(let i=0;i<P.N;i++){ let v=steps[0].v; for(const x of steps) if(x.at!=null&&x.at<=i) v=x.v; const d=hi(v);
-        tot+=d; n++; if(S.rem==='toss'){ if(rem+1e-9<d){ pens++; rem=capT; } rem-=d; } }
+      steps.forEach(x=>{ x.cnt=0; });
+      for(let i=0;i<P.N;i++){ let v=steps[0].v, cur=steps[0]; for(const x of steps) if(x.at!=null&&x.at<=i){ v=x.v; cur=x; } const d=hi(v);
+        tot+=d; n++; cur.cnt++; if(S.rem==='toss'){ if(rem+1e-9<d){ pens++; rem=capT; } rem-=d; } }
       if(S.rem==='join') pens=Math.ceil(tot/capT-1e-9);
       return {steps,wEnd,tot,pens,n,capT}; }
     function drawLong(w0){
@@ -4430,7 +4431,7 @@ We kindly request that customs and security personnel allow the patient to carry
         <div class="m">${S.rem==='join'?'펜 끝에 남은 양은 새 펜과 이어 맞는다고 보고 셈':'펜 끝에 남은 양(1회분보다 적은 것)은 버린다고 보고 셈'} · 주사 ${r.n}번</div>`;
       const mTxt=x=>{ if(x.at===0) return '지금'; if(x.at==null) return '기간 안에 닿지 않을 수 있음'; const m=wk2mo(x.at/S.d); return m<1?`약 ${Math.max(1,Math.round(x.at/S.d*7))}일 뒤`:`약 ${Math.round(m)}개월 뒤`; };
       $('ghcSteps').tBodies[0].innerHTML=r.steps.map(x=>{ const iu=(merged(p,x.v)?[x.v,x.v+1]:[x.v]).map(v=>(v*(p.mg?3:1)/10*S.d/x.sw).toFixed(2)).join('~');
-        return `<tr><td>${x.sw}kg</td><td class="r"><b>${lab(p,x.v)}</b> ${p.u}</td><td class="r">${iu}</td><td class="r">${mTxt(x)}</td></tr>`; }).join('');
+        return `<tr><td>${x.sw}kg</td><td class="r"><b>${lab(p,x.v)}</b> ${p.u}</td><td class="r">${iu}</td><td class="r">${mTxt(x)}</td><td class="r">${x.cnt}번</td></tr>`; }).join('');
       $('ghcLTb').innerHTML=all.map(({p:q,r:rq})=>`<tr data-id="${q.id}" aria-selected="${q.id===S.pen}" tabindex="0"><td>${esc(pn(q))}</td><td>${rq.steps.map(x=>lab(q,x.v)).join(' → ')} ${q.u}</td><td class="r"><b>${rq.pens+S.sp}</b>개</td></tr>`).join('');
       const sd=($('ghcSd').value||'').split('-'), ds=sd.length===3?`${sd[0].slice(2)}/${sd[1]}/${sd[2]}`:'';
       $('ghcLCh').value=`[해외 처방] ${P.chart} ${pc(p)} *${S.d} <${S.cov}> ${ds}~\n${r.steps.map(x=>`${x.sw}kg : ${lab(p,x.v)} ${p.u}`).join(' / ')}\n${p.cap}IU 펜 ${tp}개${S.sp?` (여유 ${S.sp}개 포함)`:''}`;
