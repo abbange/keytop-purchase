@@ -4268,7 +4268,7 @@ We kindly request that customs and security personnel allow the patient to carry
     const st = mode === 'dx' || F.started;
     const p1 = `상기 환아는 역연령 ${age(F.caY, F.caM) || '○년 ○개월'}에 ${sx}, 골연령 ${age(F.baY, F.baM) || '○년 ○개월'}로 확인되었고, GnRH 자극검사에서 LH가 ${l0} 최고 ${F.l1 || '○'} IU/L로 상승하여 중추성 사춘기조발증으로 진단${st ? '하고 GnRH agonist 투여를 시작하였습니다.' : '하였습니다.'}`;
     if (mode === 'ref') {
-      if (F.rt === 'mri') return { text: p1 + '\n' + '중추성 사춘기조발증의 기질적 원인 감별을 위하여 뇌 MRI(시상하부·뇌하수체 부위) 촬영을 의뢰드립니다. 검사 결과를 회신해 주시면 감사하겠습니다.', miss };
+      if (F.rt === 'mri') return { text: p1 + '\n' + '중추성 사춘기조발증의 기질적 원인 감별을 위하여 뇌 MRI(시상하부·뇌하수체 부위) 촬영을 의뢰드립니다. 감사합니다.', miss };
       if (!F.why) miss.push('전원 사유');
       const cur = st && F.tx ? `현재 ${F.tx} 투여 중이며${F.last ? `, 최근 투여일은 ${F.last}입니다.` : '입니다.'}` : '';
       if (st && !F.tx) miss.push('현재 치료(약제·용량·주기)');
