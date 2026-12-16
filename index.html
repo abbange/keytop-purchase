@@ -4256,7 +4256,7 @@ We kindly request that customs and security personnel allow the patient to carry
   // ----- 성조숙증(중추성 사춘기조발증) 진단서 문구 (원장 12-16) — 입력값은 저장하지 않음 -----
   // ----- 성조숙증 진단서 · 진료의뢰서(전원 / MRI 촬영) 문구 (원장 12-16) — 입력값은 저장하지 않음 -----
   // 남아: 용적별 단계표가 책마다 달라 "Tanner genital stage 2 이상"으로만 씀. 4 mL 이상 = 사춘기 시작(Prader orchidometer 기준)
-  const DX = { sex: 'F', pay: 'non', caY: '', caM: '', baY: '', baM: '', l0: '', l1: '', br: 3, tv: '', dur: 'y2', durTx: '', started: true, rt: 'xfer', why: '', tx: '', last: '', to: '' };
+  const DX = { sex: 'F', pay: 'non', caY: '', caM: '', baY: '', baM: '', l0: '', l1: '', br: 3, tv: '', dur: 'y2', durTx: '', started: true, rt: 'xfer', why: '', tx: '', last: '', to: '', td: '' };
   const DX_DUR = [['y2', '최소 2년 이상'], ['y23', '2~3년 이상'], ['y3', '3년 이상'], ['age', '정상 사춘기 연령까지'], ['cus', '직접 입력']];
   const DX_WHY = ['거주지 이전', '보호자 희망', '상급 의료기관 진료'];
   function grxDxText(mode) {
@@ -4279,6 +4279,13 @@ We kindly request that customs and security personnel allow the patient to carry
       + `향후 ${dur} 주기적인 주사 치료 및 경과 관찰이 필요할 것으로 판단됩니다.`;
     return { text: p1 + '\n' + p2, miss };
   }
+  // 청구메모(원장 12-16 형식): 역연령/골연령 · Tanner · LH [검사일]
+  function grxClaimText() {
+    const F = DX, R = ['', 'I', 'II', 'III', 'IV', 'V'], age = (y, m) => (y !== '' || m !== '') ? `${+y || 0}년 ${+m || 0}개월` : '○년 ○개월';
+    const tan = F.sex === 'M' ? `Tanner stage II 이상 (testes ${F.tv || '○'}mL)` : `Tanner breast stage ${R[F.br] || F.br}`;
+    const l0 = !F.l0 ? '기저 ○ IU/L' : F.l0.startsWith('<') ? `기저 ${F.l0.slice(1).trim()} IU/L 미만` : `기저 ${F.l0} IU/L`;
+    return `역연령/골연령 ${age(F.caY, F.caM)}/${age(F.baY, F.baM)},\n${tan},\n${l0}, 최고 ${F.l1 || '○'} IU/L [검사일 ${F.td ? F.td.replace(/-/g, '/') : '○'}]`;
+  }
   function grxDx(mode) {
     mode = mode || 'dx';
     const F = DX, wrap = el('div', { class: 'grx' }), left = el('div', { class: 'card grx-in' }), right = el('div', { class: 'card grx-out' });
@@ -4287,7 +4294,8 @@ We kindly request that customs and security personnel allow the patient to carry
     const ym = (a, b) => el('span', { class: 'grx-incw' }, inp(a, '년', 3.4, 'numeric'), '년', inp(b, '개월', 3.4, 'numeric'), '개월');
     const lab = (t, ...k) => el('label', { class: 'grx-l' }, el('span', { text: t }), ...k);
     const txt = el('textarea', { class: 'grx-v area', rows: 8, readonly: '', 'data-nodraft': '', style: 'white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7' }), msg = el('div', { class: 'note' });
-    const out = () => { const r = grxDxText(mode); txt.value = r.text; msg.textContent = r.miss.length ? '빈 칸: ' + r.miss.join(', ') : '복사해서 붙여 넣으세요'; msg.style.color = r.miss.length ? 'var(--danger)' : ''; };
+    const claim = el('textarea', { class: 'grx-v area', rows: 3, readonly: '', 'data-nodraft': '', style: 'white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7' });
+    const out = () => { const r = grxDxText(mode); txt.value = r.text; claim.value = grxClaimText(); if (!DX.td && mode === 'dx') r.miss.push('검사일(청구메모)'); msg.textContent = r.miss.length ? '빈 칸: ' + r.miss.join(', ') : '복사해서 붙여 넣으세요'; msg.style.color = r.miss.length ? 'var(--danger)' : ''; };
     const draw = () => {
       const kids = [];
       if (mode === 'ref') kids.push(lab('의뢰 종류', seg([['xfer', '전원'], ['mri', '성조숙증 MRI 촬영']], F.rt, v => { F.rt = v; })));
@@ -4295,6 +4303,7 @@ We kindly request that customs and security personnel allow the patient to carry
         mode === 'dx' ? lab('요양급여', seg([['non', '비급여'], ['pay', '급여']], F.pay, v => { F.pay = v; })) : lab('GnRH agonist', seg([[true, '투여 중'], [false, '시작 전']], F.started, v => { F.started = v; }))));
       kids.push(el('div', { class: 'grx-2' }, lab('역연령', ym('caY', 'caM')), lab('골연령', ym('baY', 'baM'))));
       const l0 = inp('l0', '1.62', 5.5);
+      if (mode === 'dx') { const td = el('input', { type: 'date', value: F.td, style: 'width:11em' }); td.addEventListener('change', () => { F.td = td.value; out(); }); td.addEventListener('input', () => { F.td = td.value; out(); }); kids.push(lab('GnRH 자극검사일 (청구메모)', td)); }
       kids.push(el('div', { class: 'grx-2' }, lab('기저 LH (IU/L)', el('span', { class: 'grx-incw' }, l0, el('button', { type: 'button', class: 'btn sm' + (F.l0.startsWith('<') ? ' primary' : ''), text: '<0.3', title: '측정 한계 미만', onclick: () => { F.l0 = F.l0 === '<0.3' ? '' : '<0.3'; draw(); } }))), lab('최고 LH (IU/L)', inp('l1', '50.4', 5.5))));
       kids.push(F.sex === 'F' ? lab('Tanner breast stage', seg([2, 3, 4, 5].map(v => [v, 'B' + v]), F.br, v => { F.br = v; }))
         : lab('고환 용적 (mL, 양쪽 중 큰 쪽)', el('span', { class: 'grx-incw' }, inp('tv', '8', 5), 'mL'), el('div', { class: 'note', text: '문구에는 "Tanner genital stage 2 이상"으로 들어가요 (4 mL 이상)' })));
@@ -4308,6 +4317,7 @@ We kindly request that customs and security personnel allow the patient to carry
     const note = mode === 'dx' ? '급여 기준 연령: 2차 성징 발현 여아 만 8세 미만, 남아 만 9세 미만 (GnRH agonist 주사제 급여기준, 고시 제2024-100호). 입력한 값은 어디에도 저장하지 않아요.'
       : '진단서 화면과 같은 칸을 함께 써요(한쪽에 넣으면 다른 쪽에도 남음, 새로고침하면 비워짐). 입력한 값은 어디에도 저장하지 않아요.';
     right.append(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: mode === 'dx' ? '진단서 문구' : '의뢰서 문구' }), msg), el('div', { class: 'grx-fv' }, txt, btn('복사', 'grx-cp sm', e => grxCopy(txt.value, e.currentTarget)))),
+      ...(mode === 'dx' ? [el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: '청구메모' })), el('div', { class: 'grx-fv' }, claim, btn('복사', 'grx-cp sm', e => grxCopy(claim.value, e.currentTarget))))] : []),
       el('div', { class: 'note', style: 'line-height:1.6', text: note }));
     draw(); wrap.append(left, right); return wrap;
   }
