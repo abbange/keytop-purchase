@@ -521,6 +521,12 @@
   .sig-saved img{display:block;height:84px;max-width:100%;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;padding:6px 10px;margin:4px 0}
   details.wf-reg{margin:16px 0 4px}details.wf-reg>.card{max-width:440px}details.wf-reg>summary{cursor:pointer;color:var(--muted);font-size:13px;padding:6px 2px;list-style:none}details.wf-reg>summary::before{content:"＋ "}details.wf-reg[open]>summary::before{content:"－ "}
   .lg .lg-r{display:grid;grid-template-columns:32px 72px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}.lg .lg-r:first-child{border-top:0}.lg-r.mine{box-shadow:inset 3px 0 0 var(--brand)}.lg-n{font-size:14px}.lg-s{font-size:13px;color:var(--ok);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-s.no{color:var(--muted)}
+.ec-b.due{background:#f59e0b;border-color:#f59e0b;color:#fff;box-shadow:0 0 0 3px #fef3c7}.ec-b.over:not(.on){background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 0 0 3px #fee2e2}
+.edu-tb th.es.pend small{color:var(--danger);font-weight:800}.edu-tb th.es.pend .wfr-av{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--danger)}
+.edu-alert{display:grid;gap:4px;margin:0 0 10px}.ea-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;font-size:13px}.ea-r.over{background:#fef2f2;border-color:#fecaca}
+.ea-d{flex:0 0 auto;min-width:44px;text-align:center;padding:1px 6px;border-radius:999px;background:#f59e0b;color:#fff;font-size:12px}.ea-r.over .ea-d{background:var(--danger)}.ea-i{font-weight:600}.ea-w{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:auto}.ea-w small{color:var(--muted)}
+.ea-p{padding:1px 8px;border-radius:999px;background:#fff;border:1.5px solid #f59e0b;color:#b45309;font-weight:700;font-size:12.5px}.ea-r.over .ea-p{border-color:var(--danger);color:var(--danger)}.ea-p.me{background:#f59e0b;color:#fff}
+#side .ss .ss-n{display:inline-block;min-width:16px;height:16px;line-height:16px;margin-left:6px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;text-align:center;vertical-align:1px}
 .ec-b.prev{background:#eef6f2;color:var(--ok);font-size:10.5px;border-style:dashed}
   .sd{padding:14px 16px 12px 50px !important;background:#fbfcfb !important}
   .sd-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,300px);gap:28px;align-items:start}
@@ -2590,14 +2596,18 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const y = eduYear, ed = edu.editor, t = today(), K = EK[eduKind] || EK.edu, items = edu.items.filter(K.m), ppl = eduKind === 'equip' ? wf.staff.filter(s => s.role === 'owner') : eduPeople(eduKind === 'health' || items.some(it => it.target === 'pick')), EQ = eduKind === 'equip';
     const badge = $('#sEdu'); const myLeft = new Set(eduTodo(+t.slice(0, 4), ed ? null : me.id).filter(x => dayDiff(eduDue(x.it, +t.slice(0, 4))) <= 14).map(x => x.it.id)).size;
     if (badge) { badge.textContent = myLeft; badge.style.display = myLeft ? '' : 'none'; }
+    // 하위 메뉴(의무교육·검진·방사선·장비)마다 마감 14일 안 미완료 항목 수 (원장 12-16 "해당하는 사람 눈에 띄게")
+    { const ty = +t.slice(0, 4), L = eduTodo(ty, ed ? null : me.id).filter(x => dayDiff(eduDue(x.it, ty)) <= 14);
+      document.querySelectorAll('#side .ss[data-tab]').forEach(b => { const k = EK[b.dataset.tab]; if (!k) return; let m = b.querySelector('.ss-n'); const n = new Set(L.filter(x => k.m(x.it)).map(x => x.it.id)).size;
+        if (!n) { if (m) m.remove(); return; } if (!m) { m = el('span', { class: 'ss-n' }); b.append(m); } m.textContent = n; }); }
     if ($('#tab-edu').style.display === 'none') return;
     const tot = items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s)).length, 0), dn = items.reduce((a, it) => a + ppl.filter(s => eduApplies(it, s) && eduDone(it, s, y)).length, 0);
     const near = items.map(it => eduDue(it, y)).filter(d => d >= t).sort()[0];
     const toggle = async (it, s, on) => { try { await rpc('comp_check', { p_item: it.id, p_target: s.id, p_year: y, p_done: on }); await loadEdu(); renderEdu(); renderHome(); } catch (e) { toast(errMsg(e)); } };
     const cell = (it, s) => {
       if (!eduApplies(it, s)) return el('td', { class: 'ec na', title: '해당 없음' }, el('span', { text: '—' }));
-      const d = eduDone(it, s, y), can = ed || s.id === me.id, over = !d && eduDue(it, y) < t;
-      const prev = d && d.year !== y; const b = el('button', { type: 'button', class: 'ec-b' + (d ? ' on' : '') + (prev ? ' prev' : '') + (over ? ' over' : ''), title: d ? `${s.name} · ${fmtDate(d.done_on)} 이수${prev ? ` (다음 ${d.year + it.cycle_years}년)` : ''}${d.note ? ' · ' + d.note : ''}` : `${s.name} · 미완료`, text: d ? (prev ? `✓${String(d.year).slice(2)}` : '✓') : '' });
+      const d = eduDone(it, s, y), can = ed || s.id === me.id, over = !d && eduDue(it, y) < t, due = !d && !over && dayDiff(eduDue(it, y)) <= 14;
+      const prev = d && d.year !== y; const b = el('button', { type: 'button', class: 'ec-b' + (d ? ' on' : '') + (prev ? ' prev' : '') + (over ? ' over' : '') + (due ? ' due' : ''), title: d ? `${s.name} · ${fmtDate(d.done_on)} 이수${prev ? ` (다음 ${d.year + it.cycle_years}년)` : ''}${d.note ? ' · ' + d.note : ''}` : `${s.name} · 미완료${over ? ' · 마감 지남' : due ? ' · 마감 임박' : ''}`, text: d ? (prev ? `✓${String(d.year).slice(2)}` : '✓') : (over || due ? '!' : '') });
       if (!can) b.disabled = true;
       else b.addEventListener('click', () => { if (!d) return toggle(it, s, true); if (prev) return toast(`${d.year}년에 이수 · 다음은 ${d.year + it.cycle_years}년`);
         openModal(el('div', {}, el('h3', { text: `${s.name} · ${it.name}` }), el('div', { class: 'note', text: `${fmtDate(d.done_on)} 완료로 기록됨` + (d.note ? ` · ${d.note}` : '') }),
@@ -2610,13 +2620,19 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       it.target === 'device' ? null : el('div', { class: 'kinds' }, ...eduPeopleFor(it).map(s => { const on = eduApplies(it, s); return el('button', { type: 'button', class: on ? 'on' : '', text: s.name, onclick: async () => { try { await rpc('comp_exempt_set', { p_item: it.id, p_target: s.id, p_exempt: it.target === 'pick' ? !on : on }); await loadEdu(); closeModal(); itemMenu(it); renderEdu(); } catch (e) { toast(errMsg(e)); } } }); })),
       el('div', { class: 'actions' }, btn('항목 수정', '', () => { closeModal(); itemForm(it); }), btn('닫기', 'primary', closeModal))));
     const yrs = [y - 1, y, y + 1];
+    // 마감 14일 안(또는 지남)인데 아직인 사람
+    const pend = items.filter(it => it.target !== 'device').map(it => { const due = eduDue(it, y), n = dayDiff(due); return { it, due, n, who: n <= 14 ? ppl.filter(s => eduApplies(it, s) && !eduDone(it, s, y)) : [] }; }).filter(x => x.who.length);
+    const pendIds = new Set(pend.flatMap(x => x.who.map(s => s.id)));
+    const alertBox = pend.length ? el('div', { class: 'edu-alert' }, ...pend.map(x => el('div', { class: 'ea-r' + (x.n < 0 ? ' over' : '') },
+      el('b', { class: 'ea-d', text: x.n < 0 ? `D+${-x.n}` : `D-${x.n}` }), el('span', { class: 'ea-i', text: `${x.it.name} · ${x.due.slice(5).replace('-', '/')}까지` }),
+      el('span', { class: 'ea-w' }, el('small', { text: '아직' }), ...x.who.map(s => el('span', { class: 'ea-p' + (s.id === me.id ? ' me' : ''), text: s.role === 'owner' ? '원장' : s.name })))))) : null;
     const head = el('div', { class: 'edu-head' },
       el('div', {}, el('h2', { class: 'edu-t', text: `${y}년 ${K.t}` }), el('div', { class: 'note', text: `${dn} / ${tot} 완료` + (near ? ` · 가장 가까운 마감 ${fmtDate(near).slice(5)} (D-${dayDiff(near)})` : '') })),
       el('div', { class: 'seg' }, ...yrs.map(v => el('button', { type: 'button', class: v === y ? 'on' : '', text: v + '년', onclick: () => { eduYear = v; renderEdu(); } }))));
     const bar = el('div', { class: 'edu-bar' }, el('i', { style: `width:${tot ? dn / tot * 100 : 0}%` }));
     const table = el('table', { class: 'edu-tb' },
       el('thead', {}, el('tr', {}, el('th', { class: 'ei', text: '항목' }), el('th', { class: 'ed', text: '마감' }),
-        ...(EQ ? [el('th', { class: 'es eq', text: '검사 기록' })] : ppl).map(s => s instanceof Node ? s : el('th', { class: 'es' + (s.id === me.id ? ' me' : '') }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
+        ...(EQ ? [el('th', { class: 'es eq', text: '검사 기록' })] : ppl).map(s => s instanceof Node ? s : el('th', { class: 'es' + (s.id === me.id ? ' me' : '') + (pendIds.has(s.id) ? ' pend' : ''), title: pendIds.has(s.id) ? '마감 임박 미완료 있음' : '' }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }), el('small', { text: s.name }))))),
       el('tbody', {}, ...items.map(it => { const due = eduDue(it, y), n = dayDiff(due), app = ppl.filter(s => eduApplies(it, s)), k = app.filter(s => eduDone(it, s, y)).length, all = app.length && k === app.length;
         const dev = it.target === 'device', dOwner = dev ? ppl.find(s => s.role === 'owner') : null, dd = dOwner ? eduDone(it, dOwner, y) : null;
         return el('tr', { class: (all ? 'all' : '') + (dev ? ' dev' : '') },
@@ -2635,9 +2651,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('span', { class: 'lic-d', text: l.next_due ? `다음 ${fmtDate(l.next_due)} · ${n < 0 ? 'D+' + (-n) : 'D-' + n}` : '다음 신고일 미입력' }),
         el('span', { class: 'cl-t note', text: l.note || '' }),
         (ed || s.id === me.id) ? el('button', { type: 'button', class: 'cl-a', text: '수정 ›', onclick: () => licForm(s, l) }) : null); }));
-    box.replaceChildren(head, bar,
+    box.replaceChildren(head, bar, alertBox,
       el('div', { class: 'card edu-card' }, el('div', { class: 'edu-scroll' }, table),
-        el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 빨간 테두리 = 마감 지남 · — = 해당 없음' }),
+        el('div', { class: 'note', style: 'margin-top:8px', text: (ed ? '칸을 누르면 오늘 날짜로 완료 · 항목 이름을 누르면 대상자·마감 수정' : '내 칸을 누르면 오늘 날짜로 완료돼요') + ' · 주황 ! = 마감 14일 안 미완료 · 빨간 ! = 마감 지남 · — = 해당 없음' }),
         ed ? el('div', { class: 'actions' }, btn('＋ 항목 추가', 'sm', () => itemForm(null))) : null),
       ...(eduKind === 'edu' ? [el('div', { class: 'tgroup', text: '면허 신고 · 3년마다' }), lic] : []),
       eduKind === 'equip' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '진단용 방사선 발생장치 정기검사는 3년마다 받습니다. 사람이 아니라 장비가 받는 검사라 장비 기준으로 기록해요. 칸을 누르면 오늘 날짜로 완료됩니다.' }) : eduKind === 'rad' ? el('div', { class: 'note', style: 'margin:10px 2px;line-height:1.6', text: '방사선관계종사자 건강진단은 2년마다 받습니다. 안전관리책임자: 선임된 날부터 1년 안에 선임교육, 그 뒤 3년마다 보수교육(질병관리청 고시). 이수하지 않으면 의료법상 과태료 대상입니다. 칸에 ✓25처럼 보이면 그 해에 이수해서 아직 주기 안이라는 뜻이에요. 항목 이름을 눌러 해당자를 고르세요.' }) : '');
