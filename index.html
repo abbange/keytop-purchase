@@ -527,6 +527,14 @@
 .ea-d{flex:0 0 auto;min-width:44px;text-align:center;padding:1px 6px;border-radius:999px;background:#f59e0b;color:#fff;font-size:12px}.ea-r.over .ea-d{background:var(--danger)}.ea-i{font-weight:600}.ea-w{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:auto}.ea-w small{color:var(--muted)}
 .ea-p{padding:1px 8px;border-radius:999px;background:#fff;border:1.5px solid #f59e0b;color:#b45309;font-weight:700;font-size:12.5px}.ea-r.over .ea-p{border-color:var(--danger);color:var(--danger)}.ea-p.me{background:#f59e0b;color:#fff}
 #side .ss .ss-n{display:inline-block;min-width:16px;height:16px;line-height:16px;margin-left:6px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;text-align:center;vertical-align:1px}
+#side .sec-t{font-size:11px;color:var(--muted);letter-spacing:.02em;padding:12px 12px 3px;margin-top:4px;border-top:1px solid var(--line)}#side .sec-t small{font-size:10.5px;opacity:.8}#side .sec-t.sec-end{display:none !important}
+.mw-pick{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}.mw-pick button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px 3px 3px;font:inherit;font-size:13px;cursor:pointer}.mw-pick button .wfr-av{width:22px;height:22px;font-size:9.5px}.mw-pick button.on{border-color:var(--brand);background:#eef6f2;font-weight:700}
+#tab-mywf{max-width:760px}.mw{padding:12px 16px}.mw-h{display:flex;gap:10px;align-items:center;padding-bottom:8px}.mw-h b{font-size:15px}
+.mw-r{display:grid;grid-template-columns:24px 76px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 2px;border:0;border-top:1px solid #f1f2f4;background:none;font:inherit;text-align:left;color:inherit}.mw-r.go{cursor:pointer}.mw-r.go:hover{background:#fafbfb}
+.mw-ic{font-size:17px;text-align:center}.mw-k{font-size:13px;color:var(--muted)}.mw-v{display:grid;gap:1px;min-width:0}.mw-v b{font-size:14.5px}.mw-v small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-bar{display:block;height:5px;border-radius:9px;background:#eef0f2;margin-top:3px;overflow:hidden}.mw-bar i{display:block;height:100%;background:var(--brand)}
+.mw-p{font-size:11.5px;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#f1f2f4;color:var(--ink-2)}.mw-p.ok{background:#e8f5ee;color:#166534}.mw-p.warn{background:#fff7ed;color:#b45309;font-weight:700}.mw-p.mu{background:#f3f4f6;color:#6b7280}
+@media (max-width:560px){.mw-r{grid-template-columns:22px minmax(0,1fr) auto}.mw-k{display:none}}
 .dr-tag{display:flex;gap:8px;align-items:center;margin:4px 0 2px;font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:3px 8px}.dr-tag button{margin-left:auto;border:0;background:none;color:#92400e;text-decoration:underline;cursor:pointer;font-size:12px}
 .ec-b.prev{background:#eef6f2;color:var(--ok);font-size:10.5px;border-style:dashed}
   .sd{padding:14px 16px 12px 50px !important;background:#fbfcfb !important}
@@ -831,31 +839,37 @@
   <div class="brand"><img src="logo.png" alt="키탑소아청소년과의원" class="side-logo"><small>워크스페이스</small></div>
   <button class="sn" data-tab="home" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="sn-t">홈</span></span></button>
   <button class="sn ib-only" data-tab="inbox" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11L20 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg><span class="sn-t">받은 요청</span></span><span class="sb" id="sInbox" style="display:none"></span></button>
-  <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
-  <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
+  <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
+  <div class="sec-t">원무</div>
+  <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
+  <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
+  <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
+  <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
+  <div class="sec-t">간호</div>
+  <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
+  <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
+  <button class="sn" data-tab="ghc" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h2M13.5 12h2M8.5 15.5h2M13.5 15.5h2"/></svg><span class="sn-t">약값 상담</span></span></button>
+  <div class="sec-t">행정</div>
   <button class="sn" data-tab="buy" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 8.5h11.6l.9 11H5.3z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="sn-t">구매</span></span><span class="sb" id="sBuy" style="display:none"></span></button>
   <div class="sub">
     <button class="ss" data-tab="list" type="button">목록</button>
     <button class="ss" data-tab="cal" type="button">구매 캘린더</button>
   </div>
-  <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
-  <button class="sn" data-tab="welfare" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="payslip" type="button" style="display:none">급여명세서<span class="sb" id="sPay" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
   <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss ss-grp" data-tab="rad" type="button">방사선</button><button class="ss iv-s2" data-tab="rad" type="button">방사선 교육·검진</button><button class="ss iv-s2" data-tab="equip" type="button">장비 검사</button></div>
+  <button class="sn" data-tab="mywf" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
+  <div class="sub"><button class="ss" data-tab="mywf" type="button">내 복지</button><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="payslip" type="button" style="display:none">급여명세서<span class="sb" id="sPay" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
+  <div class="sec-t">마케팅</div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
-  <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
-  <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
-  <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
-  <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
-  <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
+  <div class="sec-t">원장 <small>· 원장님만</small></div>
   <button class="sn ib-only" data-tab="ghrx" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6"/><path d="m17 7-9.5 9.5"/><path d="M15.5 5.5 7 14l3 3 8.5-8.5"/><path d="M7 14l-3 6 6-3"/></svg><span class="sn-t">성장호르몬 처방</span></span></button>
   <div class="sub ib-only" style="display:none"><button class="ss" data-ghrx="dose" type="button">용량 계산</button><button class="ss" data-ghrx="cert" type="button">영문 처방전</button><button class="ss" data-ghrx="dx" type="button">성조숙증 진단서</button></div>
-  <button class="sn" data-tab="ghc" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h2M13.5 12h2M8.5 15.5h2M13.5 15.5h2"/></svg><span class="sn-t">약값 상담</span></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
+  <div class="sec-t sec-end" aria-hidden="true"></div>
   <button class="sn lim-only" data-tab="payslip" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg><span class="sn-t">급여명세서</span></span></button>
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
@@ -874,7 +888,7 @@
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
-      <button data-tab="welfare">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
+      <button data-tab="mywf">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="ledger" style="display:none">매출</button>
@@ -891,6 +905,7 @@
       <button data-tab="cal">구매 캘린더</button>
     </div>
     <div class="filters" id="wfNav" style="display:none;margin:0;padding:2px 0 8px">
+      <button data-tab="mywf">내 복지</button>
       <button data-tab="welfare">연차</button>
       <button data-tab="receipt">수령증</button>
       <button data-tab="payslip" style="display:none">급여명세서</button>
@@ -1040,6 +1055,7 @@
   <section id="tab-policy" style="display:none"><div id="polBody"></div></section>
   <section id="tab-receipt" style="display:none"><div id="rcBody"></div></section>
   <section id="tab-lodging" style="display:none"><div id="lgBody"></div></section>
+  <section id="tab-mywf" style="display:none"><div id="mwBody"></div></section>
 
   <section id="tab-ledger" style="display:none"><div id="lgrBody"></div></section>
   <section id="tab-inv" style="display:none"><div id="invBody"></div></section>
@@ -1386,7 +1402,13 @@
     try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadLgChecks(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
-  function renderAll() {
+  // 사이드바 구역 제목(원무·간호·행정·마케팅·원장, 원장 12-16): 그 구역에 보이는 메뉴가 없으면 제목도 숨김
+  function secSync() { document.querySelectorAll('#side .sec-t:not(.sec-end)').forEach(h => { let n = h.nextElementSibling, vis = false;
+    while (n && !n.classList.contains('sec-t')) { if (n.classList.contains('sn') && n.style.display !== 'none' && getComputedStyle(n).display !== 'none') { vis = true; break; } n = n.nextElementSibling; }
+    const d = vis ? '' : 'none'; if (h.style.display !== d) h.style.display = d; }); }
+  { let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; try { secSync(); } catch (e) {} }); }).observe(document.getElementById('side'), { attributes: true, attributeFilter: ['style', 'class'], subtree: true }); }
+  document.body && new MutationObserver(() => { try { secSync(); } catch (e) {} }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  function renderAll() { try { secSync(); } catch (e) {}
     renderTasks(); updateAppBadge();
     const open = live().filter(i => ['requested', 'approved', 'hold'].includes(i.status)).length;
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
@@ -1415,7 +1437,7 @@
     g.sn.classList.toggle('open', open); g.subs.forEach(x => x.classList.toggle('shut', !open));
     g.c.classList.toggle('dot', !open && g.subs.some(x => [...x.querySelectorAll('.sb')].some(b => b.style.display !== 'none' && b.textContent.trim()))); }); }
   new MutationObserver(() => sideGroups()).observe($('#side'), { subtree: true, attributes: true, attributeFilter: ['style'] });
-  const WF_SUB = ['welfare', 'receipt', 'lodging', 'policy', 'payslip'], ADM = ['edu', 'health', 'rad', 'equip'];
+  const WF_SUB = ['mywf', 'welfare', 'receipt', 'lodging', 'policy', 'payslip'], ADM = ['edu', 'health', 'rad', 'equip'];
   // 뒤로 가기: 메뉴 이동과 창 열기를 브라우저 기록에 남겨, 휴대폰 뒤로 가기·스와이프·백스페이스로 이전 화면/창으로 돌아가게
   const NAV = { cur: null, init: false, depth: 0, pop: false };
   function showTab(name, o) { _showTab(name); if (o && o.pop) { NAV.cur = name; return; }
@@ -1435,14 +1457,15 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
-    ['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ghc', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
-    if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); $('#side .sn[data-tab=welfare]').classList.add('on'); }
+    ['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ghc', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mywf')); $('#side .sn[data-tab=mywf]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'inbox' && me && isOwner()) renderInbox();
     if (name === 'ghrx' && me && isOwner()) renderGhrx();
     if (typeof grxSideOn === 'function') grxSideOn(name === 'ghrx');
     if (name === 'lodging' && me) renderLodging();
-    if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'welfare')); renderPolicy(); }
+    if (name === 'mywf' && me) renderMyWf();
+    if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mywf')); renderPolicy(); }
     if (ADM.includes(name) && me) renderEdu();
     sideGroups();
     window.scrollTo({ top: 0 });
@@ -4218,14 +4241,13 @@ We kindly request that customs and security personnel allow the patient to carry
   async function grxCopy(text, b) { if (!text) return; let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { try { const t = el('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (er) {} }
     const o = b.textContent; b.textContent = ok ? '복사됨 ✓' : '복사 실패'; b.classList.toggle('ok', ok); setTimeout(() => { b.textContent = o; b.classList.remove('ok'); }, 1400); }
   // ----- 성조숙증(중추성 사춘기조발증) 진단서 문구 (원장 12-16) — 입력값은 저장하지 않음 -----
-  // 남아 고환 용적 → Tanner genital stage: 원장 지정 표(StatPearls Tanner Stages, 2022): <4 → 1, 4–8 → 2, 9–12 → 3, 15–20 → 4, >20 → 5. 표에 없는 8~9, 12~15 사이는 직접 고르게.
-  const DX = { sex: 'F', pay: 'non', caY: '', caM: '', baY: '', baM: '', l0: '', l1: '', br: 3, tv: '', gs: null, yrs: '2' };
-  const tvStage = v => { const x = grxNum(v); if (!(x > 0)) return null; if (x < 4) return 1; if (x <= 8) return 2; if (x < 9) return null; if (x <= 12) return 3; if (x < 15) return null; if (x <= 20) return 4; return 5; };
+  // 남아: 용적별 단계표는 책마다 달라서 "Tanner genital stage 2 이상"으로만 씀(원장 12-16). 4 mL 이상 = 사춘기 시작(Prader orchidometer 기준)
+  const DX = { sex: 'F', pay: 'non', caY: '', caM: '', baY: '', baM: '', l0: '', l1: '', br: 3, tv: '', yrs: '2' };
   function grxDxText() {
-    const F = DX, age = (y, m) => (y !== '' || m !== '') ? `${+y || 0}년 ${+m || 0}개월` : '', boy = F.sex === 'M', g = F.gs || tvStage(F.tv);
+    const F = DX, age = (y, m) => (y !== '' || m !== '') ? `${+y || 0}년 ${+m || 0}개월` : '', boy = F.sex === 'M', tv = grxNum(F.tv);
     const miss = []; if (!age(F.caY, F.caM)) miss.push('역연령'); if (!age(F.baY, F.baM)) miss.push('골연령'); if (!F.l0) miss.push('기저 LH'); if (!F.l1) miss.push('최고 LH');
-    if (boy && !F.tv) miss.push('고환 용적'); if (boy && F.tv && !g) miss.push('Tanner stage(직접 선택)');
-    const sx = boy ? `고환 용적 ${F.tv} mL(Tanner genital stage ${g || '?'})` : `Tanner breast stage ${F.br}`;
+    if (boy && !F.tv) miss.push('고환 용적'); if (boy && tv > 0 && tv < 4) miss.push('고환 용적 4 mL 미만 — 사춘기 시작 기준 미달, 확인 필요');
+    const sx = boy ? `고환 용적 ${F.tv || '○'} mL(Tanner genital stage 2 이상)` : `Tanner breast stage ${F.br}`;
     const p1 = `상기 환아는 역연령 ${age(F.caY, F.caM) || '○년 ○개월'}에 ${sx}, 골연령 ${age(F.baY, F.baM) || '○년 ○개월'}로 확인되었고, GnRH 자극검사에서 LH가 기저 ${F.l0 || '○'} IU/L에서 최고 ${F.l1 || '○'} IU/L로 상승하여 중추성 사춘기조발증으로 진단하고 GnRH agonist 투여를 시작하였습니다.`;
     const lim = boy ? 9 : 8, yrs = (F.yrs || '').trim() || '2';
     const p2 = (F.pay === 'non' ? `만 ${lim}세 이전 2차 성징 발현을 객관적으로 확인할 수 있는 진료 기록이 없어 본 약제 투여는 요양급여가 적용되지 않습니다. ` : `만 ${lim}세 이전 2차 성징 발현이 진료 기록으로 확인되어 본 약제는 요양급여 기준에 따라 투여합니다. `)
@@ -4235,12 +4257,8 @@ We kindly request that customs and security personnel allow the patient to carry
   function grxDx() {
     const F = DX, wrap = el('div', { class: 'grx' }), left = el('div', { class: 'card grx-in' }), right = el('div', { class: 'card grx-out' });
     const seg = (opts, cur, set) => el('div', { class: 'grx-ch' }, ...opts.map(([v, t]) => el('button', { type: 'button', class: String(v) === String(cur) ? 'on' : '', text: t, onclick: () => { set(v); draw(); } })));
-    const inp = (k, ph, w, mode) => { const x = el('input', { value: F[k], placeholder: ph, inputmode: mode || 'decimal', autocomplete: 'off', style: `width:${w || 5}em` }); x.addEventListener('input', () => { F[k] = x.value.trim(); if (k === 'tv') F.gs = null; out(); stg(); }); return x; };
+    const inp = (k, ph, w, mode) => { const x = el('input', { value: F[k], placeholder: ph, inputmode: mode || 'decimal', autocomplete: 'off', style: `width:${w || 5}em` }); x.addEventListener('input', () => { F[k] = x.value.trim(); out(); }); return x; };
     const ym = (a, b) => el('span', { class: 'grx-incw' }, inp(a, '년', 3.4, 'numeric'), '년', inp(b, '개월', 3.4, 'numeric'), '개월');
-    const stgBox = el('div', {});
-    const stg = () => { if (F.sex !== 'M') { stgBox.replaceChildren(); return; } const auto = tvStage(F.tv), cur = F.gs || auto;
-      stgBox.replaceChildren(el('div', { class: 'note', style: 'margin:2px 0 4px', text: !F.tv ? '용적을 넣으면 stage가 자동으로 정해져요 (양쪽 중 큰 쪽)' : auto ? `→ 자동: stage ${auto}` + (F.gs && F.gs !== auto ? ` · 직접 고름: ${F.gs}` : '') : `${F.tv} mL는 기준표 사이 값이라 직접 골라 주세요` }),
-        el('div', { class: 'grx-ch' }, ...[1, 2, 3, 4, 5].map(v => el('button', { type: 'button', class: v === cur ? 'on' : '', text: 'G' + v, onclick: () => { F.gs = v === auto ? null : v; stg(); out(); } })))); };
     const txt = el('textarea', { class: 'grx-v area', rows: 7, readonly: '', 'data-nodraft': '', style: 'white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7' }), msg = el('div', { class: 'note' });
     const out = () => { const r = grxDxText(); txt.value = r.text; msg.textContent = r.miss.length ? '빈 칸: ' + r.miss.join(', ') : '복사해서 진단서에 붙여 넣으세요'; msg.style.color = r.miss.length ? 'var(--danger)' : ''; };
     const draw = () => {
@@ -4250,11 +4268,11 @@ We kindly request that customs and security personnel allow the patient to carry
         el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '역연령' }), ym('caY', 'caM')), el('label', { class: 'grx-l' }, el('span', { text: '골연령' }), ym('baY', 'baM'))),
         el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '기저 LH (IU/L)' }), inp('l0', '1.62', 6)), el('label', { class: 'grx-l' }, el('span', { text: '최고 LH (IU/L)' }), inp('l1', '50.4', 6))),
         F.sex === 'F' ? el('label', { class: 'grx-l' }, el('span', { text: 'Tanner breast stage' }), seg([2, 3, 4, 5].map(v => [v, 'B' + v]), F.br, v => { F.br = v; }))
-          : el('label', { class: 'grx-l' }, el('span', { text: '고환 용적 (mL) → Tanner genital stage' }), el('span', { class: 'grx-incw' }, inp('tv', '8', 5), 'mL'), stgBox),
+          : el('label', { class: 'grx-l' }, el('span', { text: '고환 용적 (mL, 양쪽 중 큰 쪽)' }), el('span', { class: 'grx-incw' }, inp('tv', '8', 5), 'mL'), el('div', { class: 'note', text: '문구에는 "Tanner genital stage 2 이상"으로 들어가요 (4 mL 이상)' })),
         el('label', { class: 'grx-l' }, el('span', { text: '치료 기간' }), el('span', { class: 'grx-incw' }, '약', inp('yrs', '2', 3), '년')));
-      stg(); out(); };
+      out(); };
     right.append(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: '진단서 문구' }), msg), el('div', { class: 'grx-fv' }, txt, btn('복사', 'grx-cp sm', e => grxCopy(txt.value, e.currentTarget)))),
-      el('div', { class: 'note', style: 'line-height:1.6', text: '급여 기준 연령: 2차 성징 발현 여아 만 8세 미만, 남아 만 9세 미만 (GnRH agonist 주사제 급여기준, 고시 제2024-100호). 남아 stage는 고환 용적 기준표(<4 · 4–8 · 9–12 · 15–20 · >20 mL)로 정하고, 표 사이 값은 직접 고릅니다. 입력한 값은 어디에도 저장하지 않아요.' }));
+      el('div', { class: 'note', style: 'line-height:1.6', text: '급여 기준 연령: 2차 성징 발현 여아 만 8세 미만, 남아 만 9세 미만 (GnRH agonist 주사제 급여기준, 고시 제2024-100호). 남아는 용적별 단계표가 책마다 달라 고환 용적과 "Tanner genital stage 2 이상"(4 mL 이상)으로 적습니다. 입력한 값은 어디에도 저장하지 않아요.' }));
     draw(); wrap.append(left, right); return wrap;
   }
   function grxCert() {
@@ -5223,6 +5241,43 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     z.addEventListener('dragover', e => { if (![...e.dataTransfer.types].includes('Files') || !me || !me.ledger) return; e.preventDefault(); z.classList.add('lg-over'); });
     z.addEventListener('dragleave', e => { if (!z.contains(e.relatedTarget)) z.classList.remove('lg-over'); });
     z.addEventListener('drop', e => { z.classList.remove('lg-over'); if (!e.dataTransfer.files.length || !me || !me.ledger) return; e.preventDefault(); lgDropFiles(e.dataTransfer.files); }); })();
+  // ----- 내 복지: 직원 한 명의 연차·숙박·근속·수령증·생일을 한 화면에 (원장 12-16). 본인만, 원장·복지 담당은 사람을 골라 봄 -----
+  let mwWho = null;
+  function renderMyWf() {
+    const box = $('#mwBody'); if (!box || !me) return;
+    if (!wf.staff.length) { box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); loadWelfare().then(() => wf.staff.length && renderMyWf()); return; }
+    const t = today(), ed = isWfEditor(), ppl = wf.staff.filter(x => x.role !== 'owner' && x.active !== false && !x.hidden).sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9'));
+    let s = ed ? (ppl.find(x => x.id === mwWho) || ppl.find(x => x.id === me.id) || ppl[0]) : wf.staff.find(x => x.id === me.id);
+    if (!s) { box.replaceChildren(el('div', { class: 'empty', text: '복지 정보가 없어요' })); return; }
+    mwWho = s.id;
+    const pick = ed ? el('div', { class: 'mw-pick' }, ...ppl.map(x => el('button', { type: 'button', class: x.id === s.id ? 'on' : '', onclick: () => { mwWho = x.id; renderMyWf(); } }, el('span', { class: 'wfr-av', style: `--c:${staffColor(x)}`, text: x.name.slice(-2) }), x.name))) : null;
+    const ten = s.hire_date ? tenure(s.hire_date, t) : null;
+    const head = el('div', { class: 'mw-h' }, el('span', { class: 'wfr-av', style: `--c:${staffColor(s)}`, text: s.name.slice(-2) }),
+      el('div', {}, el('b', { text: `${s.name}님의 복지` }), el('div', { class: 'note', text: s.hire_date ? `입사 ${fmtDate(s.hire_date)} · 근속 ${ten.y}년 ${ten.m}개월` : '입사일이 아직 없어요' })));
+    const rows = [], row = (ic, k, main, sub, pill, lv, pct, go) => rows.push(el(go ? 'button' : 'div', Object.assign({ class: 'mw-r' + (go ? ' go' : '') }, go ? { type: 'button', onclick: go } : {}),
+      el('span', { class: 'mw-ic', text: ic }), el('span', { class: 'mw-k', text: k }),
+      el('span', { class: 'mw-v' }, el('b', { text: main }), sub ? el('small', { text: sub }) : null, pct != null ? el('i', { class: 'mw-bar' }, el('i', { style: `width:${Math.max(0, Math.min(100, pct))}%` })) : null),
+      pill ? el('span', { class: 'mw-p ' + (lv || ''), text: pill }) : el('span', {})));
+    const p = s.hire_date ? curPeriod(s) : null;
+    if (p) { const tot = p.entitled + p.adjust, left = p.remain - p.pending, dd = dayDiff(p.lastDay);
+      row('🌿', '연차', `${nf(left)}일 남음`, `${p.label} · ${nf(tot)}일 중 ${nf(p.used)}일 씀${p.pending ? ` · 승인 대기 ${nf(p.pending)}일` : ''}`, `${fmtDate(p.lastDay)} 소멸`, left > 0 && dd <= 60 ? 'warn' : '', tot ? (tot - left) / tot * 100 : 0, () => showTab('welfare')); }
+    else row('🌿', '연차', '—', '입사일이 있어야 계산돼요', null, '', null, null);
+    { const yr = t.slice(0, 4), e = (wf.events || []).filter(x => x.kind === 'lodging' && x.staff_id === s.id && x.ev_date.startsWith(yr)).sort((a, b) => b.ev_date.localeCompare(a.ev_date))[0];
+      row('🏨', '숙박 지원', e ? `${yr}년 사용 ✓` : `${yr}년 아직 안 씀`, e ? fmtDate(e.ev_date) + (e.note ? ' · ' + e.note : '') : '1년에 한 번', e ? '사용함' : '12/31까지', e ? 'ok' : (dayDiff(`${yr}-12-31`) <= 60 ? 'warn' : ''), null, () => showTab('lodging')); }
+    const sv0 = svcList(s, t), fut = sv0.filter(x => !x.reached).slice(0, 2), sv = sv0.filter(x => x.reached || fut.includes(x));  // 먼 주년(7·10년)은 다음 두 개만
+    if (!sv.length) row('🎖', '장기근속', '—', '입사일이 있어야 계산돼요', null, '', null, null);
+    sv.forEach(x => { const ic = x.m >= 5 ? '🏅' : '🎖', k = `${x.m}년 근속`, perk = `근속상 ${won(x.cfg.bonus)} · 휴가 ${x.cfg.days}일${x.cfg.unpaid ? '(무급 28일 선택 가능)' : ''}`;
+      if (x.active) row(ic, k, `휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.date)} 달성 · ${x.choice === 'unpaid' ? '무급 28일' : '유급 ' + x.cfg.days + '일'}${x.pend ? ` · 승인 대기 ${nf(x.pend)}일` : ''}`, `${fmtDate(x.until)}까지`, x.remain > 0 && dayDiff(x.until) <= 90 ? 'warn' : 'ok', x.total ? x.used / x.total * 100 : 0, () => showTab('policy'));
+      else if (x.reached) row(ic, k, '달성 ✓', `${fmtDate(x.date)} · 휴가 기간 끝`, '지남', 'mu', null, () => showTab('policy'));
+      else { const n = dayDiff(x.date), mo = Math.floor(n / 30.44), msLeft = n <= 90 ? `D-${n}` : `${Math.floor(mo / 12) ? Math.floor(mo / 12) + '년 ' : ''}${mo % 12}개월 남음`, tot = x.m * 365.25, pct = (tot - n) / tot * 100;
+        row(ic, k, msLeft, `${fmtDate(x.date)} · ${perk}`, n <= 90 ? '다가옴' : '예정', n <= 90 ? 'warn' : 'mu', pct, () => showTab('policy')); } });
+    { const mine = (typeof receipts !== 'undefined' ? receipts : []).filter(r => r.staff_id === s.id), req = mine.filter(r => r.status === 'requested').length, un = mine.filter(r => r.unpaid_at && !r.paid_at && r.status !== 'void').length;
+      row('🧾', '수령증', req ? `서명할 것 ${req}건` : '서명할 것 없음', un ? `미수령 알림 ${un}건` : '미수령 알림 없음', req || un ? '확인' : '정리됨', req || un ? 'warn' : 'ok', null, () => showTab('receipt')); }
+    if (s.birthday) { const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
+      row('🎂', '생일', n === 0 ? '오늘!' : `D-${n}`, `${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일`, null, '', null, null); }
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '내 복지' }), el('div', { class: 'note', text: ed ? '직원을 골라 보세요 · 다른 직원에게는 보이지 않아요' : '나만 보여요 · 줄을 누르면 자세한 화면으로' }))),
+      ...(pick ? [pick] : []), el('div', { class: 'card mw' }, head, ...rows));
+  }
   function renderLodging() {
     const box = $('#lgBody'); if (!box) return;
     if (!wf.staff.length) { loadWelfare().then(() => wf.staff.length && renderLodging()); }
@@ -5704,7 +5759,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
     if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
