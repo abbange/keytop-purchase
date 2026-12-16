@@ -1104,6 +1104,13 @@
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: authStore, persistSession: true, autoRefreshToken: true } });
 
   const $ = s => document.querySelector(s);
+  // 날짜 칸: 연도를 4자리로 묶어 두면 2026을 치는 순간 월로 넘어간다(크롬은 기본이 6자리라 연도에서 안 넘어감). 앱의 모든 날짜·월 칸에 자동 적용
+  const DT_MAX = { date: '9999-12-31', month: '9999-12', 'datetime-local': '9999-12-31T23:59' };
+  const dtFix = root => { if (!root || !root.querySelectorAll) return; const one = i => { const m = DT_MAX[i.type]; if (m && !i.max) i.max = m; };
+    if (root.tagName === 'INPUT') one(root); root.querySelectorAll('input[type=date],input[type=month],input[type=datetime-local]').forEach(one); };
+  dtFix(document.documentElement);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') dtFix(m.target); else m.addedNodes.forEach(dtFix); } })
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
     for (const k of kids) if (k != null) n.append(k); return n; };
