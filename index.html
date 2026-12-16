@@ -527,6 +527,7 @@
 .ea-d{flex:0 0 auto;min-width:44px;text-align:center;padding:1px 6px;border-radius:999px;background:#f59e0b;color:#fff;font-size:12px}.ea-r.over .ea-d{background:var(--danger)}.ea-i{font-weight:600}.ea-w{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:auto}.ea-w small{color:var(--muted)}
 .ea-p{padding:1px 8px;border-radius:999px;background:#fff;border:1.5px solid #f59e0b;color:#b45309;font-weight:700;font-size:12.5px}.ea-r.over .ea-p{border-color:var(--danger);color:var(--danger)}.ea-p.me{background:#f59e0b;color:#fff}
 #side .ss .ss-n{display:inline-block;min-width:16px;height:16px;line-height:16px;margin-left:6px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;text-align:center;vertical-align:1px}
+.dr-tag{display:flex;gap:8px;align-items:center;margin:4px 0 2px;font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:3px 8px}.dr-tag button{margin-left:auto;border:0;background:none;color:#92400e;text-decoration:underline;cursor:pointer;font-size:12px}
 .ec-b.prev{background:#eef6f2;color:var(--ok);font-size:10.5px;border-style:dashed}
   .sd{padding:14px 16px 12px 50px !important;background:#fbfcfb !important}
   .sd-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,300px);gap:28px;align-items:start}
@@ -852,7 +853,7 @@
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
   <button class="sn ib-only" data-tab="ghrx" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6"/><path d="m17 7-9.5 9.5"/><path d="M15.5 5.5 7 14l3 3 8.5-8.5"/><path d="M7 14l-3 6 6-3"/></svg><span class="sn-t">성장호르몬 처방</span></span></button>
-  <div class="sub ib-only" style="display:none"><button class="ss" data-ghrx="dose" type="button">용량 계산</button><button class="ss" data-ghrx="cert" type="button">영문 처방전</button></div>
+  <div class="sub ib-only" style="display:none"><button class="ss" data-ghrx="dose" type="button">용량 계산</button><button class="ss" data-ghrx="cert" type="button">영문 처방전</button><button class="ss" data-ghrx="dx" type="button">성조숙증 진단서</button></div>
   <button class="sn" data-tab="ghc" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h2M13.5 12h2M8.5 15.5h2M13.5 15.5h2"/></svg><span class="sn-t">약값 상담</span></span></button>
   <button class="sn" data-tab="vault" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5"/></svg><span class="sn-t">원장 금고</span></span></button>
   <button class="sn lim-only" data-tab="payslip" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/></svg><span class="sn-t">급여명세서</span></span></button>
@@ -1140,8 +1141,45 @@
   async function rpc(fn, args = {}) {
     const { data, error } = await sb.rpc(fn, { p_staff: me ? me.id : null, p_pin: '', ...args });
     if (error && /MFA_REQUIRED|AUTH/.test(error.message || '') && me) { toast('다시 로그인해 주세요'); logout(); }
-    if (error) throw error; return data;
+    if (error) throw error;
+    if (!DRAFT_READ.test(fn)) try { draftSubmitted(); } catch (e) {}
+    return data;
   }
+  // ---------- 임시저장 (원장 12-16: 장문 쓰다가 글이 지워지는 일) ----------
+  // 모든 여러 줄 입력칸(textarea)을 이 기기에 저장 → 창이 닫히거나 화면이 새로 그려지거나 새로고침돼도 같은 칸이 다시 나타나면 되살림.
+  // 저장 버튼이 성공하면(쓰기 요청 성공) 그때 화면에 있던 칸의 임시저장은 지움. 사람별로 따로, 7일 지나면 버림. 원장 금고·급여는 저장 안 함.
+  const DRAFT_READ = /(_list|_get|_data|_all|_status|_months|_range|_checks|_accounts|_mine|_dump_owner|^whoami|^img_put|^img_get|^pk_my|^push_test)$/;
+  const DRAFT_SKIP = '#tab-vault, #tab-payslip, [data-nodraft]';
+  const draftStore = () => { try { return JSON.parse(localStorage.getItem('kt_drafts') || '{}'); } catch (e) { return {}; } };
+  const draftPut = o => { try { localStorage.setItem('kt_drafts', JSON.stringify(o)); } catch (e) {} };
+  function draftKey(ta) {
+    if (!me || !ta.isConnected || ta.closest(DRAFT_SKIP)) return null;
+    const md = ta.closest('#modal'), h = md && md.querySelector('h3'), k = ta.closest('[data-key]'), scope = md || ta.closest('section') || document.body;
+    const sib = [...scope.querySelectorAll('textarea')].filter(x => (x.placeholder || '') === (ta.placeholder || '') && x.closest('[data-key]') === k);
+    return [me.id, md ? 'm:' + (h ? h.textContent.trim() : '') : 't:' + ((ta.closest('section[id]') || {}).id || ''), k ? k.dataset.key : '', ta.placeholder || ta.name || '', sib.indexOf(ta)].join('|');
+  }
+  function draftSave(ta) { const k = draftKey(ta) || (!ta.isConnected && ta._drK); if (!k) return; ta._drK = k; const all = draftStore(), v = ta.value;
+    if (v.trim().length < 5) { if (all[k]) { delete all[k]; draftPut(all); } return; }
+    all[k] = { v, at: Date.now() }; draftPut(all); }
+  function draftRestore(ta) {
+    if (ta._drChecked) return; ta._drChecked = true; if (ta.value.trim()) return; const k = draftKey(ta); if (!k) return; ta._drK = k;
+    const all = draftStore(), d = all[k]; if (!d) return;
+    if (Date.now() - d.at > 7 * 864e5) { delete all[k]; draftPut(all); return; }
+    ta.value = d.v; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    const tag = el('div', { class: 'dr-tag' }, el('span', { text: `임시저장된 글을 불러왔어요 · ${fmtDT(new Date(d.at).toISOString())}` }),
+      el('button', { type: 'button', text: '지우기', onclick: () => { ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); draftSave(ta); tag.remove(); ta.focus(); } }));
+    ta.insertAdjacentElement('afterend', tag); ta.addEventListener('input', () => { if (!ta.value) tag.remove(); }, { once: false });
+  }
+  let drLastBtn = null; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) drLastBtn = { el: b, at: Date.now() }; }, true);
+  function draftSubmitted() { // 방금(3초 안) 누른 버튼 둘레의 입력칸만 — 백그라운드 저장이 다른 칸의 임시저장을 지우지 않게
+    if (!drLastBtn || Date.now() - drLastBtn.at > 3000) return; let sc = drLastBtn.el; while (sc && sc !== document.body && !(sc.querySelector && sc.querySelector('textarea'))) sc = sc.parentElement;
+    if (!sc || sc === document.body) return; const all = draftStore(); let ch = false;
+    sc.querySelectorAll('textarea').forEach(ta => { const k = draftKey(ta) || ta._drK; if (k && all[k]) { delete all[k]; ch = true; ta._drSent = true; } });
+    if (ch) draftPut(all); }
+  document.addEventListener('input', e => { const ta = e.target; if (ta && ta.tagName === 'TEXTAREA' && e.isTrusted) { ta._drSent = false; clearTimeout(ta._drT); ta._drT = setTimeout(() => draftSave(ta), 400); } }, true);
+  const draftScan = root => { if (!root || !root.querySelectorAll) return; if (root.tagName === 'TEXTAREA') draftRestore(root); root.querySelectorAll('textarea').forEach(draftRestore); };
+  new MutationObserver(ms => { if (!me) return; for (const m of ms) m.addedNodes.forEach(n => draftScan(n)); }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('pagehide', () => document.querySelectorAll('textarea').forEach(ta => { if (!ta._drSent) draftSave(ta); }));
 
   // ---------- login (아이디 · 비밀번호 · 원장 OTP) ----------
   const FN_URL = SUPABASE_URL + '/functions/v1/account';
@@ -1655,12 +1693,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function openModal(c) { if (!$('#modalBg').classList.contains('show') && NAV.init) { try { history.pushState({ kt: 'modal', tab: NAV.cur }, ''); NAV.depth++; } catch (e) {} }
     const x = el('button', { type: 'button', class: 'm-x', 'aria-label': '닫기', title: '닫기 (Esc)', onclick: closeModal }); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; $('#modal').replaceChildren(x, c); $('#modalBg').classList.add('show'); }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalBg').classList.contains('show')) closeModal(); });
+  const modalDirty = () => [...$('#modal').querySelectorAll('textarea')].some(t => t.value.trim().length >= 5 && !t._drSent);
+  const softClose = () => { if (modalDirty()) { toast('쓰던 글이 있어 닫지 않았어요 · 닫으려면 ✕ (글은 임시저장돼요)'); return; } closeModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalBg').classList.contains('show')) softClose(); });
   let modalCleanup = null;
   function closeModal(o) { const was = $('#modalBg').classList.contains('show'); $('#modalBg').classList.remove('show');
     if (was && !(o && o.pop) && history.state && history.state.kt === 'modal') { try { history.replaceState({ kt: 'tab', tab: NAV.cur, dup: true }, ''); } catch (e) {} } // 창을 버튼으로 닫으면 그 기록은 '건너뛸 칸'으로 바꿔 둠
     if (modalCleanup) { const f = modalCleanup; modalCleanup = null; try { f(); } catch (e) {} } }
-  $('#modalBg').addEventListener('click', e => { if (e.target === $('#modalBg')) closeModal(); });
+  $('#modalBg').addEventListener('click', e => { if (e.target === $('#modalBg')) softClose(); });
 
   // ---------- 할일 ----------
   const KINDS = ['전화 회신', '처방·약', '서류·소견서', '검사 결과', '예약·일정', '기타'];
@@ -1938,7 +1978,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'tk-hm' }, el('div', { class: 'tk-tags' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : t.due === 'date' && !isDone && t.due_date < today() ? 'urgent' : 'week'), text: dueText(t) + (t.due === 'date' && !isDone && t.due_date < today() ? ' 지남' : '') }), el('span', { class: 'tk-kind', text: t.kind }), t.patient ? el('span', { class: 'tk-pt', text: t.patient }) : null, serTag(t))),
       status);
     const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i, m.imgs)));
-    const box = el('div', { class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
+    const box = el('div', { 'data-key': 'task:' + t.id, class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
     // 입력창 — 보내기: 상태 그대로 대화만 / 완료·회신 요청은 원장만 / 회신 대기 중 직원은 '회신 보내기'
     const composer = (ph, mk) => { const ta = el('textarea', { class: 'tk-in', placeholder: ph, rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
       const send = async (ev, fn) => { const v = ta.value.trim(); const b0 = ev && ev.currentTarget; if (b0) b0.disabled = true;
@@ -4126,15 +4166,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ===== 💉 성장호르몬 처방 (원장만): 용량 계산(직원 웹 계산기 옮김) · 영문 처방전 =====
   // 환자 정보는 저장하지 않는다. 저장되는 것은 약 목록(코드·이름·1개 용량·눈금)뿐.
   const GRX = { view: 'dose', drugs: null, doseEl: null, f: { di: 0, w: '', inc: ['5', '7'], fac: 0.8, fx: '', d: 6, days: '', rnd: 'near', how: 'even', spare: 0, ov: {} } };
-  try { const v = localStorage.getItem('kt_ghrx'); if (v === 'dose' || v === 'cert') GRX.view = v; } catch (e) {}
+  try { const v = localStorage.getItem('kt_ghrx'); if (v === 'dose' || v === 'cert' || v === 'dx') GRX.view = v; } catch (e) {}
   const GRX_FAC = [0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0], GRX_DAYS = [30, 60, 90, 120, 180, 240, 365];
   function grxSetView(v) { GRX.view = v; try { localStorage.setItem('kt_ghrx', v); } catch (e) {} if ($('#tab-ghrx').style.display === 'none') showTab('ghrx'); else { renderGhrx(); grxSideOn(true); } }
   function grxSideOn(here) { document.querySelectorAll('#side .ss[data-ghrx]').forEach(b => b.classList.toggle('on', here && b.dataset.ghrx === GRX.view)); }
   document.querySelectorAll('#side .ss[data-ghrx]').forEach(b => b.addEventListener('click', () => grxSetView(b.dataset.ghrx)));
   async function renderGhrx() {
     const box = $('#ghrxBody'); if (!box || !isOwner()) return;
-    const seg = el('div', { class: 'seg' }, ...[['dose', '용량 계산'], ['cert', '영문 처방전']].map(([k, t]) => el('button', { type: 'button', class: GRX.view === k ? 'on' : '', text: t, onclick: () => grxSetView(k) })));
+    const seg = el('div', { class: 'seg' }, ...[['dose', '용량 계산'], ['cert', '영문 처방전'], ['dx', '성조숙증 진단서']].map(([k, t]) => el('button', { type: 'button', class: GRX.view === k ? 'on' : '', text: t, onclick: () => grxSetView(k) })));
     const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '성장호르몬 처방' }), el('div', { class: 'note', text: '원장님만 보여요 · 계산만 하고 환자 정보는 어디에도 저장하지 않아요' })), seg);
+    if (GRX.view === 'dx') { box.replaceChildren(head, grxDx()); return; }
     if (GRX.view === 'dose') { if (!GRX.doseEl) { GRX.doseEl = el('div', {}); ghDoseInit(GRX.doseEl); } box.replaceChildren(head, GRX.doseEl); return; }
     if (!GRX.drugs) { box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' })); try { GRX.drugs = await rpc('ghrx_drugs_get') || []; } catch (e) { box.replaceChildren(head, el('div', { class: 'empty', text: '약 목록을 불러오지 못했어요: ' + errMsg(e) })); return; } }
     box.replaceChildren(head, grxCert());
@@ -4176,6 +4217,46 @@ We kindly request that customs and security personnel allow the patient to carry
   }
   async function grxCopy(text, b) { if (!text) return; let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { try { const t = el('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (er) {} }
     const o = b.textContent; b.textContent = ok ? '복사됨 ✓' : '복사 실패'; b.classList.toggle('ok', ok); setTimeout(() => { b.textContent = o; b.classList.remove('ok'); }, 1400); }
+  // ----- 성조숙증(중추성 사춘기조발증) 진단서 문구 (원장 12-16) — 입력값은 저장하지 않음 -----
+  // 남아 고환 용적 → Tanner genital stage: 원장 지정 표(StatPearls Tanner Stages, 2022): <4 → 1, 4–8 → 2, 9–12 → 3, 15–20 → 4, >20 → 5. 표에 없는 8~9, 12~15 사이는 직접 고르게.
+  const DX = { sex: 'F', pay: 'non', caY: '', caM: '', baY: '', baM: '', l0: '', l1: '', br: 3, tv: '', gs: null, yrs: '2' };
+  const tvStage = v => { const x = grxNum(v); if (!(x > 0)) return null; if (x < 4) return 1; if (x <= 8) return 2; if (x < 9) return null; if (x <= 12) return 3; if (x < 15) return null; if (x <= 20) return 4; return 5; };
+  function grxDxText() {
+    const F = DX, age = (y, m) => (y !== '' || m !== '') ? `${+y || 0}년 ${+m || 0}개월` : '', boy = F.sex === 'M', g = F.gs || tvStage(F.tv);
+    const miss = []; if (!age(F.caY, F.caM)) miss.push('역연령'); if (!age(F.baY, F.baM)) miss.push('골연령'); if (!F.l0) miss.push('기저 LH'); if (!F.l1) miss.push('최고 LH');
+    if (boy && !F.tv) miss.push('고환 용적'); if (boy && F.tv && !g) miss.push('Tanner stage(직접 선택)');
+    const sx = boy ? `고환 용적 ${F.tv} mL(Tanner genital stage ${g || '?'})` : `Tanner breast stage ${F.br}`;
+    const p1 = `상기 환아는 역연령 ${age(F.caY, F.caM) || '○년 ○개월'}에 ${sx}, 골연령 ${age(F.baY, F.baM) || '○년 ○개월'}로 확인되었고, GnRH 자극검사에서 LH가 기저 ${F.l0 || '○'} IU/L에서 최고 ${F.l1 || '○'} IU/L로 상승하여 중추성 사춘기조발증으로 진단하고 GnRH agonist 투여를 시작하였습니다.`;
+    const lim = boy ? 9 : 8, yrs = (F.yrs || '').trim() || '2';
+    const p2 = (F.pay === 'non' ? `만 ${lim}세 이전 2차 성징 발현을 객관적으로 확인할 수 있는 진료 기록이 없어 본 약제 투여는 요양급여가 적용되지 않습니다. ` : `만 ${lim}세 이전 2차 성징 발현이 진료 기록으로 확인되어 본 약제는 요양급여 기준에 따라 투여합니다. `)
+      + `향후 약 ${yrs}년간 주기적인 주사 치료 및 경과 관찰이 필요할 것으로 판단됩니다.`;
+    return { text: p1 + '\n' + p2, miss };
+  }
+  function grxDx() {
+    const F = DX, wrap = el('div', { class: 'grx' }), left = el('div', { class: 'card grx-in' }), right = el('div', { class: 'card grx-out' });
+    const seg = (opts, cur, set) => el('div', { class: 'grx-ch' }, ...opts.map(([v, t]) => el('button', { type: 'button', class: String(v) === String(cur) ? 'on' : '', text: t, onclick: () => { set(v); draw(); } })));
+    const inp = (k, ph, w, mode) => { const x = el('input', { value: F[k], placeholder: ph, inputmode: mode || 'decimal', autocomplete: 'off', style: `width:${w || 5}em` }); x.addEventListener('input', () => { F[k] = x.value.trim(); if (k === 'tv') F.gs = null; out(); stg(); }); return x; };
+    const ym = (a, b) => el('span', { class: 'grx-incw' }, inp(a, '년', 3.4, 'numeric'), '년', inp(b, '개월', 3.4, 'numeric'), '개월');
+    const stgBox = el('div', {});
+    const stg = () => { if (F.sex !== 'M') { stgBox.replaceChildren(); return; } const auto = tvStage(F.tv), cur = F.gs || auto;
+      stgBox.replaceChildren(el('div', { class: 'note', style: 'margin:2px 0 4px', text: !F.tv ? '용적을 넣으면 stage가 자동으로 정해져요 (양쪽 중 큰 쪽)' : auto ? `→ 자동: stage ${auto}` + (F.gs && F.gs !== auto ? ` · 직접 고름: ${F.gs}` : '') : `${F.tv} mL는 기준표 사이 값이라 직접 골라 주세요` }),
+        el('div', { class: 'grx-ch' }, ...[1, 2, 3, 4, 5].map(v => el('button', { type: 'button', class: v === cur ? 'on' : '', text: 'G' + v, onclick: () => { F.gs = v === auto ? null : v; stg(); out(); } })))); };
+    const txt = el('textarea', { class: 'grx-v area', rows: 7, readonly: '', 'data-nodraft': '', style: 'white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7' }), msg = el('div', { class: 'note' });
+    const out = () => { const r = grxDxText(); txt.value = r.text; msg.textContent = r.miss.length ? '빈 칸: ' + r.miss.join(', ') : '복사해서 진단서에 붙여 넣으세요'; msg.style.color = r.miss.length ? 'var(--danger)' : ''; };
+    const draw = () => {
+      left.replaceChildren(
+        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '성별' }), seg([['F', '여아'], ['M', '남아']], F.sex, v => { F.sex = v; })),
+          el('label', { class: 'grx-l' }, el('span', { text: '요양급여' }), seg([['non', '비급여'], ['pay', '급여']], F.pay, v => { F.pay = v; }))),
+        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '역연령' }), ym('caY', 'caM')), el('label', { class: 'grx-l' }, el('span', { text: '골연령' }), ym('baY', 'baM'))),
+        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '기저 LH (IU/L)' }), inp('l0', '1.62', 6)), el('label', { class: 'grx-l' }, el('span', { text: '최고 LH (IU/L)' }), inp('l1', '50.4', 6))),
+        F.sex === 'F' ? el('label', { class: 'grx-l' }, el('span', { text: 'Tanner breast stage' }), seg([2, 3, 4, 5].map(v => [v, 'B' + v]), F.br, v => { F.br = v; }))
+          : el('label', { class: 'grx-l' }, el('span', { text: '고환 용적 (mL) → Tanner genital stage' }), el('span', { class: 'grx-incw' }, inp('tv', '8', 5), 'mL'), stgBox),
+        el('label', { class: 'grx-l' }, el('span', { text: '치료 기간' }), el('span', { class: 'grx-incw' }, '약', inp('yrs', '2', 3), '년')));
+      stg(); out(); };
+    right.append(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: '진단서 문구' }), msg), el('div', { class: 'grx-fv' }, txt, btn('복사', 'grx-cp sm', e => grxCopy(txt.value, e.currentTarget)))),
+      el('div', { class: 'note', style: 'line-height:1.6', text: '급여 기준 연령: 2차 성징 발현 여아 만 8세 미만, 남아 만 9세 미만 (GnRH agonist 주사제 급여기준, 고시 제2024-100호). 남아 stage는 고환 용적 기준표(<4 · 4–8 · 9–12 · 15–20 · >20 mL)로 정하고, 표 사이 값은 직접 고릅니다. 입력한 값은 어디에도 저장하지 않아요.' }));
+    draw(); wrap.append(left, right); return wrap;
+  }
   function grxCert() {
     const F = GRX.f, L = GRX.drugs || [], wrap = el('div', { class: 'grx' });
     if (F.di >= L.length) F.di = 0;
