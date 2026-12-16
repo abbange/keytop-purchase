@@ -1926,21 +1926,22 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       status);
     const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i, m.imgs)));
     const box = el('div', { class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
-    // 입력창
-    if (own && !isDone && !isWait) {
-      const ta = el('textarea', { class: 'tk-in', placeholder: '메모 (비워도 완료할 수 있어요 · 사진은 끌어다 놓기)', rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
-      const go = async (st, v) => { try { const ids = ia.has() ? await ia.upload('task', t.id) : null; await setTask(t, st, v, ids); } catch (e) { toast(errMsg(e)); } };
-      comp.append(ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), el('div', { class: 'tk-btns' },
-        btn('✓ 완료', 'primary sm', () => go('done', ta.value.trim())),
-        btn('💬 회신 요청', 'sm', () => { const v = ta.value.trim(); if (!v && !ia.has()) { ta.focus(); ta.placeholder = '무엇을 회신받을지 적어 주세요'; return; } go('reply', v); })));
-      box.append(comp);
-    } else if (own && isWait) box.append(el('div', { class: 'tk-btns end' }, btn('회신 없이 완료', 'ghost sm', () => setTask(t, 'done'))));
-    else if (!own && isWait && mine) {
-      const ta = el('textarea', { class: 'tk-in', placeholder: '원장님께 회신 (사진은 끌어다 놓기·📎)', rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
-      comp.append(ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), el('div', { class: 'tk-btns' }, btn('회신 보내기', 'primary sm', async ev => { const v = ta.value.trim(); if (!v && !ia.has()) { ta.focus(); return; } const b0 = ev.currentTarget; b0.disabled = true;
-        try { const ids = ia.has() ? await ia.upload('task', t.id) : null; await rpc('task_reply', { p_id: t.id, p_text: v, p_imgs: ids }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); } catch (e) { b0.disabled = false; toast(errMsg(e)); } })));
-      box.append(comp);
-    }
+    // 입력창 — 보내기: 상태 그대로 대화만 / 완료·회신 요청은 원장만 / 회신 대기 중 직원은 '회신 보내기'
+    const composer = (ph, mk) => { const ta = el('textarea', { class: 'tk-in', placeholder: ph, rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
+      const send = async (ev, fn) => { const v = ta.value.trim(); const b0 = ev && ev.currentTarget; if (b0) b0.disabled = true;
+        try { const ids = ia.has() ? await ia.upload('task', t.id) : null; await fn(v, ids); } catch (e) { if (b0) b0.disabled = false; toast(errMsg(e)); } };
+      const say = async ev => { if (!ta.value.trim() && !ia.has()) { ta.focus(); return; } await send(ev, async (v, ids) => { await rpc('task_msg', { p_id: t.id, p_text: v, p_imgs: ids }); toast('보냈어요'); await loadTasks(); renderTasks(); try { renderInbox(); } catch (e) {} }); };
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); say(); } });
+      comp.append(ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), el('div', { class: 'tk-btns' }, ...mk({ ta, ia, send, say })));
+      box.append(comp); };
+    const sayBtn = c => btn('➤ 보내기', 'sm', c.say);
+    if (own && !isDone && !isWait) composer('메시지 (Ctrl+Enter로 보내기 · 사진은 끌어다 놓기)', c => [sayBtn(c),
+      btn('💬 회신 요청', 'sm', ev => { if (!c.ta.value.trim() && !c.ia.has()) { c.ta.focus(); c.ta.placeholder = '무엇을 회신받을지 적어 주세요'; return; } c.send(ev, (v, ids) => setTask(t, 'reply', v, ids)); }),
+      btn('✓ 완료', 'primary sm', ev => c.send(ev, (v, ids) => setTask(t, 'done', v, ids)))]);
+    else if (own && isWait) composer('메시지 더 보내기 (회신 대기는 그대로)', c => [sayBtn(c), btn('회신 없이 완료', 'ghost sm', () => setTask(t, 'done'))]);
+    else if (!own && isWait && mine) composer('원장님께 회신 (사진은 끌어다 놓기·📎)', c => [btn('회신 보내기', 'primary sm', ev => { if (!c.ta.value.trim() && !c.ia.has()) { c.ta.focus(); return; }
+      c.send(ev, async (v, ids) => { await rpc('task_reply', { p_id: t.id, p_text: v, p_imgs: ids }); toast('원장님께 회신했어요'); await loadTasks(); renderTasks(); }); })]);
+    else if (!own && mine && !isDone) composer('원장님께 메시지 (사진은 끌어다 놓기·📎)', c => [btn('➤ 보내기', 'primary sm', c.say)]);
     if (own || (mine && !isDone)) head.append(el('span', { class: 'tk-ops' }, el('button', { type: 'button', text: '수정', title: '요청 내용 고치기', onclick: () => taskEdit(t) }),
       el('button', { type: 'button', text: '삭제', title: '삭제', onclick: async () => { if (!confirm('이 요청을 지울까요?')) return; try { await rpc('task_delete', { p_id: t.id }); await loadTasks(); renderTasks(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } } })));
     if (t.edited_at) { const w = conv.querySelector('.tb-who'); if (w) w.append(document.createTextNode(` · 수정됨 ${ago(t.edited_at)}`)); }
