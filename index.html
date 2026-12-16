@@ -4177,7 +4177,7 @@ We kindly request that customs and security personnel allow the patient to carry
       const D = c.D, kids = [field('Code', D.code || '', { sub: D.code ? '' : '약 목록에 코드가 없어요' }), field('Name', D.name)];
       if (c.err) { kids.push(el('div', { class: 'note', style: 'margin-top:8px', text: c.err })); right.replaceChildren(...kids); return; }
       const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec);
-      const capSub = !c.days ? '처방 일수를 넣으면 계산돼요' : !c.per ? '약 목록에 "1개 용량"을 넣으면 계산돼요' : `주사 ${c.N}번 · 총 ${fmt(c.tot)} ${c.unit} ÷ 1개 ${c.per} ${c.unit} = ${(c.tot / c.per).toFixed(1)} → ${c.need}개${GRX.f.spare ? ` + 여유 ${GRX.f.spare}` : ''}`;
+      const capSub = !c.days ? '처방 일수를 넣으면 계산돼요' : !c.per ? '약 목록에 "1개 용량"을 넣으면 계산돼요' : `주사 ${c.N}번 · 1개 ${c.per} ${c.unit} → ${c.need}개${GRX.f.spare ? ` + 여유 ${GRX.f.spare}` : ''}`;
       kids.push(field('Capacity', c.cap ? String(c.cap) : '', { sub: capSub }), field('Day', c.days ? String(c.days) : ''));
       const tb = el('div', { class: 'grx-steps' }, el('div', { class: 'grx-sh' }, el('span', { text: '몸무게' }), el('span', { text: `1회 (${c.unit})` }), el('span', { text: '계산값' }), el('span', { text: 'IU/kg/주' })),
         ...c.steps.map(s => { const x = el('input', { value: s.ov ? String(GRX.f.ov[s.w]) : fmt(s.auto), inputmode: 'decimal', class: s.ov ? 'ov' : '', 'aria-label': `${s.w}kg 1회 용량` });
@@ -4217,7 +4217,7 @@ We kindly request that customs and security personnel allow the patient to carry
   //   · 결과: 1회 용량(눈금에 맞춤), 실제 IU/kg/주와 목표 대비, 한 눈금 아래·위, 펜별 비교(1펜 회수·잔량·기간), 펜 끝 처리, 차트 문구 + 「복사」.
   // ★ 저장하지 않는다: 환자 기록(state)·서버·브라우저 저장소 어디에도 쓰지 않는다. 창을 닫으면 사라진다. 접근 기록도 남지 않는다(서버를 부르지 않음).
   //   · 「해외 처방」(원장 12-13, 12-14 짧은 기간 7일·10일·1개월 더함): 지금 몸무게와 기간(7일~12개월, 1년 = 52주)을 넣으면, 그동안 늘 몸무게를 어림해 몸무게 단계별 1회 용량
-  //     (예: 30kg~ 3.5 IU / 33kg~ 4.0 IU / 35kg~ 4.0 IU)과 필요한 총량·펜 개수를 낸다. 몸무게가 느는 양은 세 가지 중 고른다:
+  //     (예: 30kg : 3.5 IU / 33kg : 4.0 IU, 원장 12-16 형식)과 필요한 펜 개수를(총량 표시는 뺌 12-16) 낸다. 몸무게가 느는 양은 세 가지 중 고른다:
   //     ① 성장도표 몸무게 백분위 유지(2017 성장도표, 생년월일·성별로) ② 이 아이의 최근 1년 실제 증가(9~15개월 앞 측정) ③ 직접 넣기(kg/년).
   //     단계 몸무게는 지금~끝 몸무게를 고르게 나눠 1 kg 단위로 반올림. 기간 주 수는 올림(모자라지 않게). 펜 개수는 「이어 맞기」(남은 양 + 새 펜) 또는 「버리기」.
   // ★ 환산 1 mg = 3 IU. 펜 회수·잔량은 라벨 용량 기준(공기 빼기·잔류 손실 미반영).
@@ -4235,7 +4235,8 @@ We kindly request that customs and security personnel allow the patient to carry
       {id:'s36',brand:'Saizen',cap:36,u:'mg',step:1,mg:true}];
     const FAC=[0.7,0.75,0.8,0.85,0.9,0.95,1.0];
     // 처방 기간: 짧은 해외(7일·10일·1개월)와 긴 처방(3~12개월). d = 날, m = 개월(1년 = 52주)
-    const PER=[['d7','7일'],['d10','10일'],['m1','1개월'],['m3','3개월'],['m6','6개월'],['m10','10개월'],['m12','12개월']];
+    // 원장 12-16: 일수 1~31·개월 1~12를 눌러 고르게
+    const PER_D=Array.from({length:31},(_,i)=>i+1), PER_M=Array.from({length:12},(_,i)=>i+1);
     let sdKeep='';   // 시작일 — 한 번 고르면 이 화면을 연 동안 그대로(저장하지 않음)
     const S={fc:0.7,f:0.7,d:7,cov:'비급여',rnd:'near',pen:'e48',pick:0,mode:'one',per:'m12',wg:'pct',n:3,sp:0,rem:'join'};
   
@@ -4270,7 +4271,7 @@ We kindly request that customs and security personnel allow the patient to carry
     #ghc input{font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel,#fff);color:inherit;width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums}
     #ghc #ghcW{font-size:22px;font-weight:700} #ghc .wsrc{font-size:12px;color:var(--muted);margin-top:2px}
     #ghc .chips{display:flex;flex-wrap:wrap;gap:4px} #ghc .chips button{min-width:42px;height:32px;padding:0 9px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--fg) 20%,transparent);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
-    #ghc .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+    #ghc .permo{display:grid;gap:4px;margin-top:4px} #ghc .permo .pr{display:flex;gap:6px;align-items:flex-start} #ghc .permo .pr>span{flex:0 0 24px;font-size:12px;color:var(--muted,#6b7280);padding-top:5px} #ghc .chips.sm{gap:2px} #ghc .chips.sm button{min-width:26px;height:24px;padding:0 2px;font-size:11.5px;border-width:1px} #ghc .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
     #ghc .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px} #ghc .two>*{min-width:0} #ghc .trip input{min-width:0;padding:6px 5px;font-size:13.5px}
     #ghc .res{display:grid;gap:10px;align-content:start;min-width:0}
     #ghcBand,#ghcLBand{background:var(--accent);color:#fff;border-radius:12px;padding:11px 14px;display:grid;gap:3px;font-variant-numeric:tabular-nums}
@@ -4307,7 +4308,7 @@ We kindly request that customs and security personnel allow the patient to carry
           <div><span class="lb">눈금 맞추기</span><div class="chips" id="ghcRnd"><button type="button" data-v="near">가까운 값</button><button type="button" data-v="down">내림</button><button type="button" data-v="up">올림</button></div></div>
           <div><label class="lb" for="ghcSd">시작일 (차트 문구)</label><input id="ghcSd" type="date"></div>
           <div id="ghcLongCtl" hidden style="display:grid;gap:9px">
-            <div><span class="lb">처방 기간 (1년 = 52주)</span><div class="chips" id="ghcMo">${PER.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>
+            <div><span class="lb">처방 기간 (1년 = 52주)</span><div id="ghcMo" class="permo"><div class="pr"><span>일</span><div class="chips sm">${PER_D.map(n=>`<button type="button" data-v="d${n}">${n}</button>`).join('')}</div></div><div class="pr"><span>개월</span><div class="chips sm">${PER_M.map(n=>`<button type="button" data-v="m${n}">${n}</button>`).join('')}</div></div></div>
               <div class="two trip" style="margin-top:5px"><div><label class="lb" for="ghcDep">출국일</label><input id="ghcDep" type="date"></div><div><label class="lb" for="ghcRet">귀국일</label><input id="ghcRet" type="date"></div></div>
               <div class="hint" id="ghcWk"></div></div>
             <div><span class="lb">기간 동안 늘 몸무게</span><div class="chips wg" id="ghcWg"><button type="button" data-v="pct">성장도표 백분위 유지 <small></small></button><button type="button" data-v="recent">최근 1년 실제 <small></small></button><button type="button" data-v="manual">직접</button></div>
@@ -4322,7 +4323,7 @@ We kindly request that customs and security personnel allow the patient to carry
           <div><h3>몸무게 단계별 1회 용량 <span style="font-weight:400;color:var(--muted)">· 그 몸무게가 되면 바꿈</span></h3>
             <table id="ghcSteps"><thead><tr><th>몸무게</th><th class="r">1회</th><th class="r">그 몸무게에서 IU/kg/주</th><th class="r">예상 시기</th></tr></thead><tbody></tbody></table></div>
           <div><h3>펜별 필요한 개수 <span style="font-weight:400;color:var(--muted)">· 줄을 누르면 그 펜으로</span></h3>
-            <table><thead><tr><th>펜</th><th>단계별 1회</th><th class="r">총량</th><th class="r">펜 개수</th></tr></thead><tbody id="ghcLTb"></tbody></table></div>
+            <table><thead><tr><th>펜</th><th>단계별 1회</th><th class="r">펜 개수</th></tr></thead><tbody id="ghcLTb"></tbody></table></div>
           <div><h3>차트·처방 기록 (복사만)</h3><div class="chart"><textarea id="ghcLCh" readonly spellcheck="false"></textarea><button class="btn small" type="button" id="ghcLCp">복사</button></div></div>
           <ul id="ghcLNote"></ul>
         </div>
@@ -4342,7 +4343,7 @@ We kindly request that customs and security personnel allow the patient to carry
     function latestWt(){ return null; }
     function fromTx(){ return {}; }
   
-    function press(){ const set=(id,v)=>{ for(const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===String(v))); };
+    function press(){ const set=(id,v)=>{ for(const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.v===String(v))); };
       set('ghcFac',$('ghcFx').value?'':S.fc); set('ghcDays',S.d); set('ghcCov',S.cov); set('ghcRnd',S.rnd);
       set('ghcMode',S.mode); set('ghcMo',tripDays()?'':S.per); set('ghcWg',S.wg); set('ghcN',S.n); set('ghcSp',S.sp); set('ghcRem',S.rem); }
     function chip(id,key,cast){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S[key]=cast(b.dataset.v); if(key==='fc') $('ghcFx').value=''; S.pick=0; draw(); }); }
@@ -4424,20 +4425,19 @@ We kindly request that customs and security personnel allow the patient to carry
       const pa=wPath(w0); if(!pa) return clear(S.wg==='manual'?'1년에 늘 몸무게(kg)를 넣어 주세요':'이 방법을 쓸 수 없습니다 — 다른 방법을 골라 주세요');
       $('ghcWgHint').textContent=`끝 무렵 예상 ${Math.round(pa.f(wk2mo(P.wk)))} kg · ${pa.how}`;
       const all=PENS.map(p=>({p,r:plan(p,w0,pa.f,P)})), cur=all.find(x=>x.p.id===S.pen), p=cur.p, r=cur.r, tp=r.pens+S.sp;
-      const totTxt=(p,r)=>p.mg?`${t1(r.tot)} mg (${t1(r.tot*3)} IU)`:`${t1(r.tot)} IU`;
       $('ghcLBand').innerHTML=`<div class="k">${esc(pc(p))} · ${P.lab} · 주${S.d}일 · ${S.f} IU/kg/주 · 지금 ${w0} kg → 끝 무렵 약 ${Math.round(r.wEnd)} kg</div>
-        <div class="big">펜 ${tp}개 <small>${S.sp?`(필요 ${r.pens} + 여유 ${S.sp})`:''} · 총 ${totTxt(p,r)}</small></div>
+        <div class="big">펜 ${tp}개 <small>${S.sp?`(필요 ${r.pens} + 여유 ${S.sp})`:''}</small></div>
         <div class="m">${S.rem==='join'?'펜 끝에 남은 양은 새 펜과 이어 맞는다고 보고 셈':'펜 끝에 남은 양(1회분보다 적은 것)은 버린다고 보고 셈'} · 주사 ${r.n}번</div>`;
       const mTxt=x=>{ if(x.at===0) return '지금'; if(x.at==null) return '기간 안에 닿지 않을 수 있음'; const m=wk2mo(x.at/S.d); return m<1?`약 ${Math.max(1,Math.round(x.at/S.d*7))}일 뒤`:`약 ${Math.round(m)}개월 뒤`; };
       $('ghcSteps').tBodies[0].innerHTML=r.steps.map(x=>{ const iu=(merged(p,x.v)?[x.v,x.v+1]:[x.v]).map(v=>(v*(p.mg?3:1)/10*S.d/x.sw).toFixed(2)).join('~');
-        return `<tr><td>${x.sw}kg~</td><td class="r"><b>${lab(p,x.v)}</b> ${p.u}</td><td class="r">${iu}</td><td class="r">${mTxt(x)}</td></tr>`; }).join('');
-      $('ghcLTb').innerHTML=all.map(({p:q,r:rq})=>`<tr data-id="${q.id}" aria-selected="${q.id===S.pen}" tabindex="0"><td>${esc(pn(q))}</td><td>${rq.steps.map(x=>lab(q,x.v)).join(' → ')} ${q.u}</td><td class="r">${totTxt(q,rq)}</td><td class="r"><b>${rq.pens+S.sp}</b>개</td></tr>`).join('');
+        return `<tr><td>${x.sw}kg</td><td class="r"><b>${lab(p,x.v)}</b> ${p.u}</td><td class="r">${iu}</td><td class="r">${mTxt(x)}</td></tr>`; }).join('');
+      $('ghcLTb').innerHTML=all.map(({p:q,r:rq})=>`<tr data-id="${q.id}" aria-selected="${q.id===S.pen}" tabindex="0"><td>${esc(pn(q))}</td><td>${rq.steps.map(x=>lab(q,x.v)).join(' → ')} ${q.u}</td><td class="r"><b>${rq.pens+S.sp}</b>개</td></tr>`).join('');
       const sd=($('ghcSd').value||'').split('-'), ds=sd.length===3?`${sd[0].slice(2)}/${sd[1]}/${sd[2]}`:'';
-      $('ghcLCh').value=`[해외 처방] ${P.chart} ${pc(p)} *${S.d} <${S.cov}> ${ds}~\n${r.steps.map(x=>`${x.sw}kg~ ${lab(p,x.v)} ${p.u}`).join(' / ')}\n${p.cap}IU 펜 ${tp}개${S.sp?` (여유 ${S.sp}개 포함)`:''} · 총 ${totTxt(p,r)}`;
+      $('ghcLCh').value=`[해외 처방] ${P.chart} ${pc(p)} *${S.d} <${S.cov}> ${ds}~\n${r.steps.map(x=>`${x.sw}kg : ${lab(p,x.v)} ${p.u}`).join(' / ')}\n${p.cap}IU 펜 ${tp}개${S.sp?` (여유 ${S.sp}개 포함)`:''}`;
       const notes=[]; if(r.steps.length<S.n) notes.push(`${S.n}단계 가운데 1회 용량이 같은 단계는 합쳤습니다(펜 눈금 ${p.marks?'표시된 숫자 눈금':p.step/10+' '+p.u}).`);
       if(r.steps.some(x=>x.at==null)) notes.push('마지막 단계는 예상보다 빨리 크면 필요해지는 용량입니다 — 총량 계산에는 그 몸무게가 된 뒤부터만 들어갑니다.');
       if(S.wg==='pct') notes.push('성장도표 몸무게 백분위가 그대로 간다는 가정입니다. 치료 중에는 백분위가 오를 수 있습니다.');
-      notes.push('총량·펜 개수는 라벨 용량 기준 — 공기 빼기·잔류 손실은 넣지 않았습니다.');
+      notes.push('펜 개수는 라벨 용량 기준 — 공기 빼기·잔류 손실은 넣지 않았습니다.');
       $('ghcLNote').innerHTML=notes.map(x=>`<li>${esc(x)}</li>`).join(''); }
     $('ghcLTb').addEventListener('click',e=>{ const tr=e.target.closest('tr'); if(tr){ S.pen=tr.dataset.id; draw(); } });
     $('ghcLTb').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const tr=e.target.closest('tr'); if(tr){ e.preventDefault(); S.pen=tr.dataset.id; draw(); } } });
