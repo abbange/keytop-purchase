@@ -2749,16 +2749,33 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   const rcFile = r => `수령증_${r.issued_on}_${rcName(r)}_${RK[r.kind] || ''}_${r.amount}.png`.replace(/[^\w가-힣.\-]/g, '_');
   async function rcSend(list, title) {
+    // 휴대폰: 공유(카톡 앱) / PC: 사진을 클립보드에 복사 → 카톡 PC 대화창에 Ctrl+V (PC 크롬의 '공유'에는 카톡 PC가 없음, 원장 12-16)
+    const pc = !matchMedia('(pointer:coarse)').matches;
     const body = el('div', { class: 'rcs-grid' }, el('div', { class: 'note', text: '사진 만드는 중…' }));
     const st = el('div', { class: 'note', style: 'margin-top:6px' });
-    openModal(el('div', {}, el('h3', { text: title }), el('div', { class: 'note', style: 'margin:-4px 0 10px', text: `${list.length}장 · 합계 ${won(list.reduce((a, r) => a + r.amount, 0))} · 휴대폰에서 "공유"를 누르면 카카오톡 등으로 세무사님께 바로 보낼 수 있어요` }), body, st,
-      el('div', { class: 'actions' }, btn('공유하기 (카톡·문자·메일)', 'primary', () => share()), btn('사진 저장', '', () => save()),
-        btn('보냈어요 표시', 'ok', async () => { try { await rpc('receipt_mark_sent', { p_ids: list.map(r => r.id), p_on: true }); toast('세무사 전송 완료로 표시했어요'); closeModal(); await loadReceipts(); renderReceipts(); } catch (e) { toast(errMsg(e)); } }))));
-    const files = [];
-    for (const r of list) { const b = await rcImage(r); if (!b) continue; const f = new File([b], rcFile(r), { type: 'image/png' }); files.push(f); }
-    body.replaceChildren(...files.map(f => { const u = URL.createObjectURL(f); return el('a', { class: 'rcs-th', href: u, download: f.name, title: f.name }, el('img', { src: u, alt: f.name })); }));
-    const share = async () => { try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title }); st.textContent = '공유했어요. 세무사님께 보냈으면 "보냈어요 표시"를 눌러 주세요.'; } else { st.textContent = '이 기기는 사진 공유를 지원하지 않아요. "사진 저장" 후 보내 주세요.'; save(); } } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요'); } };
-    const save = () => { files.forEach((f, i) => setTimeout(() => { const a = el('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); }, i * 350)); st.textContent = `사진 ${files.length}장을 내려받았어요.`; };
+    const sent = btn('보냈어요 표시', 'ok', async () => { try { await rpc('receipt_mark_sent', { p_ids: list.map(r => r.id), p_on: true }); toast('세무사 전송 완료로 표시했어요'); closeModal(); await loadReceipts(); renderReceipts(); } catch (e) { toast(errMsg(e)); } });
+    const acts = pc ? [btn('📋 한 장으로 복사 (카톡에 붙여넣기)', 'primary', () => copyAll()), btn('사진 저장', '', () => save()), btn('공유하기', 'ghost', () => share()), sent]
+      : [btn('공유하기 (카톡·문자·메일)', 'primary', () => share()), btn('사진 저장', '', () => save()), sent];
+    openModal(el('div', {}, el('h3', { text: title }), el('div', { class: 'note', style: 'margin:-4px 0 10px', text: `${list.length}장 · 합계 ${won(list.reduce((a, r) => a + r.amount, 0))} · ` + (pc ? '"복사"한 뒤 카카오톡 PC 대화창에서 Ctrl+V로 붙여 넣으세요. 한 장씩은 사진을 누르면 복사돼요' : '"공유"를 누르면 카카오톡 등으로 세무사님께 바로 보낼 수 있어요') }), body, st,
+      el('div', { class: 'actions' }, ...acts)));
+    const files = [], blobs = [];
+    // 사진을 만드는 동안 눌러도 되게: 클립보드에는 '만들어질 사진'(약속)을 바로 넘긴다(누른 순간의 허락이 사라지지 않게)
+    const ready = (async () => { for (const r of list) { const b = await rcImage(r); if (!b) continue; blobs.push(b); files.push(new File([b], rcFile(r), { type: 'image/png' })); } })();
+    async function copyBlob(b) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(b) })]); }
+    async function copyAll() { try { await copyBlob(ready.then(sheet)); await ready; okMsg(blobs.length > 1 ? `${blobs.length}장을 한 장 사진으로` : '사진을'); toast('복사했어요 · 카톡에 Ctrl+V'); } catch (e) { failMsg(); } }
+    async function share() { await ready; try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title }); st.textContent = '공유했어요. 세무사님께 보냈으면 "보냈어요 표시"를 눌러 주세요.'; } else { st.textContent = '이 기기는 사진 공유를 지원하지 않아요. "사진 저장" 후 보내 주세요.'; save(); } } catch (e) { if (e && e.name !== 'AbortError') toast('공유하지 못했어요'); } }
+    async function save() { await ready; files.forEach((f, i) => setTimeout(() => { const a = el('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); }, i * 350)); st.textContent = `사진 ${files.length}장을 내려받았어요.` + (pc ? ' 내려받은 사진을 카톡 대화창으로 끌어다 놓아도 돼요.' : ''); }
+    await ready;
+    function okMsg(n) { st.textContent = `${n} 복사했어요. 카카오톡 대화창을 누르고 Ctrl+V로 붙여 넣으세요. 보냈으면 "보냈어요 표시"를 눌러 주세요.`; };
+    function failMsg() { st.textContent = '이 브라우저는 사진 복사를 지원하지 않아요. "사진 저장" 후 카톡 대화창으로 끌어다 놓아 주세요.'; };
+    body.replaceChildren(...files.map((f, i) => { const u = URL.createObjectURL(f);
+      return el('a', { class: 'rcs-th', href: u, download: f.name, title: pc ? '눌러서 이 사진만 복사' : f.name, onclick: async e => { if (!pc) return; e.preventDefault(); try { await copyBlob(blobs[i]); okMsg(`${i + 1}번째 수령증을`); toast('복사했어요 · 카톡에 Ctrl+V'); } catch (er) { failMsg(); } } }, el('img', { src: u, alt: f.name })); }));
+    // 여러 장을 한 장 사진으로(3열) — 클립보드에는 사진이 한 장만 들어가서
+    async function sheet() { if (blobs.length === 1) return blobs[0]; const ims = []; for (const f of files) { const u = URL.createObjectURL(f); ims.push(await loadImg(u)); URL.revokeObjectURL(u); }
+      const cols = Math.min(3, ims.length), rows = Math.ceil(ims.length / cols), w = 600, h = 780, g = 24, c = document.createElement('canvas');
+      c.width = cols * w + (cols + 1) * g; c.height = rows * h + (rows + 1) * g; const x = c.getContext('2d'); x.fillStyle = '#f3f4f6'; x.fillRect(0, 0, c.width, c.height);
+      ims.forEach((im, i) => { if (im) x.drawImage(im, g + (i % cols) * (w + g), g + Math.floor(i / cols) * (h + g), w, h); });
+      return new Promise(res => c.toBlob(b => res(b), 'image/png')); }
   }
   function rcPrint(list, title) {
     const w = window.open('', '_blank'); if (!w) return toast('팝업이 막혀 있어요. 허용 후 다시 눌러 주세요');
