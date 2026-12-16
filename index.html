@@ -4569,7 +4569,10 @@ We kindly request that customs and security personnel allow the patient to carry
         const rem=same(cc)?`${d.n}회 · ${remTxt(r.p,d)}`:`${d.n}회 ${remTxt(r.p,d)} / ${dd.n}회 ${remTxt(r.p,dd)}`;
         return `<tr data-id="${r.p.id}" aria-selected="${r.p.id===S.pen}" tabindex="0"><td>${esc(pn(r.p))}</td><td class="r">${lab(r.p,vv)} ${r.p.u}</td><td class="r">${wkTxt(cc)}</td><td class="r">${rem}</td><td class="r">약 ${penDays(d.n)}일</td></tr>`; }).join('');
       const sd=($('ghcSd').value||'').split('-'), ds=sd.length===3?`${sd[0].slice(2)}/${sd[1]}/${sd[2]}`:'';
-      $('ghcCh').textContent=`${pc(p)} ${lab(p,v)} ${p.u} *${S.d} <${S.cov}> ${ds}~`;
+      // 원장 12-16: 주당 용량·kg당 주간 용량·기준 몸무게를 괄호로 (x.5~x.6 한 칸이면 범위)
+      const wkA=v/10*S.d, wkB=(merged(p,v)?v+1:v)/10*S.d, dp=p.mg?3:2, f1=x=>(Math.round(x*10)/10).toString();
+      const wkS=wkA===wkB?f1(wkA):`${f1(wkA)}~${f1(wkB)}`, pkS=wkA===wkB?(wkA/w).toFixed(dp):`${(wkA/w).toFixed(dp)}~${(wkB/w).toFixed(dp)}`;
+      $('ghcCh').textContent=`${pc(p)} ${lab(p,v)} ${p.u} *${S.d} (주 ${wkS} ${p.u} · ${pkS} ${p.u}/kg/주 · ${w}kg) <${S.cov}> ${ds}~`;
       const d=c.doses[0], li=[`1펜 = ${lab(p,v)} ${p.u} × ${d.n}회${d.rem>1e-6?` + 잔량 ${t1(d.rem)} ${p.u}`:' (딱 맞게 끝남)'}`];
       if(d.rem>1e-6&&!merged(p,v)){ li.push(`잔량을 쓰려면 마지막 날: 기존 펜 ${t1(d.rem)} + 새 펜 ${t1(v-d.rem)} ${p.u} — 그날 주사 2번`); li.push(`잔량을 버리면 펜마다 ${t1(d.rem)} ${p.u} 손실 (펜의 ${(d.rem/c.capT*100).toFixed(0)}%)`); }
       const zero=rows.filter(r=>{ const cc=calc(r.p,r.base,w); return cc.doses[0].rem<1e-6&&cc.doses[1].rem<1e-6; });
