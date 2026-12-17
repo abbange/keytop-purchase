@@ -699,6 +699,13 @@
   .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
+  #tab-ovs{max-width:1100px}.ovs-bar{display:flex;gap:8px;align-items:center;margin:10px 0}.ovs-bar input{flex:1;max-width:320px}
+  .ovs-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .ovs-r{display:grid;grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.3fr) 178px 92px 22px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
+  .ovs-r:first-child{border-top:0}.ovs-r:hover{background:#f8faf9}.ovs-r b{font-weight:700}.ovs-r .m{color:var(--muted);font-size:12px}.ovs-r .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovs-d{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;background:#eef1f0;color:var(--muted)}.ovs-d.soon{background:#fff1df;color:#b45309}.ovs-d.over{background:#fde8e8;color:#b91c1c}
+  .ovs-f{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.ovs-f label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.ovs-f .w{grid-column:1/-1}.ovs-f input,.ovs-f select,.ovs-f textarea{font:inherit;font-size:14px}
+  @media(max-width:720px){.ovs-r{grid-template-columns:1fr auto;gap:2px 8px}.ovs-r>:nth-child(n+3){grid-column:1/-1}.ovs-r>:nth-child(6){display:none}}
   #tab-care{max-width:1240px}#tab-care .edu-head{margin-bottom:16px}#tab-care .card{padding:18px 20px;margin-bottom:16px}#tab-care .lg-mbar{margin-bottom:12px}
   .cr-eh{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:14px}.cr-et{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.02em}
   .cr-hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px}.cr-hint span{background:var(--brand-soft);color:var(--brand);font-weight:600;border-radius:99px;padding:4px 13px}.cr-hint .bad{color:var(--danger);font-weight:600}.cr-hint .prev{color:var(--warn);font-weight:500}
@@ -847,6 +854,7 @@
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
+  <button class="sn" data-tab="ovs" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg><span class="sn-t">해외 환자</span></span><span class="sb" id="sOvs" style="display:none"></span></button>
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
   <div class="sec-t">간호</div>
   <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
@@ -897,6 +905,7 @@
       <button data-tab="ledger" style="display:none">매출</button>
       <button data-tab="inv" style="display:none">의약품</button>
       <button data-tab="care" style="display:none">신환<span class="badge" id="careCnt" style="display:none"></span></button>
+      <button data-tab="ovs" style="display:none">해외<span class="badge" id="ovsCnt" style="display:none"></span></button>
       <button data-tab="ghrx" class="ib-only" style="display:none">GH 처방</button>
       <button data-tab="docs" class="ib-only" style="display:none">서류</button>
       <button data-tab="ghc" style="display:none">약값</button>
@@ -1064,6 +1073,7 @@
   <section id="tab-ledger" style="display:none"><div id="lgrBody"></div></section>
   <section id="tab-inv" style="display:none"><div id="invBody"></div></section>
   <section id="tab-care" style="display:none"><div id="careBody"></div></section>
+  <section id="tab-ovs" style="display:none"><div id="ovsBody"></div></section>
   <section id="tab-ghc" style="display:none"><div id="ghcBody"></div></section>
   <section id="tab-ghrx" style="display:none"><div id="ghrxBody"></div></section>
   <section id="tab-docs" style="display:none"><div id="docsBody"></div></section>
@@ -1356,6 +1366,7 @@
     document.querySelectorAll('[data-tab=inv]').forEach(b => b.style.display = me.inv ? '' : 'none'); $('#sInvSub').style.display = me.inv ? '' : 'none';
     document.querySelectorAll('[data-tab=care]').forEach(b => b.style.display = me.care ? '' : 'none'); $('#sCareSub').style.display = me.care ? '' : 'none';
     document.querySelectorAll('[data-tab=ghc]').forEach(b => b.style.display = me.gh ? '' : 'none');
+    document.querySelectorAll('[data-tab=ovs]').forEach(b => b.style.display = me.ovs ? '' : 'none'); if (me.ovs) loadOvs();
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     if (me.limited) { refresh(); showTab('payslip'); refreshPushUI(); return; }
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
@@ -1462,7 +1473,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
-    ['home', 'inbox', 'ghrx', 'docs', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ghc', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'inbox', 'ghrx', 'docs', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ovs', 'ghc', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mywf')); $('#side .sn[data-tab=mywf]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'inbox' && me && isOwner()) renderInbox();
@@ -1486,6 +1497,7 @@
     if (name === 'care' && me && me.care) renderCare(true);
     crSideOn(name === 'care');
     if (name === 'ghc' && me && me.gh) renderGhc(true);
+    if (name === 'ovs' && me && me.ovs) renderOvs(true);
     if (name === 'notice' && me) renderNoticeBoard();
     if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -5857,7 +5869,66 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; if (me) refreshPushUI(); }).catch(e => console.error('sw', e));
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open') { location.hash = new URL(e.data.url).hash; openFromHash(); refresh(true); } });
   }
-  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'docs', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'vault' && isOwner())) showTab(t); }
+  // ================= 해외 환자 (원장·실장만, 원장 12-17) — 이름은 가린 형태(김O원)만 저장 · 휴대폰 알림 없음 =================
+  const OVS = { rows: [], loaded: false, q: '' };
+  const OVS_TZ = [['', '선택 안 함'], ['America/Vancouver', '밴쿠버·LA (태평양)'], ['America/Edmonton', '캘거리·덴버 (산악)'], ['America/Chicago', '시카고·텍사스 (중부)'], ['America/Toronto', '토론토·뉴욕 (동부)'], ['Pacific/Honolulu', '하와이'],
+    ['Europe/London', '런던'], ['Europe/Paris', '파리·베를린'], ['Asia/Dubai', '두바이'], ['Asia/Ho_Chi_Minh', '베트남·태국'], ['Asia/Singapore', '싱가포르·말레이시아'], ['Asia/Shanghai', '중국·홍콩·대만'], ['Asia/Tokyo', '일본'], ['Australia/Sydney', '시드니·멜버른'], ['Pacific/Auckland', '뉴질랜드']];
+  const ovsMask = v => { const t = String(v || '').replace(/\s+/g, ''); if (!t || /[O○*＊]/.test(t) || t.length < 2) return t; return t.length === 2 ? t[0] + 'O' : t[0] + 'O'.repeat(t.length - 2) + t[t.length - 1]; };
+  const ovsAdd = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const ovsDiff = d => Math.round((new Date(d + 'T00:00:00Z') - new Date(today() + 'T00:00:00Z')) / 864e5);
+  const ovsDue = r => r.rx_date && r.rx_days ? ovsAdd(r.rx_date, +r.rx_days) : null;
+  const ovsMD = d => { if (!d) return ''; const y = d.slice(0, 4) !== today().slice(0, 4) ? d.slice(2, 4) + '.' : ''; return `${y}${+d.slice(5, 7)}/${+d.slice(8)}`; };
+  const ovsLocal = tz => { if (!tz) return ''; try { return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) { return ''; } };
+  const ovsDd = d => { if (!d) return null; const n = ovsDiff(d); return el('span', { class: 'ovs-d' + (n < 0 ? ' over' : n <= 14 ? ' soon' : ''), text: n < 0 ? `${-n}일 지남` : n === 0 ? '오늘' : `D-${n}` }); };
+  async function loadOvs() { if (!me || !me.ovs) return; try { OVS.rows = await rpc('ovs_list') || []; OVS.loaded = true; ovsBadge(); } catch (e) {} }
+  function ovsBadge() { const n = OVS.rows.filter(r => { const d = ovsDue(r); return d && ovsDiff(d) <= 14; }).length;
+    ['#sOvs', '#ovsCnt'].forEach(id => { const b = $(id); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }); }
+  async function renderOvs(reload) {
+    const box = $('#ovsBody'); if (!box || !me || !me.ovs) return;
+    if (reload || !OVS.loaded) { if (!OVS.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); await loadOvs(); }
+    const list = el('div', { class: 'ovs-l' }), q = el('input', { type: 'search', placeholder: '찾기 (차트번호·나라·약·메모)', value: OVS.q, 'aria-label': '찾기' });
+    const draw = () => { const k = OVS.q.trim().toLowerCase(), rows = OVS.rows.filter(r => !k || [r.chart, r.pname, r.country, r.city, r.drug, r.contact, r.memo].some(x => String(x || '').toLowerCase().includes(k)));
+      if (!rows.length) { list.replaceChildren(el('div', { class: 'empty', style: 'padding:18px', text: OVS.rows.length ? '찾는 환자가 없어요' : '아직 등록된 해외 환자가 없어요. "＋ 환자 추가"로 넣어 주세요' })); return; }
+      list.replaceChildren(...rows.map(r => { const due = ovsDue(r), lt = ovsLocal(r.tz);
+        return el('div', { class: 'ovs-r', role: 'button', tabindex: '0', onclick: () => ovsForm(r), onkeydown: e => { if (e.key === 'Enter') ovsForm(r); } },
+          el('div', { class: 'ell' }, el('b', { text: '#' + r.chart }), ' ', r.pname || ''),
+          el('div', { class: 'ell' }, [r.country, r.city].filter(Boolean).join(' ') || el('span', { class: 'm', text: '—' }), lt ? el('span', { class: 'm', text: ` · 현지 ${lt}` }) : ''),
+          el('div', { class: 'ell' }, r.drug || el('span', { class: 'm', text: '약 —' }), r.rx_qty || r.rx_days ? el('span', { class: 'm', text: ` · ${r.rx_qty ? r.rx_qty + '개' : ''}${r.rx_qty && r.rx_days ? '/' : ''}${r.rx_days ? r.rx_days + '일' : ''}${r.rx_date ? ` (${ovsMD(r.rx_date)}~)` : ''}` }) : ''),
+          el('div', { class: 'ell' }, ...(due ? [el('span', { class: 'm', text: '다음 처방 ' }), ovsMD(due), ovsDd(due)] : [el('span', { class: 'm', text: '다음 처방 —' })])),
+          el('div', { class: 'ell' }, ...(r.next_visit ? ['✈ ', ovsMD(r.next_visit), ovsDiff(r.next_visit) <= 30 ? ovsDd(r.next_visit) : null] : [el('span', { class: 'm', text: '귀국 —' })])),
+          el('div', { title: [r.contact, r.memo].filter(Boolean).join('\n'), text: r.contact || r.memo ? '📝' : '' })); })); };
+    q.addEventListener('input', () => { OVS.q = q.value; draw(); });
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '해외 환자' }), el('div', { class: 'note', text: '원장·실장만 보여요 · 이름은 김O원처럼 가려서 저장해요 · 다음 처방 14일 전부터 표시' })), btn('＋ 환자 추가', 'primary sm', () => ovsForm(null))),
+      el('div', { class: 'ovs-bar' }, q, el('span', { class: 'note', text: `${OVS.rows.length}명` })), list);
+    draw();
+  }
+  function ovsForm(r) {
+    const v = Object.assign({ chart: '', pname: '', country: '', city: '', tz: '', drug: '', rx_date: '', rx_days: '', rx_qty: '', next_visit: '', contact: '', memo: '' }, r || {});
+    const f = {}, inp = (k, lab, at, w) => { const a = Object.assign({}, at || {}), ta = a.tag === 'textarea'; delete a.tag; const x = el(ta ? 'textarea' : 'input', a); x.value = v[k] == null ? '' : String(v[k]); f[k] = x; return el('label', { class: w ? 'w' : '' }, lab, x); };
+    const tz = el('select', {}, ...OVS_TZ.map(([z, t]) => el('option', { value: z, text: t }))); tz.value = v.tz || ''; f.tz = tz;
+    const msg = el('div', { class: 'note' }), dueN = el('div', { class: 'note w' });
+    const upd = () => { const d = f.rx_date.value, n = parseInt(f.rx_days.value, 10); dueN.textContent = d && n > 0 ? `다음 처방 예정: ${ovsAdd(d, n)} (${ovsDiff(ovsAdd(d, n)) < 0 ? -ovsDiff(ovsAdd(d, n)) + '일 지남' : 'D-' + ovsDiff(ovsAdd(d, n))})` : '처방일과 일수를 넣으면 다음 처방 예정일이 계산돼요'; };
+    const body = el('div', { class: 'ovs-f' },
+      inp('chart', '차트번호 *', { inputmode: 'numeric', autocomplete: 'off' }), inp('pname', '이름 (가려서 저장: 김서원 → 김O원)', { autocomplete: 'off' }),
+      inp('country', '나라', { placeholder: '예: 캐나다' }), inp('city', '도시', { placeholder: '예: Vancouver' }),
+      el('label', { class: 'w' }, '현지 시간대', tz),
+      inp('drug', '약', { placeholder: '예: 그로트로핀 카트리지' }, true),
+      inp('rx_date', '최근 처방일', { type: 'date' }), inp('rx_days', '처방 일수', { inputmode: 'numeric', placeholder: '예: 90' }),
+      inp('rx_qty', '개수', { inputmode: 'numeric', placeholder: '예: 14' }), inp('next_visit', '다음 귀국·내원 예정', { type: 'date' }),
+      dueN, inp('contact', '연락 방법', { placeholder: '예: 카톡 / 메일' }, true), inp('memo', '메모', { tag: 'textarea', rows: 3, 'data-nodraft': '' }, true));
+    f.pname.addEventListener('blur', () => { f.pname.value = ovsMask(f.pname.value); });
+    f.rx_date.addEventListener('input', upd); f.rx_days.addEventListener('input', upd); upd();
+    const save = async ev => { const b = ev.currentTarget; f.pname.value = ovsMask(f.pname.value);
+      const p = { id: r ? r.id : '' }; Object.keys(f).forEach(k => { p[k] = String(f[k].value || '').trim(); }); p.rx_days = p.rx_days.replace(/\D/g, ''); p.rx_qty = p.rx_qty.replace(/\D/g, '');
+      if (!p.chart) { msg.textContent = '차트번호를 넣어 주세요'; f.chart.focus(); return; }
+      b.disabled = true; try { await rpc('ovs_save', { p }); closeModal(); toast('저장했어요'); await renderOvs(true); }
+      catch (e) { b.disabled = false; msg.textContent = /NAME_NOT_MASKED/.test(e.message || '') ? '이름은 김O원처럼 가려서 넣어 주세요' : /NO_CHART/.test(e.message || '') ? '차트번호를 넣어 주세요' : errMsg(e); } };
+    const acts = el('div', { class: 'actions' }, r ? btn('삭제', 'ghost sm', async () => { if (!confirm(`#${r.chart} 를 목록에서 지울까요?`)) return; try { await rpc('ovs_del', { p_id: r.id }); closeModal(); toast('지웠어요'); await renderOvs(true); } catch (e) { msg.textContent = errMsg(e); } }) : null,
+      el('span', { style: 'flex:1' }), btn('취소', 'sm', closeModal), btn('저장', 'primary sm', save));
+    openModal(el('div', {}, el('h3', { text: r ? `#${r.chart} 해외 환자` : '해외 환자 추가' }), body, msg, acts));
+    setTimeout(() => f.chart.focus(), 30);
+  }
+  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'docs', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'ovs' && me.ovs) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
     if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
