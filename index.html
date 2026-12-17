@@ -703,6 +703,7 @@
   .ovs-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .ovs-r{display:grid;grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.3fr) 178px 92px 22px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
   .ovs-r:first-child{border-top:0}.ovs-r:hover{background:#f8faf9}.ovs-r b{font-weight:700}.ovs-r .m{color:var(--muted);font-size:12px}.ovs-r .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovs-k{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;margin-right:4px;background:#e6f4ec;color:#166534}.ovs-rx{display:grid;grid-template-columns:96px 1fr 132px 70px 60px 26px;gap:6px;align-items:center;margin-bottom:6px}.ovs-rx input,.ovs-rx select{min-width:0}.ovs-rxh{display:grid;grid-template-columns:96px 1fr 132px 70px 60px 26px;gap:6px;font-size:11.5px;color:var(--muted)}
   .ovs-d{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;background:#eef1f0;color:var(--muted)}.ovs-d.soon{background:#fff1df;color:#b45309}.ovs-d.over{background:#fde8e8;color:#b91c1c}
   .ovs-f{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.ovs-f label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.ovs-f .w{grid-column:1/-1}.ovs-f input,.ovs-f select,.ovs-f textarea{font:inherit;font-size:14px}
   @media(max-width:720px){.ovs-r{grid-template-columns:1fr auto;gap:2px 8px}.ovs-r>:nth-child(n+3){grid-column:1/-1}.ovs-r>:nth-child(6){display:none}}
@@ -5876,7 +5877,10 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   const ovsMask = v => { const t = String(v || '').replace(/\s+/g, ''); if (!t || /[O○*＊]/.test(t) || t.length < 2) return t; return t.length === 2 ? t[0] + 'O' : t[0] + 'O'.repeat(t.length - 2) + t[t.length - 1]; };
   const ovsAdd = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const ovsDiff = d => Math.round((new Date(d + 'T00:00:00Z') - new Date(today() + 'T00:00:00Z')) / 864e5);
-  const ovsDue = r => r.rx_date && r.rx_days ? ovsAdd(r.rx_date, +r.rx_days) : null;
+  const ovsRx = r => Array.isArray(r.rx) && r.rx.length ? r.rx : (r.drug || r.rx_date ? [{ drug: r.drug, rx_date: r.rx_date, rx_days: r.rx_days, rx_qty: r.rx_qty }] : []);
+  const ovsDue1 = x => x.rx_date && x.rx_days ? ovsAdd(x.rx_date, +x.rx_days) : null;
+  const ovsNext = r => ovsRx(r).map(x => ({ x, d: ovsDue1(x) })).filter(o => o.d).sort((a, b) => a.d < b.d ? -1 : 1)[0] || null; // 가장 먼저 돌아오는 약
+  const ovsDue = r => { const o = ovsNext(r); return o ? o.d : null; };
   const ovsMD = d => { if (!d) return ''; const y = d.slice(0, 4) !== today().slice(0, 4) ? d.slice(2, 4) + '.' : ''; return `${y}${+d.slice(5, 7)}/${+d.slice(8)}`; };
   const ovsLocal = tz => { if (!tz) return ''; try { return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) { return ''; } };
   const ovsDd = d => { if (!d) return null; const n = ovsDiff(d); return el('span', { class: 'ovs-d' + (n < 0 ? ' over' : n <= 14 ? ' soon' : ''), text: n < 0 ? `${-n}일 지남` : n === 0 ? '오늘' : `D-${n}` }); };
@@ -5889,12 +5893,15 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const list = el('div', { class: 'ovs-l' }), q = el('input', { type: 'search', placeholder: '찾기 (차트번호·나라·약·메모)', value: OVS.q, 'aria-label': '찾기' });
     const draw = () => { const k = OVS.q.trim().toLowerCase(), rows = OVS.rows.filter(r => !k || [r.chart, r.pname, r.country, r.city, r.drug, r.contact, r.memo].some(x => String(x || '').toLowerCase().includes(k)));
       if (!rows.length) { list.replaceChildren(el('div', { class: 'empty', style: 'padding:18px', text: OVS.rows.length ? '찾는 환자가 없어요' : '아직 등록된 해외 환자가 없어요. "＋ 환자 추가"로 넣어 주세요' })); return; }
-      list.replaceChildren(...rows.map(r => { const due = ovsDue(r), lt = ovsLocal(r.tz);
+      rows.sort((a, b) => (ovsDue(a) || '9999') < (ovsDue(b) || '9999') ? -1 : (ovsDue(a) || '9999') > (ovsDue(b) || '9999') ? 1 : 0);
+      list.replaceChildren(...rows.map(r => { const nx = ovsNext(r), due = nx && nx.d, lt = ovsLocal(r.tz), rx = ovsRx(r), multi = rx.length > 1;
         return el('div', { class: 'ovs-r', role: 'button', tabindex: '0', onclick: () => ovsForm(r), onkeydown: e => { if (e.key === 'Enter') ovsForm(r); } },
           el('div', { class: 'ell' }, el('b', { text: '#' + r.chart }), ' ', r.pname || ''),
           el('div', { class: 'ell' }, [r.country, r.city].filter(Boolean).join(' ') || el('span', { class: 'm', text: '—' }), lt ? el('span', { class: 'm', text: ` · 현지 ${lt}` }) : ''),
-          el('div', { class: 'ell' }, r.drug || el('span', { class: 'm', text: '약 —' }), r.rx_qty || r.rx_days ? el('span', { class: 'm', text: ` · ${r.rx_qty ? r.rx_qty + '개' : ''}${r.rx_qty && r.rx_days ? '/' : ''}${r.rx_days ? r.rx_days + '일' : ''}${r.rx_date ? ` (${ovsMD(r.rx_date)}~)` : ''}` }) : ''),
-          el('div', { class: 'ell' }, ...(due ? [el('span', { class: 'm', text: '다음 처방 ' }), ovsMD(due), ovsDd(due)] : [el('span', { class: 'm', text: '다음 처방 —' })])),
+          el('div', { class: 'ell', title: rx.map(x => [x.kind, x.drug, x.rx_qty ? x.rx_qty + '개' : '', x.rx_days ? x.rx_days + '일' : '', x.rx_date ? ovsMD(x.rx_date) + '~' : ''].filter(Boolean).join(' ')).join('\n') },
+            ...(rx.length ? rx.flatMap((x, i) => [i ? el('span', { class: 'm', text: ' + ' }) : null, x.kind ? el('span', { class: 'ovs-k', text: x.kind }) : null, x.drug || (x.kind ? '' : '약'),
+              !multi && (x.rx_qty || x.rx_days) ? el('span', { class: 'm', text: ` · ${x.rx_qty ? x.rx_qty + '개' : ''}${x.rx_qty && x.rx_days ? '/' : ''}${x.rx_days ? x.rx_days + '일' : ''}${x.rx_date ? ` (${ovsMD(x.rx_date)}~)` : ''}` }) : null]) : [el('span', { class: 'm', text: '약 —' })])),
+          el('div', { class: 'ell' }, ...(due ? [el('span', { class: 'm', text: '다음 ' + (multi && nx.x.kind ? nx.x.kind + ' ' : '처방 ') }), ovsMD(due), ovsDd(due)] : [el('span', { class: 'm', text: '다음 처방 —' })])),
           el('div', { class: 'ell' }, ...(r.next_visit ? ['✈ ', ovsMD(r.next_visit), ovsDiff(r.next_visit) <= 30 ? ovsDd(r.next_visit) : null] : [el('span', { class: 'm', text: '귀국 —' })])),
           el('div', { title: [r.contact, r.memo].filter(Boolean).join('\n'), text: r.contact || r.memo ? '📝' : '' })); })); };
     q.addEventListener('input', () => { OVS.q = q.value; draw(); });
@@ -5906,20 +5913,31 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const v = Object.assign({ chart: '', pname: '', country: '', city: '', tz: '', drug: '', rx_date: '', rx_days: '', rx_qty: '', next_visit: '', contact: '', memo: '' }, r || {});
     const f = {}, inp = (k, lab, at, w) => { const a = Object.assign({}, at || {}), ta = a.tag === 'textarea'; delete a.tag; const x = el(ta ? 'textarea' : 'input', a); x.value = v[k] == null ? '' : String(v[k]); f[k] = x; return el('label', { class: w ? 'w' : '' }, lab, x); };
     const tz = el('select', {}, ...OVS_TZ.map(([z, t]) => el('option', { value: z, text: t }))); tz.value = v.tz || ''; f.tz = tz;
-    const msg = el('div', { class: 'note' }), dueN = el('div', { class: 'note w' });
-    const upd = () => { const d = f.rx_date.value, n = parseInt(f.rx_days.value, 10); dueN.textContent = d && n > 0 ? `다음 처방 예정: ${ovsAdd(d, n)} (${ovsDiff(ovsAdd(d, n)) < 0 ? -ovsDiff(ovsAdd(d, n)) + '일 지남' : 'D-' + ovsDiff(ovsAdd(d, n))})` : '처방일과 일수를 넣으면 다음 처방 예정일이 계산돼요'; };
+    const msg = el('div', { class: 'note' }), dueN = el('div', { class: 'note' });
+    // 약 — GH·GnRHa 병합처럼 여러 개 (최대 4)
+    const RX = ovsRx(v).map(x => Object.assign({}, x)); if (!RX.length) RX.push({ kind: 'GH' });
+    const rxBox = el('div', {}), KINDS = ['GH', 'GnRHa', '기타'];
+    const upd = () => { const ds = RX.map(x => ({ k: x.kind, d: ovsDue1(x) })).filter(o => o.d).sort((a, b) => a.d < b.d ? -1 : 1);
+      dueN.textContent = ds.length ? '다음 처방 예정: ' + ds.map(o => `${RX.length > 1 && o.k ? o.k + ' ' : ''}${o.d} (${ovsDiff(o.d) < 0 ? -ovsDiff(o.d) + '일 지남' : 'D-' + ovsDiff(o.d)})`).join(' · ') : '처방일과 일수를 넣으면 다음 처방 예정일이 계산돼요'; };
+    const drawRx = () => { rxBox.replaceChildren(el('div', { class: 'ovs-rxh' }, el('span', { text: '종류' }), el('span', { text: '약 이름' }), el('span', { text: '최근 처방일' }), el('span', { text: '일수' }), el('span', { text: '개수' }), el('span')),
+      ...RX.map((x, i) => { const k = el('select', { 'aria-label': '종류' }, ...KINDS.map(t => el('option', { value: t, text: t }))); k.value = KINDS.includes(x.kind) ? x.kind : '기타';
+        const t = (key, at) => { const e = el('input', Object.assign({ 'aria-label': key }, at)); e.value = x[key] == null ? '' : String(x[key]); e.addEventListener('input', () => { x[key] = e.value; upd(); }); return e; };
+        k.addEventListener('change', () => { x.kind = k.value; upd(); });
+        return el('div', { class: 'ovs-rx' }, k, t('drug', { placeholder: x.kind === 'GnRHa' ? '예: 루프린 3M' : '예: 그로트로핀' }), t('rx_date', { type: 'date' }), t('rx_days', { inputmode: 'numeric', placeholder: '90' }), t('rx_qty', { inputmode: 'numeric', placeholder: '14' }),
+          RX.length > 1 ? el('button', { type: 'button', class: 'grx-x', title: '이 약 빼기', text: '×', onclick: () => { RX.splice(i, 1); drawRx(); } }) : el('span')); }),
+      RX.length < 4 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 약 추가 (병합)', onclick: () => { RX.push({ kind: RX.some(x => x.kind === 'GnRHa') ? 'GH' : 'GnRHa' }); drawRx(); } }) : null); upd(); };
     const body = el('div', { class: 'ovs-f' },
       inp('chart', '차트번호 *', { inputmode: 'numeric', autocomplete: 'off' }), inp('pname', '이름 (가려서 저장: 김서원 → 김O원)', { autocomplete: 'off' }),
       inp('country', '나라', { placeholder: '예: 캐나다' }), inp('city', '도시', { placeholder: '예: Vancouver' }),
       el('label', { class: 'w' }, '현지 시간대', tz),
-      inp('drug', '약', { placeholder: '예: 그로트로핀 카트리지' }, true),
-      inp('rx_date', '최근 처방일', { type: 'date' }), inp('rx_days', '처방 일수', { inputmode: 'numeric', placeholder: '예: 90' }),
-      inp('rx_qty', '개수', { inputmode: 'numeric', placeholder: '예: 14' }), inp('next_visit', '다음 귀국·내원 예정', { type: 'date' }),
-      dueN, inp('contact', '연락 방법', { placeholder: '예: 카톡 / 메일' }, true), inp('memo', '메모', { tag: 'textarea', rows: 3, 'data-nodraft': '' }, true));
+      el('div', { class: 'w' }, el('div', { class: 'note', style: 'margin-bottom:3px', text: '약 (GH·GnRHa 병합이면 "＋ 약 추가")' }), rxBox, dueN),
+      inp('next_visit', '다음 귀국·내원 예정', { type: 'date' }), el('span'),
+      inp('contact', '연락 방법', { placeholder: '예: 카톡 / 메일' }, true), inp('memo', '메모', { tag: 'textarea', rows: 3, 'data-nodraft': '' }, true));
     f.pname.addEventListener('blur', () => { f.pname.value = ovsMask(f.pname.value); });
-    f.rx_date.addEventListener('input', upd); f.rx_days.addEventListener('input', upd); upd();
+    drawRx();
     const save = async ev => { const b = ev.currentTarget; f.pname.value = ovsMask(f.pname.value);
-      const p = { id: r ? r.id : '' }; Object.keys(f).forEach(k => { p[k] = String(f[k].value || '').trim(); }); p.rx_days = p.rx_days.replace(/\D/g, ''); p.rx_qty = p.rx_qty.replace(/\D/g, '');
+      const p = { id: r ? r.id : '' }; Object.keys(f).forEach(k => { p[k] = String(f[k].value || '').trim(); });
+      p.rx = RX.map(x => ({ kind: x.kind || '', drug: String(x.drug || '').trim(), rx_date: x.rx_date || '', rx_days: String(x.rx_days || '').replace(/\D/g, ''), rx_qty: String(x.rx_qty || '').replace(/\D/g, '') })).filter(x => x.drug || x.rx_date || x.rx_days || x.rx_qty);
       if (!p.chart) { msg.textContent = '차트번호를 넣어 주세요'; f.chart.focus(); return; }
       b.disabled = true; try { await rpc('ovs_save', { p }); closeModal(); toast('저장했어요'); await renderOvs(true); }
       catch (e) { b.disabled = false; msg.textContent = /NAME_NOT_MASKED/.test(e.message || '') ? '이름은 김O원처럼 가려서 넣어 주세요' : /NO_CHART/.test(e.message || '') ? '차트번호를 넣어 주세요' : errMsg(e); } };
