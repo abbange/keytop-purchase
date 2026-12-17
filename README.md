@@ -142,3 +142,8 @@
 - 원무 › 해외 환자. 원장과 실장(staff.manager)만 보인다 — 서버 함수 `ovs_list`·`ovs_save`·`ovs_del`이 `_ovs_ok`로 막는다. 표 `overseas_pts`.
 - 약은 여러 개(GH·GnRHa 병합, 최대 4개)를 `rx` jsonb로 저장하고, 다음 처방은 가장 먼저 돌아오는 약 기준이다. 옛 칸(drug·rx_date…)은 첫 약으로 채운다.
 - 이름은 가린 형태만 저장한다(김서원 → 김O원, 서버도 O·○·* 없는 이름은 거절). 휴대폰 알림은 보내지 않고, 다음 처방(처방일 + 일수) 14일 전부터 목록·메뉴 숫자로만 표시한다.
+
+## 동파 알림 (자동)
+- 매일 14:50(한국 시간) `_freeze_fetch`가 Open-Meteo에서 병원 위치(문정동) 시간별 기온 예보를 받고, 15:00 `_freeze_check`가 오늘 18시~내일 09시 최저기온을 본다(pg_cron `freeze-fetch`·`freeze-check`).
+- 기준(`settings.freeze_threshold`, 처음 0℃) 미만이면 원장 할일(팀 공유, 오늘 마감)에 "🚰 … 수돗물 틀어 두고 나가기"를 넣고, 직원 전체(급여명세서 전용 계정 제외)에게 휴대폰 알림을 보낸다. 하루 한 번만. 내일이 일요일이면 "내일 휴진"을 붙인다. 기록은 `freeze_log`.
+- 기준을 바꾸려면: `update settings set value='-3' where key='freeze_threshold';`
