@@ -429,6 +429,7 @@
   .tk-conv{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}
   .tb-row{display:flex}.tb-row.r{justify-content:flex-end}
   .tb{max-width:82%;background:#f3f4f6;border-radius:14px 14px 14px 4px;padding:7px 11px}.tb-row.r .tb{border-radius:14px 14px 4px 14px}
+  .tb-ops{display:inline-flex;gap:2px;margin-left:6px;opacity:0;transition:opacity .15s}.tb-col:hover .tb-ops,.tb-ops:focus-within{opacity:1}@media (hover:none){.tb-ops{opacity:.7}}.tb-ops button{border:0;background:none;color:var(--muted);font-size:11px;padding:0 3px;cursor:pointer;border-radius:4px}.tb-ops button:hover{background:rgba(0,0,0,.06);color:var(--ink,#111)}.tb.gone{background:none;border:1px dashed var(--line);color:var(--muted);font-size:12px;padding:4px 10px}.tb-ed{width:100%;min-width:220px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;resize:vertical}.tb-edb{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
   .tb.o{background:#e6f4ec}.tb.f{background:#fff;border:1px solid var(--line)}.tb-who{font-size:11px;color:var(--muted);margin-bottom:1px}.tb-tx{font-size:14px;white-space:pre-wrap;word-break:break-word}
   .tk-comp{display:flex;gap:6px;align-items:flex-end;margin-top:8px}.tk-in{flex:1;min-height:36px;resize:none;margin:0;padding:7px 10px;font-size:14px}
   .tk-comp{flex-wrap:wrap}.tk-comp>.tk-row{flex:1 1 320px;min-width:0}.tk-comp>.ia-strip{flex-basis:100%}.tk-row .tk-in{min-height:40px}
@@ -1995,9 +1996,25 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const ownerId = (wf.staff.find(x => x.role === 'owner') || {}).id;
     const th = Array.isArray(t.thread) && t.thread.length ? t.thread
       : [t.owner_note ? { by: ownerId, text: t.owner_note, at: t.done_at || t.created_at } : null, t.staff_reply ? { by: t.from_id, text: t.staff_reply, at: t.replied_at } : null].filter(Boolean);
-    const bub = (by, text, at, first, key, imgs) => { const right = by === me.id, isOwn = by === ownerId;
-      return el('div', { class: 'tb-row' + (right ? ' r' : '') }, el('div', { class: 'tb-col' },
-        el('div', { class: 'tb' + (isOwn ? ' o' : '') + (first ? ' f' : '') }, el('div', { class: 'tb-who', text: who(by) + (at ? ' · ' + ago(at) : '') }), text ? el('div', { class: 'tb-tx', text: text }) : null, imgThumbs(imgs)),
+    const bub = (by, text, at, first, key, imgs, m) => { const right = by === me.id, isOwn = by === ownerId;
+      if (m && m.del) return el('div', { class: 'tb-row' + (right ? ' r' : '') }, el('div', { class: 'tb-col' }, el('div', { class: 'tb gone', text: (right ? '내가' : who(by) + '님이') + ' 지운 메시지' })));
+      const whoEl = el('div', { class: 'tb-who', text: who(by) + (at ? ' · ' + ago(at) : '') + (m && m.edited_at ? ' · 수정됨' : '') });
+      const txEl = text ? el('div', { class: 'tb-tx', text: text }) : null;
+      const bx = el('div', { class: 'tb' + (isOwn ? ' o' : '') + (first ? ' f' : '') }, whoEl, txEl, imgThumbs(imgs));
+      // 내가 쓴 대화만 고치기·지우기 (첫 요청 글은 위 '수정'으로)
+      if (m && right && typeof key === 'number') {
+        const run = async (args, msg) => { try { await rpc('task_msg_edit', Object.assign({ p_id: t.id, p_idx: key }, args)); toast(msg); await loadTasks(); renderTasks(); try { renderInbox(); } catch (e) {} } catch (e) { toast(errMsg(e)); } };
+        const edit = () => { const ta = el('textarea', { class: 'tb-ed', 'data-nodraft': '', rows: Math.min(8, Math.max(2, (text || '').split('\n').length)) }); ta.value = text || '';
+          const done = () => { box2.replaceWith(...(txEl ? [txEl] : [])); ops.style.display = ''; };
+          const save = async ev => { const v = ta.value.trim(); if (!v && !(imgs && imgs.length)) { ta.focus(); return; } if (v === (text || '')) { done(); return; } ev.currentTarget.disabled = true; await run({ p_text: v }, '고쳤어요'); };
+          ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save({ currentTarget: {} }); } else if (e.key === 'Escape') { e.stopPropagation(); done(); } });
+          const box2 = el('div', {}, ta, el('div', { class: 'tb-edb' }, btn('취소', 'ghost sm', done), btn('저장', 'primary sm', save)));
+          if (txEl) txEl.replaceWith(box2); else whoEl.after(box2); ops.style.display = 'none'; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); };
+        const ops = el('span', { class: 'tb-ops' }, el('button', { type: 'button', text: '수정', title: '이 메시지 고치기', onclick: edit }),
+          el('button', { type: 'button', text: '삭제', title: '이 메시지 지우기', onclick: () => { if (confirm('이 메시지를 지울까요?' + (imgs && imgs.length ? ' (함께 보낸 사진도 지워져요)' : ''))) run({ p_del: true }, '지웠어요'); } }));
+        whoEl.append(ops);
+      }
+      return el('div', { class: 'tb-row' + (right ? ' r' : '') }, el('div', { class: 'tb-col' }, bx,
         reactBar('task', `${t.id}:${key}`, right))); };
     const chk = el('button', { type: 'button', class: 'tk-chk' + (isDone ? ' on' : ''), text: isDone ? '✓' : '', title: own ? (isDone ? '완료 취소' : '완료') : '' });
     if (own) chk.addEventListener('click', () => isDone ? setTask(t, 'open') : setTask(t, 'done')); else chk.disabled = true;
@@ -2005,7 +2022,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const head = el('div', { class: 'tk-h' }, chk,
       el('div', { class: 'tk-hm' }, el('div', { class: 'tk-tags' }, el('span', { class: 'pill ' + (t.due === 'now' ? 'urgent' : t.due === 'after' ? 'approved' : t.due === 'date' && !isDone && t.due_date < today() ? 'urgent' : 'week'), text: dueText(t) + (t.due === 'date' && !isDone && t.due_date < today() ? ' 지남' : '') }), el('span', { class: 'tk-kind', text: t.kind }), t.patient ? el('span', { class: 'tk-pt', text: t.patient }) : null, serTag(t))),
       status);
-    const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i, m.imgs)));
+    const conv = el('div', { class: 'tk-conv' }, bub(t.from_id, t.body, t.created_at, true, 'r'), ...th.map((m, i) => bub(m.by, m.text, m.at, false, i, m.imgs, Array.isArray(t.thread) && t.thread.length ? m : null)));
     const box = el('div', { 'data-key': 'task:' + t.id, class: 'card tk' + (isDone ? ' done' : '') + (isWait ? ' waiting' : '') + (t.due === 'now' && !isDone && !isWait ? ' now' : '') }, head, conv);
     // 입력창 — 보내기: 상태 그대로 대화만 / 완료·회신 요청은 원장만 / 회신 대기 중 직원은 '회신 보내기'
     const composer = (ph, mk) => { const ta = el('textarea', { class: 'tk-in', placeholder: ph, rows: 1 }), comp = el('div', { class: 'tk-comp' }), ia = imgAttach(ta, [comp, conv]);
