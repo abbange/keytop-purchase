@@ -4257,7 +4257,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function grxNote(c) { // 공항 직원용 — 꼭 필요한 것만 (원장 12-17). 환자·개수·일수·의사 서명은 확인서 양식의 다른 칸에 있음
     const D = c.D, gh = /growth hormone|somatropin/i.test((D.note_name || '') + ' ' + (D.name || '')) || D.unit === 'IU';
+    const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec), wf = w => (Math.round(w * 10) / 10).toString();
+    const dose = c.direct ? `Dose: ${fmt(c.dose)} ${c.unit} per injection`
+      : 'Dose (by body weight):\n' + c.steps.map(x => ` - ${wf(x.w)} kg: ${fmt(x.dose)} ${c.unit} per injection`).join('\n');
     return `Medication: ${D.name}${gh ? ' (somatropin, growth hormone)' : ''}
+${dose}
 Use: Subcutaneous injection, ${GRX.f.d} days per week, for the patient's ongoing medical treatment.
 Storage: Refrigerated (2-8°C), carried in a cooler bag with pen needles.
 
