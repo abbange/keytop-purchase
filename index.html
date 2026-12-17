@@ -684,7 +684,7 @@
   @media(max-width:640px){.iv-tb th.iv-xph,.iv-tb td.iv-xp{display:none}}
   #tab-ghc{max-width:1080px}#tab-ghrx,#tab-docs{max-width:1180px}
   .grx{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px;align-items:start}@media (max-width:900px){.grx{grid-template-columns:1fr}}
-  .grx-in{display:grid;gap:10px}.grx-l{display:grid;gap:4px}.grx-l>span{font-size:12px;color:var(--muted)}.grx-row{display:flex;gap:6px}.grx-row select{flex:1;min-width:0}
+  .grx-in{display:grid;gap:10px}.grx-l{display:grid;gap:4px;align-content:start}.grx-l>span{font-size:12px;color:var(--muted)}.grx-row{display:flex;gap:6px}.grx-row select{flex:1;min-width:0}
   .grx-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grx-big{font-size:20px !important;font-weight:700}.grx-sm{font-size:13px !important;margin-top:4px}
   .grx-ch{display:flex;flex-wrap:wrap;gap:4px}.grx-ch button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2)}.grx-ch button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
   .grx-inc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grx-incw{display:inline-flex;align-items:center;gap:3px;font-weight:600}.grx-incw input{width:4.2em;text-align:right;padding:4px 6px}.grx-x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px}
@@ -4210,7 +4210,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const crMD = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, crWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
   // ===== 💉 성장호르몬 처방 (원장만): 용량 계산(직원 웹 계산기 옮김) · 영문 처방전 =====
   // 환자 정보는 저장하지 않는다. 저장되는 것은 약 목록(코드·이름·1개 용량·눈금)뿐.
-  const GRX = { view: 'dose', drugs: null, doseEl: null, f: { di: 0, w: '', inc: ['5', '7'], fac: 0.8, fx: '', d: 6, days: '', rnd: 'near', how: 'even', spare: 0, ov: {} } };
+  const GRX = { view: 'dose', drugs: null, doseEl: null, f: { di: 0, w: '', inc: ['5', '7'], fac: 0.8, fx: '', d: 6, days: '', rnd: 'near', how: 'even', spare: 0, ov: {}, mode: 'w', kd: '', kc: '' } };
   // 서류 작성(원장 12-16): 성조숙증 진단서 · 진료의뢰서 · 영문 처방전 · 차트 약속문구. 성장호르몬 처방 메뉴는 용량 계산만.
   const DOC = { view: 'dx', phr: null };
   try { const v = localStorage.getItem('kt_doc'); if (['dx', 'ref', 'cert', 'phr'].includes(v)) DOC.view = v; } catch (e) {}
@@ -4237,6 +4237,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const grxDec = s => { const t = String(s || 0.1); return t.includes('.') ? t.split('.')[1].length : 0; };
   function grxCalc() {
     const F = GRX.f, D = (GRX.drugs || [])[F.di]; if (!D) return null;
+    if (F.mode === 'k') { // 용량·개수를 이미 아는 아이 — 몸무게 계산 없이
+      const dec = Math.max(1, grxDec(+D.step > 0 ? +D.step : 0.1)), dose = grxNum(F.kd), days = Math.round(grxNum(F.days)), N = days > 0 ? Math.ceil(days * F.d / 7 - 1e-9) : 0;
+      const per = +D.per_pack > 0 ? +D.per_pack : 0, sug = per && N && dose > 0 ? Math.ceil(N * dose / per - 1e-9) : 0, kc = Math.round(grxNum(F.kc));
+      if (!(dose > 0)) return { D, err: '1회 용량을 넣어 주세요' };
+      return { D, direct: true, dose, days, N, per, sug, cap: kc > 0 ? kc : sug, capSet: kc > 0, dec, unit: D.unit, steps: [] };
+    }
     const w0 = grxNum(F.w), fac = grxNum(F.fx) > 0 ? grxNum(F.fx) : F.fac, step = +D.step > 0 ? +D.step : 0.1, mg = D.unit === 'mg', dec = Math.max(1, grxDec(step));
     if (!(w0 > 0)) return { D, err: '몸무게를 넣어 주세요' };
     const ws = [w0, ...F.inc.map(grxNum).filter(x => x > 0).map(x => w0 + x)].map(x => Math.round(x * 10) / 10).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
@@ -4251,6 +4257,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function grxNote(c) {
     const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec), wf = w => (Math.round(w * 10) / 10).toString();
+    const how = c.direct ? `Administered subcutaneously ${GRX.f.d} days per week at a dose of ${fmt(c.dose)} ${c.unit} per injection.`
+      : `Administered subcutaneously ${GRX.f.d} days per week. The daily dosage is adjusted according to the patient's body weight, typically prescribed as follows:`;
     const lines = c.steps.map((s, i) => (i ? '                  ' : 'Body weight ') + `${wf(s.w)} kg : ${fmt(s.dose)} ${c.unit}`).join('\n');
     return `1. Medication Prescribed:
 
@@ -4259,10 +4267,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
 2) Indication: To normalize growth velocity and manage development below potential.
 
 3) Dosage & Administration: 
-Administered subcutaneously ${GRX.f.d} days per week. The daily dosage is adjusted according to the patient's body weight, typically prescribed as follows:
-
-${lines}
-
+${how}
+${lines ? '\n' + lines + '\n' : ''}
 2. Medical Necessity for Travel:
 The above medication is absolutely essential for the patient's ongoing medical treatment. The patient must carry essential medical supplies, including needles (or syringes) and a cooler bag, to maintain the required cold chain for this medication.
 
@@ -4369,8 +4375,17 @@ We kindly request that customs and security personnel allow the patient to carry
       drug.value = String(F.di); drug.addEventListener('change', () => { F.di = +drug.value; F.ov = {}; draw(); });
       const incs = el('div', { class: 'grx-inc' }, ...F.inc.map((v, i) => el('span', { class: 'grx-incw' }, '+', inp(v, 'kg', x => { F.inc[i] = x; }, { 'aria-label': `예상 증가 ${i + 1}` }), 'kg', el('button', { type: 'button', class: 'grx-x', title: '빼기', text: '×', onclick: () => { F.inc.splice(i, 1); draw(); } }))),
         F.inc.length < 6 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 단계', onclick: () => { F.inc.push(''); draw(); } }) : null);
+      const modeSeg = el('div', { class: 'grx-l' }, el('span', { text: '계산 방식' }), chips(['w', 'k'], F.mode, v => { F.mode = v; }, v => v === 'w' ? '몸무게로 계산' : '용량·개수 이미 정함'));
+      if (F.mode === 'k') { left.replaceChildren(
+        el('label', { class: 'grx-l' }, el('span', { text: '약' }), el('div', { class: 'grx-row' }, drug, btn('약 목록', '', grxDrugs))), modeSeg,
+        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: `1회 용량 (${(L[F.di] || {}).unit || 'IU'})` }), inp(F.kd, '예: 3.5', x => { F.kd = x; }, { class: 'grx-big' })),
+          el('label', { class: 'grx-l' }, el('span', { text: '처방 일수 (Day)' }), inp(F.days, '예: 240', x => { F.days = x; }, { inputmode: 'numeric', class: 'grx-big' }))),
+        chips(GRX_DAYS, F.days, v => { F.days = String(v); }, v => v + '일'),
+        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '개수 (Capacity)' }), inp(F.kc, '비우면 자동 계산', x => { F.kc = x; }, { inputmode: 'numeric', class: 'grx-big' })),
+          el('div', { class: 'grx-l' }, el('span', { text: '주 투여일' }), chips([6, 7], F.d, v => { F.d = v; }, v => `주${v}일`))));
+        out(); return; }
       left.replaceChildren(
-        el('label', { class: 'grx-l' }, el('span', { text: '약' }), el('div', { class: 'grx-row' }, drug, btn('약 목록', '', grxDrugs))),
+        el('label', { class: 'grx-l' }, el('span', { text: '약' }), el('div', { class: 'grx-row' }, drug, btn('약 목록', '', grxDrugs))), modeSeg,
         el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '지금 몸무게 (kg)' }), inp(F.w, '예: 20', x => { F.w = x; F.ov = {}; }, { class: 'grx-big' })),
           el('label', { class: 'grx-l' }, el('span', { text: '처방 일수 (Day)' }), inp(F.days, '예: 240', x => { F.days = x; }, { inputmode: 'numeric', class: 'grx-big' }))),
         chips(GRX_DAYS, F.days, v => { F.days = String(v); }, v => v + '일'),
@@ -4392,6 +4407,10 @@ We kindly request that customs and security personnel allow the patient to carry
       const D = c.D, kids = [field('Code', D.code || '', { sub: D.code ? '' : '약 목록에 코드가 없어요' }), field('Name', D.name)];
       if (c.err) { kids.push(el('div', { class: 'note', style: 'margin-top:8px', text: c.err })); right.replaceChildren(...kids); return; }
       const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec);
+      if (c.direct) {
+        const sub = c.capSet ? (c.sug && c.sug !== c.cap ? `직접 넣은 값 · 계산하면 ${c.sug}개 (주사 ${c.N}번)` : '직접 넣은 값') : !c.days ? '처방 일수나 개수를 넣어 주세요' : !c.per ? '개수를 직접 넣어 주세요 (약 목록에 1개 용량이 없어요)' : `주사 ${c.N}번 × ${fmt(c.dose)} ${c.unit} · 1개 ${c.per} ${c.unit} → ${c.sug}개`;
+        kids.push(field('Capacity', c.cap ? String(c.cap) : '', { sub }), field('Day', c.days ? String(c.days) : ''), field('Note', grxNote(c), { area: true, sub: '고쳐서 복사해도 돼요 · 위 값을 바꾸면 다시 만들어져요' }));
+        right.replaceChildren(...kids); return; }
       const capSub = !c.days ? '처방 일수를 넣으면 계산돼요' : !c.per ? '약 목록에 "1개 용량"을 넣으면 계산돼요' : `주사 ${c.N}번 · 1개 ${c.per} ${c.unit} → ${c.need}개${GRX.f.spare ? ` + 여유 ${GRX.f.spare}` : ''}`;
       kids.push(field('Capacity', c.cap ? String(c.cap) : '', { sub: capSub }), field('Day', c.days ? String(c.days) : ''));
       const tb = el('div', { class: 'grx-steps' }, el('div', { class: 'grx-sh' }, el('span', { text: '몸무게' }), el('span', { text: `1회 (${c.unit})` }), el('span', { text: '계산값' }), el('span', { text: 'IU/kg/주' })),
