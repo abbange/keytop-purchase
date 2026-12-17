@@ -1250,8 +1250,10 @@
   }
   $('#otpBox').addEventListener('submit', async e => {
     e.preventDefault(); const code = $('#otp-code').value.replace(/\D/g, ''); if (code.length !== 6) { loginMsg('6자리 코드를 입력하세요'); return; }
-    try { const { data } = await sb.auth.mfa.listFactors(); const f = (data.totp || []).find(x => x.status === 'verified');
-      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }); if (error) throw error; $('#otp-code').value = ''; await afterSignIn(); }
+    // OTP가 여러 개(휴대폰 + 백업: 맥 암호 앱 등)면 어느 쪽 코드든 받는다
+    try { const { data } = await sb.auth.mfa.listFactors(); const fs = (data.totp || []).filter(x => x.status === 'verified'); let ok = false;
+      for (const f of fs) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }); if (!error) { ok = true; break; } }
+      if (!ok) throw new Error('BAD'); $('#otp-code').value = ''; await afterSignIn(); }
     catch (err) { loginMsg('코드가 맞지 않습니다'); }
   });
   $('#otpCancel').addEventListener('click', async () => { await sb.auth.signOut(); showLogin('loginForm'); });
