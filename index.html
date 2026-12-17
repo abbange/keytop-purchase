@@ -4255,24 +4255,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const per = +D.per_pack > 0 ? +D.per_pack : 0, need = per && N ? Math.ceil(tot / per - 1e-9) : 0;
     return { D, w0, fac, steps, days, N, tot, per, need, cap: need ? need + F.spare : 0, dec, unit: D.unit };
   }
-  function grxNote(c) {
-    const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec), wf = w => (Math.round(w * 10) / 10).toString();
-    const how = c.direct ? `Administered subcutaneously ${GRX.f.d} days per week at a dose of ${fmt(c.dose)} ${c.unit} per injection.`
-      : `Administered subcutaneously ${GRX.f.d} days per week. The daily dosage is adjusted according to the patient's body weight, typically prescribed as follows:`;
-    const lines = c.steps.map((s, i) => (i ? '                  ' : 'Body weight ') + `${wf(s.w)} kg : ${fmt(s.dose)} ${c.unit}`).join('\n');
-    return `1. Medication Prescribed:
+  function grxNote(c) { // 공항 직원용 — 꼭 필요한 것만 (원장 12-17). 환자·개수·일수·의사 서명은 확인서 양식의 다른 칸에 있음
+    const D = c.D, gh = /growth hormone|somatropin/i.test((D.note_name || '') + ' ' + (D.name || '')) || D.unit === 'IU';
+    return `Medication: ${D.name}${gh ? ' (somatropin, growth hormone)' : ''}
+Use: Subcutaneous injection, ${GRX.f.d} days per week, for the patient's ongoing medical treatment.
+Storage: Refrigerated (2-8°C), carried in a cooler bag with pen needles.
 
-1) Medication: ${c.D.note_name || c.D.name}
-
-2) Indication: To normalize growth velocity and manage development below potential.
-
-3) Dosage & Administration: 
-${how}
-${lines ? '\n' + lines + '\n' : ''}
-2. Medical Necessity for Travel:
-The above medication is absolutely essential for the patient's ongoing medical treatment. The patient must carry essential medical supplies, including needles (or syringes) and a cooler bag, to maintain the required cold chain for this medication.
-
-We kindly request that customs and security personnel allow the patient to carry the medication and these necessary supplies with them in their baggage during travel.`;
+The above medication is essential for the patient's treatment. We kindly request that the patient be allowed to carry the medication, needles and cooler bag in their baggage.`;
   }
   async function grxCopy(text, b) { if (!text) return; let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { try { const t = el('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (er) {} }
     const o = b.textContent; b.textContent = ok ? '복사됨 ✓' : '복사 실패'; b.classList.toggle('ok', ok); setTimeout(() => { b.textContent = o; b.classList.remove('ok'); }, 1400); }
