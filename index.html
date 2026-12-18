@@ -822,6 +822,73 @@
   body.lim #side .sn:not(.lim-only):not([data-tab=more]),body.lim #side .sub,body.lim #mainNav button:not(.lim-only):not([data-tab=more]),body.lim .lim-hide,body.lim #wfNav,body.lim #admNav{display:none !important}
   .iv-seg{margin-left:auto}.iv-it .iv-cs{margin:0 !important;padding:5px 6px !important;font-size:12.5px !important;min-height:0 !important;width:auto}
   .iv-it{border-collapse:collapse;width:100%;font-size:13px}.iv-it th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}.iv-it td{padding:2px 4px}.iv-it input[type=text],.iv-it input:not([type]){margin:0 !important;padding:5px 7px !important;font-size:13px !important;min-height:0 !important;width:100%}.iv-it input.n{width:84px;text-align:right}.iv-it input.u{width:56px}.iv-it input[type=checkbox]{width:auto;margin:0}
+  /* ---------- 신환 지역 (원장 + staff.geo) ---------- */
+  #tab-geo{max-width:1240px}
+  .geo{--gbg:#0a2540;--gcard:#0c2846;--gbg2:#0e2d4f;--gline:#1d4469;--gink:#f3f8fc;--gmut:#93aec8;--gsky:#8fd3ff;--gpink:#ff5c8a;background:var(--gbg);color:var(--gink);border-radius:16px;padding:16px;font-variant-numeric:tabular-nums}
+  .geo .gcard{background:var(--gcard);border:1px solid var(--gline);border-radius:12px}
+  .geo .gm{color:var(--gmut)}
+  .geo button{font:inherit;color:inherit}
+  .geo-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+  .geo-top h2{margin:0;font-size:clamp(19px,2.4vw,25px);font-weight:800;line-height:1.25;letter-spacing:-.01em}.geo-top h2 em{font-style:normal;color:var(--gsky)}
+  .geo-top p{margin:4px 0 0;font-size:13px;color:var(--gmut)}
+  .geo-act{display:flex;gap:6px;flex-wrap:wrap}
+  .geo-act button{border:1px solid var(--gline);background:var(--gbg2);border-radius:9px;padding:7px 12px;font-size:13.5px;cursor:pointer}.geo-act button.pri{background:var(--gsky);border-color:var(--gsky);color:#0a2540;font-weight:700}
+  .geo-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gline);border:1px solid var(--gline);border-radius:11px;overflow:hidden;margin-bottom:12px}
+  .geo-kpi div{background:var(--gcard);padding:8px 12px}.geo-kpi b{display:block;font-size:20px;font-weight:700;line-height:1.2}.geo-kpi b em{font-style:normal;color:var(--gpink)}.geo-kpi b i{font-style:normal;color:var(--gsky)}.geo-kpi span{font-size:12px;color:var(--gmut)}
+  @media(max-width:700px){.geo-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .geo-stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:start}
+  @media(max-width:900px){.geo-stage{grid-template-columns:minmax(0,1fr)}}
+  .geo-map{position:relative;overflow:hidden;background:#071b31}
+  .geo-map svg{display:block;width:100%;height:auto;aspect-ratio:1/.8}
+  .geo-map path.a{stroke:#071b31;stroke-width:.5;transition:fill .4s}.geo-map path.a:hover{stroke:var(--gpink);stroke-width:1.8}
+  .geo-map path.o{fill:none;stroke:rgba(200,230,255,.5);stroke-width:1.1;pointer-events:none}
+  .geo-map text{font-size:11px;font-weight:600;font-family:inherit;fill:#071b31;paint-order:stroke;stroke:rgba(255,255,255,.6);stroke-width:2.6px;pointer-events:none;text-anchor:middle}
+  .geo-map text.lt{fill:#f3f8fc;stroke:rgba(7,27,49,.85)}.geo-map text.gn{font-size:13px;font-weight:700;fill:rgba(200,230,255,.45);stroke:none}
+  .geo-map .pulse{transform-box:fill-box;transform-origin:center;animation:geoPulse 2.2s ease-out infinite}
+  @keyframes geoPulse{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+  .geo-ov{position:absolute;left:14px;top:10px;pointer-events:none}.geo-ov b{display:block;font-size:clamp(30px,4.4vw,46px);font-weight:200;line-height:1}.geo-ov span{font-size:13px;color:var(--gmut)}
+  .geo-ov .d{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:700}
+  .geo-ev{position:absolute;left:12px;bottom:12px;max-width:min(80%,420px);background:var(--gpink);color:#fff;border-radius:10px;padding:6px 11px;font-size:13px;line-height:1.4;opacity:0;transform:translateY(6px);transition:.3s;pointer-events:none}.geo-ev.on{opacity:1;transform:none}.geo-ev b{display:block;font-size:11.5px;opacity:.85;font-weight:600}
+  .geo-lg{position:absolute;right:12px;top:12px;font-size:11.5px;color:var(--gmut);text-align:right;pointer-events:none}.geo-lg i{display:block;width:120px;height:7px;border-radius:4px;margin:4px 0 2px auto}
+  .geo-tip{position:absolute;pointer-events:none;background:#f3f8fc;color:#0a2540;padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.4;display:none;max-width:230px;z-index:3}
+  .geo-tl{margin-top:8px;padding:10px 12px 8px}
+  .geo-tlr{display:flex;gap:10px;align-items:center}
+  .geo-play{flex:none;width:42px;height:42px;border-radius:50%;background:var(--gpink);border:0;display:grid;place-items:center;cursor:pointer}.geo-play svg{width:15px;height:15px;fill:#fff}
+  .geo-scrub{position:relative;flex:1;height:70px;touch-action:none;cursor:pointer;padding-top:14px}
+  .geo-bars{display:flex;align-items:flex-end;gap:2px;height:56px;border-bottom:1px solid var(--gline)}.geo-bars i{flex:1;background:#2b5a86;border-radius:2px 2px 0 0}.geo-bars i.r{background:#4f86bb}.geo-bars i.on{background:var(--gsky)}
+  .geo-pin{position:absolute;top:0;transform:translateX(-50%);width:2px;height:70px;background:linear-gradient(var(--gpink),rgba(255,92,138,.15));pointer-events:none}.geo-pin::before{content:"";position:absolute;top:0;left:50%;width:8px;height:8px;border-radius:50%;background:var(--gpink);transform:translate(-50%,-2px)}
+  .geo-pin.g{background:linear-gradient(#ffd166,rgba(255,209,102,.12))}.geo-pin.g::before{background:#ffd166}
+  .geo-ticks{position:relative;height:15px;font-size:11.5px;color:var(--gmut);margin-left:52px}.geo-ticks span{position:absolute;transform:translateX(-50%)}
+  .geo-evk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--gmut);margin-top:4px}.geo-evk span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gpink);margin-right:5px}.geo-evk span.g::before{background:#ffd166}
+  .geo-seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.geo-seg div{display:flex;background:var(--gbg2);border:1px solid var(--gline);border-radius:9px;padding:2px}
+  .geo-seg button{border:0;background:none;min-height:34px;padding:0 11px;border-radius:7px;font-size:13.5px;color:var(--gmut);cursor:pointer}.geo-seg button[aria-pressed=true]{background:var(--gsky);color:#0a2540;font-weight:700}
+  .geo-side{padding:11px 13px}.geo-side+.geo-side{margin-top:10px}
+  .geo-side h3{font-size:14px;font-weight:700;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.geo-side h3 small{font-weight:400;color:var(--gmut);font-size:12px}
+  .geo-rows{display:grid;gap:2px}.geo-row{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-size:13px;height:22px}
+  .geo-row .t{height:9px;background:var(--gbg2);border-radius:3px;overflow:hidden}.geo-row .t i{display:block;height:100%;border-radius:3px;transition:width .4s}.geo-row .n{text-align:right;font-weight:600}
+  .geo-mix{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:2px 0 7px}.geo-mix i{display:block;height:100%;transition:width .4s}
+  .geo-keys{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--gmut)}.geo-keys span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--c)}
+  .geo-note{font-size:12px;color:var(--gmut);margin:6px 0 0}
+  .geo-low{display:grid;gap:12px;margin-top:12px}.geo-pan{padding:14px 16px}.geo-pan h3{margin:0;font-size:16.5px;font-weight:800}.geo-pan p{margin:4px 0 10px;font-size:13px;color:var(--gmut)}
+  .geo-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:900px){.geo-two{grid-template-columns:minmax(0,1fr)}}
+  .geo-yoy{position:relative;display:flex;align-items:center;gap:3px;height:190px}.geo-yoy::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #3b6189}
+  .geo-yoy .c{flex:1;height:100%;display:flex;flex-direction:column;cursor:pointer;position:relative}.geo-yoy .c i{display:block;border-radius:2px;width:100%}.geo-yoy .c .u{flex:1;display:flex;align-items:flex-end}.geo-yoy .c .dn{flex:1;display:flex;align-items:flex-start}
+  .geo-yoy .c.on i{outline:2px solid #fff;outline-offset:1px}.geo-yoy .c.f i{opacity:.35}
+  .geo-yoy .lab{position:absolute;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--gmut);white-space:nowrap}
+  .geo-yoy .evl{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,92,138,.7);pointer-events:none}.geo-yoy .evl span{position:absolute;top:0;left:6px;font-size:12px;color:var(--gpink);white-space:nowrap;font-weight:700}
+  .geo-yax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--gmut);margin-top:4px}
+  .geo-sh{display:grid;gap:3px}.geo-srow{display:grid;grid-template-columns:4em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:12.5px}
+  .geo-srow .s{display:flex;height:14px;border-radius:3px;overflow:hidden}.geo-srow .s i{display:block;height:100%}.geo-srow .p{text-align:right;font-weight:600}
+  .geo-srow.on .q,.geo-srow.on .p{color:var(--gpink)}.geo-srow.on .s{outline:2px solid var(--gpink);outline-offset:1px}
+  .geo-season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:140px}
+  .geo-season div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;color:var(--gmut)}.geo-season i{display:block;width:100%;border-radius:3px 3px 0 0;background:#2b5a86}.geo-season i.hi{background:var(--gsky)}.geo-season b{font-size:11.5px;color:var(--gink);font-weight:600}
+  .geo-foot{font-size:12.5px;color:var(--gmut);margin-top:12px}.geo-foot summary{cursor:pointer;color:var(--gink);font-weight:600}.geo-foot ul{margin:6px 0 0;padding-left:1.2em}
+  /* 자료 넣기 창 (밝은 모달) */
+  .geo-up{display:grid;gap:10px;min-width:min(560px,86vw)}.geo-up h3{margin:0}.geo-up .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .geo-up .pv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;display:grid;gap:6px;max-height:46vh;overflow:auto}
+  .geo-up .pv table{border-collapse:collapse;width:100%;font-size:13px}.geo-up .pv td{padding:2px 6px;border-top:1px solid var(--line-2)}.geo-up .pv td:last-child{text-align:right}
+  .geo-up .warn{background:#fff7e6;border:1px solid #f3d9a4;border-radius:8px;padding:7px 10px;font-size:13px}
+  .geo-hist{display:grid;gap:2px;font-size:13px}.geo-hist div{display:grid;grid-template-columns:5.5em 3.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line-2)}
 </style>
 </head>
 <body>
@@ -870,6 +937,7 @@
   <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <div class="sec-t">원무</div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
+  <button class="sn" data-tab="geo" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="sn-t">신환 지역</span></span></button>
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
   <button class="sn" data-tab="ovs" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg><span class="sn-t">해외 환자</span></span><span class="sb" id="sOvs" style="display:none"></span></button>
@@ -917,6 +985,7 @@
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
+      <button data-tab="geo" style="display:none">지역</button>
       <button data-tab="mywf">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
@@ -1081,6 +1150,7 @@
   </section>
 
   <section id="tab-newpt" style="display:none"><div id="npBody"></div></section>
+  <section id="tab-geo" style="display:none"><div id="geoBody"></div></section>
   <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
   <section id="tab-edu" style="display:none"><div id="eduBody"></div></section>
   <section id="tab-policy" style="display:none"><div id="polBody"></div></section>
@@ -1386,6 +1456,7 @@
     document.querySelectorAll('[data-tab=inv]').forEach(b => b.style.display = me.inv ? '' : 'none'); $('#sInvSub').style.display = me.inv ? '' : 'none';
     document.querySelectorAll('[data-tab=care]').forEach(b => b.style.display = me.care ? '' : 'none'); $('#sCareSub').style.display = me.care ? '' : 'none';
     document.querySelectorAll('[data-tab=ghc]').forEach(b => b.style.display = me.gh ? '' : 'none');
+    document.querySelectorAll('[data-tab=geo]').forEach(b => b.style.display = me.geo ? '' : 'none');
     document.querySelectorAll('[data-tab=ovs]').forEach(b => b.style.display = me.ovs ? '' : 'none'); if (me.ovs) loadOvs();
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     if (me.limited) { refresh(); showTab('payslip'); refreshPushUI(); return; }
@@ -1493,7 +1564,7 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
-    ['home', 'inbox', 'ghrx', 'docs', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ovs', 'ghc', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'inbox', 'ghrx', 'docs', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ovs', 'ghc', 'geo', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mywf')); $('#side .sn[data-tab=mywf]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'inbox' && me && isOwner()) renderInbox();
@@ -1518,6 +1589,7 @@
     crSideOn(name === 'care');
     if (name === 'ghc' && me && me.gh) renderGhc(true);
     if (name === 'ovs' && me && me.ovs) renderOvs(true);
+    if (name === 'geo' && me && me.geo) renderGeo(!GEO.loaded); else if (typeof GEO !== 'undefined') geoStop();
     if (name === 'notice' && me) renderNoticeBoard();
     if (name === 'family' && me) renderFamily();
     if (name === 'newpt' && me) { NP.loaded = false; NP.jump = true; renderNewpt(); }
@@ -4741,6 +4813,331 @@ The above medication is essential for the patient's treatment. We kindly request
     return { open };
   }
   
+  // ---------- 🗺 신환 지역 (원장 + staff.geo: 이현아·문민영) ----------
+  // 지역별 신환 수(월 × 시도·시군구·동)만 서버(geo_counts)에 둔다. 명단·주소는 브라우저 안에서만 읽고 버린다.
+  // 경계 자료 geo-kr.json: 서울 법정동(2015)·전국 시군구(2013) 공개 경계(southkorea-maps), 수도권만.
+  var GEO = { loaded: false, geom: null, rows: [], months: [], i: 0, view: 'dong', mode: 1, timer: null };
+  const GEO_GROUPS = [['송파구', '#8fd3ff'], ['강동구', '#3f8fd2'], ['하남시', '#ffd166'], ['성남시', '#f4a261'], ['강남·서초', '#b79cf0'], ['서울 기타', '#6f8fae'], ['경기·인천 기타', '#3f6488'], ['지방', '#c2d6e8']];
+  const GEO_GC = Object.fromEntries(GEO_GROUPS), GEO_NEAR = ['송파구', '강동구', '하남시', '성남시'];
+  const GEO_EVENTS = [
+    { m: '2023-05', d: '2023.05.16', t: '키탑성장클리닉 개원', g: 1 },
+    { m: '2024-11', d: '2024.11.25', t: '둔촌 올림픽파크포레온(1만2천 세대) 준공·입주', g: 1 },
+    { m: '2025-07', d: '2025.07.18', t: 'KBS 추적60분 「키 크는 주사 열풍」 방송', s: '추적60분 방송' },
+    { m: '2026-04', d: '2026.04.22', t: '정부, 성장호르몬 진료 관리감독 강화 보도', s: '관리감독 보도' }];
+  const geoEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const geoShort = s => String(s).replace('특별자치도', '').replace('특별자치시', '').replace('광역시', '').replace('특별시', '');
+  const geoYm = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+  const geoNextYm = ym => { let [y, m] = ym.split('-').map(Number); m++; if (m > 12) { m = 1; y++; } return geoYm(y, m); };
+  const geoLbl = ym => ym.slice(2).replace('-', '.');
+  const geoGrp = r => r.sgg === '송파구' ? '송파구' : r.sgg === '강동구' ? '강동구' : r.sgg === '하남시' ? '하남시' : r.sgg === '성남시' ? '성남시' : (r.sido === '서울특별시' && (r.sgg === '강남구' || r.sgg === '서초구')) ? '강남·서초' : r.sido === '서울특별시' ? '서울 기타' : (r.sido === '경기도' || r.sido === '인천광역시') ? '경기·인천 기타' : '지방';
+
+  async function loadGeo() {
+    if (!me || !me.geo) return;
+    const [d, g] = await Promise.all([rpc('geo_all'), GEO.geom ? GEO.geom : fetch('geo-kr.json').then(r => r.json())]);
+    GEO.geom = g; GEO.rows = d.rows || []; GEO.meta = d.months || []; geoBuild(); GEO.loaded = true;
+  }
+  function geoBuild() {
+    const G = GEO, yms = G.rows.map(r => r[0]).sort();
+    G.months = []; if (yms.length) for (let ym = yms[0]; ym <= yms[yms.length - 1]; ym = geoNextYm(ym)) G.months.push(ym);
+    const M = G.months.length, ix = {}; G.months.forEach((m, i) => ix[m] = i);
+    const z = () => new Array(M).fill(0), add = (o, k, i, n) => { (o[k] = o[k] || z())[i] += n; };
+    G.dongSet = new Set(G.geom.dongF.map(f => f.k)); G.sggSet = new Set(G.geom.sggF.map(f => f.k));
+    G.total = z(); G.unk = z(); G.gu = {}; G.dong = {}; G.unkDong = {}; G.grp = {}; G.far = {}; G.name = {}; G.regs = {};
+    for (const [ym, sido, sgg, dong, n] of G.rows) {
+      const i = ix[ym]; G.total[i] += n;
+      if (sido === '기타' || /미확인/.test(sgg)) { G.unk[i] += n; continue; }
+      const r = { sido, sgg, dong }, grp = geoGrp(r); add(G.grp, grp, i, n);
+      if (sido === '서울특별시') {
+        const gk = '서울특별시|' + sgg; add(G.gu, gk, i, n); G.name[gk] = sgg;
+        const dk = sgg + '|' + dong;
+        if (G.dongSet.has(dk)) { add(G.dong, dk, i, n); G.name[dk] = dong; (G.regs[dk] = G.regs[dk] || { n: `${sgg.replace(/구$/, '')} ${dong}`, c: GEO_GC[grp], dong: 1 }); }
+        else add(G.unkDong, gk, i, n);
+      } else {
+        const gk = sgg ? sido + '|' + sgg : sido;
+        if (G.sggSet.has(gk)) { add(G.gu, gk, i, n); G.name[gk] = sgg || geoShort(sido); G.regs[gk] = { n: G.name[gk], c: GEO_GC[grp] }; }
+        else add(G.far, sgg ? `${geoShort(sido).slice(0, 2)} ${sgg}` : geoShort(sido), i, n);
+      }
+    }
+    if (G.i >= M || !G.loaded) G.i = Math.max(0, M - 1);
+  }
+  const geoVal = (s, i) => { if (!s) return 0; let t = 0; for (let j = Math.max(0, i - GEO.mode + 1); j <= i; j++) t += s[j]; return t; };
+  const geoSum = (s, pred) => s ? s.reduce((a, x, i) => a + (pred(GEO.months[i]) ? x : 0), 0) : 0;
+
+  async function renderGeo(fresh) {
+    const box = $('#geoBody'); if (!box || !me || !me.geo) return;
+    if (fresh || !GEO.loaded) { GEO.loaded = false; box.replaceChildren(el('div', { class: 'empty', text: '불러오는 중…' })); try { await loadGeo(); } catch (e) { box.replaceChildren(el('div', { class: 'empty', text: '불러오지 못했어요: ' + errMsg(e) })); return; } }
+    geoStop();
+    const G = GEO, M = G.months.length;
+    if (!M) { box.replaceChildren(el('div', { class: 'card', style: 'padding:18px' }, el('p', { text: '아직 자료가 없어요. 신환 명단 엑셀을 넣어 주세요.' }), btn('📥 자료 넣기', 'primary', geoUpload))); return; }
+    const years = [...new Set(G.months.map(m => m.slice(0, 4)))], y0 = years[0], y1 = years[years.length - 1];
+    const pct = (y, gs) => { const t = GEO_GROUPS.reduce((a, [g]) => a + geoSum(G.grp[g], m => m.startsWith(y)), 0); return t ? gs.reduce((a, g) => a + geoSum(G.grp[g], m => m.startsWith(y)), 0) / t * 100 : 0; };
+    const cum = G.total.reduce((a, b) => a + b, 0), last = M - 1, lyoy = M > 12 && G.total[last - 12] ? (G.total[last] / G.total[last - 12] - 1) * 100 : null;
+    const sg = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(0) + '%';
+    const keys = GEO_GROUPS.map(([g, c]) => `<span style="--c:${c}">${g}</span>`).join('');
+    box.innerHTML = `<div class="geo">
+      <div class="geo-top"><div><h2>신환은 어디서 오나 · <em>${geoEsc(geoLbl(G.months[0]))}–${geoEsc(geoLbl(G.months[last]))}</em></h2><p>재생하거나 아래 막대를 끌어 달을 옮기세요. 분홍·금색 표시는 바깥에서 일어난 일입니다.</p></div>
+        <div class="geo-act"><button type="button" class="pri" id="geoUp">📥 이번 달 자료 넣기</button><button type="button" id="geoHist">넣은 기록</button></div></div>
+      <div class="geo-kpi"><div><b>${cum.toLocaleString()}명</b><span>누적 신환 (${M}개월)</span></div>
+        <div><b>${G.total[last]}명 <i>${sg(lyoy)}</i></b><span>${geoEsc(geoLbl(G.months[last]))} · 전년 같은 달 대비</span></div>
+        <div><b>${pct(y0, GEO_NEAR).toFixed(1)}% → <i>${pct(y1, GEO_NEAR).toFixed(1)}%</i></b><span>인접 4곳 비중 ${y0} → ${y1}</span></div>
+        <div><b>${pct(y0, ['경기·인천 기타', '지방']).toFixed(1)}% → <em>${pct(y1, ['경기·인천 기타', '지방']).toFixed(1)}%</em></b><span>원거리(경기·인천 기타+지방) ${y0} → ${y1}</span></div></div>
+      <div class="geo-stage"><div>
+        <div class="gcard geo-map"><svg id="geoSvg" role="img" aria-label="월별 신환 거주지 지도"></svg>
+          <div class="geo-ov"><b id="geoMl">–</b><span id="geoMs"></span></div>
+          <div class="geo-lg"><span>신환 수</span><i id="geoLb"></i><span id="geoLr"></span></div>
+          <div class="geo-ev" id="geoEv"></div><div class="geo-tip" id="geoTip"></div></div>
+        <div class="gcard geo-tl"><div class="geo-tlr"><button class="geo-play" id="geoPlay" type="button" aria-label="재생"><svg viewBox="0 0 16 16" id="geoPi"><path d="M3 1.5v13l11-6.5z"/></svg></button>
+          <div class="geo-scrub" id="geoScrub" role="slider" tabindex="0" aria-label="월 선택" aria-valuemin="0" aria-valuemax="${last}"><div class="geo-bars" id="geoBars"></div></div></div>
+          <div class="geo-ticks" id="geoTicks"></div><div class="geo-evk" id="geoEvk"></div>
+          <div class="geo-seg"><div role="group" aria-label="보기"><button type="button" data-gv="dong">동남권 · 동 단위</button><button type="button" data-gv="metro">수도권 · 구·시</button></div>
+            <div role="group" aria-label="집계"><button type="button" data-gm="1">월별</button><button type="button" data-gm="3">최근 3개월 합</button></div></div></div>
+      </div><div>
+        <div class="gcard geo-side"><h3>거주지 구성 <small id="geoMixS"></small></h3><div class="geo-mix" id="geoMix"></div><div class="geo-keys">${keys}</div></div>
+        <div class="gcard geo-side"><h3><span id="geoTopT"></span><small id="geoTopS"></small></h3><div class="geo-rows" id="geoTop"></div><p class="geo-note" id="geoTopN"></p></div>
+        <div class="gcard geo-side"><h3>수도권 밖 <small id="geoFarN"></small></h3><div class="geo-rows" id="geoFar"></div></div>
+      </div></div>
+      <div class="geo-low">
+        <div class="gcard geo-pan"><h3>같은 달 전년 대비 증감</h3><p>계절 효과를 뺀 비교입니다. 하늘색 증가, 분홍 감소. 개원 첫 넉 달(2023.05–08)과 비교한 달은 흐리게 표시했습니다. 막대를 누르면 지도가 그 달로 갑니다.</p>
+          <div class="geo-yoy" id="geoYoy"></div><div class="geo-yax" id="geoYax"></div></div>
+        <div class="geo-two">
+          <div class="gcard geo-pan"><h3>분기별 거주지 구성</h3><p>오른쪽 숫자는 송파·강동·하남·성남 합산 비중입니다.</p><div class="geo-keys" style="margin-bottom:6px">${keys}</div><div class="geo-sh" id="geoSh"></div></div>
+          <div class="gcard geo-pan"><h3>달력 월별 신환 지수</h3><p>1.0이 평균입니다. 개원 직후(2023.05–08)는 빼고 계산했습니다.</p><div class="geo-season" id="geoSeason"></div></div></div></div>
+      <details class="geo-foot"><summary>읽을 때 주의할 점</summary><ul>
+        <li>서울은 동, 서울 밖은 시·군 단위입니다. 하남시·성남시는 시 전체에 한 색이 칠해집니다.</li>
+        <li>서울 '동 미확인'은 동 지도에서 빠지고 구·시 보기와 상위 목록 비중에만 들어갑니다. 위례동처럼 2015년 법정동 경계에 없는 동도 같습니다.</li>
+        <li>바깥 사건 표시는 시점이 겹친다는 뜻일 뿐 원인을 증명하지 않습니다.</li>
+        <li>경계: southkorea-maps 공개 경계(서울 법정동 2015, 시군구 2013). 병원 표시는 문정동 법조단지 부근의 대략 좌표입니다.</li></ul></details></div>`;
+    $('#geoUp').onclick = geoUpload; $('#geoHist').onclick = geoHistory;
+    document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.onclick = () => { G.view = b.dataset.gv; geoMap(); });
+    document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.onclick = () => { G.mode = +b.dataset.gm; geoMap(); });
+    $('#geoPlay').onclick = () => G.timer ? geoStop() : geoPlay();
+    geoTimeline(); geoYoY(); geoShare(); geoSeason(); geoMap();
+  }
+  function geoPlay() { const M = GEO.months.length; if (GEO.i >= M - 1) geoGo(0); geoIcon(1);
+    GEO.timer = setInterval(() => { if (GEO.i >= M - 1 || !$('#geoSvg') || $('#tab-geo').style.display === 'none') { geoStop(); return; } geoGo(GEO.i + 1); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1500 : 800); }
+  function geoStop() { clearInterval(GEO.timer); GEO.timer = null; geoIcon(0); }
+  function geoIcon(p) { const i = $('#geoPi'); if (!i) return; i.innerHTML = p ? '<path d="M3 1.5h3.5v13H3zM9.5 1.5H13v13H9.5z"/>' : '<path d="M3 1.5v13l11-6.5z"/>'; $('#geoPlay').setAttribute('aria-label', p ? '멈춤' : '재생'); }
+  function geoGo(i) { GEO.i = Math.max(0, Math.min(GEO.months.length - 1, i)); geoPaint(); }
+
+  function geoTimeline() {
+    const G = GEO, M = G.months.length, mx = Math.max(...G.total) || 1, sc = $('#geoScrub'), pos = i => `${(i + .5) / M * 100}%`;
+    $('#geoBars').innerHTML = G.total.map(v => `<i style="height:${v / mx * 100}%"></i>`).join('');
+    const evs = GEO_EVENTS.filter(e => G.months.includes(e.m));
+    sc.insertAdjacentHTML('beforeend', evs.map(e => `<span class="geo-pin${e.g ? ' g' : ''}" style="left:${pos(G.months.indexOf(e.m))}" title="${geoEsc(e.d + ' ' + e.t)}"></span>`).join(''));
+    const tk = G.months.map((m, i) => ({ m, i })).filter(o => o.i === 0 || o.i === M - 1 || (o.m.endsWith('-01') && o.i > 2 && o.i < M - 3));
+    $('#geoTicks').innerHTML = tk.map(o => `<span style="left:${pos(o.i)}">${geoEsc(geoLbl(o.m))}</span>`).join('');
+    $('#geoEvk').innerHTML = evs.map(e => `<span class="${e.g ? 'g' : ''}">${geoEsc(e.d)} ${geoEsc(e.t)}</span>`).join('');
+    const pick = e => { const r = sc.getBoundingClientRect(); geoGo(Math.floor((e.clientX - r.left) / r.width * M)); };
+    let drag = false;
+    sc.addEventListener('pointerdown', e => { drag = true; geoStop(); sc.setPointerCapture(e.pointerId); pick(e); });
+    sc.addEventListener('pointermove', e => drag && pick(e)); sc.addEventListener('pointerup', () => drag = false);
+    sc.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (k) { e.preventDefault(); geoStop(); geoGo(GEO.i + k); } });
+  }
+
+  // 지도: 메르카토르 투영을 직접 계산 (외부 라이브러리 없음)
+  const GEO_NS = 'http://www.w3.org/2000/svg';
+  const geoMerc = ([x, y]) => [x * Math.PI / 180, -Math.log(Math.tan(Math.PI / 4 + y * Math.PI / 360))];
+  function geoFit(box, W, H, pad, top) { const a = geoMerc(box[0]), b = geoMerc(box[1]), k = Math.min((W - 2 * pad) / (b[0] - a[0]), (H - top - pad) / (a[1] - b[1]));
+    const ox = (W - k * (b[0] - a[0])) / 2 - k * a[0], oy = top + (H - top - pad - k * (a[1] - b[1])) / 2 - k * b[1]; return p => { const m = geoMerc(p); return [ox + k * m[0], oy + k * m[1]]; }; }
+  const geoPolys = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  const geoD = g => geoPolys(g).map(p => p.map(r => 'M' + r.map(c => GEO.proj(c).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
+  function geoAcc(acc, g) { for (const p of geoPolys(g)) { const r = p[0].map(GEO.proj); let A = 0, x = 0, y = 0;
+    for (let i = 0; i < r.length - 1; i++) { const c = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; A += c; x += (r[i][0] + r[i + 1][0]) * c; y += (r[i][1] + r[i + 1][1]) * c; }
+    if (A) { acc.a += A / 2; acc.x += x / 6; acc.y += y / 6; } } }
+  const geoEl = (n, a, p) => { const e = document.createElementNS(GEO_NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+  const geoSeries = f => f.lvl === 'dong' ? GEO.dong[f.key] : GEO.gu[f.key];
+  function geoMap() {
+    const G = GEO, svg = $('#geoSvg'); if (!svg) return; svg.replaceChildren();
+    document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gv === G.view));
+    document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.gm === G.mode));
+    const W = 900, H = 720, dv = G.view === 'dong'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    G.feats = [];
+    for (const f of G.geom.sggF) { if (dv && f.k.startsWith('서울특별시')) continue; G.feats.push({ g: f.g, key: f.k, lvl: 'gu' }); }
+    if (dv) for (const f of G.geom.dongF) G.feats.push({ g: f.g, key: f.k, lvl: 'dong' });
+    G.proj = geoFit(dv ? [[126.99, 37.415], [127.26, 37.605]] : [[126.55, 36.95], [127.75, 38.03]], W, H, 10, 70);
+    const defs = geoEl('defs', {}, svg), rg = geoEl('radialGradient', { id: 'geoVg', cx: '55%', cy: '60%', r: '75%' }, defs);
+    geoEl('stop', { offset: '0', 'stop-color': '#0b2440' }, rg); geoEl('stop', { offset: '1', 'stop-color': '#050f1d' }, rg);
+    geoEl('rect', { width: W, height: H, fill: 'url(#geoVg)' }, svg);
+    const gA = geoEl('g', {}, svg), acc = {};
+    for (const f of G.feats) { f.el = geoEl('path', { class: 'a', d: geoD(f.g) }, gA);
+      f.el.addEventListener('pointermove', e => geoTip(e, f)); f.el.addEventListener('pointerleave', () => $('#geoTip').style.display = 'none');
+      geoAcc(acc[f.key] = acc[f.key] || { a: 0, x: 0, y: 0, lvl: f.lvl }, f.g); }
+    G.keyC = Object.entries(acc).map(([k, a]) => ({ key: k, lvl: a.lvl, xy: [a.x / a.a, a.y / a.a] }));
+    if (dv) { const gO = geoEl('g', {}, svg), ga = {};
+      for (const f of G.geom.sggF) if (f.k.startsWith('서울특별시')) { geoEl('path', { class: 'o', d: geoD(f.g) }, gO); geoAcc(ga[f.k] = ga[f.k] || { a: 0, x: 0, y: 0 }, f.g); }
+      for (const k of ['송파구', '강동구', '강남구', '서초구', '광진구']) { const a = ga['서울특별시|' + k]; if (a) geoEl('text', { class: 'gn', x: (a.x / a.a).toFixed(1), y: (a.y / a.a + 26).toFixed(1) }, svg).textContent = k; } }
+    G.gL = geoEl('g', {}, svg);
+    const [cx, cy] = G.proj(G.geom.clinic), c = geoEl('g', { transform: `translate(${cx.toFixed(1)},${cy.toFixed(1)})`, 'pointer-events': 'none' }, svg);
+    geoEl('circle', { class: 'pulse', r: 9, fill: 'none', stroke: '#ff5c8a', 'stroke-width': 2 }, c); geoEl('circle', { r: 6, fill: '#ff5c8a', stroke: '#fff', 'stroke-width': 2 }, c);
+    geoEl('text', { class: 'lt', y: -14, style: 'font-size:12.5px;font-weight:800;fill:#ff5c8a' }, c).textContent = '키탑';
+    let mx = 1; for (const k of G.keyC) { const s = geoSeries(k); if (s) for (let i = 0; i < G.months.length; i++) mx = Math.max(mx, geoVal(s, i)); } G.max = mx;
+    $('#geoLb').style.background = `linear-gradient(90deg,${[0, .25, .5, .75, 1].map(geoRamp).join(',')})`;
+    geoPaint();
+  }
+  const GEO_STOPS = ['#12345a', '#1d5a8c', '#3f8fd2', '#8fd3ff', '#f1fbff'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  function geoRamp(t) { t = Math.max(0, Math.min(1, t)) * (GEO_STOPS.length - 1); const i = Math.min(GEO_STOPS.length - 2, Math.floor(t)), u = t - i; return 'rgb(' + GEO_STOPS[i].map((v, j) => Math.round(v + (GEO_STOPS[i + 1][j] - v) * u)).join(',') + ')'; }
+  const geoColor = v => v <= 0 ? '#0c2643' : geoRamp(Math.sqrt(v / GEO.max));
+  function geoPaint() {
+    const G = GEO, i = G.i, ym = G.months[i]; if (!$('#geoSvg') || !G.feats) return;
+    for (const f of G.feats) f.el.setAttribute('fill', geoColor(geoVal(geoSeries(f), i)));
+    G.gL.replaceChildren();
+    G.keyC.map(k => ({ k, v: geoVal(geoSeries(k), i) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, G.view === 'dong' ? 14 : 12).forEach(({ k, v }) => {
+      const t = geoEl('text', { transform: `translate(${k.xy[0].toFixed(1)},${k.xy[1].toFixed(1)})` }, G.gL); if (Math.sqrt(v / G.max) < .55) t.setAttribute('class', 'lt');
+      t.textContent = `${G.name[k.key] || geoShort(k.key.split('|').pop())} ${v}`; });
+    $('#geoMl').textContent = ym.replace('-', '.');
+    const tot = geoVal(G.total, i); let dl = '';
+    if (G.mode === 1 && i >= 12 && G.total[i - 12]) { const p = (G.total[i] / G.total[i - 12] - 1) * 100; dl = `<span class="d" style="background:${p >= 0 ? '#8fd3ff' : '#ff5c8a'};color:${p >= 0 ? '#0a2540' : '#fff'}">전년 같은 달 ${p >= 0 ? '+' : ''}${p.toFixed(0)}%</span>`; }
+    $('#geoMs').innerHTML = (G.mode === 1 ? `신환 ${tot}명` : `${geoEsc(geoLbl(G.months[Math.max(0, i - 2)]))}–${geoEsc(geoLbl(ym))} 신환 ${tot}명`) + dl;
+    $('#geoLr').textContent = `0 — ${G.max}명`;
+    const ev = GEO_EVENTS.find(e => { const j = G.months.indexOf(e.m); return j >= 0 && j <= i && j > i - G.mode; });
+    $('#geoEv').classList.toggle('on', !!ev); if (ev) $('#geoEv').innerHTML = `<b>${geoEsc(ev.d)}</b>${geoEsc(ev.t)}`;
+    document.querySelectorAll('#geoBars i').forEach((b, j) => b.className = j === i ? 'on' : (j > i - G.mode && j < i ? 'r' : ''));
+    const sc = $('#geoScrub'); sc.setAttribute('aria-valuenow', i); sc.setAttribute('aria-valuetext', ym);
+    document.querySelectorAll('#geoYoy .c').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
+    document.querySelectorAll('#geoSh .geo-srow').forEach(r => r.classList.toggle('on', r.dataset.q === ym.slice(0, 4) + 'Q' + Math.ceil(+ym.slice(5) / 3)));
+    geoSide(i);
+  }
+  function geoTip(e, f) {
+    const G = GEO, t = $('#geoTip'), s = geoSeries(f), cum = s ? s.reduce((a, b) => a + b, 0) : 0;
+    const nm = f.lvl === 'dong' ? f.key.replace('|', ' ') : (G.name[f.key] || geoShort(f.key.split('|').pop()));
+    t.innerHTML = `<b>${geoEsc(nm)}</b><br>${G.mode === 1 ? '이달' : '최근 3개월'} ${geoVal(s, G.i)}명 · 누적 ${cum}명` + (f.lvl === 'gu' && G.unkDong[f.key] ? '<br><small>동 미확인 포함</small>' : '');
+    t.style.display = 'block'; const b = t.parentElement.getBoundingClientRect(); let x = e.clientX - b.left + 14; if (x + 240 > b.width) x -= 260; t.style.left = x + 'px'; t.style.top = (e.clientY - b.top + 14) + 'px';
+  }
+  function geoSide(i) {
+    const G = GEO, sum = GEO_GROUPS.reduce((a, [g]) => a + geoVal(G.grp[g], i), 0) || 1;
+    $('#geoMix').innerHTML = GEO_GROUPS.map(([g, c]) => `<i style="width:${geoVal(G.grp[g], i) / sum * 100}%;background:${c}" title="${g} ${(geoVal(G.grp[g], i) / sum * 100).toFixed(1)}%"></i>`).join('');
+    $('#geoMixS').textContent = `인접 4곳 ${(GEO_NEAR.reduce((a, g) => a + geoVal(G.grp[g], i), 0) / sum * 100).toFixed(0)}%`;
+    let rows = [];
+    if (G.view === 'dong') rows = Object.entries(G.regs).filter(([k]) => G.regs[k].dong || !k.startsWith('서울')).map(([k, r]) => ({ n: r.n, c: r.c, v: geoVal(r.dong ? G.dong[k] : G.gu[k], i) }));
+    else rows = Object.keys(G.gu).map(k => ({ n: G.name[k], c: GEO_GC[k.startsWith('서울') ? geoGrp({ sido: '서울특별시', sgg: G.name[k] }) : geoGrp({ sido: k.split('|')[0], sgg: k.split('|')[1] || '' })], v: geoVal(G.gu[k], i) }));
+    rows = rows.filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 10); const mx = rows[0] ? rows[0].v : 1;
+    $('#geoTopT').textContent = (G.mode === 1 ? '이달' : '최근 3개월') + ' 상위 10곳'; $('#geoTopS').textContent = G.view === 'dong' ? '서울 동 · 경기 시' : '구 · 시';
+    $('#geoTop').innerHTML = rows.map(r => `<div class="geo-row"><span>${geoEsc(r.n)}</span><span class="t"><i style="width:${r.v / mx * 100}%;background:${r.c}"></i></span><span class="n">${r.v}</span></div>`).join('');
+    let u = 0; for (const k in G.unkDong) u += geoVal(G.unkDong[k], i);
+    $('#geoTopN').textContent = (G.view === 'dong' ? `서울 동 미확인 ${u}명은 동 지도에서 빠짐. ` : '') + `지도 밖(미기재·해외·미확인) ${geoVal(G.unk, i)}명.`;
+    const fr = Object.entries(G.far).map(([n, s]) => [n, geoVal(s, i)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    $('#geoFarN').textContent = `${fr.reduce((a, b) => a + b[1], 0)}명`;
+    $('#geoFar').innerHTML = fr.length ? fr.slice(0, 6).map(([n, v]) => `<div class="geo-row"><span>${geoEsc(n)}</span><span class="t"><i style="width:${Math.min(100, v / 5 * 100)}%;background:#c2d6e8"></i></span><span class="n">${v}</span></div>`).join('') : '<p class="geo-note" style="margin:0">없음</p>';
+  }
+  function geoYoY() {
+    const G = GEO, M = G.months.length, y = $('#geoYoy'), C = 60; let h = '';
+    if (M <= 12) { y.innerHTML = '<p class="geo-note">13개월 이상 쌓이면 보입니다.</p>'; return; }
+    for (let i = 12; i < M; i++) { const b0 = G.total[i - 12]; if (!b0) { h += '<div class="c"></div>'; continue; }
+      const p = (G.total[i] / b0 - 1) * 100, hh = Math.min(Math.abs(p), C) / C * 100, bar = `<i style="height:${hh}%;background:${p >= 0 ? '#8fd3ff' : '#ff5c8a'}"></i>`;
+      const lab = Math.abs(p) >= 25 ? `<span class="lab" style="${p >= 0 ? 'bottom' : 'top'}:calc(50% + ${hh / 2}% + 2px)">${p >= 0 ? '+' : ''}${p.toFixed(0)}</span>` : '';
+      h += `<div class="c${G.months[i - 12] < '2023-09' ? ' f' : ''}" data-i="${i}" title="${geoEsc(geoLbl(G.months[i]))} · ${G.total[i]}명 (전년 ${b0}명, ${p >= 0 ? '+' : ''}${p.toFixed(0)}%)"><div class="u">${p >= 0 ? bar : ''}</div><div class="dn">${p < 0 ? bar : ''}</div>${lab}</div>`; }
+    y.innerHTML = h; const n = M - 12;
+    for (const e of GEO_EVENTS) { const j = G.months.indexOf(e.m) - 12; if (j < 0 || e.g) continue; y.insertAdjacentHTML('beforeend', `<span class="evl" style="left:${(j + .5) / n * 100}%"><span>${geoEsc(e.s)}</span></span>`); }
+    y.querySelectorAll('.c[data-i]').forEach(c => c.onclick = () => { geoStop(); geoGo(+c.dataset.i); $('#geoSvg').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    const ax = [12, Math.round(12 + n / 3), Math.round(12 + 2 * n / 3), M - 1]; $('#geoYax').innerHTML = ax.map(i => `<span>${geoEsc(geoLbl(G.months[i]))}</span>`).join('');
+  }
+  function geoShare() {
+    const G = GEO, qs = {};
+    for (const [g] of GEO_GROUPS) (G.grp[g] || []).forEach((x, i) => { const m = G.months[i], q = m.slice(0, 4) + 'Q' + Math.ceil(+m.slice(5) / 3); (qs[q] = qs[q] || {})[g] = (qs[q][g] || 0) + x; });
+    $('#geoSh').innerHTML = Object.keys(qs).sort().map(q => { const o = qs[q], t = Object.values(o).reduce((a, b) => a + b, 0) || 1, four = GEO_NEAR.reduce((a, g) => a + (o[g] || 0), 0) / t * 100;
+      return `<div class="geo-srow" data-q="${q}"><span class="q">${q.slice(2, 4)}.${q.slice(4)}</span><span class="s">${GEO_GROUPS.map(([g, c]) => `<i style="width:${(o[g] || 0) / t * 100}%;background:${c}" title="${g} ${((o[g] || 0) / t * 100).toFixed(1)}%"></i>`).join('')}</span><span class="p">${four.toFixed(0)}%</span></div>`; }).join('')
+      + '<p class="geo-note">첫 분기와 마지막 분기는 자료가 있는 달만 들어갑니다.</p>';
+  }
+  function geoSeason() {
+    const G = GEO, cm = {}; G.total.forEach((x, i) => { if (G.months[i] < '2023-09') return; (cm[+G.months[i].slice(5)] = cm[+G.months[i].slice(5)] || []).push(x); });
+    const all = Object.values(cm).flat(), av = all.reduce((a, b) => a + b, 0) / (all.length || 1);
+    const idx = Array.from({ length: 12 }, (_, k) => cm[k + 1] ? cm[k + 1].reduce((a, b) => a + b, 0) / cm[k + 1].length / av : 0), mx = Math.max(...idx) || 1;
+    $('#geoSeason').innerHTML = idx.map((v, k) => `<div><b>${v ? v.toFixed(2) : '–'}</b><i class="${v >= 1.1 ? 'hi' : ''}" style="height:${v / mx * 78}%"></i>${k + 1}월</div>`).join('');
+  }
+
+  // ---------- 자료 넣기: 엑셀은 이 기기에서만 읽고, 지역별 인원만 서버로 ----------
+  const GEO_SEOUL = ['종로구', '중구', '용산구', '성동구', '광진구', '동대문구', '중랑구', '성북구', '강북구', '도봉구', '노원구', '은평구', '서대문구', '마포구', '양천구', '강서구', '구로구', '금천구', '영등포구', '동작구', '관악구', '서초구', '강남구', '송파구', '강동구'];
+  const GEO_GG = ['수원시', '성남시', '의정부시', '안양시', '부천시', '광명시', '평택시', '동두천시', '안산시', '고양시', '과천시', '구리시', '남양주시', '오산시', '시흥시', '군포시', '의왕시', '하남시', '용인시', '파주시', '이천시', '안성시', '김포시', '화성시', '광주시', '양주시', '포천시', '여주시', '연천군', '가평군', '양평군'];
+  const GEO_SIDO = [['서울특별시', /^서울(특별시|시)?$/], ['경기도', /^경기(도)?$/], ['인천광역시', /^인천(광역시|시)?$/], ['부산광역시', /^부산(광역시|시)?$/], ['대구광역시', /^대구(광역시|시)?$/], ['광주광역시', /^광주광역시$/], ['대전광역시', /^대전(광역시|시)?$/], ['울산광역시', /^울산(광역시|시)?$/], ['세종특별자치시', /^세종(특별자치시|시)?$/], ['강원특별자치도', /^강원(도|특별자치도)?$/], ['충청북도', /^(충북|충청북도)$/], ['충청남도', /^(충남|충청남도)$/], ['전북특별자치도', /^(전북|전라북도|전북특별자치도)$/], ['전라남도', /^(전남|전라남도)$/], ['경상북도', /^(경북|경상북도)$/], ['경상남도', /^(경남|경상남도)$/], ['제주특별자치도', /^제주(도|특별자치도)?$/]];
+  const GEO_METRO = ['인천광역시', '부산광역시', '대구광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시'];
+  function geoDong(tok) { const m = String(tok).match(/^([가-힣]{1,6}?)(본|\d{1,2})?동(\d{1,2}가)?$/); return m && m[1] ? m[1] + '동' + (m[3] || '') : null; }
+  function geoParse(addr) {
+    const s = String(addr == null ? '' : addr).replace(/\s+/g, ' ').trim();
+    if (!s || s === '-') return { sido: '기타', sgg: '주소 미기재', dong: '' };
+    const paren = (s.match(/\(([^)]*)\)/) || [])[1], tk = s.replace(/\([^)]*\)/g, ' ').split(/[\s,]+/).filter(Boolean);
+    let sido = null, j = 0; for (const [nm, re] of GEO_SIDO) if (re.test(tk[0])) { sido = nm; j = 1; break; }
+    if (!sido && tk[0] === '광주' && /구$/.test(tk[1] || '')) { sido = '광주광역시'; j = 1; }
+    if (!sido && GEO_SEOUL.includes(tk[0]) && tk[0] !== '중구') sido = '서울특별시';
+    if (!sido && GEO_GG.includes(tk[0]) && tk[0] !== '광주시') sido = '경기도';
+    if (!sido) return /[가-힣]/.test(s) && !/(미국|캐나다|일본|중국|베트남|호주|영국|독일|프랑스|싱가포르|홍콩|대만|필리핀|태국)/.test(s) ? { sido: '기타', sgg: '지역 미확인', dong: '' } : { sido: '기타', sgg: '해외', dong: '' };
+    if (sido === '서울특별시') {
+      const g = tk[j]; if (!GEO_SEOUL.includes(g)) return { sido, sgg: '구 미확인', dong: '동 미확인' };
+      let d = null; if (paren) d = geoDong(paren.split(',')[0].trim());
+      if (!d) for (const t of tk.slice(j + 1)) { d = geoDong(t); if (d) break; }
+      return { sido, sgg: g, dong: d || '동 미확인' };
+    }
+    if (GEO_METRO.includes(sido)) return { sido, sgg: '', dong: '' };
+    const t = tk[j] || ''; let sgg = /(시|군)$/.test(t) ? t : (/(시|군)/.test(t) ? t.replace(/^(.+?[시군]).*$/, '$1') : '');
+    if (sido === '경기도' && sgg && !GEO_GG.includes(sgg)) { const b = GEO_GG.find(c => sgg.startsWith(c)); sgg = b || ''; }
+    return { sido, sgg: sgg || '시군 미확인', dong: '' };
+  }
+  const geoXlDate = v => { if (v == null || v === '') return null; if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return geoYm(d.getUTCFullYear(), d.getUTCMonth() + 1); }
+    const m = String(v).match(/(20\d{2})[.\-/년\s]*(\d{1,2})/); return m && +m[2] >= 1 && +m[2] <= 12 ? geoYm(+m[1], +m[2]) : null; };
+  function geoReadBook(wb) {
+    const X = window.XLSX;
+    // ① 요약표(월이 열 머리: 23.05 …) — 처음 가져온 표와 같은 모양
+    for (const sn of wb.SheetNames) { const a = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null });
+      for (let r = 0; r < Math.min(a.length, 15); r++) { const mc = (a[r] || []).map((v, c) => [c, String(v == null ? '' : v).trim()]).filter(([, v]) => /^\d{2}\.\d{2}$/.test(v));
+        if (mc.length < 2) continue; const c0 = mc[0][0], out = {};
+        for (const row of a.slice(r + 1)) { const sido = row[c0 - 3], sgg = row[c0 - 2], dong = row[c0 - 1]; if (!sido || sido === '전체') continue;
+          for (const [c, v] of mc) { const n = +row[c] || 0; if (n > 0) { const ym = '20' + v.replace('.', '-'); (out[ym] = out[ym] || []).push({ sido: String(sido).trim(), sgg: sgg ? String(sgg).trim() : '', dong: dong ? String(dong).trim() : '', n }); } } }
+        return { kind: 'summary', months: out }; } }
+    // ② 신환 명단: '주소' 열을 찾아 지역으로 바꾼다 (날짜 열이 있으면 그 달로)
+    for (const sn of wb.SheetNames) { const a = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null });
+      for (let r = 0; r < Math.min(a.length, 12); r++) { const hd = (a[r] || []).map(v => String(v == null ? '' : v).replace(/\s/g, ''));
+        const ac = hd.map((h, c) => /주소/.test(h) && !/우편|메일|이메일/.test(h) ? c : -1).filter(c => c >= 0); if (!ac.length) continue;
+        const dc = hd.findIndex(h => /(초진|내원|진료|접수|등록|방문)?(일자|일시|날짜|일)$/.test(h) && !/생년|생일|출생/.test(h));
+        const recs = a.slice(r + 1).filter(row => row && row.some(v => v != null && v !== '')).map(row => ({ addr: ac.map(c => row[c]).filter(v => v != null && v !== '').join(' '), ym: dc >= 0 ? geoXlDate(row[dc]) : null }));
+        return { kind: 'list', recs, hasDate: dc >= 0, dateCol: dc >= 0 ? hd[dc] : '' }; } }
+    return { kind: 'none' };
+  }
+  function geoUpload() {
+    const prev = (() => { const d = new Date(); d.setMonth(d.getMonth() - 1); return geoYm(d.getFullYear(), d.getMonth() + 1); })();
+    const mIn = el('input', { type: 'month', value: prev }), pv = el('div', { class: 'pv', style: 'display:none' }), save = btn('저장', 'primary', null); save.disabled = true;
+    let pending = null;
+    const box = el('div', { class: 'geo-up' }, el('h3', { text: '📥 신환 지역 자료 넣기' }),
+      el('p', { class: 'note', text: 'EMR에서 그 달 신환 명단(주소 열 포함)을 엑셀로 받아 올리세요. 이름·주소는 이 기기 안에서만 읽고 버리며, 지역별 인원 수만 저장됩니다. 같은 달을 다시 넣으면 그 달은 새 자료로 바뀝니다.' }),
+      el('div', { class: 'row2' }, el('label', { text: '자료 달 ' }, mIn), el('span', { class: 'note', text: '(엑셀에 날짜 열이 있으면 날짜대로 나눠요)' })),
+      el('div', { class: 'row2' }, btn('엑셀 고르기', '', async () => {
+        const f = await pickFile('.xlsx,.xls,.csv'); if (!f) return;
+        try { const X = await loadXLSX(), r = geoReadBook(X.read(await f.arrayBuffer(), { type: 'array', cellDates: false }));
+          pending = geoPreview(r, mIn.value, pv); save.disabled = !pending; } catch (e) { toast('읽지 못했어요: ' + errMsg(e)); }
+      }), save), pv);
+    save.onclick = async () => { if (!pending) return; save.disabled = true;
+      try { const k = await rpc('geo_put', { p_months: pending }); closeModal(); toast(`${k}개월 저장했어요`); await renderGeo(true); } catch (e) { save.disabled = false; toast(errMsg(e)); } };
+    openModal(box);
+  }
+  function geoPreview(r, fallbackYm, pv) {
+    pv.style.display = ''; const have = new Set(GEO.months.filter(m => GEO.total[GEO.months.indexOf(m)] > 0));
+    if (r.kind === 'none') { pv.innerHTML = '<div class="warn">‘주소’라는 머리글이 있는 열을 찾지 못했어요. 엑셀 첫 줄 근처에 ‘주소’ 열이 있는지 확인해 주세요.</div>'; return null; }
+    let byM = {}, src = r.kind, unparsed = [];
+    if (r.kind === 'summary') byM = r.months;
+    else { if (!/^\d{4}-\d{2}$/.test(fallbackYm || '') && !r.hasDate) { pv.innerHTML = '<div class="warn">자료 달을 골라 주세요.</div>'; return null; }
+      const agg = {}; for (const x of r.recs) { const ym = x.ym || fallbackYm; if (!ym) continue; const p = geoParse(x.addr), k = [p.sido, p.sgg, p.dong].join('|');
+        if (p.sido === '기타' && p.sgg === '지역 미확인' && unparsed.length < 8) unparsed.push(x.addr);
+        ((agg[ym] = agg[ym] || {})[k] = (agg[ym][k] || 0) + 1); }
+      for (const ym in agg) byM[ym] = Object.entries(agg[ym]).map(([k, n]) => { const [sido, sgg, dong] = k.split('|'); return { sido, sgg, dong, n }; }); }
+    const yms = Object.keys(byM).sort(); if (!yms.length) { pv.innerHTML = '<div class="warn">읽을 수 있는 줄이 없어요.</div>'; return null; }
+    const all = yms.flatMap(m => byM[m]), tot = all.reduce((a, b) => a + b.n, 0), sumOf = f => all.filter(f).reduce((a, b) => a + b.n, 0);
+    const dongU = sumOf(x => x.sido === '서울특별시' && x.dong === '동 미확인'), regU = sumOf(x => x.sido === '기타' || /미확인/.test(x.sgg));
+    const top = {}; all.forEach(x => { if (x.sido === '기타') return; const n = x.sido === '서울특별시' ? `${x.sgg} ${x.dong}` : (x.sgg || geoShort(x.sido)); top[n] = (top[n] || 0) + x.n; });
+    const repl = yms.filter(m => have.has(m));
+    pv.innerHTML = `<div><b>${src === 'summary' ? '요약표' : '신환 명단'}</b> · ${yms.length === 1 ? geoEsc(yms[0]) : geoEsc(yms[0] + ' ~ ' + yms[yms.length - 1]) + ` (${yms.length}개월)`} · 합계 <b>${tot}명</b>${r.kind === 'list' && r.hasDate ? ` <span class="note">(날짜 열 ‘${geoEsc(r.dateCol)}’ 기준)</span>` : ''}</div>`
+      + (repl.length ? `<div class="warn">이미 자료가 있는 달 ${repl.length}개(${geoEsc(repl.slice(0, 6).join(', '))}${repl.length > 6 ? ' …' : ''})는 새 자료로 바뀝니다.</div>` : '')
+      + `<div class="note">서울 동 미확인 ${dongU}명 · 지역 미확인·미기재·해외 ${regU}명</div>`
+      + `<table>${Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([n, v]) => `<tr><td>${geoEsc(n)}</td><td>${v}</td></tr>`).join('')}</table>`
+      + (unparsed.length ? `<details><summary class="note">지역을 못 읽은 주소 예시 (이 화면에만 보이고 저장 안 됨)</summary><ul style="margin:4px 0 0;padding-left:1.2em">${unparsed.map(a => `<li>${geoEsc(a)}</li>`).join('')}</ul></details>` : '');
+    return yms.map(ym => ({ ym, src: src === 'summary' ? 'summary' : 'list', note: '', rows: byM[ym] }));
+  }
+  function geoHistory() {
+    const list = el('div', { class: 'geo-hist' });
+    const meta = Object.fromEntries((GEO.meta || []).map(m => [m.ym, m]));
+    GEO.months.slice().reverse().forEach(ym => { const m = meta[ym] || {}, n = GEO.total[GEO.months.indexOf(ym)];
+      list.append(el('div', {}, el('b', { text: ym }), el('span', { text: n + '명' }), el('span', { class: 'note', text: `${m.src === 'list' ? '명단' : m.src === 'summary' ? '요약표' : m.src === 'import' ? '처음 가져옴' : ''} · ${m.by || ''} ${m.at ? fmtDate(m.at) : ''}` }),
+        btn('지우기', 'ghost', async () => { const ok = el('div', {}, el('p', { text: `${ym} 자료(${n}명)를 지울까요? 되돌릴 수 없어요.` }), el('div', { class: 'actions' }, btn('지우기', 'danger', async () => { try { await rpc('geo_delete', { p_ym: ym }); closeModal(); toast('지웠어요'); await renderGeo(true); } catch (e) { toast(errMsg(e)); } }), btn('취소', 'ghost', closeModal))); openModal(ok); }))); });
+    openModal(el('div', { class: 'geo-up' }, el('h3', { text: '넣은 기록' }), el('p', { class: 'note', text: '달마다 누가 언제 넣었는지 보여요. 잘못 넣은 달은 지우고 다시 넣으세요.' }), list));
+  }
+
   // ---------- 약값 상담 (성장호르몬 첫 처방 · 원장 + staff.gh) ----------
   // 계산만 하고 환자 정보는 저장하지 않는다. 저장되는 것은 약 가격(gh_prices)뿐.
   const GHC = { items: [], loaded: false, kg: 30, basis: 'fill', sel: 0, cmp: '', at: null, by: null, edit: null, busy: false };
@@ -6184,7 +6581,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     openModal(el('div', {}, el('h3', { text: r ? `#${r.chart} 해외 환자` : '해외 환자 추가' }), body, msg, acts));
     setTimeout(() => f.chart.focus(), 30);
   }
-  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'docs', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'ovs' && me.ovs) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'docs', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'ovs' && me.ovs) || (t === 'geo' && me.geo) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
     if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
