@@ -699,6 +699,7 @@
   .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
+  .ovs-pick{position:relative}.ovs-sr{display:flex;flex-direction:column;max-height:240px;overflow:auto;border-radius:8px}.ovs-sr:not(:empty){border:1px solid var(--line);margin-top:4px;background:#fff}.ovs-si{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 10px;cursor:pointer;font:inherit;font-size:13.5px;border-top:1px solid #f1f3f2}.ovs-si:first-child{border-top:0}.ovs-si:hover,.ovs-si.hi{background:#eaf6f0}.ovs-si .m,.ovs-pl .m{color:var(--muted);font-size:12px}.ovs-pl{font-size:13px;margin-top:5px;color:#1f6b50;font-weight:600}
   .ovs-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.ovs-side{position:sticky;top:12px;display:grid;gap:8px}
   .ovs-cv{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:none}.ovs-cv:active{cursor:grabbing}
   .ovs-info{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:5px;font-size:13px}.ovs-ih{display:flex;flex-direction:column}.ovs-ih b{font-size:14.5px}
@@ -5917,7 +5918,27 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   function ovsBadge() { const n = OVS.rows.filter(r => { const d = ovsDue(r); return d && ovsDiff(d) <= 14; }).length;
     ['#sOvs', '#ovsCnt'].forEach(id => { const b = $(id); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }); }
   // ---- 도시 목록 (지구본 위치·현지 시간·지역 묶음) — 원장 12-18. 목록에 없으면 "직접 입력" ----
-  const OVS_REG = ['북미', '아시아', '중동', '유럽', '오세아니아', '중남미', '기타'];
+  const ovsRC = (n, ...k) => n.replaceChildren(...k.filter(x => x != null && x !== false && x !== ''));
+  const OVS_REG = ['북미', '아시아', '중동', '유럽', '오세아니아', '중남미', '아프리카', '기타'];
+  // 나라만 알 때: 나라 가운데 위치 + 대표 시간대 (원장 12-18). m = 시간대가 여러 개인 나라
+  const OVS_NATION = [
+    ['미국', 'USA United States America', '북미', 39.8, -98.6, 'America/Chicago', 1], ['캐나다', 'Canada', '북미', 56.1, -106.3, 'America/Toronto', 1],
+    ['멕시코', 'Mexico', '중남미', 23.6, -102.6, 'America/Mexico_City', 1], ['브라질', 'Brazil', '중남미', -14.2, -51.9, 'America/Sao_Paulo', 1], ['아르헨티나', 'Argentina', '중남미', -38.4, -63.6, 'America/Argentina/Buenos_Aires'], ['칠레', 'Chile', '중남미', -35.7, -71.5, 'America/Santiago'],
+    ['페루', 'Peru', '중남미', -9.2, -75.0, 'America/Lima'], ['콜롬비아', 'Colombia', '중남미', 4.6, -74.3, 'America/Bogota'], ['과테말라', 'Guatemala', '중남미', 15.8, -90.2, 'America/Guatemala'], ['파라과이', 'Paraguay', '중남미', -23.4, -58.4, 'America/Asuncion'],
+    ['일본', 'Japan', '아시아', 36.2, 138.3, 'Asia/Tokyo'], ['중국', 'China', '아시아', 35.9, 104.2, 'Asia/Shanghai'], ['대만', 'Taiwan', '아시아', 23.7, 121.0, 'Asia/Taipei'], ['홍콩', 'Hong Kong', '아시아', 22.3, 114.2, 'Asia/Hong_Kong'], ['몽골', 'Mongolia', '아시아', 46.9, 103.8, 'Asia/Ulaanbaatar'],
+    ['베트남', 'Vietnam', '아시아', 14.1, 108.3, 'Asia/Ho_Chi_Minh'], ['태국', 'Thailand', '아시아', 15.9, 101.0, 'Asia/Bangkok'], ['필리핀', 'Philippines', '아시아', 12.9, 121.8, 'Asia/Manila'], ['인도네시아', 'Indonesia', '아시아', -0.8, 113.9, 'Asia/Jakarta', 1],
+    ['말레이시아', 'Malaysia', '아시아', 4.2, 102.0, 'Asia/Kuala_Lumpur'], ['싱가포르', 'Singapore', '아시아', 1.35, 103.82, 'Asia/Singapore'], ['캄보디아', 'Cambodia', '아시아', 12.6, 105.0, 'Asia/Phnom_Penh'], ['미얀마', 'Myanmar', '아시아', 21.9, 96.0, 'Asia/Yangon'], ['라오스', 'Laos', '아시아', 19.9, 102.5, 'Asia/Vientiane'],
+    ['인도', 'India', '아시아', 20.6, 79.0, 'Asia/Kolkata'], ['네팔', 'Nepal', '아시아', 28.4, 84.1, 'Asia/Kathmandu'], ['방글라데시', 'Bangladesh', '아시아', 23.7, 90.4, 'Asia/Dhaka'], ['파키스탄', 'Pakistan', '아시아', 30.4, 69.3, 'Asia/Karachi'], ['스리랑카', 'Sri Lanka', '아시아', 7.9, 80.8, 'Asia/Colombo'],
+    ['우즈베키스탄', 'Uzbekistan', '아시아', 41.4, 64.6, 'Asia/Tashkent'], ['카자흐스탄', 'Kazakhstan', '아시아', 48.0, 66.9, 'Asia/Almaty', 1], ['키르기스스탄', 'Kyrgyzstan', '아시아', 41.2, 74.8, 'Asia/Bishkek'], ['타지키스탄', 'Tajikistan', '아시아', 38.9, 71.3, 'Asia/Dushanbe'], ['투르크메니스탄', 'Turkmenistan', '아시아', 38.97, 59.6, 'Asia/Ashgabat'],
+    ['UAE', 'UAE Emirates 아랍에미리트', '중동', 23.4, 53.8, 'Asia/Dubai'], ['사우디아라비아', 'Saudi Arabia 사우디', '중동', 23.9, 45.1, 'Asia/Riyadh'], ['카타르', 'Qatar', '중동', 25.35, 51.18, 'Asia/Qatar'], ['쿠웨이트', 'Kuwait', '중동', 29.3, 47.5, 'Asia/Kuwait'], ['오만', 'Oman', '중동', 21.5, 55.9, 'Asia/Muscat'],
+    ['바레인', 'Bahrain', '중동', 26.0, 50.55, 'Asia/Bahrain'], ['이스라엘', 'Israel', '중동', 31.0, 34.85, 'Asia/Jerusalem'], ['튀르키예', 'Turkey Turkiye 터키', '중동', 39.0, 35.2, 'Europe/Istanbul'], ['이란', 'Iran', '중동', 32.4, 53.7, 'Asia/Tehran'],
+    ['영국', 'UK United Kingdom England', '유럽', 54.0, -2.5, 'Europe/London'], ['아일랜드', 'Ireland', '유럽', 53.4, -8.2, 'Europe/Dublin'], ['프랑스', 'France', '유럽', 46.2, 2.2, 'Europe/Paris'], ['독일', 'Germany', '유럽', 51.2, 10.45, 'Europe/Berlin'], ['네덜란드', 'Netherlands', '유럽', 52.1, 5.3, 'Europe/Amsterdam'],
+    ['벨기에', 'Belgium', '유럽', 50.5, 4.5, 'Europe/Brussels'], ['스위스', 'Switzerland', '유럽', 46.8, 8.2, 'Europe/Zurich'], ['오스트리아', 'Austria', '유럽', 47.5, 14.6, 'Europe/Vienna'], ['이탈리아', 'Italy', '유럽', 41.9, 12.6, 'Europe/Rome'], ['스페인', 'Spain', '유럽', 40.5, -3.7, 'Europe/Madrid'],
+    ['포르투갈', 'Portugal', '유럽', 39.4, -8.2, 'Europe/Lisbon'], ['그리스', 'Greece', '유럽', 39.1, 21.8, 'Europe/Athens'], ['스웨덴', 'Sweden', '유럽', 60.1, 18.6, 'Europe/Stockholm'], ['노르웨이', 'Norway', '유럽', 60.5, 8.5, 'Europe/Oslo'], ['덴마크', 'Denmark', '유럽', 56.3, 9.5, 'Europe/Copenhagen'],
+    ['핀란드', 'Finland', '유럽', 61.9, 25.7, 'Europe/Helsinki'], ['폴란드', 'Poland', '유럽', 51.9, 19.1, 'Europe/Warsaw'], ['체코', 'Czech', '유럽', 49.8, 15.5, 'Europe/Prague'], ['헝가리', 'Hungary', '유럽', 47.2, 19.5, 'Europe/Budapest'], ['러시아', 'Russia', '유럽', 55.75, 37.6, 'Europe/Moscow', 1],
+    ['호주', 'Australia', '오세아니아', -25.3, 133.8, 'Australia/Sydney', 1], ['뉴질랜드', 'New Zealand', '오세아니아', -40.9, 174.9, 'Pacific/Auckland'], ['괌', 'Guam', '오세아니아', 13.44, 144.79, 'Pacific/Guam'], ['사이판', 'Saipan Northern Mariana', '오세아니아', 15.18, 145.75, 'Pacific/Saipan'], ['피지', 'Fiji', '오세아니아', -17.7, 178.1, 'Pacific/Fiji'],
+    ['남아프리카공화국', 'South Africa 남아공', '아프리카', -30.6, 22.9, 'Africa/Johannesburg'], ['케냐', 'Kenya', '아프리카', 0.0, 37.9, 'Africa/Nairobi'], ['나이지리아', 'Nigeria', '아프리카', 9.1, 8.7, 'Africa/Lagos'], ['이집트', 'Egypt', '아프리카', 26.8, 30.8, 'Africa/Cairo'], ['탄자니아', 'Tanzania', '아프리카', -6.4, 34.9, 'Africa/Dar_es_Salaam']]
+    .map(([country, en, region, lat, lon, tz, m]) => ({ country, en, region, lat, lon, tz, multi: !!m }));
   const OVS_CITY = [
     ['밴쿠버', '캐나다', '북미', 49.28, -123.12, 'America/Vancouver'], ['토론토', '캐나다', '북미', 43.65, -79.38, 'America/Toronto'], ['캘거리', '캐나다', '북미', 51.05, -114.07, 'America/Edmonton'], ['몬트리올', '캐나다', '북미', 45.5, -73.57, 'America/Toronto'],
     ['LA', '미국', '북미', 34.05, -118.24, 'America/Los_Angeles'], ['샌프란시스코', '미국', '북미', 37.77, -122.42, 'America/Los_Angeles'], ['시애틀', '미국', '북미', 47.61, -122.33, 'America/Los_Angeles'], ['뉴욕', '미국', '북미', 40.71, -74.01, 'America/New_York'],
@@ -5933,9 +5954,9 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     ['상파울루', '브라질', '중남미', -23.55, -46.63, 'America/Sao_Paulo'], ['멕시코시티', '멕시코', '중남미', 19.43, -99.13, 'America/Mexico_City']]
     .map(([city, country, region, lat, lon, tz]) => ({ city, country, region, lat, lon, tz }));
   const OVS_SEOUL = { lat: 37.48, lon: 127.12 };
-  const ovsGeo = r => { if (r.lat != null && r.lon != null) return { lat: +r.lat, lon: +r.lon }; const c = OVS_CITY.find(x => x.city === r.city); return c ? { lat: c.lat, lon: c.lon } : null; };
-  const ovsRegion = r => r.region || (OVS_CITY.find(x => x.city === r.city) || {}).region || '기타';
-  const ovsTz = r => r.tz || (OVS_CITY.find(x => x.city === r.city) || {}).tz || '';
+  const ovsGeo = r => { if (r.lat != null && r.lon != null) return { lat: +r.lat, lon: +r.lon }; const c = OVS_CITY.find(x => x.city === r.city) || (!r.city && OVS_NATION.find(x => x.country === r.country)); return c ? { lat: c.lat, lon: c.lon } : null; };
+  const ovsRegion = r => r.region || (OVS_CITY.find(x => x.city === r.city) || OVS_NATION.find(x => x.country === r.country) || {}).region || '기타';
+  const ovsTz = r => r.tz || (OVS_CITY.find(x => x.city === r.city) || OVS_NATION.find(x => x.country === r.country && !r.city) || {}).tz || '';
   const ovsGap = tz => { try { const f = z => { const p = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
       return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute); }; const h = Math.round((f(tz) - f('Asia/Seoul')) / 36e5 * 2) / 2; return h === 0 ? '서울과 같은 시각' : `서울보다 ${Math.abs(h)}시간 ${h < 0 ? '늦음' : '빠름'}`; } catch (e) { return ''; } };
   const ovsLocalFull = tz => { try { return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) { return ''; } };
@@ -6004,10 +6025,11 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   function ovsPick(r) { OVS.sel = r.id; document.querySelectorAll('#ovsBody .ovs-m').forEach(x => x.classList.toggle('on', x.dataset.id === r.id)); ovsInfo(); if (OVS.globe) OVS.globe.focus(r, `#${r.chart} ${r.pname || ''} · ${ovsLocal(ovsTz(r)) || ''}`); }
   function ovsInfo() {
     const box = $('#ovsInfo'); if (!box) return; const r = OVS.rows.find(x => x.id === OVS.sel);
-    if (!r) { box.replaceChildren(el('div', { class: 'note', text: '환자를 누르면 지구본이 그 지역으로 돌아가요' })); return; }
+    if (!r) { ovsRC(box, el('div', { class: 'note', text: '환자를 누르면 지구본이 그 지역으로 돌아가요' })); return; }
     const tz = ovsTz(r), nx = ovsNext(r), hist = Array.isArray(r.visit_hist) ? r.visit_hist : [];
-    box.replaceChildren(el('div', { class: 'ovs-ih' }, el('b', { text: `#${r.chart} ${r.pname || ''}` }), el('span', { class: 'm', text: [r.city, r.country].filter(Boolean).join(' · ') || '도시 —' })),
+    ovsRC(box, el('div', { class: 'ovs-ih' }, el('b', { text: `#${r.chart} ${r.pname || ''}` }), el('span', { class: 'm', text: [r.city, r.country].filter(Boolean).join(' · ') || '사는 곳 —' })),
       tz ? el('div', { class: 'ovs-clock' }, el('span', { class: 'ovs-big', text: ovsLocal(tz) }), el('span', { class: 'm', text: `현지 ${ovsLocalFull(tz).replace(/ \d\d:\d\d$/, '')} · ${ovsGap(tz)}` })) : el('div', { class: 'note', text: '도시를 넣으면 현지 시각이 보여요' }),
+      !r.city && (OVS_NATION.find(x => x.country === r.country) || {}).multi ? el('div', { class: 'm', text: '도시 모름 · 나라 가운데 기준 — 시간대가 여러 개인 나라라 지역마다 시각이 달라요' }) : !r.city && r.country ? el('div', { class: 'm', text: '도시 모름 · 나라 가운데에 표시' }) : null,
       el('div', { class: 'ovs-il' }, el('span', { text: '✈ 내원' }), el('b', { text: r.next_visit ? `${r.next_visit} (${ovsWd(r.next_visit)})` : '미정' }), hist.length ? el('span', { class: 'm', text: ` · 변경 ${hist.length}회` }) : null),
       nx ? el('div', { class: 'ovs-il' }, el('span', { text: '💊 다음 처방' }), el('b', { text: nx.d }), ovsDd(nx.d)) : null,
       el('div', { class: 'ovs-ia' }, btn('📅 날짜 바꾸기', 'sm', () => ovsMove(r)), btn('수정', 'sm ghost', () => ovsForm(r))));
@@ -6036,14 +6058,14 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   }
   async function renderOvs(reload) {
     const box = $('#ovsBody'); if (!box || !me || !me.ovs) return;
-    if (reload || !OVS.loaded) { if (!OVS.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); await loadOvs(); }
+    if (reload || !OVS.loaded) { if (!OVS.loaded) ovsRC(box, el('div', { class: 'note', text: '불러오는 중…' })); await loadOvs(); }
     if (!OVS.globe) OVS.globe = ovsGlobe();
     const q = el('input', { type: 'search', placeholder: '찾기 (차트번호·도시·약·메모)', value: OVS.q, 'aria-label': '찾기' });
     const views = el('div', { class: 'seg' }, ...[['month', '12달'], ['region', '지역별'], ['list', '목록']].map(([v, t]) => el('button', { type: 'button', class: OVS.view === v ? 'on' : '', text: t, onclick: () => { OVS.view = v; renderOvs(); } })));
     const main = el('div', { class: 'ovs-main' });
     const rowsF = () => { const k = OVS.q.trim().toLowerCase(); return OVS.rows.filter(r => !k || [r.chart, r.pname, r.country, r.city, r.memo, r.contact, ...ovsRx(r).map(x => x.drug)].some(x => String(x || '').toLowerCase().includes(k))); };
     const draw = () => { const rows = rowsF(); OVS.globe.setPins(rows);
-      if (!OVS.rows.length) { main.replaceChildren(el('div', { class: 'empty', style: 'padding:18px', text: '아직 등록된 해외 환자가 없어요. "＋ 환자 추가"로 넣어 주세요' })); return; }
+      if (!OVS.rows.length) { ovsRC(main, el('div', { class: 'empty', style: 'padding:18px', text: '아직 등록된 해외 환자가 없어요. "＋ 환자 추가"로 넣어 주세요' })); return; }
       if (OVS.view === 'month') {
         const ym = today().slice(0, 7), none = rows.filter(r => !r.next_visit), y0 = +ym.slice(0, 4), m0 = +ym.slice(5, 7) - 1 + OVS.off;
         const mon = i => { const t = m0 + i, y = y0 + Math.floor(t / 12), m = ((t % 12) + 12) % 12 + 1; return { y, m }; };
@@ -6054,18 +6076,18 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
           c.addEventListener('drop', e => { e.preventDefault(); c.classList.remove('over'); ovsDrop(e.dataTransfer.getData('text/plain'), y, m); });
           return c; });
         const a = mon(0), z = mon(11);
-        main.replaceChildren(el('div', { class: 'ovs-yr' }, btn('◀', 'sm ghost', () => { OVS.off--; draw(); }), el('b', { text: `${a.y}.${a.m} ~ ${z.y}.${z.m} 내원 예정` }), btn('▶', 'sm ghost', () => { OVS.off++; draw(); }), OVS.off ? btn('이번 달', 'sm ghost', () => { OVS.off = 0; draw(); }) : null, el('span', { class: 'note', text: '환자를 다른 달로 끌어 놓으면 옮겨져요 · 📅로 날짜 조정' })),
+        ovsRC(main, el('div', { class: 'ovs-yr' }, btn('◀', 'sm ghost', () => { OVS.off--; draw(); }), el('b', { text: `${a.y}.${a.m} ~ ${z.y}.${z.m} 내원 예정` }), btn('▶', 'sm ghost', () => { OVS.off++; draw(); }), OVS.off ? btn('이번 달', 'sm ghost', () => { OVS.off = 0; draw(); }) : null, el('span', { class: 'note', text: '환자를 다른 달로 끌어 놓으면 옮겨져요 · 📅로 날짜 조정' })),
           el('div', { class: 'ovs-grid' }, ...cards),
           none.length ? el('div', { class: 'ovs-mc ovs-none' }, el('div', { class: 'ovs-mh' }, el('b', { text: '날짜 미정' }), el('span', { class: 'ovs-n', text: none.length + '명' })), ...none.map(r => ovsRow(r, { month: true }))) : null);
       } else if (OVS.view === 'region') {
         const g = {}; rows.forEach(r => { (g[ovsRegion(r)] = g[ovsRegion(r)] || []).push(r); });
-        main.replaceChildren(el('div', { class: 'ovs-grid reg' }, ...OVS_REG.filter(k => g[k]).map(k => { const list = g[k].sort((a, b) => (a.city || '').localeCompare(b.city || '') || ((a.next_visit || '9') < (b.next_visit || '9') ? -1 : 1)); const geo = list.map(ovsGeo).filter(Boolean);
+        ovsRC(main, el('div', { class: 'ovs-grid reg' }, ...OVS_REG.filter(k => g[k]).map(k => { const list = g[k].sort((a, b) => (a.city || '').localeCompare(b.city || '') || ((a.next_visit || '9') < (b.next_visit || '9') ? -1 : 1)); const geo = list.map(ovsGeo).filter(Boolean);
           return el('div', { class: 'ovs-mc' }, el('div', { class: 'ovs-mh', role: 'button', tabindex: '0', style: 'cursor:pointer', title: '지구본에서 보기', onclick: () => { if (geo.length) OVS.globe.focusGeo(geo.reduce((s, x) => s + x.lat, 0) / geo.length, geo.reduce((s, x) => s + x.lon, 0) / geo.length); } },
             el('b', { text: k }), el('span', { class: 'ovs-n', text: list.length + '명' }), el('span', { class: 'm', text: [...new Set(list.map(r => r.city).filter(Boolean))].slice(0, 4).join(' · ') })), ...list.map(r => ovsRow(r))); })));
-      } else main.replaceChildren(el('div', { class: 'ovs-mc' }, ...rows.sort((a, b) => (ovsDue(a) || '9999') < (ovsDue(b) || '9999') ? -1 : 1).map(r => ovsRow(r))));
+      } else ovsRC(main, el('div', { class: 'ovs-mc' }, ...rows.sort((a, b) => (ovsDue(a) || '9999') < (ovsDue(b) || '9999') ? -1 : 1).map(r => ovsRow(r))));
       ovsInfo(); };
     q.addEventListener('input', () => { OVS.q = q.value; draw(); });
-    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '해외 환자' }), el('div', { class: 'note', text: '원장·실장만 보여요 · 이름은 김O원처럼 가려서 저장해요 · 누르면 지구본이 돌아가요 · 두 번 누르면 수정' })), btn('＋ 환자 추가', 'primary sm', () => ovsForm(null))),
+    ovsRC(box, el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '해외 환자' }), el('div', { class: 'note', text: '원장·실장만 보여요 · 이름은 김O원처럼 가려서 저장해요 · 누르면 지구본이 돌아가요 · 두 번 누르면 수정' })), btn('＋ 환자 추가', 'primary sm', () => ovsForm(null))),
       el('div', { class: 'ovs-bar' }, views, q, el('span', { class: 'note', text: `${OVS.rows.length}명` })),
       el('div', { class: 'ovs-wrap' }, el('aside', { class: 'ovs-side' }, OVS.globe.el, el('div', { id: 'ovsInfo', class: 'ovs-info' })), main));
     draw();
@@ -6079,18 +6101,34 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     // 도시 고르기: 목록에서 고르면 나라·지역·위치·시간대가 자동으로 채워짐
     const reg = el('select', {}, ...OVS_REG.map(t => el('option', { value: t, text: t }))); reg.value = v.region || ovsRegion(v); f.region = reg;
     const geo0 = ovsGeo(v) || {}; f.lat = { value: geo0.lat != null ? String(geo0.lat) : '' }; f.lon = { value: geo0.lon != null ? String(geo0.lon) : '' };
-    const pick = el('select', { 'aria-label': '도시' }, el('option', { value: '', text: '도시 고르기…' }), ...OVS_REG.map(rg => { const og = el('optgroup', { label: rg }); OVS_CITY.filter(c => c.region === rg).forEach(c => og.append(el('option', { value: c.city, text: `${c.city} (${c.country})` }))); return og; }), el('option', { value: '__', text: '목록에 없음 — 직접 입력' }));
-    const custom = el('div', { class: 'ovs-f w', style: 'padding:0' });
-    const setPick = () => { const c = OVS_CITY.find(x => x.city === pick.value); if (c) { f.country.value = c.country; f.city.value = c.city; tz.value = c.tz; reg.value = c.region; f.lat.value = String(c.lat); f.lon.value = String(c.lon); }
-      else if (pick.value === '__') { f.lat.value = ''; f.lon.value = ''; } custom.style.display = pick.value === '__' ? '' : 'none'; };
-    pick.addEventListener('change', setPick);
+    // 사는 곳 찾기: 나라·도시 이름(한글·영문)으로 검색 → 고르면 위치·시간대·지역 자동. 나라만 알면 나라 가운데로
+    const custom = el('div', { class: 'ovs-f w', style: 'padding:0' }), chosen = el('div', { class: 'ovs-pl' }), res = el('div', { class: 'ovs-sr', role: 'listbox' });
+    const pick = el('input', { type: 'search', placeholder: '나라나 도시 이름 (예: 우즈, 밴쿠버, Canada)', autocomplete: 'off', 'aria-label': '사는 곳 찾기', 'data-nodraft': '' });
+    const nat = n => OVS_NATION.find(x => x.country === n);
+    const showChosen = () => { const c = f.city.value.trim(), n = f.country.value.trim(), N = nat(n);
+      ovsRC(chosen, ...(c || n ? [el('span', { text: '📍 ' + (c ? `${c} · ${n || ''}` : `${n} (도시 모름 · 나라 가운데)`) }), !c && N && N.multi ? el('span', { class: 'm', text: ' 시간대가 여러 개인 나라 — 대표 시간 기준' }) : null,
+        !OVS_CITY.some(x => x.city === c) && !(N && !c) ? el('span', { class: 'm', text: ' · 직접 입력 (지구본 위치 없음)' }) : null] : [el('span', { class: 'm', text: '아직 안 골랐어요' })])); };
+    const apply = o => { custom.style.display = 'none'; pick.value = ''; ovsRC(res, );
+      if (o === '__') { custom.style.display = ''; f.tz = tz; f.lat.value = ''; f.lon.value = ''; showChosen(); f.country.focus(); return; }
+      f.country.value = o.country; f.city.value = o.city || ''; tz.value = OVS_TZ.some(([z]) => z === o.tz) ? o.tz : ''; f.tz = o.tz && !OVS_TZ.some(([z]) => z === o.tz) ? { value: o.tz } : tz; reg.value = o.region; f.lat.value = String(o.lat); f.lon.value = String(o.lon); showChosen(); };
+    const norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
+    const search = () => { const k = norm(pick.value); if (!k) { ovsRC(res, ); return; }
+      const ns = OVS_NATION.filter(x => norm(x.country + x.en).includes(k)), nk = new Set(ns.map(x => x.country));
+      const cs = OVS_CITY.filter(x => norm(x.city).includes(k) || nk.has(x.country) || norm(x.country).includes(k));
+      const items = [...ns.map(x => ({ o: x, t: `${x.country}`, s: `나라 전체 · ${x.region}${x.multi ? ' · 시간대 여러 개' : ''}` })), ...cs.map(x => ({ o: x, t: x.city, s: `${x.country} · ${x.region}` }))].slice(0, 12);
+      ovsRC(res, ...items.map((it, i) => el('button', { type: 'button', class: 'ovs-si' + (i === 0 ? ' hi' : ''), role: 'option', onclick: () => apply(it.o) }, el('b', { text: it.t }), el('span', { class: 'm', text: it.s }))),
+        el('button', { type: 'button', class: 'ovs-si', onclick: () => apply('__') }, el('b', { text: '목록에 없음' }), el('span', { class: 'm', text: '직접 입력 (지구본 위치 없음)' }))); };
+    pick.addEventListener('input', search);
+    pick.addEventListener('keydown', e => { const bs = [...res.querySelectorAll('.ovs-si')], i = bs.findIndex(b => b.classList.contains('hi'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!bs.length) return; const j = (i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, k) => b.classList.toggle('hi', k === j)); bs[j].scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (bs[i]) bs[i].click(); } else if (e.key === 'Escape' && pick.value) { e.stopPropagation(); pick.value = ''; ovsRC(res, ); } });
     const msg = el('div', { class: 'note' }), dueN = el('div', { class: 'note' });
     // 약 — GH·GnRHa 병합처럼 여러 개 (최대 4)
     const RX = ovsRx(v).map(x => Object.assign({}, x)); if (!RX.length) RX.push({ kind: 'GH' });
     const rxBox = el('div', {}), KINDS = ['GH', 'GnRHa', '기타'];
     const upd = () => { const ds = RX.map(x => ({ k: x.kind, d: ovsDue1(x) })).filter(o => o.d).sort((a, b) => a.d < b.d ? -1 : 1);
       dueN.textContent = ds.length ? '다음 처방 예정: ' + ds.map(o => `${RX.length > 1 && o.k ? o.k + ' ' : ''}${o.d} (${ovsDiff(o.d) < 0 ? -ovsDiff(o.d) + '일 지남' : 'D-' + ovsDiff(o.d)})`).join(' · ') : '처방일과 일수를 넣으면 다음 처방 예정일이 계산돼요'; };
-    const drawRx = () => { rxBox.replaceChildren(el('div', { class: 'ovs-rxh' }, el('span', { text: '종류' }), el('span', { text: '약 이름' }), el('span', { text: '최근 처방일' }), el('span', { text: '일수' }), el('span', { text: '개수' }), el('span')),
+    const drawRx = () => { ovsRC(rxBox, el('div', { class: 'ovs-rxh' }, el('span', { text: '종류' }), el('span', { text: '약 이름' }), el('span', { text: '최근 처방일' }), el('span', { text: '일수' }), el('span', { text: '개수' }), el('span')),
       ...RX.map((x, i) => { const k = el('select', { 'aria-label': '종류' }, ...KINDS.map(t => el('option', { value: t, text: t }))); k.value = KINDS.includes(x.kind) ? x.kind : '기타';
         const t = (key, at) => { const e = el('input', Object.assign({ 'aria-label': key }, at)); e.value = x[key] == null ? '' : String(x[key]); e.addEventListener('input', () => { x[key] = e.value; upd(); }); return e; };
         k.addEventListener('change', () => { x.kind = k.value; upd(); });
@@ -6099,13 +6137,13 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       RX.length < 4 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 약 추가 (병합)', onclick: () => { RX.push({ kind: RX.some(x => x.kind === 'GnRHa') ? 'GH' : 'GnRHa' }); drawRx(); } }) : null); upd(); };
     const body = el('div', { class: 'ovs-f' },
       inp('chart', '차트번호 *', { inputmode: 'numeric', autocomplete: 'off' }), inp('pname', '이름 (가려서 저장: 김서원 → 김O원)', { autocomplete: 'off' }),
-      el('label', { class: 'w' }, '사는 곳 (고르면 지구본·현지 시각에 쓰여요)', pick),
+      el('div', { class: 'w ovs-pick' }, el('label', { style: 'display:grid;gap:3px' }, '사는 곳 찾기 — 나라만 알아도 돼요', pick), res, chosen),
       (custom.append(inp('country', '나라', { placeholder: '예: 캐나다' }), inp('city', '도시', { placeholder: '예: 밴쿠버' }), el('label', {}, '현지 시간대', tz), el('label', {}, '지역 묶음', reg)), custom),
       el('div', { class: 'w' }, el('div', { class: 'note', style: 'margin-bottom:3px', text: '약 (GH·GnRHa 병합이면 "＋ 약 추가")' }), rxBox, dueN),
       inp('next_visit', '다음 귀국·내원 예정', { type: 'date' }), el('span'),
       inp('contact', '연락 방법', { placeholder: '예: 카톡 / 메일' }, true), inp('memo', '메모', { tag: 'textarea', rows: 3, 'data-nodraft': '' }, true));
     f.pname.addEventListener('blur', () => { f.pname.value = ovsMask(f.pname.value); });
-    pick.value = OVS_CITY.some(c => c.city === v.city) ? v.city : (v.city || v.country ? '__' : ''); custom.style.display = pick.value === '__' ? '' : 'none';
+    custom.style.display = (v.city || v.country) && !OVS_CITY.some(c => c.city === v.city) && !(nat(v.country) && !v.city) ? '' : 'none'; showChosen();
     drawRx();
     const save = async ev => { const b = ev.currentTarget; f.pname.value = ovsMask(f.pname.value);
       const p = { id: r ? r.id : '' }; Object.keys(f).forEach(k => { p[k] = String(f[k].value || '').trim(); });
