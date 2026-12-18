@@ -4826,6 +4826,7 @@ The above medication is essential for the patient's treatment. We kindly request
   // 경계 자료 geo-kr.json: 서울 법정동(2015)·전국 시군구(2013) 공개 경계(southkorea-maps), 수도권만.
   var GEO = { loaded: false, geom: null, rows: [], months: [], i: 0, view: 'dong', mode: 1, timer: null };
   const GEO_GROUPS = [['송파구', '#8fd3ff'], ['강동구', '#3f8fd2'], ['하남시', '#ffd166'], ['성남시', '#f4a261'], ['강남·서초', '#b79cf0'], ['서울 기타', '#6f8fae'], ['경기·인천 기타', '#3f6488'], ['지방', '#c2d6e8']];
+  const geoEvs = () => isOwner() ? GEO_EVENTS : [];
   const GEO_GC = Object.fromEntries(GEO_GROUPS), GEO_NEAR = ['송파구', '강동구', '하남시', '성남시'];
   const GEO_EVENTS = [
     { m: '2023-05', d: '2023.05.16', t: '키탑성장클리닉 개원', g: 1 },
@@ -4883,7 +4884,7 @@ The above medication is essential for the patient's treatment. We kindly request
     const sg = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(0) + '%';
     const keys = GEO_GROUPS.map(([g, c]) => `<span style="--c:${c}">${g}</span>`).join('');
     box.innerHTML = `<div class="geo">
-      <div class="geo-top"><div><h2>신환은 어디서 오나 · <em>${geoEsc(geoLbl(G.months[0]))}–${geoEsc(geoLbl(G.months[last]))}</em></h2><p>재생하거나 아래 막대를 끌어 달을 옮기세요. 분홍·금색 표시는 바깥에서 일어난 일입니다.</p></div>
+      <div class="geo-top"><div><h2>신환은 어디서 오나 · <em>${geoEsc(geoLbl(G.months[0]))}–${geoEsc(geoLbl(G.months[last]))}</em></h2><p>재생하거나 아래 막대를 끌어 달을 옮기세요.${isOwner() ? ' 분홍·금색 표시는 바깥에서 일어난 일입니다.' : ''}</p></div>
         <div class="geo-act"><button type="button" class="pri" id="geoUp">📥 이번 달 자료 넣기</button><button type="button" id="geoHist">넣은 기록</button></div></div>
       <div class="geo-kpi"><div><b>${cum.toLocaleString()}명</b><span>누적 신환 (${M}개월)</span></div>
         <div><b>${G.total[last]}명 <i>${sg(lyoy)}</i></b><span>${geoEsc(geoLbl(G.months[last]))} · 전년 같은 달 대비</span></div>
@@ -4907,23 +4908,23 @@ The above medication is essential for the patient's treatment. We kindly request
       <div class="geo-low">
         <div class="gcard geo-pan"><h3>같은 달 전년 대비 증감</h3><p>계절 효과를 뺀 비교입니다. 하늘색 증가, 분홍 감소. 개원 첫 넉 달(2023.05–08)과 비교한 달은 흐리게 표시했습니다. 막대를 누르면 지도가 그 달로 갑니다.</p>
           <div class="geo-yoy" id="geoYoy"></div><div class="geo-yax" id="geoYax"></div></div>
-        <div class="gcard geo-pan"><div class="geo-ph"><h3>경기와 같이 보기</h3><button type="button" id="geoMxE">지표 넣기</button></div><p>신환·예약 접수(병원 기록)와 소비자심리·코스피·반도체 수출(1차 통계)을 같은 달 축에 놓았습니다. 왼쪽 숫자는 지금 보는 달 값, 분홍 선은 바깥 사건, 보라 선은 주변 개원입니다. 예약 접수는 기록이 14일 이상인 달만 그립니다.</p><div id="geoMacro" class="geo-mac"></div></div>
-        <div class="gcard geo-pan"><div class="geo-ph"><h3>주변 성장클리닉 개원</h3><button type="button" id="geoRvA">＋ 개원 추가</button></div><p>개원 전 6개월과 후 6개월, 그 동네(서울은 동, 경기는 시) 신환이 우리 병원 전체 신환에서 차지한 비중을 비교합니다. 줄을 누르면 고칠 수 있어요.</p><div id="geoRiv"></div></div>
+        ${isOwner() ? `        <div class="gcard geo-pan"><div class="geo-ph"><h3>경기와 같이 보기</h3><button type="button" id="geoMxE">지표 넣기</button></div><p>신환·예약 접수(병원 기록)와 소비자심리·코스피·반도체 수출(1차 통계)을 같은 달 축에 놓았습니다. 왼쪽 숫자는 지금 보는 달 값, 분홍 선은 바깥 사건, 보라 선은 주변 개원입니다. 예약 접수는 기록이 14일 이상인 달만 그립니다.</p><div id="geoMacro" class="geo-mac"></div></div>
+        <div class="gcard geo-pan"><div class="geo-ph"><h3>주변 성장클리닉 개원</h3><button type="button" id="geoRvA">＋ 개원 추가</button></div><p>개원 전 6개월과 후 6개월, 그 동네(서울은 동, 경기는 시) 신환이 우리 병원 전체 신환에서 차지한 비중을 비교합니다. 줄을 누르면 고칠 수 있어요.</p><div id="geoRiv"></div></div>` : ''}
         <div class="geo-two">
           <div class="gcard geo-pan"><h3>분기별 거주지 구성</h3><p>오른쪽 숫자는 송파·강동·하남·성남 합산 비중입니다.</p><div class="geo-keys" style="margin-bottom:6px">${keys}</div><div class="geo-sh" id="geoSh"></div></div>
           <div class="gcard geo-pan"><h3>달력 월별 신환 지수</h3><p>1.0이 평균입니다. 개원 직후(2023.05–08)는 빼고 계산했습니다.</p><div class="geo-season" id="geoSeason"></div></div></div></div>
       <details class="geo-foot"><summary>읽을 때 주의할 점</summary><ul>
         <li>서울은 동, 서울 밖은 시·군 단위입니다. 하남시·성남시는 시 전체에 한 색이 칠해집니다.</li>
         <li>서울 '동 미확인'은 동 지도에서 빠지고 구·시 보기와 상위 목록 비중에만 들어갑니다. 위례동처럼 2015년 법정동 경계에 없는 동도 같습니다.</li>
-        <li>바깥 사건 표시는 시점이 겹친다는 뜻일 뿐 원인을 증명하지 않습니다.</li>
+        ${isOwner() ? '<li>바깥 사건·주변 개원 표시는 시점이 겹친다는 뜻일 뿐 원인을 증명하지 않습니다.</li>' : ''}
         <li>경계: southkorea-maps 공개 경계(서울 법정동 2015, 시군구 2013). 병원 표시는 문정동 법조단지 부근의 대략 좌표입니다.</li></ul></details></div>`;
     $('#geoUp').onclick = geoUpload; $('#geoHist').onclick = geoHistory;
     document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.onclick = () => { G.view = b.dataset.gv; geoMap(); });
     document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.onclick = () => { G.mode = +b.dataset.gm; geoMap(); });
     $('#geoPlay').onclick = () => G.timer ? geoStop() : geoPlay();
-    $('#geoMxE').onclick = geoMacroEdit; $('#geoRvA').onclick = () => geoRivalEdit(null);
+    if (isOwner()) { $('#geoMxE').onclick = geoMacroEdit; $('#geoRvA').onclick = () => geoRivalEdit(null); }
     geoTimeline(); geoYoY(); geoShare(); geoSeason(); geoRivalPanel(); geoMap();
-    if (GEO.ro) GEO.ro.disconnect(); GEO.ro = new ResizeObserver(() => geoMacroPanel()); GEO.ro.observe($('#geoMacro'));
+    if (GEO.ro) GEO.ro.disconnect(); if ($('#geoMacro')) { GEO.ro = new ResizeObserver(() => geoMacroPanel()); GEO.ro.observe($('#geoMacro')); }
   }
   function geoPlay() { const M = GEO.months.length; if (GEO.i >= M - 1) geoGo(0); geoIcon(1);
     GEO.timer = setInterval(() => { if (GEO.i >= M - 1 || !$('#geoSvg') || $('#tab-geo').style.display === 'none') { geoStop(); return; } geoGo(GEO.i + 1); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 1500 : 800); }
@@ -4934,7 +4935,7 @@ The above medication is essential for the patient's treatment. We kindly request
   function geoTimeline() {
     const G = GEO, M = G.months.length, mx = Math.max(...G.total) || 1, sc = $('#geoScrub'), pos = i => `${(i + .5) / M * 100}%`;
     $('#geoBars').innerHTML = G.total.map(v => `<i style="height:${v / mx * 100}%"></i>`).join('');
-    const evs = GEO_EVENTS.filter(e => G.months.includes(e.m));
+    const evs = geoEvs().filter(e => G.months.includes(e.m));
     sc.insertAdjacentHTML('beforeend', evs.map(e => `<span class="geo-pin${e.g ? ' g' : ''}" style="left:${pos(G.months.indexOf(e.m))}" title="${geoEsc(e.d + ' ' + e.t)}"></span>`).join(''));
     const tk = G.months.map((m, i) => ({ m, i })).filter(o => o.i === 0 || o.i === M - 1 || (o.m.endsWith('-01') && o.i > 2 && o.i < M - 3));
     $('#geoTicks').innerHTML = tk.map(o => `<span style="left:${pos(o.i)}">${geoEsc(geoLbl(o.m))}</span>`).join('');
@@ -5003,7 +5004,7 @@ The above medication is essential for the patient's treatment. We kindly request
     if (G.mode === 1 && i >= 12 && G.total[i - 12]) { const p = (G.total[i] / G.total[i - 12] - 1) * 100; dl = `<span class="d" style="background:${p >= 0 ? '#8fd3ff' : '#ff5c8a'};color:${p >= 0 ? '#0a2540' : '#fff'}">전년 같은 달 ${p >= 0 ? '+' : ''}${p.toFixed(0)}%</span>`; }
     $('#geoMs').innerHTML = (G.mode === 1 ? `신환 ${tot}명` : `${geoEsc(geoLbl(G.months[Math.max(0, i - 2)]))}–${geoEsc(geoLbl(ym))} 신환 ${tot}명`) + dl;
     $('#geoLr').textContent = `0 — ${G.max}명`;
-    const ev = GEO_EVENTS.find(e => { const j = G.months.indexOf(e.m); return j >= 0 && j <= i && j > i - G.mode; });
+    const ev = geoEvs().find(e => { const j = G.months.indexOf(e.m); return j >= 0 && j <= i && j > i - G.mode; });
     const rv = !ev && (G.rivals || []).find(r => { const j = G.months.indexOf(r.ym); return j >= 0 && j <= i && j > i - G.mode; });
     $('#geoEv').classList.toggle('on', !!(ev || rv)); $('#geoEv').style.background = rv ? '#8a4fd8' : '';
     if (ev) $('#geoEv').innerHTML = `<b>${geoEsc(ev.d)}</b>${geoEsc(ev.t)}`; else if (rv) $('#geoEv').innerHTML = `<b>${geoEsc(String(rv.opened).replace(/-/g, '.'))} · 주변 개원</b>${geoEsc(rv.name)} (${geoEsc(geoRegName(rv))})`;
@@ -5043,7 +5044,7 @@ The above medication is essential for the patient's treatment. We kindly request
       const lab = Math.abs(p) >= 25 ? `<span class="lab" style="${p >= 0 ? 'bottom' : 'top'}:calc(50% + ${hh / 2}% + 2px)">${p >= 0 ? '+' : ''}${p.toFixed(0)}</span>` : '';
       h += `<div class="c${G.months[i - 12] < '2023-09' ? ' f' : ''}" data-i="${i}" title="${geoEsc(geoLbl(G.months[i]))} · ${G.total[i]}명 (전년 ${b0}명, ${p >= 0 ? '+' : ''}${p.toFixed(0)}%)"><div class="u">${p >= 0 ? bar : ''}</div><div class="dn">${p < 0 ? bar : ''}</div>${lab}</div>`; }
     y.innerHTML = h; const n = M - 12;
-    for (const e of GEO_EVENTS) { const j = G.months.indexOf(e.m) - 12; if (j < 0 || e.g) continue; y.insertAdjacentHTML('beforeend', `<span class="evl" style="left:${(j + .5) / n * 100}%"><span>${geoEsc(e.s)}</span></span>`); }
+    for (const e of geoEvs()) { const j = G.months.indexOf(e.m) - 12; if (j < 0 || e.g) continue; y.insertAdjacentHTML('beforeend', `<span class="evl" style="left:${(j + .5) / n * 100}%"><span>${geoEsc(e.s)}</span></span>`); }
     y.querySelectorAll('.c[data-i]').forEach(c => c.onclick = () => { geoStop(); geoGo(+c.dataset.i); $('#geoSvg').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     const ax = [12, Math.round(12 + n / 3), Math.round(12 + 2 * n / 3), M - 1]; $('#geoYax').innerHTML = ax.map(i => `<span>${geoEsc(geoLbl(G.months[i]))}</span>`).join('');
   }
@@ -5190,7 +5191,7 @@ The above medication is essential for the patient's treatment. We kindly request
       else { let d = '', on = false; s.forEach((v, i) => { if (v == null) { on = false; return; } d += (on ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); on = true; }); svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`; }
       const cv = s[G.i]; svg += `<text x="0" y="${y0 + 16}" class="ml">${lab}</text><text x="0" y="${y0 + 34}" class="mv" fill="${col}">${cv == null ? '–' : (lab === '코스피' ? Math.round(cv).toLocaleString() : cv)}</text>`;
     });
-    for (const e of GEO_EVENTS) { const j = G.months.indexOf(e.m); if (j < 0 || e.g) continue; svg += `<line x1="${X(j)}" x2="${X(j)}" y1="0" y2="${hTot - 16}" class="ev"/>`; }
+    for (const e of geoEvs()) { const j = G.months.indexOf(e.m); if (j < 0 || e.g) continue; svg += `<line x1="${X(j)}" x2="${X(j)}" y1="0" y2="${hTot - 16}" class="ev"/>`; }
     for (const r of G.rivals || []) { const j = G.months.indexOf(r.ym); if (j >= 0) svg += `<line x1="${X(j)}" x2="${X(j)}" y1="0" y2="${hTot - 16}" class="rv"/>`; }
     svg += `<rect x="${(X(G.i) - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${hTot - 16}" class="cur"/>`;
     const tk = G.months.map((m, i) => ({ m, i })).filter(o => o.i === 0 || o.i === M - 1 || (o.m.endsWith('-01') && o.i > 2 && o.i < M - 3));
