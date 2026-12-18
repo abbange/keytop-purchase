@@ -5937,7 +5937,12 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     ['포르투갈', 'Portugal', '유럽', 39.4, -8.2, 'Europe/Lisbon'], ['그리스', 'Greece', '유럽', 39.1, 21.8, 'Europe/Athens'], ['스웨덴', 'Sweden', '유럽', 60.1, 18.6, 'Europe/Stockholm'], ['노르웨이', 'Norway', '유럽', 60.5, 8.5, 'Europe/Oslo'], ['덴마크', 'Denmark', '유럽', 56.3, 9.5, 'Europe/Copenhagen'],
     ['핀란드', 'Finland', '유럽', 61.9, 25.7, 'Europe/Helsinki'], ['폴란드', 'Poland', '유럽', 51.9, 19.1, 'Europe/Warsaw'], ['체코', 'Czech', '유럽', 49.8, 15.5, 'Europe/Prague'], ['헝가리', 'Hungary', '유럽', 47.2, 19.5, 'Europe/Budapest'], ['러시아', 'Russia', '유럽', 55.75, 37.6, 'Europe/Moscow', 1],
     ['호주', 'Australia', '오세아니아', -25.3, 133.8, 'Australia/Sydney', 1], ['뉴질랜드', 'New Zealand', '오세아니아', -40.9, 174.9, 'Pacific/Auckland'], ['괌', 'Guam', '오세아니아', 13.44, 144.79, 'Pacific/Guam'], ['사이판', 'Saipan Northern Mariana', '오세아니아', 15.18, 145.75, 'Pacific/Saipan'], ['피지', 'Fiji', '오세아니아', -17.7, 178.1, 'Pacific/Fiji'],
-    ['남아프리카공화국', 'South Africa 남아공', '아프리카', -30.6, 22.9, 'Africa/Johannesburg'], ['케냐', 'Kenya', '아프리카', 0.0, 37.9, 'Africa/Nairobi'], ['나이지리아', 'Nigeria', '아프리카', 9.1, 8.7, 'Africa/Lagos'], ['이집트', 'Egypt', '아프리카', 26.8, 30.8, 'Africa/Cairo'], ['탄자니아', 'Tanzania', '아프리카', -6.4, 34.9, 'Africa/Dar_es_Salaam']]
+    ['남아프리카공화국', 'South Africa 남아공', '아프리카', -30.6, 22.9, 'Africa/Johannesburg'], ['케냐', 'Kenya', '아프리카', 0.0, 37.9, 'Africa/Nairobi'], ['나이지리아', 'Nigeria', '아프리카', 9.1, 8.7, 'Africa/Lagos'], ['이집트', 'Egypt', '아프리카', 26.8, 30.8, 'Africa/Cairo'], ['탄자니아', 'Tanzania', '아프리카', -6.4, 34.9, 'Africa/Dar_es_Salaam'],
+    ['알제리', 'Algeria', '아프리카', 28.0, 1.66, 'Africa/Algiers'], ['모로코', 'Morocco', '아프리카', 31.8, -7.1, 'Africa/Casablanca'], ['에티오피아', 'Ethiopia', '아프리카', 9.1, 40.5, 'Africa/Addis_Ababa'], ['가나', 'Ghana', '아프리카', 7.9, -1.0, 'Africa/Accra'],
+    ['에콰도르', 'Ecuador', '중남미', -1.8, -78.2, 'America/Guayaquil'], ['볼리비아', 'Bolivia', '중남미', -16.3, -63.6, 'America/La_Paz'], ['우루과이', 'Uruguay', '중남미', -32.5, -55.8, 'America/Montevideo'], ['파나마', 'Panama', '중남미', 8.5, -80.8, 'America/Panama'],
+    ['코스타리카', 'Costa Rica', '중남미', 9.75, -83.75, 'America/Costa_Rica'], ['도미니카공화국', 'Dominican Republic', '중남미', 18.7, -70.2, 'America/Santo_Domingo'], ['온두라스', 'Honduras', '중남미', 15.2, -86.2, 'America/Tegucigalpa'], ['엘살바도르', 'El Salvador', '중남미', 13.8, -88.9, 'America/El_Salvador'],
+    ['브루나이', 'Brunei', '아시아', 4.5, 114.7, 'Asia/Brunei'], ['마카오', 'Macau', '아시아', 22.2, 113.55, 'Asia/Macau'], ['아제르바이잔', 'Azerbaijan', '아시아', 40.1, 47.6, 'Asia/Baku'], ['요르단', 'Jordan', '중동', 30.6, 36.2, 'Asia/Amman'], ['레바논', 'Lebanon', '중동', 33.85, 35.86, 'Asia/Beirut'],
+    ['우크라이나', 'Ukraine', '유럽', 48.4, 31.2, 'Europe/Kyiv'], ['루마니아', 'Romania', '유럽', 45.9, 24.97, 'Europe/Bucharest'], ['룩셈부르크', 'Luxembourg', '유럽', 49.8, 6.1, 'Europe/Luxembourg'], ['아이슬란드', 'Iceland', '유럽', 64.96, -19.0, 'Atlantic/Reykjavik']]
     .map(([country, en, region, lat, lon, tz, m]) => ({ country, en, region, lat, lon, tz, multi: !!m }));
   const OVS_CITY = [
     ['밴쿠버', '캐나다', '북미', 49.28, -123.12, 'America/Vancouver'], ['토론토', '캐나다', '북미', 43.65, -79.38, 'America/Toronto'], ['캘거리', '캐나다', '북미', 51.05, -114.07, 'America/Edmonton'], ['몬트리올', '캐나다', '북미', 45.5, -73.57, 'America/Toronto'],
@@ -5951,12 +5956,35 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     ['두바이', 'UAE', '중동', 25.2, 55.27, 'Asia/Dubai'], ['아부다비', 'UAE', '중동', 24.45, 54.38, 'Asia/Dubai'], ['도하', '카타르', '중동', 25.29, 51.53, 'Asia/Qatar'], ['리야드', '사우디', '중동', 24.71, 46.68, 'Asia/Riyadh'],
     ['런던', '영국', '유럽', 51.51, -0.13, 'Europe/London'], ['파리', '프랑스', '유럽', 48.86, 2.35, 'Europe/Paris'], ['베를린', '독일', '유럽', 52.52, 13.4, 'Europe/Berlin'], ['프랑크푸르트', '독일', '유럽', 50.11, 8.68, 'Europe/Berlin'], ['암스테르담', '네덜란드', '유럽', 52.37, 4.9, 'Europe/Amsterdam'], ['취리히', '스위스', '유럽', 47.38, 8.54, 'Europe/Zurich'],
     ['시드니', '호주', '오세아니아', -33.87, 151.21, 'Australia/Sydney'], ['멜버른', '호주', '오세아니아', -37.81, 144.96, 'Australia/Melbourne'], ['브리즈번', '호주', '오세아니아', -27.47, 153.03, 'Australia/Brisbane'], ['오클랜드', '뉴질랜드', '오세아니아', -36.85, 174.76, 'Pacific/Auckland'],
-    ['상파울루', '브라질', '중남미', -23.55, -46.63, 'America/Sao_Paulo'], ['멕시코시티', '멕시코', '중남미', 19.43, -99.13, 'America/Mexico_City']]
-    .map(([city, country, region, lat, lon, tz]) => ({ city, country, region, lat, lon, tz }));
+    ['상파울루', '브라질', '중남미', -23.55, -46.63, 'America/Sao_Paulo'], ['멕시코시티', '멕시코', '중남미', 19.43, -99.13, 'America/Mexico_City'],
+    // 원장 12-18: 지금 명단에 있는 곳 + 미국 주·캐나다 주 (주 이름만 아는 경우)
+    ['오스틴', '미국', '북미', 30.27, -97.74, 'America/Chicago', 'Austin 텍사스 오스틴'], ['샌디에이고', '미국', '북미', 32.72, -117.16, 'America/Los_Angeles', 'San Diego'], ['어바인', '미국', '북미', 33.68, -117.83, 'America/Los_Angeles', 'Irvine 오렌지카운티 풀러턴'],
+    ['라스베이거스', '미국', '북미', 36.17, -115.14, 'America/Los_Angeles', 'Las Vegas'], ['포틀랜드', '미국', '북미', 45.52, -122.68, 'America/Los_Angeles', 'Portland'], ['피닉스', '미국', '북미', 33.45, -112.07, 'America/Phoenix', 'Phoenix'],
+    ['덴버', '미국', '북미', 39.74, -104.99, 'America/Denver', 'Denver'], ['필라델피아', '미국', '북미', 39.95, -75.17, 'America/New_York', 'Philadelphia'], ['마이애미', '미국', '북미', 25.76, -80.19, 'America/New_York', 'Miami'], ['디트로이트', '미국', '북미', 42.33, -83.05, 'America/Detroit', 'Detroit'], ['미니애폴리스', '미국', '북미', 44.98, -93.27, 'America/Chicago', 'Minneapolis'],
+    ['버지니아', '미국', '북미', 37.5, -78.85, 'America/New_York', 'Virginia 버지니아주 VA 페어팩스 센터빌 애난데일'], ['메릴랜드', '미국', '북미', 39.05, -76.64, 'America/New_York', 'Maryland 메릴랜드주 MD'], ['캘리포니아', '미국', '북미', 36.78, -119.42, 'America/Los_Angeles', 'California 캘리포니아주 CA'],
+    ['텍사스', '미국', '북미', 31.0, -99.9, 'America/Chicago', 'Texas 텍사스주 TX'], ['조지아주', '미국', '북미', 32.68, -83.5, 'America/New_York', 'Georgia 조지아 GA'], ['일리노이', '미국', '북미', 40.0, -89.2, 'America/Chicago', 'Illinois 일리노이주 IL'],
+    ['매사추세츠', '미국', '북미', 42.4, -71.38, 'America/New_York', 'Massachusetts 매사추세츠주 MA'], ['펜실베이니아', '미국', '북미', 41.2, -77.19, 'America/New_York', 'Pennsylvania 펜실베이니아주 PA'], ['노스캐롤라이나', '미국', '북미', 35.76, -79.02, 'America/New_York', 'North Carolina 노스캐롤라이나주 NC'],
+    ['플로리다', '미국', '북미', 27.66, -81.52, 'America/New_York', 'Florida 플로리다주 FL'], ['미시간', '미국', '북미', 44.31, -85.6, 'America/Detroit', 'Michigan 미시간주 MI'], ['오하이오', '미국', '북미', 40.42, -82.9, 'America/New_York', 'Ohio 오하이오주 OH'],
+    ['워싱턴주', '미국', '북미', 47.4, -120.7, 'America/Los_Angeles', 'Washington State 워싱턴 주 WA'], ['애리조나', '미국', '북미', 34.05, -111.09, 'America/Phoenix', 'Arizona 애리조나주 AZ'], ['콜로라도', '미국', '북미', 39.55, -105.78, 'America/Denver', 'Colorado 콜로라도주 CO'],
+    ['미네소타', '미국', '북미', 46.73, -94.69, 'America/Chicago', 'Minnesota 미네소타주 MN'], ['오리건', '미국', '북미', 43.8, -120.55, 'America/Los_Angeles', 'Oregon 오리건주 OR'], ['테네시', '미국', '북미', 35.52, -86.58, 'America/Chicago', 'Tennessee 테네시주 TN'], ['네바다', '미국', '북미', 38.8, -116.42, 'America/Los_Angeles', 'Nevada 네바다주 NV'],
+    ['브리티시컬럼비아', '캐나다', '북미', 53.7, -127.6, 'America/Vancouver', 'British Columbia BC 비씨'], ['온타리오', '캐나다', '북미', 50.0, -85.3, 'America/Toronto', 'Ontario 온타리오주 ON'], ['퀘벡', '캐나다', '북미', 46.8, -71.2, 'America/Toronto', 'Quebec 퀘벡주 QC'],
+    ['앨버타', '캐나다', '북미', 53.9, -116.6, 'America/Edmonton', 'Alberta 앨버타주 AB'], ['오타와', '캐나다', '북미', 45.42, -75.7, 'America/Toronto', 'Ottawa'], ['위니펙', '캐나다', '북미', 49.9, -97.14, 'America/Winnipeg', 'Winnipeg'],
+    ['과테말라시티', '과테말라', '중남미', 14.63, -90.51, 'America/Guatemala', 'Guatemala City'], ['과달라하라', '멕시코', '중남미', 20.66, -103.35, 'America/Mexico_City', 'Guadalajara'], ['몬테레이', '멕시코', '중남미', 25.69, -100.32, 'America/Monterrey', 'Monterrey'], ['칸쿤', '멕시코', '중남미', 21.16, -86.85, 'America/Cancun', 'Cancun'],
+    ['알제', '알제리', '아프리카', 36.75, 3.06, 'Africa/Algiers', 'Algiers'], ['광저우', '중국', '아시아', 23.13, 113.26, 'Asia/Shanghai', 'Guangzhou'], ['선전', '중국', '아시아', 22.54, 114.06, 'Asia/Shanghai', 'Shenzhen 심천'], ['칭다오', '중국', '아시아', 36.07, 120.38, 'Asia/Shanghai', 'Qingdao 청도'],
+    ['다낭', '베트남', '아시아', 16.05, 108.2, 'Asia/Ho_Chi_Minh', 'Da Nang'], ['페낭', '말레이시아', '아시아', 5.41, 100.33, 'Asia/Kuala_Lumpur', 'Penang'], ['조호바루', '말레이시아', '아시아', 1.49, 103.74, 'Asia/Kuala_Lumpur', 'Johor Bahru'], ['치앙마이', '태국', '아시아', 18.79, 98.98, 'Asia/Bangkok', 'Chiang Mai'],
+    ['맨체스터', '영국', '유럽', 53.48, -2.24, 'Europe/London', 'Manchester'], ['에든버러', '영국', '유럽', 55.95, -3.19, 'Europe/London', 'Edinburgh']]
+    .map(([city, country, region, lat, lon, tz, alias]) => ({ city, country, region, lat, lon, tz, alias: alias || '' }));
+  // 같은 곳 다른 이름 (명단에 이미 이렇게 적힌 곳)
+  [['상하이', 'Shanghai 상해'], ['베이징', 'Beijing 북경'], ['워싱턴DC', 'Washington DC 워싱턴D.C. 워싱턴'], ['밴쿠버', 'Vancouver'], ['토론토', 'Toronto'], ['몬트리올', 'Montreal'], ['캘거리', 'Calgary'], ['뉴욕', 'New York NYC'], ['보스턴', 'Boston'], ['LA', 'Los Angeles 로스앤젤레스 엘에이'], ['샌프란시스코', 'San Francisco SF'],
+   ['시애틀', 'Seattle'], ['시카고', 'Chicago'], ['애틀랜타', 'Atlanta'], ['댈러스', 'Dallas'], ['휴스턴', 'Houston'], ['호놀룰루', 'Honolulu 하와이'], ['뉴저지', 'New Jersey NJ'], ['도쿄', 'Tokyo 동경'], ['오사카', 'Osaka'], ['싱가포르', 'Singapore'], ['방콕', 'Bangkok'], ['호치민', 'Ho Chi Minh 호찌민 사이공'],
+   ['하노이', 'Hanoi'], ['쿠알라룸푸르', 'Kuala Lumpur KL'], ['런던', 'London'], ['시드니', 'Sydney'], ['멜버른', 'Melbourne'], ['오클랜드', 'Auckland'], ['두바이', 'Dubai'], ['타슈켄트', 'Tashkent'], ['멕시코시티', 'Mexico City']]
+    .forEach(([c, a]) => { const x = OVS_CITY.find(y => y.city === c); if (x) x.alias = (x.alias + ' ' + a).trim(); });
+  const ovsCity = (name, country) => { const n = String(name || '').replace(/\s+/g, '').toLowerCase(); if (!n) return null; const hit = x => x.city.toLowerCase() === n || x.alias.toLowerCase().split(/\s+/).includes(n);
+    const all = OVS_CITY.filter(hit); return all.find(x => !country || x.country === country) || all[0] || null; };
   const OVS_SEOUL = { lat: 37.48, lon: 127.12 };
-  const ovsGeo = r => { if (r.lat != null && r.lon != null) return { lat: +r.lat, lon: +r.lon }; const c = OVS_CITY.find(x => x.city === r.city) || (!r.city && OVS_NATION.find(x => x.country === r.country)); return c ? { lat: c.lat, lon: c.lon } : null; };
-  const ovsRegion = r => r.region || (OVS_CITY.find(x => x.city === r.city) || OVS_NATION.find(x => x.country === r.country) || {}).region || '기타';
-  const ovsTz = r => r.tz || (OVS_CITY.find(x => x.city === r.city) || OVS_NATION.find(x => x.country === r.country && !r.city) || {}).tz || '';
+  const ovsGeo = r => { if (r.lat != null && r.lon != null) return { lat: +r.lat, lon: +r.lon }; const c = ovsCity(r.city, r.country) || OVS_NATION.find(x => x.country === r.country); return c ? { lat: c.lat, lon: c.lon } : null; };
+  const ovsRegion = r => r.region || (ovsCity(r.city, r.country) || OVS_NATION.find(x => x.country === r.country) || {}).region || '기타';
+  const ovsTz = r => r.tz || (ovsCity(r.city, r.country) || OVS_NATION.find(x => x.country === r.country) || {}).tz || '';
   const ovsGap = tz => { try { const f = z => { const p = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
       return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute); }; const h = Math.round((f(tz) - f('Asia/Seoul')) / 36e5 * 2) / 2; return h === 0 ? '서울과 같은 시각' : `서울보다 ${Math.abs(h)}시간 ${h < 0 ? '늦음' : '빠름'}`; } catch (e) { return ''; } };
   const ovsLocalFull = tz => { try { return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) { return ''; } };
@@ -6107,14 +6135,14 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const nat = n => OVS_NATION.find(x => x.country === n);
     const showChosen = () => { const c = f.city.value.trim(), n = f.country.value.trim(), N = nat(n);
       ovsRC(chosen, ...(c || n ? [el('span', { text: '📍 ' + (c ? `${c} · ${n || ''}` : `${n} (도시 모름 · 나라 가운데)`) }), !c && N && N.multi ? el('span', { class: 'm', text: ' 시간대가 여러 개인 나라 — 대표 시간 기준' }) : null,
-        !OVS_CITY.some(x => x.city === c) && !(N && !c) ? el('span', { class: 'm', text: ' · 직접 입력 (지구본 위치 없음)' }) : null] : [el('span', { class: 'm', text: '아직 안 골랐어요' })])); };
+        c && !ovsCity(c, n) ? el('span', { class: 'm', text: N ? ' · 목록에 없는 도시 — 나라 가운데에 표시' : ' · 직접 입력 (지구본 위치 없음)' }) : null] : [el('span', { class: 'm', text: '아직 안 골랐어요' })])); };
     const apply = o => { custom.style.display = 'none'; pick.value = ''; ovsRC(res, );
       if (o === '__') { custom.style.display = ''; f.tz = tz; f.lat.value = ''; f.lon.value = ''; showChosen(); f.country.focus(); return; }
       f.country.value = o.country; f.city.value = o.city || ''; tz.value = OVS_TZ.some(([z]) => z === o.tz) ? o.tz : ''; f.tz = o.tz && !OVS_TZ.some(([z]) => z === o.tz) ? { value: o.tz } : tz; reg.value = o.region; f.lat.value = String(o.lat); f.lon.value = String(o.lon); showChosen(); };
     const norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
     const search = () => { const k = norm(pick.value); if (!k) { ovsRC(res, ); return; }
       const ns = OVS_NATION.filter(x => norm(x.country + x.en).includes(k)), nk = new Set(ns.map(x => x.country));
-      const cs = OVS_CITY.filter(x => norm(x.city).includes(k) || nk.has(x.country) || norm(x.country).includes(k));
+      const cs = OVS_CITY.filter(x => norm(x.city + x.alias).includes(k) || nk.has(x.country) || norm(x.country).includes(k));
       const items = [...ns.map(x => ({ o: x, t: `${x.country}`, s: `나라 전체 · ${x.region}${x.multi ? ' · 시간대 여러 개' : ''}` })), ...cs.map(x => ({ o: x, t: x.city, s: `${x.country} · ${x.region}` }))].slice(0, 12);
       ovsRC(res, ...items.map((it, i) => el('button', { type: 'button', class: 'ovs-si' + (i === 0 ? ' hi' : ''), role: 'option', onclick: () => apply(it.o) }, el('b', { text: it.t }), el('span', { class: 'm', text: it.s }))),
         el('button', { type: 'button', class: 'ovs-si', onclick: () => apply('__') }, el('b', { text: '목록에 없음' }), el('span', { class: 'm', text: '직접 입력 (지구본 위치 없음)' }))); };
@@ -6143,7 +6171,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       inp('next_visit', '다음 귀국·내원 예정', { type: 'date' }), el('span'),
       inp('contact', '연락 방법', { placeholder: '예: 카톡 / 메일' }, true), inp('memo', '메모', { tag: 'textarea', rows: 3, 'data-nodraft': '' }, true));
     f.pname.addEventListener('blur', () => { f.pname.value = ovsMask(f.pname.value); });
-    custom.style.display = (v.city || v.country) && !OVS_CITY.some(c => c.city === v.city) && !(nat(v.country) && !v.city) ? '' : 'none'; showChosen();
+    custom.style.display = (v.city || v.country) && !ovsCity(v.city, v.country) && !nat(v.country) ? '' : 'none'; showChosen();
     drawRx();
     const save = async ev => { const b = ev.currentTarget; f.pname.value = ovsMask(f.pname.value);
       const p = { id: r ? r.id : '' }; Object.keys(f).forEach(k => { p[k] = String(f[k].value || '').trim(); });
