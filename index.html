@@ -699,7 +699,23 @@
   .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
-  #tab-ovs{max-width:1100px}.ovs-bar{display:flex;gap:8px;align-items:center;margin:10px 0}.ovs-bar input{flex:1;max-width:320px}
+  .ovs-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.ovs-side{position:sticky;top:12px;display:grid;gap:8px}
+  .ovs-cv{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:none}.ovs-cv:active{cursor:grabbing}
+  .ovs-info{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:5px;font-size:13px}.ovs-ih{display:flex;flex-direction:column}.ovs-ih b{font-size:14.5px}
+  .ovs-clock{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ovs-big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#1f6b50}
+  .ovs-il{display:flex;gap:6px;align-items:center}.ovs-il>span:first-child{color:var(--muted);min-width:68px}.ovs-ia{display:flex;gap:6px;margin-top:3px}.ovs-info .m,.ovs-m .m{color:var(--muted);font-size:12px}
+  .ovs-yr{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.ovs-yr b{font-size:15px}
+  .ovs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.ovs-grid.reg{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .ovs-mc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 6px 4px;min-height:64px}.ovs-mc.now{border-color:#2f8f6b;box-shadow:0 0 0 1px #2f8f6b inset}.ovs-mc.gone{background:#fafafa}.ovs-mc.over{background:#eaf6f0;border-color:#2f8f6b}
+  .ovs-none{margin-top:8px}.ovs-mh{display:flex;align-items:baseline;gap:6px;padding:2px 4px 4px}.ovs-mh b{font-size:13.5px}.ovs-n{font-size:11.5px;font-weight:700;color:#1f6b50;background:#e6f4ec;border-radius:99px;padding:0 6px}.ovs-mh .m{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ovs-e{color:#c9cfcc;font-size:12px;padding:2px 6px}
+  .ovs-m{display:flex;align-items:center;gap:5px;padding:3px 4px;border-radius:6px;font-size:12.5px;cursor:pointer;min-width:0}.ovs-m:hover{background:#f3f7f5}.ovs-m.on{background:#fff1e6;box-shadow:0 0 0 1px #e0702b inset}.ovs-m.past{opacity:.55}.ovs-m.drag{opacity:.4}
+  .ovs-dd{font-variant-numeric:tabular-nums;color:#1f6b50;font-weight:700;min-width:40px;font-size:12px}.ovs-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:60%}.ovs-m .ovs-d{white-space:nowrap;flex:none;margin-left:0;font-size:10.5px;padding:0 5px}.ovs-mc .ovs-m[draggable=true] .ovs-kk{display:none}.ovs-ct{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  .ovs-kk{display:inline-flex}.ovs-kk .ovs-k{margin:0 0 0 2px;font-size:10px;padding:0 4px}.ovs-mv{border:0;background:none;cursor:pointer;font-size:12px;padding:0 2px;opacity:.55}.ovs-mv:hover{opacity:1}
+  .ovs-q{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.ovs-mvr{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ovs-mvl{font-size:13px;font-weight:600;color:#1f6b50}.ovs-hist{margin-top:8px;font-size:12.5px}.ovs-hist .m{color:var(--muted);padding:1px 0}
+  @media(max-width:600px){.ovs-grid,.ovs-grid.reg{grid-template-columns:1fr!important;gap:5px}.ovs-mc{min-height:0}.ovs-mc:has(.ovs-e){display:flex;align-items:center;padding:3px 6px}.ovs-mc:has(.ovs-e) .ovs-mh{padding:0 4px}.ovs-il{flex-wrap:wrap}.ovs-il>span:first-child{min-width:0}.ovs-big{font-size:22px}}
+  @media(max-width:820px){.ovs-wrap{grid-template-columns:1fr}.ovs-side{position:static;grid-template-columns:150px minmax(0,1fr);align-items:center}.ovs-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+  #tab-ovs{max-width:1240px}.ovs-bar{display:flex;gap:8px;align-items:center;margin:10px 0}.ovs-bar input{flex:1;max-width:320px}
   .ovs-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .ovs-r{display:grid;grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.3fr) 178px 92px 22px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
   .ovs-r:first-child{border-top:0}.ovs-r:hover{background:#f8faf9}.ovs-r b{font-weight:700}.ovs-r .m{color:var(--muted);font-size:12px}.ovs-r .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5900,32 +5916,173 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   async function loadOvs() { if (!me || !me.ovs) return; try { OVS.rows = await rpc('ovs_list') || []; OVS.loaded = true; ovsBadge(); } catch (e) {} }
   function ovsBadge() { const n = OVS.rows.filter(r => { const d = ovsDue(r); return d && ovsDiff(d) <= 14; }).length;
     ['#sOvs', '#ovsCnt'].forEach(id => { const b = $(id); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }); }
+  // ---- 도시 목록 (지구본 위치·현지 시간·지역 묶음) — 원장 12-18. 목록에 없으면 "직접 입력" ----
+  const OVS_REG = ['북미', '아시아', '중동', '유럽', '오세아니아', '중남미', '기타'];
+  const OVS_CITY = [
+    ['밴쿠버', '캐나다', '북미', 49.28, -123.12, 'America/Vancouver'], ['토론토', '캐나다', '북미', 43.65, -79.38, 'America/Toronto'], ['캘거리', '캐나다', '북미', 51.05, -114.07, 'America/Edmonton'], ['몬트리올', '캐나다', '북미', 45.5, -73.57, 'America/Toronto'],
+    ['LA', '미국', '북미', 34.05, -118.24, 'America/Los_Angeles'], ['샌프란시스코', '미국', '북미', 37.77, -122.42, 'America/Los_Angeles'], ['시애틀', '미국', '북미', 47.61, -122.33, 'America/Los_Angeles'], ['뉴욕', '미국', '북미', 40.71, -74.01, 'America/New_York'],
+    ['뉴저지', '미국', '북미', 40.73, -74.17, 'America/New_York'], ['보스턴', '미국', '북미', 42.36, -71.06, 'America/New_York'], ['워싱턴DC', '미국', '북미', 38.91, -77.04, 'America/New_York'], ['애틀랜타', '미국', '북미', 33.75, -84.39, 'America/New_York'],
+    ['시카고', '미국', '북미', 41.88, -87.63, 'America/Chicago'], ['댈러스', '미국', '북미', 32.78, -96.8, 'America/Chicago'], ['휴스턴', '미국', '북미', 29.76, -95.37, 'America/Chicago'], ['호놀룰루', '미국', '북미', 21.31, -157.86, 'Pacific/Honolulu'],
+    ['도쿄', '일본', '아시아', 35.68, 139.69, 'Asia/Tokyo'], ['오사카', '일본', '아시아', 34.69, 135.5, 'Asia/Tokyo'], ['상하이', '중국', '아시아', 31.23, 121.47, 'Asia/Shanghai'], ['베이징', '중국', '아시아', 39.9, 116.41, 'Asia/Shanghai'],
+    ['홍콩', '홍콩', '아시아', 22.32, 114.17, 'Asia/Hong_Kong'], ['타이베이', '대만', '아시아', 25.03, 121.57, 'Asia/Taipei'], ['싱가포르', '싱가포르', '아시아', 1.35, 103.82, 'Asia/Singapore'], ['쿠알라룸푸르', '말레이시아', '아시아', 3.14, 101.69, 'Asia/Kuala_Lumpur'],
+    ['방콕', '태국', '아시아', 13.76, 100.5, 'Asia/Bangkok'], ['호치민', '베트남', '아시아', 10.82, 106.63, 'Asia/Ho_Chi_Minh'], ['하노이', '베트남', '아시아', 21.03, 105.85, 'Asia/Ho_Chi_Minh'], ['마닐라', '필리핀', '아시아', 14.6, 120.98, 'Asia/Manila'], ['자카르타', '인도네시아', '아시아', -6.21, 106.85, 'Asia/Jakarta'],
+    ['두바이', 'UAE', '중동', 25.2, 55.27, 'Asia/Dubai'], ['아부다비', 'UAE', '중동', 24.45, 54.38, 'Asia/Dubai'], ['도하', '카타르', '중동', 25.29, 51.53, 'Asia/Qatar'], ['리야드', '사우디', '중동', 24.71, 46.68, 'Asia/Riyadh'],
+    ['런던', '영국', '유럽', 51.51, -0.13, 'Europe/London'], ['파리', '프랑스', '유럽', 48.86, 2.35, 'Europe/Paris'], ['베를린', '독일', '유럽', 52.52, 13.4, 'Europe/Berlin'], ['프랑크푸르트', '독일', '유럽', 50.11, 8.68, 'Europe/Berlin'], ['암스테르담', '네덜란드', '유럽', 52.37, 4.9, 'Europe/Amsterdam'], ['취리히', '스위스', '유럽', 47.38, 8.54, 'Europe/Zurich'],
+    ['시드니', '호주', '오세아니아', -33.87, 151.21, 'Australia/Sydney'], ['멜버른', '호주', '오세아니아', -37.81, 144.96, 'Australia/Melbourne'], ['브리즈번', '호주', '오세아니아', -27.47, 153.03, 'Australia/Brisbane'], ['오클랜드', '뉴질랜드', '오세아니아', -36.85, 174.76, 'Pacific/Auckland'],
+    ['상파울루', '브라질', '중남미', -23.55, -46.63, 'America/Sao_Paulo'], ['멕시코시티', '멕시코', '중남미', 19.43, -99.13, 'America/Mexico_City']]
+    .map(([city, country, region, lat, lon, tz]) => ({ city, country, region, lat, lon, tz }));
+  const OVS_SEOUL = { lat: 37.48, lon: 127.12 };
+  const ovsGeo = r => { if (r.lat != null && r.lon != null) return { lat: +r.lat, lon: +r.lon }; const c = OVS_CITY.find(x => x.city === r.city); return c ? { lat: c.lat, lon: c.lon } : null; };
+  const ovsRegion = r => r.region || (OVS_CITY.find(x => x.city === r.city) || {}).region || '기타';
+  const ovsTz = r => r.tz || (OVS_CITY.find(x => x.city === r.city) || {}).tz || '';
+  const ovsGap = tz => { try { const f = z => { const p = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date()).reduce((o, x) => (o[x.type] = x.value, o), {});
+      return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute); }; const h = Math.round((f(tz) - f('Asia/Seoul')) / 36e5 * 2) / 2; return h === 0 ? '서울과 같은 시각' : `서울보다 ${Math.abs(h)}시간 ${h < 0 ? '늦음' : '빠름'}`; } catch (e) { return ''; } };
+  const ovsLocalFull = tz => { try { return new Intl.DateTimeFormat('ko-KR', { timeZone: tz, month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); } catch (e) { return ''; } };
+  const OVS_WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const ovsWd = d => OVS_WD[new Date(d + 'T00:00:00Z').getUTCDay()];
+  OVS.view = 'month'; OVS.off = 0; OVS.sel = null; // 12달 = 이번 달부터 12개월 (◀▶로 한 달씩)
+  // ---- 지구본 (홈페이지 지구본과 같은 땅 점 자료 land-dots.json, 처음 열 때 한 번만 받음) ----
+  let OVS_DOTS = null;
+  function ovsGlobe() {
+    const D2R = Math.PI / 180, TAU = Math.PI * 2, cv = el('canvas', { class: 'ovs-cv', 'aria-label': '해외 환자 지구본' }), g = cv.getContext('2d');
+    const view = { lon: 150, lat: 25 }; let pins = [], sel = null, R = 0, c0 = 0, dpr = 1, C, E, N, VX, VY, VZ, n = 0, anim = 0, drag = null;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vec = (lon, lat) => { const lo = lon * D2R, la = lat * D2R, c = Math.cos(la); return [c * Math.cos(lo), c * Math.sin(lo), Math.sin(la)]; };
+    const basis = () => { const l = view.lon * D2R, p = view.lat * D2R; C = [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)]; E = [-Math.sin(l), Math.cos(l), 0]; N = [-Math.sin(p) * Math.cos(l), -Math.sin(p) * Math.sin(l), Math.cos(p)]; };
+    const P = v => ({ x: c0 + R * (v[0] * E[0] + v[1] * E[1]), y: c0 - R * (v[0] * N[0] + v[1] * N[1] + v[2] * N[2]), d: v[0] * C[0] + v[1] * C[1] + v[2] * C[2] });
+    const load = d => { n = d.length / 2; VX = new Float32Array(n); VY = new Float32Array(n); VZ = new Float32Array(n); for (let i = 0; i < n; i++) { const v = vec(d[2 * i] / 10, d[2 * i + 1] / 10); VX[i] = v[0]; VY[i] = v[1]; VZ[i] = v[2]; } draw(); };
+    const label = (t, x, y, al, bold) => { g.font = `${bold ? 700 : 500} ${(bold ? 12.5 : 11) * dpr}px Pretendard, 'Noto Sans KR', sans-serif`; g.textAlign = al; g.lineJoin = 'round'; g.lineWidth = 3 * dpr; g.strokeStyle = '#fff'; g.strokeText(t, x, y); g.fillStyle = '#1f2a24'; g.fillText(t, x, y); g.textAlign = 'left'; };
+    function draw() {
+      if (!R) return; basis(); g.clearRect(0, 0, cv.width, cv.height);
+      g.beginPath(); g.arc(c0, c0, R, 0, TAU); g.fillStyle = '#eaf3ef'; g.fill(); g.strokeStyle = 'rgba(31,107,80,.35)'; g.lineWidth = dpr; g.stroke();
+      const ds = Math.max(1.1, R / 170); g.fillStyle = '#9fc7b5';
+      for (let i = 0; i < n; i++) { const d = VX[i] * C[0] + VY[i] * C[1] + VZ[i] * C[2]; if (d <= .02) continue; g.globalAlpha = .35 + .65 * d; g.beginPath(); g.arc(c0 + R * (VX[i] * E[0] + VY[i] * E[1]), c0 - R * (VX[i] * N[0] + VY[i] * N[1] + VZ[i] * N[2]), ds * (.6 + .4 * d), 0, TAU); g.fill(); }
+      g.globalAlpha = 1; g.textBaseline = 'middle';
+      const s = P(vec(OVS_SEOUL.lon, OVS_SEOUL.lat));
+      const sp = sel && sel.geo ? P(vec(sel.geo.lon, sel.geo.lat)) : null;
+      if (sp && s.d > 0 && sp.d > 0) { g.beginPath(); g.moveTo(s.x, s.y); g.quadraticCurveTo((s.x + sp.x) / 2, Math.min(s.y, sp.y) - 30 * dpr, sp.x, sp.y); g.setLineDash([4 * dpr, 4 * dpr]); g.strokeStyle = 'rgba(31,107,80,.6)'; g.lineWidth = 1.4 * dpr; g.stroke(); g.setLineDash([]); }
+      if (s.d > 0) { g.beginPath(); g.arc(s.x, s.y, 4.5 * dpr, 0, TAU); g.fillStyle = '#1f6b50'; g.fill(); label('키탑', s.x, s.y - 11 * dpr, 'center', true); }
+      const seen = {};
+      pins.forEach(p => { const q = P(vec(p.geo.lon, p.geo.lat)); if (q.d <= .04) return; const on = sel && sel.key === p.key; const k = Math.round(q.x / 6) + ':' + Math.round(q.y / 6); seen[k] = (seen[k] || 0) + 1;
+        g.globalAlpha = Math.min(1, q.d * 1.6); g.beginPath(); g.arc(q.x, q.y, (on ? 6 : 3.6) * dpr, 0, TAU); g.fillStyle = on ? '#e0702b' : '#2f8f6b'; g.fill(); g.lineWidth = 1.5 * dpr; g.strokeStyle = '#fff'; g.stroke();
+        if (!on && seen[k] === 1 && p.n > 1) label(String(p.n), q.x + 7 * dpr, q.y, 'left');
+        g.globalAlpha = 1; });
+      if (sp && sp.d > .04) label(sel.label, sp.x, sp.y - 13 * dpr, 'center', true);
+    }
+    function size() { dpr = Math.min(2, devicePixelRatio || 1); const w = cv.clientWidth; if (!w) return; cv.width = cv.height = Math.round(w * dpr); R = w * dpr * .44; c0 = w * dpr / 2; draw(); }
+    function rotateTo(lon, lat) { lat = Math.max(-20, Math.min(50, lat)); cancelAnimationFrame(anim); if (reduce) { view.lon = lon; view.lat = lat; draw(); return; }
+      const l0 = view.lon, a0 = view.lat, dl = ((lon - l0 + 540) % 360) - 180, da = lat - a0, t0 = performance.now();
+      (function step(t) { const k = Math.min(1, (t - t0) / 1100), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; view.lon = l0 + dl * e; view.lat = a0 + da * e; draw(); if (k < 1) anim = requestAnimationFrame(step); })(t0); }
+    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, lon: view.lon, lat: view.lat }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener('pointermove', e => { if (!drag) return; const k = 180 / (cv.clientWidth * .88); view.lon = drag.lon - (e.clientX - drag.x) * k; view.lat = Math.max(-40, Math.min(70, drag.lat + (e.clientY - drag.y) * k)); cancelAnimationFrame(anim); draw(); });
+    ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { drag = null; }));
+    new ResizeObserver(size).observe(cv);
+    if (OVS_DOTS) load(OVS_DOTS); else fetch('land-dots.json').then(r => r.json()).then(d => { OVS_DOTS = d; load(d); }).catch(() => {});
+    return { el: cv, draw, setPins(rows) { const m = {}; rows.forEach(r => { const geo = ovsGeo(r); if (!geo) return; const k = geo.lat.toFixed(1) + ',' + geo.lon.toFixed(1); (m[k] = m[k] || { key: r.id, geo, n: 0, ids: [] }).n++; m[k].ids.push(r.id); });
+        pins = Object.values(m); draw(); },
+      focus(r, lab) { const geo = r && ovsGeo(r); if (!geo) { sel = null; draw(); return; } const pin = pins.find(p => p.ids.includes(r.id)); sel = { key: pin ? pin.key : r.id, geo, label: lab }; rotateTo(geo.lon, geo.lat); },
+      focusGeo(lat, lon) { sel = null; rotateTo(lon, lat); } };
+  }
+  // ---- 한 사람 줄 (12달·지역·목록 공용) ----
+  function ovsRow(r, o) {
+    const nx = ovsNext(r), due = nx && nx.d, rx = ovsRx(r), on = OVS.sel === r.id, past = r.next_visit && ovsDiff(r.next_visit) < 0;
+    const row = el('div', { class: 'ovs-m' + (on ? ' on' : '') + (past && o && o.month ? ' past' : ''), role: 'button', tabindex: '0', draggable: o && o.month ? 'true' : 'false', 'data-id': r.id,
+      onclick: e => { if (e.target.closest('.ovs-mv')) return; ovsPick(r); }, ondblclick: () => ovsForm(r), onkeydown: e => { if (e.key === 'Enter') ovsPick(r); } },
+      o && o.month ? el('span', { class: 'ovs-dd', text: r.next_visit ? `${+r.next_visit.slice(8)}(${ovsWd(r.next_visit)})` : '미정' }) : null,
+      el('span', { class: 'ovs-nm' }, el('b', { text: '#' + r.chart }), ' ', r.pname || ''),
+      el('span', { class: 'ovs-ct', text: r.city || r.country || '' }),
+      rx.length ? el('span', { class: 'ovs-kk' }, ...rx.map(x => x.kind ? el('span', { class: 'ovs-k', text: x.kind }) : null)) : null,
+      !(o && o.month) && r.next_visit ? el('span', { class: 'm', text: '✈ ' + ovsMD(r.next_visit) }) : null,
+      due && ovsDiff(due) <= 14 ? el('span', { class: 'ovs-d ' + (ovsDiff(due) < 0 ? 'over' : 'soon'), title: '다음 처방 ' + due, text: '처방 ' + (ovsDiff(due) < 0 ? `${-ovsDiff(due)}일 지남` : 'D-' + ovsDiff(due)) }) : null,
+      el('button', { type: 'button', class: 'ovs-mv', title: '내원 날짜 바꾸기', 'aria-label': `#${r.chart} 내원 날짜 바꾸기`, text: '📅', onclick: () => ovsMove(r) }));
+    row.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', r.id); e.dataTransfer.effectAllowed = 'move'; row.classList.add('drag'); });
+    row.addEventListener('dragend', () => row.classList.remove('drag'));
+    return row;
+  }
+  // 환자 고르면: 지구본이 그쪽으로 돌고, 현지 시각이 뜸
+  function ovsPick(r) { OVS.sel = r.id; document.querySelectorAll('#ovsBody .ovs-m').forEach(x => x.classList.toggle('on', x.dataset.id === r.id)); ovsInfo(); if (OVS.globe) OVS.globe.focus(r, `#${r.chart} ${r.pname || ''} · ${ovsLocal(ovsTz(r)) || ''}`); }
+  function ovsInfo() {
+    const box = $('#ovsInfo'); if (!box) return; const r = OVS.rows.find(x => x.id === OVS.sel);
+    if (!r) { box.replaceChildren(el('div', { class: 'note', text: '환자를 누르면 지구본이 그 지역으로 돌아가요' })); return; }
+    const tz = ovsTz(r), nx = ovsNext(r), hist = Array.isArray(r.visit_hist) ? r.visit_hist : [];
+    box.replaceChildren(el('div', { class: 'ovs-ih' }, el('b', { text: `#${r.chart} ${r.pname || ''}` }), el('span', { class: 'm', text: [r.city, r.country].filter(Boolean).join(' · ') || '도시 —' })),
+      tz ? el('div', { class: 'ovs-clock' }, el('span', { class: 'ovs-big', text: ovsLocal(tz) }), el('span', { class: 'm', text: `현지 ${ovsLocalFull(tz).replace(/ \d\d:\d\d$/, '')} · ${ovsGap(tz)}` })) : el('div', { class: 'note', text: '도시를 넣으면 현지 시각이 보여요' }),
+      el('div', { class: 'ovs-il' }, el('span', { text: '✈ 내원' }), el('b', { text: r.next_visit ? `${r.next_visit} (${ovsWd(r.next_visit)})` : '미정' }), hist.length ? el('span', { class: 'm', text: ` · 변경 ${hist.length}회` }) : null),
+      nx ? el('div', { class: 'ovs-il' }, el('span', { text: '💊 다음 처방' }), el('b', { text: nx.d }), ovsDd(nx.d)) : null,
+      el('div', { class: 'ovs-ia' }, btn('📅 날짜 바꾸기', 'sm', () => ovsMove(r)), btn('수정', 'sm ghost', () => ovsForm(r))));
+  }
+  // ---- 내원 날짜 바꾸기 (빠른 버튼 + 사유 + 바뀐 기록) ----
+  function ovsMove(r) {
+    const d0 = r.next_visit || '', inp = el('input', { type: 'date', value: d0 }), note = el('input', { placeholder: '사유 (선택) · 예: 항공편 변경', maxlength: '100', 'data-nodraft': '' }), msg = el('div', { class: 'note' });
+    const base = () => inp.value || today(), addM = (d, m) => { const x = new Date(d + 'T00:00:00Z'), day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + m); const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); x.setUTCDate(Math.min(day, last)); return x.toISOString().slice(0, 10); };
+    const lab = el('div', { class: 'ovs-mvl' }); const upd = () => { lab.textContent = inp.value ? `${inp.value} (${ovsWd(inp.value)}) · ${ovsDiff(inp.value) < 0 ? -ovsDiff(inp.value) + '일 전' : ovsDiff(inp.value) === 0 ? '오늘' : ovsDiff(inp.value) + '일 뒤'}` : '날짜 미정'; }; inp.addEventListener('input', upd); upd();
+    const q = (t, fn) => el('button', { type: 'button', class: 'btn sm', text: t, onclick: () => { inp.value = fn(); upd(); } });
+    const hist = (Array.isArray(r.visit_hist) ? r.visit_hist : []).slice().reverse();
+    const save = async ev => { const b = ev.currentTarget; if ((inp.value || '') === d0) { closeModal(); return; } b.disabled = true;
+      try { await rpc('ovs_move', { p_id: r.id, p_date: inp.value || '', p_note: note.value.trim() || null }); closeModal(); toast(inp.value ? `${ovsMD(inp.value)}로 옮겼어요` : '날짜 미정으로 바꿨어요'); OVS.sel = r.id; await renderOvs(true); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } };
+    openModal(el('div', {}, el('h3', { text: `#${r.chart} ${r.pname || ''} · 내원 날짜` }), el('div', { class: 'note', text: d0 ? `지금: ${d0} (${ovsWd(d0)})` : '지금: 미정' }),
+      el('div', { class: 'ovs-q' }, q('−1주', () => ovsAdd(base(), -7)), q('+1주', () => ovsAdd(base(), 7)), q('+2주', () => ovsAdd(base(), 14)), q('+1개월', () => addM(base(), 1)), q('날짜 미정', () => '')),
+      el('div', { class: 'ovs-mvr' }, inp, lab), note, msg,
+      hist.length ? el('details', { class: 'ovs-hist' }, el('summary', { text: `바뀐 기록 ${hist.length}` }), ...hist.slice(0, 12).map(h => el('div', { class: 'm', text: `${(h.at || '').slice(5, 10).replace('-', '/')} ${h.by || ''}: ${h.from ? ovsMD(h.from) : '미정'} → ${h.to ? ovsMD(h.to) : '미정'}${h.note ? ' · ' + h.note : ''}` }))) : null,
+      el('div', { class: 'actions' }, el('span', { style: 'flex:1' }), btn('취소', 'sm', closeModal), btn('저장', 'primary sm', save))));
+    setTimeout(() => inp.focus(), 30);
+  }
+  // 달 카드로 끌어 놓으면: 같은 날짜로 그 달로 옮김 (말일 넘으면 그 달 마지막 날)
+  async function ovsDrop(id, y, m) {
+    const r = OVS.rows.find(x => x.id === id); if (!r) return; const day = r.next_visit ? +r.next_visit.slice(8) : 15, last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const nd = `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`; if (nd === r.next_visit) return;
+    try { await rpc('ovs_move', { p_id: r.id, p_date: nd, p_note: '끌어 옮김' }); toast(`#${r.chart} → ${ovsMD(nd)} (날짜는 📅로 조정)`); OVS.sel = r.id; await renderOvs(true); } catch (e) { toast(errMsg(e)); }
+  }
   async function renderOvs(reload) {
     const box = $('#ovsBody'); if (!box || !me || !me.ovs) return;
     if (reload || !OVS.loaded) { if (!OVS.loaded) box.replaceChildren(el('div', { class: 'note', text: '불러오는 중…' })); await loadOvs(); }
-    const list = el('div', { class: 'ovs-l' }), q = el('input', { type: 'search', placeholder: '찾기 (차트번호·나라·약·메모)', value: OVS.q, 'aria-label': '찾기' });
-    const draw = () => { const k = OVS.q.trim().toLowerCase(), rows = OVS.rows.filter(r => !k || [r.chart, r.pname, r.country, r.city, r.drug, r.contact, r.memo].some(x => String(x || '').toLowerCase().includes(k)));
-      if (!rows.length) { list.replaceChildren(el('div', { class: 'empty', style: 'padding:18px', text: OVS.rows.length ? '찾는 환자가 없어요' : '아직 등록된 해외 환자가 없어요. "＋ 환자 추가"로 넣어 주세요' })); return; }
-      rows.sort((a, b) => (ovsDue(a) || '9999') < (ovsDue(b) || '9999') ? -1 : (ovsDue(a) || '9999') > (ovsDue(b) || '9999') ? 1 : 0);
-      list.replaceChildren(...rows.map(r => { const nx = ovsNext(r), due = nx && nx.d, lt = ovsLocal(r.tz), rx = ovsRx(r), multi = rx.length > 1;
-        return el('div', { class: 'ovs-r', role: 'button', tabindex: '0', onclick: () => ovsForm(r), onkeydown: e => { if (e.key === 'Enter') ovsForm(r); } },
-          el('div', { class: 'ell' }, el('b', { text: '#' + r.chart }), ' ', r.pname || ''),
-          el('div', { class: 'ell' }, [r.country, r.city].filter(Boolean).join(' ') || el('span', { class: 'm', text: '—' }), lt ? el('span', { class: 'm', text: ` · 현지 ${lt}` }) : ''),
-          el('div', { class: 'ell', title: rx.map(x => [x.kind, x.drug, x.rx_qty ? x.rx_qty + '개' : '', x.rx_days ? x.rx_days + '일' : '', x.rx_date ? ovsMD(x.rx_date) + '~' : ''].filter(Boolean).join(' ')).join('\n') },
-            ...(rx.length ? rx.flatMap((x, i) => [i ? el('span', { class: 'm', text: ' + ' }) : null, x.kind ? el('span', { class: 'ovs-k', text: x.kind }) : null, x.drug || (x.kind ? '' : '약'),
-              !multi && (x.rx_qty || x.rx_days) ? el('span', { class: 'm', text: ` · ${x.rx_qty ? x.rx_qty + '개' : ''}${x.rx_qty && x.rx_days ? '/' : ''}${x.rx_days ? x.rx_days + '일' : ''}${x.rx_date ? ` (${ovsMD(x.rx_date)}~)` : ''}` }) : null]) : [el('span', { class: 'm', text: '약 —' })])),
-          el('div', { class: 'ell' }, ...(due ? [el('span', { class: 'm', text: '다음 ' + (multi && nx.x.kind ? nx.x.kind + ' ' : '처방 ') }), ovsMD(due), ovsDd(due)] : [el('span', { class: 'm', text: '다음 처방 —' })])),
-          el('div', { class: 'ell' }, ...(r.next_visit ? ['✈ ', ovsMD(r.next_visit), ovsDiff(r.next_visit) <= 30 ? ovsDd(r.next_visit) : null] : [el('span', { class: 'm', text: '귀국 —' })])),
-          el('div', { title: [r.contact, r.memo].filter(Boolean).join('\n'), text: r.contact || r.memo ? '📝' : '' })); })); };
+    if (!OVS.globe) OVS.globe = ovsGlobe();
+    const q = el('input', { type: 'search', placeholder: '찾기 (차트번호·도시·약·메모)', value: OVS.q, 'aria-label': '찾기' });
+    const views = el('div', { class: 'seg' }, ...[['month', '12달'], ['region', '지역별'], ['list', '목록']].map(([v, t]) => el('button', { type: 'button', class: OVS.view === v ? 'on' : '', text: t, onclick: () => { OVS.view = v; renderOvs(); } })));
+    const main = el('div', { class: 'ovs-main' });
+    const rowsF = () => { const k = OVS.q.trim().toLowerCase(); return OVS.rows.filter(r => !k || [r.chart, r.pname, r.country, r.city, r.memo, r.contact, ...ovsRx(r).map(x => x.drug)].some(x => String(x || '').toLowerCase().includes(k))); };
+    const draw = () => { const rows = rowsF(); OVS.globe.setPins(rows);
+      if (!OVS.rows.length) { main.replaceChildren(el('div', { class: 'empty', style: 'padding:18px', text: '아직 등록된 해외 환자가 없어요. "＋ 환자 추가"로 넣어 주세요' })); return; }
+      if (OVS.view === 'month') {
+        const ym = today().slice(0, 7), none = rows.filter(r => !r.next_visit), y0 = +ym.slice(0, 4), m0 = +ym.slice(5, 7) - 1 + OVS.off;
+        const mon = i => { const t = m0 + i, y = y0 + Math.floor(t / 12), m = ((t % 12) + 12) % 12 + 1; return { y, m }; };
+        const cards = Array.from({ length: 12 }, (_, i) => { const { y, m } = mon(i), key = `${y}-${String(m).padStart(2, '0')}`, list = rows.filter(r => (r.next_visit || '').startsWith(key)).sort((a, b) => a.next_visit < b.next_visit ? -1 : 1);
+          const c = el('div', { class: 'ovs-mc' + (key === ym ? ' now' : '') + (key < ym ? ' gone' : '') }, el('div', { class: 'ovs-mh' }, el('b', { text: (i === 0 || m === 1 ? `${y}년 ` : '') + `${m}월` }), list.length ? el('span', { class: 'ovs-n', text: list.length + '명' }) : null),
+            ...(list.length ? list.map(r => ovsRow(r, { month: true })) : [el('div', { class: 'ovs-e', text: '—' })]));
+          c.addEventListener('dragover', e => { e.preventDefault(); c.classList.add('over'); }); c.addEventListener('dragleave', () => c.classList.remove('over'));
+          c.addEventListener('drop', e => { e.preventDefault(); c.classList.remove('over'); ovsDrop(e.dataTransfer.getData('text/plain'), y, m); });
+          return c; });
+        const a = mon(0), z = mon(11);
+        main.replaceChildren(el('div', { class: 'ovs-yr' }, btn('◀', 'sm ghost', () => { OVS.off--; draw(); }), el('b', { text: `${a.y}.${a.m} ~ ${z.y}.${z.m} 내원 예정` }), btn('▶', 'sm ghost', () => { OVS.off++; draw(); }), OVS.off ? btn('이번 달', 'sm ghost', () => { OVS.off = 0; draw(); }) : null, el('span', { class: 'note', text: '환자를 다른 달로 끌어 놓으면 옮겨져요 · 📅로 날짜 조정' })),
+          el('div', { class: 'ovs-grid' }, ...cards),
+          none.length ? el('div', { class: 'ovs-mc ovs-none' }, el('div', { class: 'ovs-mh' }, el('b', { text: '날짜 미정' }), el('span', { class: 'ovs-n', text: none.length + '명' })), ...none.map(r => ovsRow(r, { month: true }))) : null);
+      } else if (OVS.view === 'region') {
+        const g = {}; rows.forEach(r => { (g[ovsRegion(r)] = g[ovsRegion(r)] || []).push(r); });
+        main.replaceChildren(el('div', { class: 'ovs-grid reg' }, ...OVS_REG.filter(k => g[k]).map(k => { const list = g[k].sort((a, b) => (a.city || '').localeCompare(b.city || '') || ((a.next_visit || '9') < (b.next_visit || '9') ? -1 : 1)); const geo = list.map(ovsGeo).filter(Boolean);
+          return el('div', { class: 'ovs-mc' }, el('div', { class: 'ovs-mh', role: 'button', tabindex: '0', style: 'cursor:pointer', title: '지구본에서 보기', onclick: () => { if (geo.length) OVS.globe.focusGeo(geo.reduce((s, x) => s + x.lat, 0) / geo.length, geo.reduce((s, x) => s + x.lon, 0) / geo.length); } },
+            el('b', { text: k }), el('span', { class: 'ovs-n', text: list.length + '명' }), el('span', { class: 'm', text: [...new Set(list.map(r => r.city).filter(Boolean))].slice(0, 4).join(' · ') })), ...list.map(r => ovsRow(r))); })));
+      } else main.replaceChildren(el('div', { class: 'ovs-mc' }, ...rows.sort((a, b) => (ovsDue(a) || '9999') < (ovsDue(b) || '9999') ? -1 : 1).map(r => ovsRow(r))));
+      ovsInfo(); };
     q.addEventListener('input', () => { OVS.q = q.value; draw(); });
-    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '해외 환자' }), el('div', { class: 'note', text: '원장·실장만 보여요 · 이름은 김O원처럼 가려서 저장해요 · 다음 처방 14일 전부터 표시' })), btn('＋ 환자 추가', 'primary sm', () => ovsForm(null))),
-      el('div', { class: 'ovs-bar' }, q, el('span', { class: 'note', text: `${OVS.rows.length}명` })), list);
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '해외 환자' }), el('div', { class: 'note', text: '원장·실장만 보여요 · 이름은 김O원처럼 가려서 저장해요 · 누르면 지구본이 돌아가요 · 두 번 누르면 수정' })), btn('＋ 환자 추가', 'primary sm', () => ovsForm(null))),
+      el('div', { class: 'ovs-bar' }, views, q, el('span', { class: 'note', text: `${OVS.rows.length}명` })),
+      el('div', { class: 'ovs-wrap' }, el('aside', { class: 'ovs-side' }, OVS.globe.el, el('div', { id: 'ovsInfo', class: 'ovs-info' })), main));
     draw();
+    clearInterval(OVS.tick); OVS.tick = setInterval(() => { if (!document.hidden && $('#ovsInfo') && $('#tab-ovs').style.display !== 'none') { ovsInfo(); OVS.globe.draw(); } }, 30000);
+    const r = OVS.rows.find(x => x.id === OVS.sel); if (r) setTimeout(() => ovsPick(r), 60);
   }
   function ovsForm(r) {
     const v = Object.assign({ chart: '', pname: '', country: '', city: '', tz: '', drug: '', rx_date: '', rx_days: '', rx_qty: '', next_visit: '', contact: '', memo: '' }, r || {});
     const f = {}, inp = (k, lab, at, w) => { const a = Object.assign({}, at || {}), ta = a.tag === 'textarea'; delete a.tag; const x = el(ta ? 'textarea' : 'input', a); x.value = v[k] == null ? '' : String(v[k]); f[k] = x; return el('label', { class: w ? 'w' : '' }, lab, x); };
     const tz = el('select', {}, ...OVS_TZ.map(([z, t]) => el('option', { value: z, text: t }))); tz.value = v.tz || ''; f.tz = tz;
+    // 도시 고르기: 목록에서 고르면 나라·지역·위치·시간대가 자동으로 채워짐
+    const reg = el('select', {}, ...OVS_REG.map(t => el('option', { value: t, text: t }))); reg.value = v.region || ovsRegion(v); f.region = reg;
+    const geo0 = ovsGeo(v) || {}; f.lat = { value: geo0.lat != null ? String(geo0.lat) : '' }; f.lon = { value: geo0.lon != null ? String(geo0.lon) : '' };
+    const pick = el('select', { 'aria-label': '도시' }, el('option', { value: '', text: '도시 고르기…' }), ...OVS_REG.map(rg => { const og = el('optgroup', { label: rg }); OVS_CITY.filter(c => c.region === rg).forEach(c => og.append(el('option', { value: c.city, text: `${c.city} (${c.country})` }))); return og; }), el('option', { value: '__', text: '목록에 없음 — 직접 입력' }));
+    const custom = el('div', { class: 'ovs-f w', style: 'padding:0' });
+    const setPick = () => { const c = OVS_CITY.find(x => x.city === pick.value); if (c) { f.country.value = c.country; f.city.value = c.city; tz.value = c.tz; reg.value = c.region; f.lat.value = String(c.lat); f.lon.value = String(c.lon); }
+      else if (pick.value === '__') { f.lat.value = ''; f.lon.value = ''; } custom.style.display = pick.value === '__' ? '' : 'none'; };
+    pick.addEventListener('change', setPick);
     const msg = el('div', { class: 'note' }), dueN = el('div', { class: 'note' });
     // 약 — GH·GnRHa 병합처럼 여러 개 (최대 4)
     const RX = ovsRx(v).map(x => Object.assign({}, x)); if (!RX.length) RX.push({ kind: 'GH' });
@@ -5941,19 +6098,20 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       RX.length < 4 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 약 추가 (병합)', onclick: () => { RX.push({ kind: RX.some(x => x.kind === 'GnRHa') ? 'GH' : 'GnRHa' }); drawRx(); } }) : null); upd(); };
     const body = el('div', { class: 'ovs-f' },
       inp('chart', '차트번호 *', { inputmode: 'numeric', autocomplete: 'off' }), inp('pname', '이름 (가려서 저장: 김서원 → 김O원)', { autocomplete: 'off' }),
-      inp('country', '나라', { placeholder: '예: 캐나다' }), inp('city', '도시', { placeholder: '예: Vancouver' }),
-      el('label', { class: 'w' }, '현지 시간대', tz),
+      el('label', { class: 'w' }, '사는 곳 (고르면 지구본·현지 시각에 쓰여요)', pick),
+      (custom.append(inp('country', '나라', { placeholder: '예: 캐나다' }), inp('city', '도시', { placeholder: '예: 밴쿠버' }), el('label', {}, '현지 시간대', tz), el('label', {}, '지역 묶음', reg)), custom),
       el('div', { class: 'w' }, el('div', { class: 'note', style: 'margin-bottom:3px', text: '약 (GH·GnRHa 병합이면 "＋ 약 추가")' }), rxBox, dueN),
       inp('next_visit', '다음 귀국·내원 예정', { type: 'date' }), el('span'),
       inp('contact', '연락 방법', { placeholder: '예: 카톡 / 메일' }, true), inp('memo', '메모', { tag: 'textarea', rows: 3, 'data-nodraft': '' }, true));
     f.pname.addEventListener('blur', () => { f.pname.value = ovsMask(f.pname.value); });
+    pick.value = OVS_CITY.some(c => c.city === v.city) ? v.city : (v.city || v.country ? '__' : ''); custom.style.display = pick.value === '__' ? '' : 'none';
     drawRx();
     const save = async ev => { const b = ev.currentTarget; f.pname.value = ovsMask(f.pname.value);
       const p = { id: r ? r.id : '' }; Object.keys(f).forEach(k => { p[k] = String(f[k].value || '').trim(); });
       p.rx = RX.map(x => ({ kind: x.kind || '', drug: String(x.drug || '').trim(), rx_date: x.rx_date || '', rx_days: String(x.rx_days || '').replace(/\D/g, ''), rx_qty: String(x.rx_qty || '').replace(/\D/g, '') })).filter(x => x.drug || x.rx_date || x.rx_days || x.rx_qty);
       if (!p.chart) { msg.textContent = '차트번호를 넣어 주세요'; f.chart.focus(); return; }
-      b.disabled = true; try { await rpc('ovs_save', { p }); closeModal(); toast('저장했어요'); await renderOvs(true); }
-      catch (e) { b.disabled = false; msg.textContent = /NAME_NOT_MASKED/.test(e.message || '') ? '이름은 김O원처럼 가려서 넣어 주세요' : /NO_CHART/.test(e.message || '') ? '차트번호를 넣어 주세요' : errMsg(e); } };
+      b.disabled = true; try { const nid = await rpc('ovs_save', { p }); closeModal(); toast('저장했어요'); if (nid) OVS.sel = nid; await renderOvs(true); }
+      catch (e) { b.disabled = false; msg.textContent = /BAD_GEO/.test(e.message || '') ? '위치 값이 이상해요' : /NAME_NOT_MASKED/.test(e.message || '') ? '이름은 김O원처럼 가려서 넣어 주세요' : /NO_CHART/.test(e.message || '') ? '차트번호를 넣어 주세요' : errMsg(e); } };
     const acts = el('div', { class: 'actions' }, r ? btn('삭제', 'ghost sm', async () => { if (!confirm(`#${r.chart} 를 목록에서 지울까요?`)) return; try { await rpc('ovs_del', { p_id: r.id }); closeModal(); toast('지웠어요'); await renderOvs(true); } catch (e) { msg.textContent = errMsg(e); } }) : null,
       el('span', { style: 'flex:1' }), btn('취소', 'sm', closeModal), btn('저장', 'primary sm', save));
     openModal(el('div', {}, el('h3', { text: r ? `#${r.chart} 해외 환자` : '해외 환자 추가' }), body, msg, acts));
