@@ -890,6 +890,10 @@
   .geo-rv{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:6px 2px;border-top:1px solid var(--gline);font-size:13px;cursor:pointer}.geo-rv:first-child{border-top:0}.geo-rv:hover{background:rgba(255,255,255,.04)}
   .geo-rv .dot{width:9px;height:9px;background:#c58cff;transform:rotate(45deg)}.geo-rv i{font-style:normal;font-weight:700}.geo-rv i.dn{color:var(--gpink)}.geo-rv i.up{color:var(--gsky)}
   @media(max-width:640px){.geo-rv{grid-template-columns:12px minmax(0,1fr)}.geo-rv>:last-child{grid-column:2}}
+  .geo-pp{display:grid;grid-template-columns:minmax(64px,1fr) 104px repeat(3,58px) 50px;gap:6px;align-items:baseline;padding:5px 2px;border-top:1px solid var(--gline);font-size:13px;font-variant-numeric:tabular-nums}.geo-pp.hd{border-top:0;font-size:11.5px;color:var(--muted)}.geo-pp.all{font-weight:700}
+  .geo-pp .pc,.geo-pp .rt,.geo-pp .dl{text-align:right}.geo-pp .pc i{display:block;font-style:normal;font-size:11px;color:var(--muted)}.geo-pp .pc i.dn,.geo-pp .dl.dn{color:var(--gpink)}.geo-pp .pc i.up,.geo-pp .dl.up{color:var(--gsky)}.geo-pp sup{font-size:9px;color:var(--muted);margin-left:1px}
+  .geo-ppin{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;max-height:46vh;overflow:auto}.geo-ppin label{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12.5px}.geo-ppin input{width:78px}
+  @media(max-width:640px){.geo-pp{grid-template-columns:minmax(56px,1fr) 78px repeat(3,46px) 40px;font-size:12px}}
   .geo-mt{border-collapse:collapse;font-size:13px}.geo-mt th{font-weight:600;color:var(--muted);text-align:left;padding:2px 6px}.geo-mt td{padding:2px 6px}.geo-mt input{width:8.5em;font-size:14px}
   /* 자료 넣기 창 (밝은 모달) */
   .geo-up{display:grid;gap:10px;min-width:min(560px,86vw)}.geo-up h3{margin:0}.geo-up .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -4909,7 +4913,8 @@ The above medication is essential for the patient's treatment. We kindly request
         <div class="gcard geo-pan"><h3>같은 달 전년 대비 증감</h3><p>계절 효과를 뺀 비교입니다. 하늘색 증가, 분홍 감소. 개원 첫 넉 달(2023.05–08)과 비교한 달은 흐리게 표시했습니다. 막대를 누르면 지도가 그 달로 갑니다.</p>
           <div class="geo-yoy" id="geoYoy"></div><div class="geo-yax" id="geoYax"></div></div>
         ${isOwner() ? `        <div class="gcard geo-pan"><div class="geo-ph"><h3>경기와 같이 보기</h3><button type="button" id="geoMxE">지표 넣기</button></div><p>신환·예약 접수(병원 기록)와 소비자심리·코스피·반도체 수출(1차 통계)을 같은 달 축에 놓았습니다. 왼쪽 숫자는 지금 보는 달 값, 분홍 선은 바깥 사건, 보라 선은 주변 개원입니다. 예약 접수는 기록이 14일 이상인 달만 그립니다.</p><div id="geoMacro" class="geo-mac"></div></div>
-        <div class="gcard geo-pan"><div class="geo-ph"><h3>주변 성장클리닉 개원</h3><button type="button" id="geoRvA">＋ 개원 추가</button></div><p>개원 전 6개월과 후 6개월, 그 동네(서울은 동, 경기는 시) 신환이 우리 병원 전체 신환에서 차지한 비중을 비교합니다. 줄을 누르면 고칠 수 있어요.</p><div id="geoRiv"></div></div>` : ''}
+        <div class="gcard geo-pan"><div class="geo-ph"><h3>주변 성장클리닉 개원</h3><button type="button" id="geoRvA">＋ 개원 추가</button></div><p>개원 전 6개월과 후 6개월, 그 동네(서울은 동, 경기는 시) 신환이 우리 병원 전체 신환에서 차지한 비중을 비교합니다. 줄을 누르면 고칠 수 있어요.</p><div id="geoRiv"></div></div>
+        <div class="gcard geo-pan"><div class="geo-ph"><h3>아이 수 대비 신환</h3><button type="button" id="geoPpE">인구 넣기</button></div><p>그 지역 만 7~12세 아이 1,000명당 한 해 신환 수입니다. 아이 수가 줄어도 이 값이 오르면 그 지역에서 우리 병원을 찾는 비율이 커진 것입니다. 올해는 지금까지 달 수로 1년 환산했습니다.</p><div id="geoPop"></div></div>` : ''}
         <div class="geo-two">
           <div class="gcard geo-pan"><h3>분기별 거주지 구성</h3><p>오른쪽 숫자는 송파·강동·하남·성남 합산 비중입니다.</p><div class="geo-keys" style="margin-bottom:6px">${keys}</div><div class="geo-sh" id="geoSh"></div></div>
           <div class="gcard geo-pan"><h3>달력 월별 신환 지수</h3><p>1.0이 평균입니다. 개원 직후(2023.05–08)는 빼고 계산했습니다.</p><div class="geo-season" id="geoSeason"></div></div></div></div>
@@ -4922,8 +4927,8 @@ The above medication is essential for the patient's treatment. We kindly request
     document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.onclick = () => { G.view = b.dataset.gv; geoMap(); });
     document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.onclick = () => { G.mode = +b.dataset.gm; geoMap(); });
     $('#geoPlay').onclick = () => G.timer ? geoStop() : geoPlay();
-    if (isOwner()) { $('#geoMxE').onclick = geoMacroEdit; $('#geoRvA').onclick = () => geoRivalEdit(null); }
-    geoTimeline(); geoYoY(); geoShare(); geoSeason(); geoRivalPanel(); geoMap();
+    if (isOwner()) { $('#geoMxE').onclick = geoMacroEdit; $('#geoRvA').onclick = () => geoRivalEdit(null); $('#geoPpE').onclick = geoPopEdit; }
+    geoTimeline(); geoYoY(); geoShare(); geoSeason(); geoRivalPanel(); geoPopPanel(); geoMap();
     if (GEO.ro) GEO.ro.disconnect(); if ($('#geoMacro')) { GEO.ro = new ResizeObserver(() => geoMacroPanel()); GEO.ro.observe($('#geoMacro')); }
   }
   function geoPlay() { const M = GEO.months.length; if (GEO.i >= M - 1) geoGo(0); geoIcon(1);
@@ -5164,6 +5169,47 @@ The above medication is essential for the patient's treatment. We kindly request
     for (const [ym, k, v] of d.macro || []) { (G.macroRaw[ym] = G.macroRaw[ym] || {})[k] = +v; if (ix[ym] != null && G.macro[k]) G.macro[k][ix[ym]] = +v; }
     G.booked = G.months.map(() => null); for (const [ym, b, n] of d.booked || []) if (ix[ym] != null && n >= 14) G.booked[ix[ym]] = +b;
     G.rivals = (d.rivals || []).map(r => ({ ...r, ym: String(r.opened).slice(0, 7) }));
+    G.pop = {}; for (const [y, sido, sgg, n] of d.agepop || []) ((G.pop[sido + '|' + sgg] = G.pop[sido + '|' + sgg] || {})[y] = +n);
+  }
+  // ---------- 아이 수(만 7~12세 주민등록인구) 대비 신환 · 원장 전용 ----------
+  function geoPopCalc() {
+    const G = GEO, yrs = [...new Set(G.months.map(m => +m.slice(0, 4)))], nm = {}; G.months.forEach(m => nm[+m.slice(0, 4)] = (nm[+m.slice(0, 4)] || 0) + 1);
+    const cnt = {}; for (const [ym, sido, sgg, , n] of G.rows) { if (sido === '기타' || /미확인/.test(sgg)) continue; const y = +ym.slice(0, 4);
+      for (const k of [sido + '|' + sgg, sido + '|']) ((cnt[k] = cnt[k] || {})[y] = (cnt[k][y] || 0) + n); }
+    const popAt = (k, y) => { const p = G.pop[k]; if (!p) return null; if (p[y] != null) return { v: p[y], y }; const ys = Object.keys(p).map(Number).filter(x => x <= y).sort((a, b) => b - a); return ys.length ? { v: p[ys[0]], y: ys[0] } : null; };
+    const show = yrs.filter(y => nm[y] >= 6).slice(-3);
+    const row = (k, name) => { const p = G.pop[k] || {}, py = Object.keys(p).map(Number).sort(), c = cnt[k] || {};
+      const rate = show.map(y => { const q = popAt(k, y); if (!q || !q.v) return null; const ann = (c[y] || 0) * 12 / nm[y]; return { r: ann / q.v * 1000, n: c[y] || 0, part: nm[y] < 12, old: q.y !== y }; });
+      return { k, name, rate, last: py.length ? p[py[py.length - 1]] : null, first: py.length ? p[py[0]] : null, ly: py[py.length - 1], fy: py[0], tot: show.reduce((a, y) => a + (c[y] || 0), 0) }; };
+    const keys = Object.keys(G.pop).filter(k => !k.endsWith('|'));
+    const rows = keys.map(k => row(k, k.split('|')[1])).filter(r => r.tot >= 30).sort((a, b) => (b.rate[b.rate.length - 1]?.r || 0) - (a.rate[a.rate.length - 1]?.r || 0)).slice(0, 10);
+    const all = { k: '*', name: '서울·경기 전체', rate: show.map(y => { const a = popAt('서울특별시|', y), b = popAt('경기도|', y); if (!a || !b) return null; const n = (cnt['서울특별시|']?.[y] || 0) + (cnt['경기도|']?.[y] || 0); return { r: n * 12 / nm[y] / (a.v + b.v) * 1000, n, part: nm[y] < 12, old: a.y !== y || b.y !== y }; }) };
+    const pa = G.pop['서울특별시|'] || {}, pb = G.pop['경기도|'] || {}, ys = Object.keys(pa).map(Number).filter(y => pb[y] != null).sort();
+    if (ys.length) { all.first = pa[ys[0]] + pb[ys[0]]; all.last = pa[ys[ys.length - 1]] + pb[ys[ys.length - 1]]; all.fy = ys[0]; all.ly = ys[ys.length - 1]; }
+    return { show, rows, all };
+  }
+  function geoPopPanel() {
+    const box = $('#geoPop'); if (!box) return; const G = GEO;
+    if (!Object.keys(G.pop || {}).length) { box.innerHTML = '<p class="geo-note" style="margin:0">아직 인구 자료가 없어요. ‘인구 넣기’로 연말 기준 만 7~12세 인구를 넣어 주세요.</p>'; return; }
+    const { show, rows, all } = geoPopCalc(), f = x => x == null ? '–' : x.r.toFixed(1) + (x.part ? '<sup>환산</sup>' : '') + (x.old ? '<sup>*</sup>' : '');
+    const line = r => { const ch = r.first && r.last && r.ly > r.fy ? (r.last / r.first - 1) * 100 : null, tr = r.rate.filter(Boolean), d = tr.length > 1 ? tr[tr.length - 1].r - tr[0].r : null;
+      return `<div class="geo-pp${r.k === '*' ? ' all' : ''}"><span class="nm">${geoEsc(r.name)}</span><span class="pc">${r.last == null ? '–' : r.last.toLocaleString()}<i class="${ch == null ? '' : ch < 0 ? 'dn' : 'up'}">${ch == null ? '' : `${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%`}</i></span>${r.rate.map(x => `<span class="rt">${f(x)}</span>`).join('')}<span class="dl ${d == null ? '' : d < 0 ? 'dn' : 'up'}">${d == null ? '' : (d >= 0 ? '▲' : '▼') + Math.abs(d).toFixed(1)}</span></div>`; };
+    const lastPopY = Math.max(...Object.values(G.pop).flatMap(o => Object.keys(o).map(Number)));
+    box.innerHTML = `<div class="geo-pp hd"><span class="nm">지역</span><span class="pc">아이 수 ${lastPopY}<i>${all.fy || ''}년 대비</i></span>${show.map(y => `<span class="rt">${y}</span>`).join('')}<span class="dl">변화</span></div>${line(all)}${rows.map(line).join('')}
+      <p class="geo-note">1,000명당 연간 신환. 인구는 행정안전부 주민등록 인구통계(연말, 만 7~12세). 신환 3년 합 30명 이상인 지역만 보입니다. <sup>*</sup> 그해 인구가 아직 없어 가장 최근 연말 인구로 나눈 값. 신환에는 7~12세가 아닌 아이도 섞여 있어 '대상 인구 대비 규모'로만 읽어 주세요.</p>`;
+  }
+  function geoPopEdit() {
+    const G = GEO, ys = Object.values(G.pop || {}).flatMap(o => Object.keys(o).map(Number)), y0 = (ys.length ? Math.max(...ys) : new Date().getFullYear() - 1) + 1;
+    const yr = el('input', { type: 'number', value: String(y0), min: '2015', max: '2100', style: 'width:90px' });
+    const keys = [...new Set(['서울특별시|', '경기도|', ...Object.keys(G.pop || {})])].sort((a, b) => (a.endsWith('|') ? 0 : 1) - (b.endsWith('|') ? 0 : 1) || a.localeCompare(b, 'ko'));
+    const inp = {}, tb = el('div', { class: 'geo-ppin' }); const fill = () => { const y = +yr.value; tb.replaceChildren(...keys.map(k => { const v = (G.pop[k] || {})[y]; const i = el('input', { type: 'number', inputmode: 'numeric', min: '0', value: v == null ? '' : String(v) }); inp[k] = i; return el('label', {}, el('span', { text: k.endsWith('|') ? geoShort(k.slice(0, -1)) + ' 전체' : k.split('|')[1] }), i); })); };
+    yr.oninput = fill; fill();
+    const box = el('div', { class: 'geo-up' }, el('h3', { text: '만 7~12세 인구 넣기' }),
+      el('p', { class: 'note', text: '행정안전부 주민등록 인구통계 → 연령별 인구현황 → 연간, 1세 단위, 7~12세, 계(남녀 구분 없음)에서 각 시·도와 시·군·구의 7~12세 합계를 적어 주세요. 해마다 1월 초에 전년 12월 말 값이 나옵니다. 빈칸으로 저장하면 그 해 값은 지워집니다.' }),
+      el('label', { style: 'display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0' }, '연말 기준 연도', yr), tb,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async () => { const y = +yr.value, rows = []; for (const k of keys) { const v = inp[k].value.trim(), old = (G.pop[k] || {})[y]; if (v === '' && old == null) continue; if (v !== '' && +v === old) continue; const [sido, sgg] = k.split('|'); rows.push({ sido, sgg, pop: v === '' ? null : +v }); }
+        if (!rows.length) { closeModal(); return; } try { await rpc('geo_agepop_save', { p_year: y, p_rows: rows }); closeModal(); toast('저장했어요'); await renderGeo(true); } catch (e) { toast(errMsg(e)); } }), btn('취소', 'ghost', closeModal)));
+    openModal(box);
   }
   const geoRivalKey = r => r.sido === '서울특별시' ? (r.dong && GEO.dongSet.has(r.sgg + '|' + r.dong) ? { lvl: 'dong', key: r.sgg + '|' + r.dong, gk: '서울특별시|' + r.sgg } : { lvl: 'gu', key: '서울특별시|' + r.sgg, gk: '서울특별시|' + r.sgg }) : { lvl: 'gu', key: r.sgg ? r.sido + '|' + r.sgg : r.sido };
   const geoRegName = r => r.sido === '서울특별시' ? `${r.sgg}${r.dong ? ' ' + r.dong : ''}` : (r.sgg || geoShort(r.sido));
