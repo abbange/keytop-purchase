@@ -486,6 +486,7 @@
     #side .ss:hover{background:rgba(23,32,46,.05);color:var(--ink)}
     #side .ss.on{color:var(--ink);font-weight:650;background:rgba(23,32,46,.065)}
     #side .dot{flex:0 0 7px;height:7px;border-radius:50%}
+    #side .sb.late,nav button .badge.late{box-shadow:0 0 0 2px #fff,0 0 0 4px #f3a5a5}
     #side .sb{background:var(--danger);color:#fff;font-size:10.5px;min-width:18px;text-align:center;border-radius:999px;padding:0 5px;line-height:18px;font-weight:700}
     #side .foot{margin-top:auto;padding:12px 6px 0;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px;font-size:13px}
     #side .foot .av{flex:0 0 30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
@@ -2267,6 +2268,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (n === 0) return { cls: 'urgent', text: '검토 마감 오늘', n };
     return { cls: n <= 2 ? 'urgent' : 'week', text: `검토 마감 D-${n} (${fmtDate(p.review_due).slice(5)})`, n };
   }
+  // 업로드 날짜가 지났는데 아직 안 올린 것 (원장 12-18 "마감일 지나가는 거 표시") — 보류·자료 제외
+  function upLate(p) { if (!p.planned_date || p.status === 'published' || p.review === 'hold' || isGuide(p) || p.deleted_at) return null; const n = dayDiff(p.planned_date); return n < 0 ? { n: -n, text: `업로드 ${-n}일 지남 (${fmtDate(p.planned_date).slice(5)})` } : null; }
+  const isLate = p => !!((dueInfo(p) || {}).over || upLate(p));
   // 폴더(프로젝트) 트리: 상위 폴더를 고르면 하위 폴더 것까지 보임
   const pjKids = id => projects.filter(x => x.parent_id === id);
   const pjFamily = id => { const out = new Set([id]); const walk = i => pjKids(i).forEach(c => { if (!out.has(c.id)) { out.add(c.id); walk(c.id); } }); walk(id); return out; };
@@ -2368,7 +2372,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
 
   function renderPosts() {
     const rq = posts.filter(p => p.review === 'requested').length, mine = posts.filter(p => p.review === 'changes' && p.created_by === me.id).length;
-    const n = isOwner() ? rq : mine, b = $('#postCnt'); b.textContent = n; b.style.display = n ? '' : 'none';
+    const late = posts.filter(isLate), n = isOwner() ? new Set([...posts.filter(p => p.review === 'requested'), ...late]).size : mine + posts.filter(p => p.created_by === me.id && isLate(p) && p.review !== 'changes').length, b = $('#postCnt');
+    b.textContent = n; b.style.display = n ? '' : 'none'; b.classList.toggle('late', !!late.length); const sb = $('#sPost'); if (sb) sb.classList.toggle('late', !!late.length);
+    b.title = late.length ? `마감 지남 ${late.length}건` : '';
     renderProjects();
     const UP = pcView === 'upload';
     document.querySelectorAll('#pcViewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === pcView));
@@ -2417,8 +2423,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const open = p => p.status !== 'published';
     // 볼 일이 있는 것만 위에. 승인 끝난 것은 맨 아래 접힌 묶음으로
     const appr = p => p.review === 'approved';
-    const overdue = list0.filter(p => (dueInfo(p) || {}).over).sort((a, b) => a.review_due.localeCompare(b.review_due));
-    grp('⚠️ 검토 마감 지남', overdue, 'color:var(--danger)');
+    const overdue = list0.filter(isLate).sort((a, b) => ((a.review_due && (dueInfo(a) || {}).over ? a.review_due : a.planned_date) || '').localeCompare(((dueInfo(b) || {}).over ? b.review_due : b.planned_date) || ''));
+    grp('⚠️ 마감 지남', overdue, 'color:var(--danger)');
     const byDue = (a, b) => (a.review_due || '9999').localeCompare(b.review_due || '9999');
     const reqs = list0.filter(p => p.review === 'requested' && !overdue.includes(p)).sort(byDue);
     grp(isOwner() ? '검토해 주세요' : '원장님 검토 대기', reqs, 'color:#b45309');
@@ -2451,7 +2457,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           el('div', { class: 'meta', style: 'display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--muted);align-items:center' }, chTag(p.channel), (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null, el('span', { text: PST[p.status] }),
             rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null)),
         el('div', { style: 'flex:0 0 auto;text-align:right' },
-          done ? el('span', { class: 'pill purchased', text: '✓ 업로드' }) : el('span', { class: 'pill ' + (n === 0 ? 'urgent' : n <= 3 ? 'week' : 'approved'), text: n === 0 ? '오늘' : 'D-' + n })));
+          done ? el('span', { class: 'pill purchased', text: '✓ 업로드' }) : n < 0 && upLate(p) ? el('span', { class: 'pill rejected', text: `${-n}일 지남` }) : el('span', { class: 'pill ' + (n === 0 ? 'urgent' : n <= 3 ? 'week' : 'approved'), text: n === 0 ? '오늘' : 'D-' + n })));
     };
     const g = (title, arr, style) => { if (!arr.length) return; const key = 'up' + title.replace(/[^가-힣a-z]/gi, ''), closed = !!grpClosed[key];
       kids.push(el('div', { class: 'tgroup', 'data-g': key, style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
@@ -2464,7 +2470,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     g('이번 주', upcoming.filter(p => p.planned_date > t && p.planned_date < w1));
     g('다음 주', upcoming.filter(p => p.planned_date >= w1 && p.planned_date < w2));
     g('그 이후', upcoming.filter(p => p.planned_date >= w2));
-    g('지난 업로드', past.slice(0, 40), 'color:var(--muted)');
+    const pl = past.filter(upLate); g('⚠️ 날짜 지났는데 아직 안 올림', pl, 'color:var(--danger)');
+    g('지난 업로드', past.filter(p => !pl.includes(p)).slice(0, 40), 'color:var(--muted)');
     if (!list.length) kids.push(el('div', { class: 'empty', text: '업로드 날짜가 정해진 콘텐츠가 없어요. 글을 열어 "수정"에서 업로드 날짜를 넣으면 여기에 모입니다.' }));
     const undated = posts.filter(p => inProject(p) && !p.planned_date && !isGuide(p) && p.status !== 'published').length;
     if (undated) kids.push(el('div', { class: 'note', style: 'margin:10px 2px', text: `업로드일 미정 ${undated}건은 "📋 작업 · 검토"에서 볼 수 있어요.` }));
@@ -2472,23 +2479,23 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   // 한 줄 목록: 왼쪽 날짜(달력 칸과 같은 날) · 채널 색 띠 · 제목 · 상태
   function postRow(p) {
-    const rv = RV[p.review], du = dueInfo(p), g = isGuide(p), c = CH[p.channel] || CH['기타'];
+    const rv = RV[p.review], du = dueInfo(p), ul = upLate(p), g = isGuide(p), c = CH[p.channel] || CH['기타'];
     const k = g ? null : (p.planned_date || localISO(p.created_at)), dt = k ? new Date(k + 'T00:00:00') : null;
     const hi = on => { if (!k) return; const cell = document.querySelector(`#pcal .day[data-day="${k}"]`); if (cell) cell.classList.toggle('hl', on); };
-    return el('div', { class: 'prow' + (du && du.over ? ' over' : ''), style: `--c:${c}`, onclick: () => postDetail(p.id), onmouseenter: () => hi(true), onmouseleave: () => hi(false) },
+    return el('div', { class: 'prow' + ((du && du.over) || ul ? ' over' : ''), style: `--c:${c}`, onclick: () => postDetail(p.id), onmouseenter: () => hi(true), onmouseleave: () => hi(false) },
       el('div', { class: 'prow-d' + (g ? ' g' : '') + (k && !p.planned_date ? ' tbd' : '') }, g ? el('span', { text: '📌' }) : el('b', { text: `${dt.getMonth() + 1}.${dt.getDate()}` }), el('small', { text: g ? '자료' : p.planned_date ? '일월화수목금토'[dt.getDay()] : '작성일' })),
       el('div', { class: 'prow-m' },
         el('div', { class: 'prow-t' }, el('span', { class: 'prow-ch', text: p.channel }), el('b', { text: p.title })),
-        el('div', { class: 'prow-s' }, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null, (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null,
+        el('div', { class: 'prow-s' }, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null, ul ? el('span', { class: 'pill rejected', text: '⏰ ' + ul.text.replace(/ \(.*\)$/, '') }) : null, (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null,
           g ? null : el('span', { text: PST[p.status] }), el('span', { text: staffName(p.created_by) }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null)),
       rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null);
   }
   function postCard(p) {
-    const rv = RV[p.review], du = dueInfo(p);
-    return el('div', { class: 'card item pcard', style: du && du.over ? 'border-color:#fecaca;background:#fffafa' : '', onclick: () => postDetail(p.id) },
+    const rv = RV[p.review], du = dueInfo(p), ul = upLate(p);
+    return el('div', { class: 'card item pcard', style: (du && du.over) || ul ? 'border-color:#fecaca;background:#fffafa' : '', onclick: () => postDetail(p.id) },
       el('div', { class: 'head' }, el('div', { class: 'name', style: 'font-size:15px', text: p.title }), rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null),
-      el('div', { class: 'meta' }, chTag(p.channel), (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null,
-        isGuide(p) ? null : el('span', { text: p.planned_date ? '업로드 ' + fmtDate(p.planned_date) : '업로드일 미정' }), isGuide(p) ? null : el('span', { text: PST[p.status] }),
+      el('div', { class: 'meta' }, chTag(p.channel), (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null, ul ? el('span', { class: 'pill rejected', text: '⏰ ' + ul.text }) : null,
+        isGuide(p) || ul ? null : el('span', { text: p.planned_date ? '업로드 ' + fmtDate(p.planned_date) : '업로드일 미정' }), isGuide(p) ? null : el('span', { text: PST[p.status] }),
         el('span', { text: staffName(p.created_by) + ' · ' + fmtDate(localISO(p.created_at)) + ' 작성' }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null),
       p.body ? el('div', { class: 'note', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap', text: p.body }) : null);
   }
@@ -2729,6 +2736,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const used = new Set(live().map(x => x.payment_id).filter(Boolean)), um = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden);
       if (um.length) add('info', '🧾', `쿠팡 결제내역 ${um.length}건 정리 전`, '요청에 연결하거나 개인 구매로 숨기기', 'more', um.length);
       const rv = posts.filter(p => p.review === 'requested'), over = rv.filter(p => (dueInfo(p) || {}).over);
+      const lt = posts.filter(p => isLate(p) && (isOwner() || p.created_by === me.id));
+      if (lt.length) add('danger', '⏰', `콘텐츠 마감 지남 ${lt.length}건`, lt.map(p => `${p.title || '(제목 없음)'} · ${upLate(p) ? upLate(p).text : (dueInfo(p) || {}).text || ''}`).slice(0, 3).join(', '), 'content', lt.length, () => openPostsFor(lt));
       if (rv.length) add(over.length ? 'danger' : 'warn', '🎬', `콘텐츠 검토 ${rv.length}건`, over.length ? `${over.length}건은 검토 마감 지남` : rv.map(p => p.title || '').filter(Boolean).slice(0, 2).join(', '), 'content', rv.length, () => openPostsFor(rv));
       const lv = wf.leaves.filter(l => l.status === 'requested');
       if (lv.length) add('warn', '🌿', `휴가 신청 ${lv.length}건 승인 전`, lv.slice(0, 3).map(l => `${staffName(l.staff_id)} ${fmtDate(l.leave_date).slice(5)}`).join(', '), 'welfare', lv.length);
