@@ -700,6 +700,7 @@
   .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
+  .cv-ur{color:#d4a106;font-weight:800;font-size:12px;cursor:help}
   .ovs-pick{position:relative}.ovs-sr{display:flex;flex-direction:column;max-height:240px;overflow:auto;border-radius:8px}.ovs-sr:not(:empty){border:1px solid var(--line);margin-top:4px;background:#fff}.ovs-si{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 10px;cursor:pointer;font:inherit;font-size:13.5px;border-top:1px solid #f1f3f2}.ovs-si:first-child{border-top:0}.ovs-si:hover,.ovs-si.hi{background:#eaf6f0}.ovs-si .m,.ovs-pl .m{color:var(--muted);font-size:12px}.ovs-pl{font-size:13px;margin-top:5px;color:#1f6b50;font-weight:600}
   .ovs-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.ovs-side{position:sticky;top:12px;display:grid;gap:8px}
   .ovs-cv{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:none}.ovs-cv:active{cursor:grabbing}
@@ -2529,7 +2530,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         btn('댓글만 남기기', isOwner() ? '' : 'primary', () => send(null)),
         btn('닫기', 'ghost', closeModal))));
     try {
-      const [evs0, rx] = await Promise.all([rpc('post_events_list', { p_post: id }), rpc('reactions_list', { p_type: 'post_event' }).catch(() => [])]); const evs = evs0 || []; reacts.post_event = rx || [];
+      const [evs0, rx, rd] = await Promise.all([rpc('post_events_list', { p_post: id }), rpc('reactions_list', { p_type: 'post_event' }).catch(() => []), rpc('post_read', { p_post: id }).catch(() => null)]); const evs = evs0 || []; reacts.post_event = rx || [];
+      // 읽음 표시 (원장 12-19): 내가 쓴 말풍선 옆 노란 숫자 = 아직 안 읽은 사람 수 (글쓴이·대화에 참여한 사람·원장 중 나 빼고)
+      const reads = {}; (rd || []).forEach(x => { reads[x.staff_id] = x.read_at; });
+      const pp = posts.find(x => x.id === id) || {}, oid = (wf.staff || []).find(x => x.role === 'owner'), part = [...new Set([pp.created_by, ...evs.map(x => x.staff_id), oid && oid.id].filter(x => x && x !== me.id))];
+      const lastAct = {}; evs.forEach(x => { if (!lastAct[x.staff_id] || x.created_at > lastAct[x.staff_id]) lastAct[x.staff_id] = x.created_at; }); // 뒤에 답을 썼으면 읽은 것
+      const unreadOf = at => part.filter(sid => !((reads[sid] && reads[sid] >= at) || (lastAct[sid] && lastAct[sid] >= at)));
       // 대화형: 오래된 것 → 최근 순, 날짜 구분선, 시스템 기록은 가운데 한 줄, 의견·댓글은 말풍선 (내 것은 오른쪽)
       const hm = iso => { const d = new Date(iso); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
       const dayK = iso => localISO(new Date(iso)), dayL = k => { const d = new Date(k + 'T00:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`; };
@@ -2554,7 +2560,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         if (canDel) { const dl = e.kind !== 'comment'; acts.append(el('button', { type: 'button', class: 'del', text: dl ? '의견 지우기' : '삭제', onclick: async ev => { const b0 = ev.currentTarget;
           if (!b0._sure) { b0._sure = 1; b0.textContent = '정말요?'; setTimeout(() => { b0._sure = 0; b0.textContent = dl ? '의견 지우기' : '삭제'; }, 3000); return; }
           try { await rpc('post_comment_delete', { p_event: e.id }); toast(dl ? '의견을 지웠습니다 (결정 기록은 남아요)' : '삭제했습니다'); await loadPosts(); renderPosts(); postDetail(id); } catch (x) { toast(errMsg(x)); } } })); }
-        const meta = el('div', { class: 'cv-meta' }, mine ? null : el('b', { text: staffName(e.staff_id) }), el('span', { text: hm(e.created_at) + (e.edited_at ? ' · 수정됨' : '') }), acts);
+        const ur = mine && rd ? unreadOf(e.created_at) : [];
+        const meta = el('div', { class: 'cv-meta' }, mine ? null : el('b', { text: staffName(e.staff_id) }), ur.length ? el('span', { class: 'cv-ur', title: '아직 안 읽음: ' + ur.map(staffName).join(', '), text: ur.length }) : null, el('span', { text: hm(e.created_at) + (e.edited_at ? ' · 수정됨' : '') }), acts);
         const col = el('div', { class: 'tb-col' }, meta, bub, reactBar('post_event', e.id, mine));
         if (e.snapshot && Array.isArray(e.snapshot.prev) && e.snapshot.prev.length) col.append(el('details', { class: 'cv-prev' }, el('summary', { text: `이전 내용 ${e.snapshot.prev.length}개` }),
           ...e.snapshot.prev.slice().reverse().map(v => el('div', { class: 'pbody', style: 'max-height:20vh;margin-top:4px', text: `${fmtDT(v.at)}\n${v.body || '(내용 없음)'}` }))));
