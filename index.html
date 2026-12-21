@@ -700,6 +700,7 @@
   .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
+  .gv-form{display:grid;gap:8px}.gv-form textarea{min-height:54px}.gv-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gv-k{font-size:12.5px;color:var(--muted);min-width:68px}.gv-who{margin:0}.gv-l input[type=date]{width:auto;padding:4px 8px}.gv-all{font-size:12px}.gv-when button.on,.gv-who button.on{background:#1f6b50;color:#fff;border-color:#1f6b50}.my-tag.give{background:#fff1e6;color:#b45309}
   .cv-ur{color:#d4a106;font-weight:800;font-size:12px;cursor:help}
   .ovs-pick{position:relative}.ovs-sr{display:flex;flex-direction:column;max-height:240px;overflow:auto;border-radius:8px}.ovs-sr:not(:empty){border:1px solid var(--line);margin-top:4px;background:#fff}.ovs-si{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 10px;cursor:pointer;font:inherit;font-size:13.5px;border-top:1px solid #f1f3f2}.ovs-si:first-child{border-top:0}.ovs-si:hover,.ovs-si.hi{background:#eaf6f0}.ovs-si .m,.ovs-pl .m{color:var(--muted);font-size:12px}.ovs-pl{font-size:13px;margin-top:5px;color:#1f6b50;font-weight:600}
   .ovs-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.ovs-side{position:sticky;top:12px;display:grid;gap:8px}
@@ -1044,9 +1045,10 @@
   <section id="tab-family" style="display:none"><div id="famBody"></div></section>
 
   <section id="tab-todo" style="display:none">
-    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button></div></div>
+    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button><button type="button" data-v="give" id="giveSegBtn" style="display:none">📌 직원에게 맡기기 <span class="tsc" id="giveCnt"></span></button></div></div>
     <div id="myTodo"></div>
     <div id="memoBox"></div>
+    <div id="giveBox" style="display:none"></div>
     <div id="teamTodo"></div>
     <div id="askWrap">
     <button type="button" class="btn ghost sm" id="askFormToggle" style="margin-bottom:8px;display:none">＋ 직접 메모 남기기</button>
@@ -1936,6 +1938,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     $('#myCnt').textContent = open.length ? open.length : '';
     document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none'; $('#memoBox').style.display = v === 'memo' ? '' : 'none';
+    $('#giveSegBtn').style.display = isOwner() ? '' : 'none'; if (isOwner() && !GIVE.loaded) { GIVE.loaded = true; loadGive(); } $('#giveBox').style.display = v === 'give' && isOwner() ? '' : 'none';
+    if (v === 'give') return isOwner() ? renderGive() : setTodoView('mine');
     const tOpen = teamtodos.filter(t => !t.done); $('#teamCnt').textContent = tOpen.length ? tOpen.length : '';
     if (v === 'team') return renderTeamTodo();
     if (v === 'memo') return renderMemo();
@@ -2000,7 +2004,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
       el('button', { type: 'button', class: 'my-chk', title: t.done ? '완료 취소' : '완료', text: t.done ? '✓' : '', onclick: toggle }),
       el('div', { class: 'my-tx', onclick: e => { if (e.target.closest('.ia-show')) return; myEdit(t); } }, el('div', { class: 'my-b', text: t.body }), imgThumbs(t.imgs),
-        el('div', { class: 'my-m' }, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), (t.due || t.start_date) ? el('span', { class: 'my-pd', text: '📅 ' + periodText(t.start_date, t.due) }) : null, t.remind_days != null && !t.done ? el('span', { text: remLabel(t.remind_days) }) : null)),
+        el('div', { class: 'my-m' }, t.assigned_by && t.assigned_by !== me.id ? el('span', { class: 'my-tag give', text: '📌 원장님이 맡김' }) : null, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), (t.due || t.start_date) ? el('span', { class: 'my-pd', text: '📅 ' + periodText(t.start_date, t.due) }) : null, t.remind_days != null && !t.done ? el('span', { text: remLabel(t.remind_days) }) : null)),
       d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null);
   }
   function myEdit(t) {
@@ -2011,7 +2015,65 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     openModal(el('div', {}, el('h3', { text: '할 일 수정' }), ta, el('label', { text: '기간 · 알림 (선택)' }), due,
       el('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, shr, el('span', { text: '👥 팀 공유 (팀원 모두 볼 수 있음, 보기만 가능)' })),
       el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!ta.value.trim()) return; closeModal(); try { await rpc('mytodo_save', { p: { id: t.id, body: ta.value.trim(), start: per.start, due: per.due, remind: per.remind, shared: shr.checked } }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } }),
-        btn('삭제', 'danger', async () => { closeModal(); try { await rpc('mytodo_delete', { p_id: t.id }); await loadMyTodos(); renderMyTodo(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+        t.assigned_by && t.assigned_by !== me.id ? null : btn('삭제', 'danger', async () => { closeModal(); try { await rpc('mytodo_delete', { p_id: t.id }); await loadMyTodos(); renderMyTodo(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal)),
+      t.assigned_by && t.assigned_by !== me.id ? el('div', { class: 'note', style: 'margin-top:6px', text: '📌 원장님이 맡긴 일이라 지울 수 없어요. 다 하면 ○를 눌러 완료해 주세요 (원장님께 알림이 가요)' }) : null));
+  }
+
+  // ================= 원장 → 직원 할 일 맡기기 · 보낼 날 예약 (원장 12-21) =================
+  // 예약한 날 아침 8시에 직원 '내 할 일'에 나타나고 휴대폰 알림. 그 전에는 직원에게 안 보임.
+  let GIVE = { rows: [], to: [], show: 'now', date: '', due: '', body: '' };
+  async function loadGive() { try { GIVE.rows = await rpc('mytodo_assigned') || []; } catch (e) { GIVE.rows = []; } const n = GIVE.rows.filter(x => !x.done && (!x.show_on || x.show_on <= today())).length; const c = $('#giveCnt'); if (c) c.textContent = n || ''; }
+  const nextWork = () => { let d = addDays(today(), 1); while ([0].includes(new Date(d + 'T00:00:00').getDay())) d = addDays(d, 1); return d; }; // 다음 진료일 (일요일 건너뜀)
+  const nextMonday = () => { const t = today(), dow = new Date(t + 'T00:00:00').getDay(); return addDays(t, ((8 - dow) % 7) || 7); };
+  const wdK = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
+  async function renderGive(reload) {
+    const box = $('#giveBox'); if (!box) return; if (reload !== false) await loadGive();
+    const ppl = (wf.staff || []).filter(x => x.role !== 'owner' && !x.hidden && !x.limited && x.active !== false);
+    const ta = el('textarea', { placeholder: '맡길 일 (예: 다음 주 독감 백신 재고 확인해 주세요)', maxlength: 500, rows: 2, 'data-key': 'give' }); ta.value = GIVE.body; ta.addEventListener('input', () => { GIVE.body = ta.value; });
+    const msg = el('div', { class: 'note' });
+    const who = el('div', { class: 'my-who gv-who' }, ...ppl.map(x => el('button', { type: 'button', class: GIVE.to.includes(x.id) ? 'on' : '', text: x.name, onclick: e => { const i = GIVE.to.indexOf(x.id); i < 0 ? GIVE.to.push(x.id) : GIVE.to.splice(i, 1); e.currentTarget.classList.toggle('on', i < 0); upd(); } })),
+      el('button', { type: 'button', class: 'gv-all', text: '모두', onclick: () => { GIVE.to = GIVE.to.length === ppl.length ? [] : ppl.map(x => x.id); renderGive(false); } }));
+    const dIn = el('input', { type: 'date', value: GIVE.date, min: addDays(today(), 1) }); dIn.addEventListener('input', () => { GIVE.date = dIn.value; GIVE.show = 'date'; upd(); });
+    const dueIn = el('input', { type: 'date', value: GIVE.due }); dueIn.addEventListener('input', () => { GIVE.due = dueIn.value; });
+    const whenOpts = [['now', '지금 바로'], ['work', `다음 진료일 ${md(nextWork())}(${wdK(nextWork())}) 아침`], ['mon', `월요일 ${md(nextMonday())} 아침`], ['date', '날짜 고르기']];
+    const when = el('div', { class: 'chips gv-when' }, ...whenOpts.map(([k, t]) => el('button', { type: 'button', class: GIVE.show === k ? 'on' : '', text: t, onclick: () => { GIVE.show = k; renderGive(false); } })));
+    const showDate = () => GIVE.show === 'work' ? nextWork() : GIVE.show === 'mon' ? nextMonday() : GIVE.show === 'date' ? GIVE.date : '';
+    const send = btn('보내기', 'primary', async ev => { const b = ev.currentTarget, body = ta.value.trim(), sd = showDate();
+      if (!body) { msg.textContent = '맡길 일을 적어 주세요'; ta.focus(); return; } if (!GIVE.to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; } if (GIVE.show === 'date' && !sd) { msg.textContent = '보낼 날짜를 골라 주세요'; dIn.focus(); return; }
+      b.disabled = true; try { const n = await rpc('mytodo_assign', { p: { to: GIVE.to, body, due: GIVE.due || '', show_on: sd } }); ta.value = ''; GIVE.body = ''; GIVE.to = []; GIVE.show = 'now'; try { const d = JSON.parse(localStorage.getItem('kt_drafts') || '{}'); Object.keys(d).forEach(k => { if (k.includes('|give')) delete d[k]; }); localStorage.setItem('kt_drafts', JSON.stringify(d)); } catch (e) {}
+        toast(sd ? `${md(sd)}(${wdK(sd)}) 아침 8시에 ${n}명에게 보낼게요` : `${n}명에게 보냈어요`); GIVE.due = ''; renderGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
+    const upd = () => { const sd = showDate(); send.textContent = !GIVE.to.length ? '보내기' : sd ? `📅 ${md(sd)}(${wdK(sd)}) 아침에 ${GIVE.to.length}명에게 보내기` : `지금 ${GIVE.to.length}명에게 보내기`; };
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
+    upd();
+    const t = today(), rows = GIVE.rows, wait = rows.filter(x => x.show_on && x.show_on > t), doing = rows.filter(x => !x.done && !(x.show_on && x.show_on > t)), done = rows.filter(x => x.done);
+    const row = x => { const d = !x.done && myDue(x.due);
+      return el('div', { class: 'my-r' + (x.done ? ' is-done' : ''), style: 'cursor:pointer', onclick: () => giveEdit(x) },
+        el('span', { class: 'my-av', style: `--c:${staffColor(wf.staff.find(y => y.id === x.staff_id) || { name: x.name })}`, text: (x.name || '').slice(-2) }),
+        el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: x.body }),
+          el('div', { class: 'my-m' }, el('b', { text: x.name }), x.show_on && x.show_on > t ? el('span', { class: 'my-tag give', text: `⏳ ${md(x.show_on)}(${wdK(x.show_on)}) 아침에 보냄` }) : el('span', { text: `보냄 ${md(x.show_on || localISO(x.created_at))}` }),
+            x.due ? el('span', { text: `· 마감 ${md(x.due)}` }) : null, x.done ? el('span', { class: 'my-tag', text: `✓ 완료 ${md(localISO(x.done_at))}` }) : null)),
+        d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null); };
+    const sec = (title, arr) => arr.length ? [el('div', { class: 'my-h' }, el('b', { text: `${title} ${arr.length}` })), el('div', { class: 'my-list' }, ...arr.map(row))] : [];
+    box.replaceChildren(el('div', { class: 'card my-card' },
+      el('div', { class: 'gv-form' }, ta, el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '받을 사람' }), who),
+        el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '보낼 때' }), when, GIVE.show === 'date' ? dIn : null),
+        el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '마감 (선택)' }), dueIn),
+        el('div', { class: 'gv-l', style: 'justify-content:flex-end' }, msg, send)),
+      el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그날 아침 8시에 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하면 원장님께 알림.' }),
+      ...sec('⏳ 예약', wait.sort((a, b) => a.show_on.localeCompare(b.show_on))), ...sec('진행 중', doing), ...sec('완료 (30일)', done),
+      !rows.length ? el('div', { class: 'empty', text: '아직 맡긴 일이 없어요' }) : null));
+  }
+  function giveEdit(x) {
+    const t = today(), pending = x.show_on && x.show_on > t;
+    const ta = el('textarea', { maxlength: 500, rows: 3, 'data-nodraft': '' }); ta.value = x.body;
+    const due = el('input', { type: 'date', value: x.due || '' }), sh = el('input', { type: 'date', value: pending ? x.show_on : '', min: addDays(t, 1) });
+    const msg = el('div', { class: 'note' });
+    const save = async (cancel, sendNow) => { try { await rpc('mytodo_assign_edit', { p_id: x.id, p_body: ta.value, p_due: due.value || '', p_show: sendNow ? '' : (pending ? sh.value : ''), p_cancel: !!cancel }); closeModal(); toast(cancel ? '취소했어요' : sendNow ? '지금 보냈어요' : '고쳤어요'); renderGive(); } catch (e) { msg.textContent = errMsg(e); } };
+    openModal(el('div', {}, el('h3', { text: `${x.name}에게 맡긴 일` }), ta,
+      el('div', { class: 'row' }, pending ? el('div', {}, el('label', { text: '보낼 날 (아침 8시)' }), sh) : null, el('div', {}, el('label', { text: '마감' }), due)),
+      el('div', { class: 'note', text: x.done ? `✓ ${fmtDT(x.done_at)} 완료` : pending ? '아직 직원에게 안 보이는 예약이에요' : '직원에게 보낸 일이에요' }), msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', () => save(false, false)), pending ? btn('지금 보내기', '', () => save(false, true)) : null,
+        btn(pending ? '예약 취소' : '맡긴 일 취소', 'danger', () => { if (confirm(pending ? '이 예약을 취소할까요?' : '직원 할 일에서도 지워져요. 취소할까요?')) save(true); }), btn('닫기', 'ghost', closeModal))));
   }
   async function loadTasks() { try { const [a, b] = await Promise.all([rpc('task_list'), rpc('reactions_list', { p_type: 'task' }).catch(() => [])]); tasks = a || []; reacts.task = b || []; } catch (e) { console.error(e); } }
   // ----- 이모티콘 반응 (👍 👌 …) -----
