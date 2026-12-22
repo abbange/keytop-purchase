@@ -4518,7 +4518,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function renderGhrx() {
     const box = $('#ghrxBody'); if (!box || !isOwner()) return;
     const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '성장호르몬 처방 · 용량 계산' }), el('div', { class: 'note', text: '원장님만 보여요 · 계산만 하고 환자 정보는 어디에도 저장하지 않아요' })));
-    if (!GRX.doseEl) { GRX.doseEl = el('div', {}); ghDoseInit(GRX.doseEl); } box.replaceChildren(head, GRX.doseEl);
+    if (!GRX.doseEl) { GRX.doseEl = el('div', {}); GRX.dose = ghDoseInit(GRX.doseEl); } box.replaceChildren(head, GRX.doseEl);
+    if (!GRX.drugs) rpc('ghrx_drugs_get').then(d => { GRX.drugs = d || []; GRX.dose.draw(); }).catch(e => { GRX.dose.drugErr(errMsg(e)); });
   }
   const DOC_T = [['dx', '성조숙증 진단서'], ['ref', '진료의뢰서'], ['cert', '영문 처방전'], ['phr', '차트 약속문구']];
   async function renderDocs() {
@@ -4565,10 +4566,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const D = c.D, gh = /growth hormone|somatropin/i.test((D.note_name || '') + ' ' + (D.name || '')) || D.unit === 'IU';
     const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec), wf = w => (Math.round(w * 10) / 10).toString();
     const dose = c.direct ? `Dose: ${fmt(c.dose)} ${c.unit} per injection`
-      : 'Dose (by body weight):\n' + c.steps.map(x => ` - ${wf(x.w)} kg: ${fmt(x.dose)} ${c.unit} per injection`).join('\n');
+      : 'Dose (by body weight):\n' + c.steps.map(x => ` - ${wf(x.w)} kg: ${x.tx || fmt(x.dose)} ${c.unit} per injection`).join('\n');
     return `Medication: ${D.name}${gh ? ' (somatropin, growth hormone)' : ''}
 ${dose}
-Use: Subcutaneous injection, ${GRX.f.d} days per week, for the patient's ongoing medical treatment.
+Use: Subcutaneous injection, ${c.wd || GRX.f.d} days per week, for the patient's ongoing medical treatment.
 Storage: Refrigerated (2-8°C), carried in a cooler bag with pen needles.
 
 The above medication is essential for the patient's treatment. We kindly request that the patient be allowed to carry the medication, needles and cooler bag in their baggage.`;
@@ -4663,6 +4664,9 @@ The above medication is essential for the patient's treatment. We kindly request
       el('div', { class: 'actions' }, btn('＋ 약속문구 추가', 'sm', () => edit(null)), draft ? btn('초안 그대로 저장', 'sm', () => save(PHR_DEFAULT)) : null));
     return wrap;
   }
+  const grxField = (lab, val, opts) => { const o = opts || {}, v = el(o.area ? 'textarea' : 'output', { class: 'grx-v' + (o.area ? ' area' : '') }); if (o.area) { v.value = val; v.rows = o.rows || 18; v.spellcheck = false; } else v.textContent = val;
+    const b = el('button', { type: 'button', class: 'btn sm primary grx-cp', text: '복사', onclick: () => grxCopy(o.area ? v.value : v.textContent, b) }); if (!val) b.disabled = true;
+    return el('div', { class: 'grx-f' + (o.area ? ' wide' : '') }, el('div', { class: 'grx-fl' }, el('b', { text: lab }), o.sub ? el('small', { text: o.sub }) : null), el('div', { class: 'grx-fv' }, v, b)); };
   function grxCert() {
     const F = GRX.f, L = GRX.drugs || [], wrap = el('div', { class: 'grx' });
     if (F.di >= L.length) F.di = 0;
@@ -4698,9 +4702,7 @@ The above medication is essential for the patient's treatment. We kindly request
           el('div', { class: 'grx-l' }, el('span', { text: '여유' }), chips([0, 1, 2], F.spare, v => { F.spare = v; }, v => '+' + v))));
       out();
     };
-    const field = (lab, val, opts) => { const o = opts || {}, v = el(o.area ? 'textarea' : 'output', { class: 'grx-v' + (o.area ? ' area' : '') }); if (o.area) { v.value = val; v.rows = 18; v.spellcheck = false; } else v.textContent = val;
-      const b = el('button', { type: 'button', class: 'btn sm primary grx-cp', text: '복사', onclick: () => grxCopy(o.area ? v.value : v.textContent, b) }); if (!val) b.disabled = true;
-      return el('div', { class: 'grx-f' + (o.area ? ' wide' : '') }, el('div', { class: 'grx-fl' }, el('b', { text: lab }), o.sub ? el('small', { text: o.sub }) : null), el('div', { class: 'grx-fv' }, v, b)); };
+    const field = grxField;
     const out = () => {
       const c = grxCalc();
       if (!c) { right.replaceChildren(el('div', { class: 'empty', text: '약을 먼저 등록해 주세요 ("약 목록")' })); return; }
@@ -4737,7 +4739,7 @@ The above medication is essential for the patient's treatment. We kindly request
       el('div', { class: 'scroll' }, el('table', { class: 'edu-tb grx-dt' }, el('thead', {}, el('tr', {}, ...cols.map(([, t]) => el('th', { text: t })), el('th'))), tb)), msg,
       el('div', { class: 'actions' }, btn('＋ 약 추가', '', () => { rows.push({ label: '', code: '', name: '', note_name: '', unit: 'IU', per_pack: '', step: '0.5' }); draw(); }),
         btn('저장', 'primary', async ev => { const b = ev.currentTarget; if (rows.some(r => !String(r.label || '').trim() || !String(r.name || '').trim())) { msg.textContent = '고르는 이름과 Name은 꼭 채워 주세요(빈 줄은 삭제)'; return; } b.disabled = true;
-          try { GRX.drugs = await rpc('ghrx_drugs_save', { p_items: rows.map(r => ({ ...r, per_pack: r.per_pack === '' ? null : r.per_pack, step: r.step === '' ? null : r.step })) }) || []; closeModal(); toast('약 목록을 저장했어요'); renderGhrx(); } catch (e) { msg.textContent = /BAD_MARKS/.test(e.message || '') ? '숫자 눈금은 숫자를 쉼표로만 적어 주세요 (예: 2.0,2.3,2.7)' : errMsg(e); b.disabled = false; } }),
+          try { GRX.drugs = await rpc('ghrx_drugs_save', { p_items: rows.map(r => ({ ...r, per_pack: r.per_pack === '' ? null : r.per_pack, step: r.step === '' ? null : r.step })) }) || []; closeModal(); toast('약 목록을 저장했어요'); if (GRX.dose) GRX.dose.draw(); if ($('#tab-docs').style.display !== 'none') renderDocs(); } catch (e) { msg.textContent = /BAD_MARKS/.test(e.message || '') ? '숫자 눈금은 숫자를 쉼표로만 적어 주세요 (예: 2.0,2.3,2.7)' : errMsg(e); b.disabled = false; } }),
         btn('취소', '', closeModal))));
   }
 
@@ -4825,6 +4827,7 @@ The above medication is essential for the patient's treatment. We kindly request
     #ghc .wg button{display:inline-flex;gap:5px;align-items:baseline} #ghc .wg small{font-weight:400;opacity:.85}
     #ghc textarea{font:inherit;font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:100%;box-sizing:border-box;min-height:66px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel,#fff);color:inherit;resize:vertical}
     #ghcSteps td b{font-size:15px}
+    #ghcEn .grx-v.area{white-space:pre-wrap} #ghcEn .grx-row{margin-bottom:4px} #ghcEn select{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#fff} #ghcEn .en2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px} #ghcEn .grx-f{grid-template-columns:66px minmax(0,1fr);align-items:center;padding:4px 0} #ghcEn .grx-f.wide{grid-template-columns:1fr} #ghcEn .warn{color:#b45309;font-size:12.5px;line-height:1.5;margin:2px 0} @media (max-width:560px){#ghcEn .en2{grid-template-columns:1fr}}
     @media print{#ghcBack{display:none!important}}
     #ghcBack{position:static;background:none;padding:0;display:block;overflow:visible;z-index:auto} #ghc{box-shadow:none;width:100%;border:1px solid var(--line);--panel:#fff;--fg:var(--ink,#1f2937);--accent:var(--brand)}
     #ghc .btn.small{padding:5px 11px;font-size:12.5px} #ghcClose,#ghc>header small{display:none!important} #ghcWg [data-v=pct],#ghcWg [data-v=recent]{display:none!important}`;
@@ -4861,6 +4864,7 @@ The above medication is essential for the patient's treatment. We kindly request
             <table><thead><tr><th>펜</th><th>단계별 1회</th><th class="r">펜 개수</th></tr></thead><tbody id="ghcLTb"></tbody></table></div>
           <div><h3>차트·처방 기록 (복사만)</h3><div class="chart"><textarea id="ghcLCh" readonly spellcheck="false"></textarea><button class="btn small" type="button" id="ghcLCp">복사</button></div></div>
           <ul id="ghcLNote"></ul>
+          <div><h3>영문 처방전 <span style="font-weight:400;color:var(--muted)">· 위 계산 그대로 · 칸마다 복사</span></h3><div id="ghcEn"></div></div>
         </div>
         <div class="res" id="ghcOne">
           <div id="ghcBand" aria-live="polite"></div>
@@ -4939,7 +4943,7 @@ The above medication is essential for the patient's treatment. We kindly request
     function period(){ const td=tripDays(); const v=td?'d'+td:S.per, n=+v.slice(1), day=v[0]==='d';
       const wk=day?n/7:n*WPY/12, N=Math.ceil(wk*S.d-1e-9), wkTxt=(Math.round(wk*10)/10).toString();
       const trip=td?` (${md($('ghcDep').value)}~${md($('ghcRet').value)})`:'';
-      return {wk,N,lab:day?`${n}일(${wkTxt}주)`:`${n}개월(${wkTxt}주)`,chart:day?`${n}일(${wkTxt}주)${trip}`:`${n}개월(${wkTxt}주)`,
+      return {wk,N,days:day?n:Math.round(wk*7),lab:day?`${n}일(${wkTxt}주)`:`${n}개월(${wkTxt}주)`,chart:day?`${n}일(${wkTxt}주)${trip}`:`${n}개월(${wkTxt}주)`,
         hint:td?`출국 ${md($('ghcDep').value)} → 귀국 ${md($('ghcRet').value)} · ${n}일 = ${wkTxt}주 · 주사 ${N}번`:day?`${n}일 = ${wkTxt}주 · 주사 ${N}번`:`${n}개월 = ${wkTxt}주 · 주사 ${N}번`}; }
     function plan(p,w0,path,P){
       const at=i=>path(wk2mo(i/S.d)), wEnd=path(wk2mo(P.wk)); const pts=[];
@@ -4953,13 +4957,32 @@ The above medication is essential for the patient's treatment. We kindly request
         tot+=d; n++; cur.cnt++; if(S.rem==='toss'){ if(rem+1e-9<d){ pens++; rem=capT; } rem-=d; } }
       if(S.rem==='join') pens=Math.ceil(tot/capT-1e-9);
       return {steps,wEnd,tot,pens,n,capT}; }
+    // ---------- 영문 처방전(원장 12-22 "계산한 김에 영문처방전도 쓰게"): 고른 펜·단계별 용량·펜 개수·기간을 그대로 옮김 ----------
+    // 펜 → 약 목록: 상표와 1개 용량이 맞으면 자동. 1개 용량이 비어 있으면 확인이 안 되므로 한 번 고르게 하고 이 기기에 기억(약 이름만, 환자 정보 아님)
+    let drugErr='';
+    const enKeep=()=>{ try{ return JSON.parse(localStorage.getItem('kt_ghc_drug')||'{}')||{}; }catch(e){ return {}; } };
+    const enBrand=(p,d)=>new RegExp(p.brand,'i').test(`${d.name||''} ${d.note_name||''}`);
+    function enDrug(p){ const L=(GRX.drugs||[]).filter(d=>enBrand(p,d)), k=enKeep()[p.id];
+      const fit=d=>+d.per_pack>0&&Math.abs(+d.per_pack-(p.mg&&d.unit==='mg'?p.cap/3:p.cap))<1e-6;
+      const cand=L.filter(d=>fit(d)||!(+d.per_pack>0)); return {L:cand,D:cand.find(d=>d.label===k)||cand.find(fit)||null}; }
+    function drawEn(p,r,P,tp){ const box=$('ghcEn'), list=btn('약 목록','sm',grxDrugs);
+      if(!GRX.drugs) return box.replaceChildren(el('div',{class:'note',text:drugErr?'약 목록을 불러오지 못했어요: '+drugErr:'약 목록을 불러오는 중…'}));
+      const {L,D}=enDrug(p);
+      if(!L.length) return box.replaceChildren(el('div',{class:'grx-row'},el('div',{class:'warn',style:'flex:1',text:`약 목록에 ${pn(p)}에 맞는 약이 없어요. Code와 Name을 등록하면 여기에 나와요.`}),list));
+      const sel=el('select',{'aria-label':'영문 처방전 약'},D?null:el('option',{value:'',text:`${pn(p)}에 맞는 약을 골라 주세요`}),...L.map(d=>el('option',{value:d.label,text:`${d.label} · ${d.name}`}))); sel.value=D?D.label:'';
+      sel.addEventListener('change',()=>{ const k=enKeep(); k[p.id]=sel.value; try{ localStorage.setItem('kt_ghc_drug',JSON.stringify(k)); }catch(e){} draw(); });
+      const row=el('div',{class:'grx-row'},sel,list);
+      if(!D) return box.replaceChildren(row,el('div',{class:'warn',text:'약 목록에 1개 용량이 비어 있어 자동으로 맞추지 않았어요. 한 번 고르면 이 기기에서 기억해요.'}));
+      const days=P.days, c={D,wd:S.d,dec:1,unit:p.u,steps:r.steps.map(x=>({w:x.sw,dose:x.v/10,tx:lab(p,x.v).replace('~','-')}))};
+      box.replaceChildren(row,el('div',{class:'en2'},grxField('Code',D.code||''),grxField('Name',D.name),grxField('Capacity',String(tp)),grxField('Day',String(days))),
+        grxField('Note',grxNote(c),{area:true,rows:10+c.steps.length,sub:'고쳐서 복사해도 돼요 · 위 값을 바꾸면 다시 만들어져요'})); }
     function drawLong(w0){
       const P=period(); const bad=$('ghcDep').value&&$('ghcRet').value&&!tripDays(); $('ghcWk').textContent=bad?'귀국일이 출국일보다 뒤여야 합니다 — 지금은 단추의 기간으로 계산':P.hint;
       const pf=w0>0?pctPath(w0):null, rr=recentRate(), g=f=>f?Math.round(f(12)-w0):'';
       const wb=$('ghcWg').children; wb[0].querySelector('small').textContent=pf?`1년 +${g(pf)}kg`:'(생년월일·성별 필요)'; wb[0].disabled=!pf;
       wb[1].querySelector('small').textContent=rr?`1년 ${rr.kg>=0?'+':''}${Math.round(rr.kg)}kg`:'(9~15개월 앞 측정 없음)'; wb[1].disabled=!rr;
       $('ghcKg').hidden=S.wg!=='manual';
-      const clear=m=>{ $('ghcLBand').innerHTML=`<div class="big" style="font-size:20px">${esc(m)}</div>`; $('ghcSteps').tBodies[0].innerHTML=''; $('ghcLTb').innerHTML=''; $('ghcLCh').value=''; $('ghcLNote').innerHTML=''; };
+      const clear=m=>{ $('ghcLBand').innerHTML=`<div class="big" style="font-size:20px">${esc(m)}</div>`; $('ghcSteps').tBodies[0].innerHTML=''; $('ghcLTb').innerHTML=''; $('ghcLCh').value=''; $('ghcLNote').innerHTML=''; $('ghcEn').replaceChildren(el('div',{class:'note',text:'위 계산이 끝나면 만들어져요'})); };
       if(!(w0>=3&&w0<=150)) return clear('몸무게를 넣어 주세요');
       const pa=wPath(w0); if(!pa) return clear(S.wg==='manual'?'1년에 늘 몸무게(kg)를 넣어 주세요':'이 방법을 쓸 수 없습니다 — 다른 방법을 골라 주세요');
       $('ghcWgHint').textContent=`끝 무렵 예상 ${Math.round(pa.f(wk2mo(P.wk)))} kg · ${pa.how}`;
@@ -4977,7 +5000,7 @@ The above medication is essential for the patient's treatment. We kindly request
       if(r.steps.some(x=>x.at==null)) notes.push('마지막 단계는 예상보다 빨리 크면 필요해지는 용량입니다 — 총량 계산에는 그 몸무게가 된 뒤부터만 들어갑니다.');
       if(S.wg==='pct') notes.push('성장도표 몸무게 백분위가 그대로 간다는 가정입니다. 치료 중에는 백분위가 오를 수 있습니다.');
       notes.push('펜 개수는 라벨 용량 기준 — 공기 빼기·잔류 손실은 넣지 않았습니다.');
-      $('ghcLNote').innerHTML=notes.map(x=>`<li>${esc(x)}</li>`).join(''); }
+      $('ghcLNote').innerHTML=notes.map(x=>`<li>${esc(x)}</li>`).join(''); drawEn(p,r,P,tp); }
     $('ghcLTb').addEventListener('click',e=>{ const tr=e.target.closest('tr'); if(tr){ S.pen=tr.dataset.id; draw(); } });
     $('ghcLTb').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const tr=e.target.closest('tr'); if(tr){ e.preventDefault(); S.pen=tr.dataset.id; draw(); } } });
     $('ghcLCp').addEventListener('click',async()=>{ const t=$('ghcLCh').value.trim(), b=$('ghcLCp'); if(!t) return; let ok=false;
@@ -5003,7 +5026,7 @@ The above medication is essential for the patient's treatment. We kindly request
     back.addEventListener('click',e=>{ if(e.target===back) close(); });
   
     open();
-    return { open };
+    return { open, draw, drugErr:m=>{ drugErr=m; draw(); } };
   }
   
   // ---------- 🗺 신환 지역 (원장 + staff.geo: 이현아·문민영) ----------
