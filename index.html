@@ -578,6 +578,7 @@
   .m-in{width:110px !important;margin:0 !important;padding:4px 8px !important;text-align:right;font-size:13px !important;border-color:#f5d49a !important;background:#fffbf2 !important}.m-amt{cursor:pointer;border-bottom:1px dashed transparent}.m-amt:hover{border-bottom-color:var(--muted)}
   .tk-row{display:flex;align-items:flex-end;gap:6px}.tk-row textarea{flex:1;min-width:0}.ia-btn{flex:0 0 34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font-size:15px}.ia-btn:hover{border-color:var(--brand)}
   .ia-strip{display:flex;gap:6px;flex-wrap:wrap}.ia-strip:not(:empty){margin:0 0 6px}.ia-th{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.ia-th img{width:100%;height:100%;object-fit:cover}.ia-th button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1;cursor:pointer}
+  .gv-form .ia-strip:not(:empty),.modal .tk-row+.ia-strip:not(:empty){margin:8px 0 0}
   .ia-over{outline:2px dashed var(--brand) !important;outline-offset:2px;background:var(--brand-soft) !important}
   .ia-show{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.ia-show img{max-width:220px;max-height:180px;border-radius:8px;cursor:zoom-in;display:block;border:1px solid rgba(0,0,0,.06)}.ia-ph{width:80px;height:60px;display:grid;place-items:center;background:#f1f2f1;border-radius:8px;color:var(--muted)}
   .ia-big img{display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px}
@@ -1465,7 +1466,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; MYADD = null; GIVE.keep = ''; GIVE.body = ''; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; MYADD = null; GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1544,7 +1545,7 @@
   // 글 쓰는 중에는 자동 새로고침(30초·창 전환)이 화면을 다시 그리지 않게 미룸 (원장 12-22: 할일 적다가 글이 지워짐). 칸을 벗어나거나 2분 동안 안 쓰면 그때 그림
   let typeAt = 0, heldDraw = false; const TYPE_IDLE = 120e3;
   const typeEl = () => { const a = document.activeElement; return a && !a.readOnly && !a.closest('#modal') && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/.test(a.type))) ? a : null; };
-  const typing = () => (!!typeEl() && Date.now() - typeAt < TYPE_IDLE) || [...document.querySelectorAll('.ia-th')].some(x => x.offsetParent && !x.closest('#modal, #myTodo')); // 첨부만 하고 아직 안 보낸 사진도 지킴
+  const typing = () => (!!typeEl() && Date.now() - typeAt < TYPE_IDLE) || [...document.querySelectorAll('.ia-th')].some(x => x.offsetParent && !x.closest('#modal, #myTodo, #giveBox')); // 첨부만 하고 아직 안 보낸 사진도 지킴
   ['input', 'focusin', 'compositionupdate'].forEach(ev => document.addEventListener(ev, () => { typeAt = Date.now(); }, true));
   document.addEventListener('focusout', () => { if (heldDraw) setTimeout(bgDraw, 400); }, true);
   function bgDraw() { if (!me) { heldDraw = false; return; } if (typing()) { heldDraw = true; return; } heldDraw = false;
@@ -2092,31 +2093,32 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const box = $('#giveBox'); if (!box) return; if (reload !== false) await loadGive();
     const ppl = givePeople();
     const ta = el('textarea', { placeholder: '맡길 일 (예: 다음 주 독감 백신 재고 확인해 주세요)', maxlength: 500, rows: 2, 'data-key': 'give' }); ta.value = GIVE.body; ta.addEventListener('input', () => { GIVE.body = ta.value; });
+    const fm = el('div', { class: 'gv-form' }), ia = imgAttach(ta, [fm]); ia.put(GIVE.imgs || []); ia.onDraw(() => { GIVE.imgs = ia.data(); });
     const msg = el('div', { class: 'note' });
     const who = giveWho(GIVE.to, () => upd());
     const dueIn = el('input', { type: 'date', value: GIVE.due }); dueIn.addEventListener('input', () => { GIVE.due = dueIn.value; });
     const pick = givePick(GIVE.w, () => upd());
     const send = btn('보내기', 'primary', async ev => { const b = ev.currentTarget, body = ta.value.trim(), sd = pick.get(), er = pick.err();
-      if (!body) { msg.textContent = '맡길 일을 적어 주세요'; ta.focus(); return; } if (!GIVE.to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; } if (er) { msg.textContent = er; return; }
-      b.disabled = true; try { const n = await rpc('mytodo_assign', { p: { to: GIVE.to, body, due: GIVE.due || '', show_on: sd } }); ta.value = ''; GIVE.body = ''; GIVE.to.length = 0; GIVE.w = { show: 'now', date: '', time: '' }; try { const d = JSON.parse(localStorage.getItem('kt_drafts') || '{}'); Object.keys(d).forEach(k => { if (k.includes('|give')) delete d[k]; }); localStorage.setItem('kt_drafts', JSON.stringify(d)); } catch (e) {}
+      if (!body && !ia.has()) { msg.textContent = '맡길 일을 적거나 사진을 붙여 주세요'; ta.focus(); return; } if (!GIVE.to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; } if (er) { msg.textContent = er; return; }
+      b.disabled = true; try { const n = await rpc('mytodo_assign', { p: { to: GIVE.to, body, due: GIVE.due || '', show_on: sd, imgs: ia.data() } }); GIVE.imgs = []; ta.value = ''; GIVE.body = ''; GIVE.to.length = 0; GIVE.w = { show: 'now', date: '', time: '' }; try { const d = JSON.parse(localStorage.getItem('kt_drafts') || '{}'); Object.keys(d).forEach(k => { if (k.includes('|give')) delete d[k]; }); localStorage.setItem('kt_drafts', JSON.stringify(d)); } catch (e) {}
         toast(sd ? `${whenK(sd)}에 ${n}명에게 보낼게요` : `${n}명에게 보냈어요`); GIVE.due = ''; renderGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
     const upd = () => { const sd = pick.get(); msg.textContent = ''; send.textContent = !GIVE.to.length || (GIVE.w.show !== 'now' && !sd) ? '보내기' : sd ? `📅 ${whenK(sd)}에 ${GIVE.to.length}명에게 보내기` : `지금 ${GIVE.to.length}명에게 보내기`; };
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
     pick.draw();
     const rows = giveSends(GIVE.rows), open = rows.filter(l => l.some(x => !x.done)), wait = open.filter(l => givePend(l[0])), doing = open.filter(l => !givePend(l[0])), done = rows.filter(l => l.every(x => x.done));
     const row = l => { const x = l.find(y => !y.done) || l[0], fin = l.every(y => y.done), k = l.filter(y => y.done).length, d = !fin && myDue(x.due), many = l.length > 1;
-      return el('div', { class: 'my-r' + (fin ? ' is-done' : ''), style: 'cursor:pointer', onclick: () => giveEdit(l) },
+      return el('div', { class: 'my-r' + (fin ? ' is-done' : ''), style: 'cursor:pointer', onclick: e => { if (e.target.closest('.ia-show')) return; giveEdit(l); } },
         many ? el('span', { class: 'my-av', style: '--c:#475569', text: `${l.length}명` }) : el('span', { class: 'my-av', style: `--c:${staffColor(wf.staff.find(y => y.id === x.staff_id) || { name: x.name })}`, text: (x.name || '').slice(-2) }),
-        el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: x.body }),
+        el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: x.body }), imgThumbs(x.imgs),
           el('div', { class: 'my-m' }, ...l.map(y => el('b', { class: many && y.done ? 'gv-ok' : '', text: (many && y.done ? '✓' : '') + y.name })), givePend(x) ? el('span', { class: 'my-tag give', text: `⏳ ${whenK(kstOf(x.show_at))}에 보냄` }) : el('span', { text: `보냄 ${md(x.show_on || localISO(x.created_at))}` }),
             x.due ? el('span', { text: `· 마감 ${md(x.due)}` }) : null, many && k && !fin ? el('span', { class: 'my-tag', text: `${k}/${l.length} 완료` }) : null, fin ? el('span', { class: 'my-tag', text: `✓ ${many ? '모두 ' : ''}완료 ${md(localISO(l.map(y => y.done_at).sort().pop()))}` }) : null)),
         d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null); };
     const sec = (title, arr) => arr.length ? [el('div', { class: 'my-h' }, el('b', { text: `${title} ${arr.length}` })), el('div', { class: 'my-list' }, ...arr.map(row))] : [];
     box.replaceChildren(el('div', { class: 'card my-card' },
-      el('div', { class: 'gv-form' }, ta, el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '받을 사람' }), who),
+      (fm.append(el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), ia.strip, el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '받을 사람' }), who),
         el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '보낼 때' }), ...pick.nodes),
         el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '마감 (선택)' }), dueIn),
-        el('div', { class: 'gv-l', style: 'justify-content:flex-end' }, msg, send)),
+        el('div', { class: 'gv-l', style: 'justify-content:flex-end' }, msg, send)), fm),
       el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그 시간에(5분 단위) 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하면 원장님께 알림.' }),
       ...sec('⏳ 예약', wait.sort((a, b) => a[0].show_at.localeCompare(b[0].show_at))), ...sec('진행 중', doing), ...sec('완료 (30일)', done),
       !rows.length ? el('div', { class: 'empty', text: '아직 맡긴 일이 없어요' }) : null));
@@ -2132,7 +2134,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       try { for (const y of T) await rpc('mytodo_assign_edit', { p_id: y.id, p_body: ta.value, p_due: due.value || '', p_show: at, p_cancel: !!cancel }); closeModal(); toast(cancel ? '취소했어요' : sendNow ? '지금 보냈어요' : '고쳤어요'); renderGive(); } catch (e) { msg.textContent = errMsg(e); } };
     const drop = async y => { if (!confirm(`${y.name}만 뺄까요?`)) return; try { await rpc('mytodo_assign_edit', { p_id: y.id, p_body: y.body, p_due: y.due || '', p_show: '', p_cancel: true }); closeModal(); toast(`${y.name}을(를) 뺐어요`); renderGive(); } catch (e) { msg.textContent = errMsg(e); } };
     openModal(el('div', {}, el('h3', { text: many ? `${l.length}명에게 맡긴 일` : `${x.name}에게 맡긴 일` }),
-      many ? el('div', { class: 'gv-pp' }, ...l.map(y => el('span', { class: y.done ? 'ok' : '' }, el('b', { text: (y.done ? '✓ ' : '') + y.name }), y.done ? el('small', { text: `${md(localISO(y.done_at))} 완료` }) : el('button', { type: 'button', text: '빼기', onclick: () => drop(y) })))) : null, ta,
+      many ? el('div', { class: 'gv-pp' }, ...l.map(y => el('span', { class: y.done ? 'ok' : '' }, el('b', { text: (y.done ? '✓ ' : '') + y.name }), y.done ? el('small', { text: `${md(localISO(y.done_at))} 완료` }) : el('button', { type: 'button', text: '빼기', onclick: () => drop(y) })))) : null, ta, imgThumbs(x.imgs),
       el('div', { class: 'row' }, pending ? el('div', {}, el('label', { text: '보낼 날' }), sh) : null, pending ? el('div', {}, el('label', { text: '보낼 시간' }), st) : null, el('div', {}, el('label', { text: '마감' }), due)),
       el('div', { class: 'note', text: x.done ? (many ? '모두 완료했어요' : `✓ ${fmtDT(x.done_at)} 완료`) : pending ? '아직 직원에게 안 보이는 예약이에요' : '직원에게 보낸 일이에요' + (many && left.length < l.length ? ' · 고치면 아직 안 끝낸 사람에게만 적용돼요' : '') }), msg,
       el('div', { class: 'actions' }, btn('저장', 'primary', () => save(false, false)), pending ? btn('지금 보내기', '', () => save(false, true)) : null,
@@ -2179,23 +2181,24 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function giveModal(ids) {
     const w = { show: 'now', date: '', time: '' }, to = [...ids];
     const label = () => { const m = GIVE.groups.find(y => sameSet(groupIds(y), to)); return m ? `${m.name} ${to.length}명` : to.length === 1 ? staffName(to[0]) : `${to.length}명`; };
-    const h = el('h3', {}), ta = el('textarea', { maxlength: 500, rows: 3, placeholder: '맡길 일', 'data-nodraft': '' }); ta.value = GIVE.keep || ''; ta.addEventListener('input', () => { GIVE.keep = ta.value; });
+    const h = el('h3', { style: 'margin-bottom:18px' }), ta = el('textarea', { maxlength: 500, rows: 3, placeholder: '맡길 일', 'data-nodraft': '' }); ta.value = GIVE.keep || ''; ta.addEventListener('input', () => { GIVE.keep = ta.value; });
+    const fm = el('div', {}), ia = imgAttach(ta, [fm]); ia.put(GIVE.keepImg || []); ia.onDraw(() => { GIVE.keepImg = ia.data(); });
     const due = el('input', { type: 'date' }), msg = el('div', { class: 'note' });
     const pick = givePick(w, () => upd());
     const send = btn('지금 보내기', 'primary', async ev => { const b = ev.currentTarget, body = ta.value.trim(), d = pick.get(), er = pick.err();
-      if (!body) { msg.textContent = '맡길 일을 적어 주세요'; ta.focus(); return; } if (!to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; } if (er) { msg.textContent = er; return; }
-      const t = label(); b.disabled = true; try { await rpc('mytodo_assign', { p: { to, body, due: due.value || '', show_on: d } }); GIVE.keep = ''; closeModal(); toast(d ? `${whenK(d)}에 ${t}에게 보낼게요` : `${t}에게 보냈어요`); loadGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
+      if (!body && !ia.has()) { msg.textContent = '맡길 일을 적거나 사진을 붙여 주세요'; ta.focus(); return; } if (!to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; } if (er) { msg.textContent = er; return; }
+      const t = label(); b.disabled = true; try { await rpc('mytodo_assign', { p: { to, body, due: due.value || '', show_on: d, imgs: ia.data() } }); GIVE.keep = ''; GIVE.keepImg = []; closeModal(); toast(d ? `${whenK(d)}에 ${t}에게 보낼게요` : `${t}에게 보냈어요`); loadGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
     const mk = el('button', { type: 'button', class: 'cl-a', onclick: () => { const m = GIVE.groups.find(y => sameSet(groupIds(y), to)); groupModal(m || null, to); } });
     const upd = () => { const d = pick.get(); msg.textContent = ''; h.textContent = to.length ? `📌 ${label()}에게 맡기기` : '📌 맡기기'; const inG = GIVE.groups.some(y => sameSet(groupIds(y), to)); mk.textContent = inG ? '이 묶음 고치기' : '이 사람들 묶어 두기'; mk.style.display = to.length > 1 ? '' : 'none';
       const n = to.length > 1 ? ` ${to.length}명에게` : ''; send.textContent = d ? `📅 ${whenK(d)}에${n} 보내기` : w.show === 'now' ? `지금${n} 보내기` : '보내기'; };
     pick.draw(); upd();
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
-    openModal(el('div', {}, h, ta,
+    fm.append(h, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta), ia.strip,
       el('div', { class: 'gv-l', style: 'margin-top:8px' }, el('span', { class: 'gv-k', text: '받을 사람' }), giveWho(to, () => upd()), mk),
       el('div', { class: 'gv-l', style: 'margin-top:6px' }, el('span', { class: 'gv-k', text: '보낼 때' }), ...pick.nodes),
       el('div', { class: 'gv-l', style: 'margin-top:6px' }, el('span', { class: 'gv-k', text: '마감 (선택)' }), due),
       el('div', { class: 'note', style: 'margin-top:6px', text: '예약하면 그 시간에(5분 단위) 나타나고 알림이 가요. 각자 완료하면 원장님께 알림.' }), msg,
-      el('div', { class: 'actions' }, send, btn('닫기', 'ghost', closeModal))));
+      el('div', { class: 'actions' }, send, btn('닫기', 'ghost', closeModal))); openModal(fm);
     setTimeout(() => ta.focus(), 50);
   }
   async function loadTasks() { try { const [a, b] = await Promise.all([rpc('task_list'), rpc('reactions_list', { p_type: 'task' }).catch(() => [])]); tasks = a || []; reacts.task = b || []; } catch (e) { console.error(e); } }
@@ -2272,9 +2275,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return out;
   }
   function imgAttach(ta, zones) {
-    const files = [], strip = el('div', { class: 'ia-strip' });
+    const files = [], strip = el('div', { class: 'ia-strip' }); let cb = null;
     const pick = el('input', { type: 'file', accept: 'image/*', multiple: '', style: 'display:none' });
-    const draw = () => strip.replaceChildren(...files.map((d, i) => el('span', { class: 'ia-th' }, el('img', { src: d }), el('button', { type: 'button', text: '×', title: '빼기', onclick: () => { files.splice(i, 1); draw(); } }))));
+    const draw = () => { strip.replaceChildren(...files.map((d, i) => el('span', { class: 'ia-th' }, el('img', { src: d }), el('button', { type: 'button', text: '×', title: '빼기', onclick: () => { files.splice(i, 1); draw(); } })))); if (cb) cb(); };
     const add = async list => { for (const f of [...list].filter(f => /^image\//.test(f.type)).slice(0, 6 - files.length)) { try { files.push(await shrinkImg(f)); } catch (e) { toast('사진을 읽지 못했어요'); } } draw(); };
     pick.addEventListener('change', () => { add(pick.files); pick.value = ''; });
     const clip = el('button', { type: 'button', class: 'ia-btn', title: '사진 첨부 (끌어다 놓거나 붙여넣기도 돼요)', text: '📎', onclick: () => pick.click() });
@@ -2282,7 +2285,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     (zones || [ta]).forEach(z => { z.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); z.classList.add('ia-over'); } });
       z.addEventListener('dragleave', () => z.classList.remove('ia-over'));
       z.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); z.classList.remove('ia-over'); add(e.dataTransfer.files); }); });
-    return { strip, clip, pick, has: () => files.length > 0, clear: () => { files.length = 0; draw(); },
+    return { strip, clip, pick, has: () => files.length > 0, data: () => [...files], put: l => { files.length = 0; files.push(...l); draw(); }, onDraw: f => { cb = f; }, clear: () => { files.length = 0; draw(); },
       upload: async (scope, ref) => { const ids = []; for (const d of files) { const id = await rpc('img_put', { p_scope: scope, p_ref: ref, p_data: d }); ids.push(id); imgCache.set(id, d); } return ids; } };
   }
   function imgThumbs(ids) {
