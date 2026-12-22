@@ -445,7 +445,7 @@
   .mm-ed{margin:0 !important;width:100%;font-size:14px !important;line-height:1.55;min-height:120px;border-radius:10px !important;resize:vertical}.mm-acts{display:flex;align-items:center;gap:6px;margin-top:8px}.mm-acts .note{margin-right:auto}
   .tk .tk-st{margin-right:34px}
   @media (max-width:640px){.tk-comp{flex-direction:column;align-items:stretch}.tk-btns{justify-content:flex-end}.tk-del{display:block}}
-  .tseg-wrap{margin-bottom:10px}.tseg button{padding:6px 14px;font-size:13.5px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tsc.red{color:#dc2626 !important}
+  .tseg-wrap{margin-bottom:10px}@media (max-width:640px){.tseg{display:flex;overflow-x:auto;scrollbar-width:none}.tseg::-webkit-scrollbar{display:none}.tseg button{white-space:nowrap;flex:0 0 auto;padding:6px 11px}}.tseg button{padding:6px 14px;font-size:13.5px}.tsc{display:inline-block;min-width:18px;font-size:11px;font-weight:800;color:var(--brand)}.tsc.red{color:#dc2626 !important}
 .my-add{display:grid;grid-template-columns:38px 1fr 150px auto auto;gap:8px;align-items:center}
   .my-shr{display:flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer;margin:0}.my-shr input{width:auto;margin:0}
   .my-tag.sh{background:#e0f2fe;color:#075985}.my-av{flex:0 0 28px;height:28px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:800}
@@ -700,7 +700,7 @@
   .gh-vt summary,.gh-pr summary{cursor:pointer;font-weight:650}.gh-vt table{margin-top:10px}.gh-vt td,.gh-vt th{text-align:right}.gh-vt td:first-child,.gh-vt th:first-child{text-align:left}.gh-sum td{font-weight:700;background:#f6f8f7}.gh-pt{margin-top:10px}.gh-pt input{padding:6px 8px;font-size:14px}.gh-acts{display:flex;gap:8px;margin-top:10px}
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
-  .gv-form{display:grid;gap:8px}.gv-form textarea{min-height:54px}.gv-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gv-k{font-size:12.5px;color:var(--muted);min-width:68px}.gv-who{margin:0}.gv-l input[type=date]{width:auto;padding:4px 8px}.gv-all{font-size:12px}.gv-when button.on,.gv-who button.on{background:#1f6b50;color:#fff;border-color:#1f6b50}.my-tag.give{background:#fff1e6;color:#b45309}
+  .gv-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.gv-sk{font-size:12.5px;color:var(--muted);margin-right:2px}.gv-p{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px 2px 3px;font:inherit;font-size:12.5px;cursor:pointer}.gv-p:hover{border-color:#1f6b50}.gv-p .my-av{width:22px;height:22px;font-size:9.5px}.gv-form{display:grid;gap:8px}.gv-form textarea{min-height:54px}.gv-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gv-k{font-size:12.5px;color:var(--muted);min-width:68px}.gv-who{margin:0}.gv-l input[type=date]{width:auto;padding:4px 8px}.gv-all{font-size:12px}.gv-when button.on,.gv-who button.on{background:#1f6b50;color:#fff;border-color:#1f6b50}.my-tag.give{background:#fff1e6;color:#b45309}@media (max-width:640px){.gv-strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gv-strip::-webkit-scrollbar{display:none}.gv-strip>*{flex:0 0 auto}.gv-sk{font-size:0}.gv-sk::before{content:'📌 맡기기';font-size:12px}}
   .cv-ur{color:#d4a106;font-weight:800;font-size:12px;cursor:help}
   .ovs-pick{position:relative}.ovs-sr{display:flex;flex-direction:column;max-height:240px;overflow:auto;border-radius:8px}.ovs-sr:not(:empty){border:1px solid var(--line);margin-top:4px;background:#fff}.ovs-si{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 10px;cursor:pointer;font:inherit;font-size:13.5px;border-top:1px solid #f1f3f2}.ovs-si:first-child{border-top:0}.ovs-si:hover,.ovs-si.hi{background:#eaf6f0}.ovs-si .m,.ovs-pl .m{color:var(--muted);font-size:12px}.ovs-pl{font-size:13px;margin-top:5px;color:#1f6b50;font-weight:600}
   .ovs-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.ovs-side{position:sticky;top:12px;display:grid;gap:8px}
@@ -1045,7 +1045,7 @@
   <section id="tab-family" style="display:none"><div id="famBody"></div></section>
 
   <section id="tab-todo" style="display:none">
-    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button><button type="button" data-v="give" id="giveSegBtn" style="display:none">📌 직원에게 맡기기 <span class="tsc" id="giveCnt"></span></button></div></div>
+    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button><button type="button" data-v="give" id="giveSegBtn" style="display:none">📌 맡긴 일 <span class="tsc" id="giveCnt"></span></button></div></div>
     <div id="myTodo"></div>
     <div id="memoBox"></div>
     <div id="giveBox" style="display:none"></div>
@@ -1961,6 +1961,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       : (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at));
     const kids = [
       (addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add)), addRow), ia.strip,
+      isOwner() ? giveStrip() : null,
     ];
     // 달력(왼쪽) + 목록(오른쪽). 날짜를 누르면 그날 걸친 할 일만 목록에 보임
     const onDay = (x, k) => { const a = x.start_date || x.due, b = x.due || x.start_date; return a && a <= k && k <= b; };
@@ -2074,6 +2075,35 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'note', text: x.done ? `✓ ${fmtDT(x.done_at)} 완료` : pending ? '아직 직원에게 안 보이는 예약이에요' : '직원에게 보낸 일이에요' }), msg,
       el('div', { class: 'actions' }, btn('저장', 'primary', () => save(false, false)), pending ? btn('지금 보내기', '', () => save(false, true)) : null,
         btn(pending ? '예약 취소' : '맡긴 일 취소', 'danger', () => { if (confirm(pending ? '이 예약을 취소할까요?' : '직원 할 일에서도 지워져요. 취소할까요?')) save(true); }), btn('닫기', 'ghost', closeModal))));
+  }
+
+  // 직원 이름을 눌러 바로 맡기기 (원장 12-22)
+  const givePeople = () => (wf.staff || []).filter(x => x.role !== 'owner' && !x.hidden && !x.limited && x.active !== false);
+  function giveStrip() {
+    const ppl = givePeople(); if (!ppl.length) return null;
+    return el('div', { class: 'gv-strip' }, el('span', { class: 'gv-sk', text: '📌 직원에게 맡기기' }),
+      ...ppl.map(x => el('button', { type: 'button', class: 'gv-p', title: `${x.name}에게 할 일 맡기기`, onclick: () => giveModal(x) },
+        el('span', { class: 'my-av', style: `--c:${staffColor(x)}`, text: (x.name || '').slice(-2) }), el('span', { text: x.name }))));
+  }
+  function giveModal(x) {
+    let show = 'now';
+    const ta = el('textarea', { maxlength: 500, rows: 3, placeholder: `${x.name}에게 맡길 일`, 'data-nodraft': '' });
+    const dIn = el('input', { type: 'date', min: addDays(today(), 1), style: 'display:none' }), due = el('input', { type: 'date' }), msg = el('div', { class: 'note' });
+    const sd = () => show === 'work' ? nextWork() : show === 'mon' ? nextMonday() : show === 'date' ? dIn.value : '';
+    const send = btn('지금 보내기', 'primary', async ev => { const b = ev.currentTarget, body = ta.value.trim(), d = sd();
+      if (!body) { msg.textContent = '맡길 일을 적어 주세요'; ta.focus(); return; } if (show === 'date' && !d) { msg.textContent = '보낼 날짜를 골라 주세요'; return; }
+      b.disabled = true; try { await rpc('mytodo_assign', { p: { to: [x.id], body, due: due.value || '', show_on: d } }); closeModal(); toast(d ? `${md(d)}(${wdK(d)}) 아침 8시에 ${x.name}에게 보낼게요` : `${x.name}에게 보냈어요`); loadGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
+    const upd = () => { const d = sd(); send.textContent = d ? `📅 ${md(d)}(${wdK(d)}) 아침에 보내기` : show === 'date' ? '날짜를 골라 주세요' : '지금 보내기'; dIn.style.display = show === 'date' ? '' : 'none'; };
+    dIn.addEventListener('input', upd);
+    const opts = [['now', '지금'], ['work', `다음 진료일 ${md(nextWork())}(${wdK(nextWork())})`], ['mon', `월 ${md(nextMonday())}`], ['date', '날짜']];
+    const chips = el('div', { class: 'chips gv-when' }, ...opts.map(([k, t]) => el('button', { type: 'button', class: k === show ? 'on' : '', text: t, onclick: e => { show = k; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); upd(); if (k === 'date') dIn.focus(); } })));
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
+    openModal(el('div', {}, el('h3', { text: `📌 ${x.name}에게 맡기기` }), ta,
+      el('div', { class: 'gv-l', style: 'margin-top:8px' }, el('span', { class: 'gv-k', text: '보낼 때' }), chips, dIn),
+      el('div', { class: 'gv-l', style: 'margin-top:6px' }, el('span', { class: 'gv-k', text: '마감 (선택)' }), due),
+      el('div', { class: 'note', style: 'margin-top:6px', text: '예약하면 그날 아침 8시에 나타나고 알림이 가요. 완료하면 원장님께 알림.' }), msg,
+      el('div', { class: 'actions' }, send, btn('닫기', 'ghost', closeModal))));
+    setTimeout(() => ta.focus(), 50);
   }
   async function loadTasks() { try { const [a, b] = await Promise.all([rpc('task_list'), rpc('reactions_list', { p_type: 'task' }).catch(() => [])]); tasks = a || []; reacts.task = b || []; } catch (e) { console.error(e); } }
   // ----- 이모티콘 반응 (👍 👌 …) -----
