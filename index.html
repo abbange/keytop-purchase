@@ -1367,7 +1367,7 @@
     // OTP가 필요한지는 서버가 정한다: 비밀번호로 들어온 원장은 필요, 등록된 휴대폰의 지문·얼굴(QR 승인 포함)은 필요 없음
     try { me = await sb.rpc('whoami').then(r => { if (r.error) throw r.error; return r.data; }); }
     catch (e) { if (/MFA_REQUIRED/.test(e.message || '')) { showLogin('otpBox'); loginMsg(''); setTimeout(() => $('#otp-code').focus(), 50); return; }
-      await sb.auth.signOut(); showLogin('loginForm'); loginMsg(/AUTH/.test(e.message) ? '이 계정은 사용이 중지되었거나 연결된 직원이 없습니다' : e.message); return; }
+      await sb.auth.signOut({ scope: 'local' }); showLogin('loginForm'); loginMsg(/AUTH/.test(e.message) ? '이 계정은 사용이 중지되었거나 연결된 직원이 없습니다' : e.message); return; }
     await loadStaff(); enterApp();
   }
   $('#otpBox').addEventListener('submit', async e => {
@@ -1377,7 +1377,7 @@
       if (!ok) throw new Error('BAD'); $('#otp-code').value = ''; await afterSignIn(); }
     catch (err) { loginMsg('코드가 맞지 않습니다'); }
   });
-  $('#otpCancel').addEventListener('click', async () => { await sb.auth.signOut(); showLogin('loginForm'); });
+  $('#otpCancel').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); showLogin('loginForm'); });
 
   // ----- 지문·얼굴 로그인(휴대폰) · QR 로그인(PC) — 비밀번호 로그인은 그대로 둔다 -----
   // 휴대폰: 급여명세서용으로 등록한 그 휴대폰이 서명하면 서버가 누구인지 알고 일회용 로그인 토큰을 준다.
@@ -1465,7 +1465,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
