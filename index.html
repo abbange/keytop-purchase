@@ -2048,7 +2048,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
       el('button', { type: 'button', class: 'my-chk', title: t.done ? '완료 취소' : '완료', text: t.done ? '✓' : '', onclick: toggle }),
       el('div', { class: 'my-tx', onclick: e => { if (e.target.closest('.ia-show')) return; myEdit(t); } }, el('div', { class: 'my-b', text: t.body }), imgThumbs(t.imgs),
-        el('div', { class: 'my-m' }, t.assigned_by && t.assigned_by !== me.id ? el('span', { class: 'my-tag give', text: '📌 원장님이 맡김' }) : null, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), (t.due || t.start_date) ? el('span', { class: 'my-pd', text: '📅 ' + periodText(t.start_date, t.due) }) : null, t.remind_days != null && !t.done ? el('span', { text: remLabel(t.remind_days) }) : null)),
+        el('div', { class: 'my-m' }, t.assigned_by && t.assigned_by !== me.id ? el('span', { class: 'my-tag give', text: '📌 원장님이 맡김' }) : null, t.freeze_d ? el('span', { class: 'my-tag', text: t.done ? `✓ ${t.done_by === me.id ? '내' : staffName(t.done_by) || '원장님'}${t.done_by === me.id ? '가' : ''} 완료` : '한 명이 하면 모두 완료' }) : null, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), (t.due || t.start_date) ? el('span', { class: 'my-pd', text: '📅 ' + periodText(t.start_date, t.due) }) : null, t.remind_days != null && !t.done ? el('span', { text: remLabel(t.remind_days) }) : null)),
       d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null);
   }
   function myEdit(t) {
@@ -2085,7 +2085,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const err = () => w.show === 'now' ? '' : !day() ? '보낼 날짜를 골라 주세요' : !w.time ? '보낼 시간을 골라 주세요' : whenPast(get()) ? '이미 지난 시간이에요. 다시 골라 주세요' : '';
     return { nodes: [chips, dIn, tIn], get, err, draw };
   }
-  async function loadGive() { const [r, g] = await Promise.all([rpc('mytodo_assigned').catch(() => []), rpc('give_groups_list').catch(() => null)]); GIVE.rows = r || []; if (g) GIVE.groups = g; drawGiveStrip();
+  async function loadGive() { const [r, g, fz] = await Promise.all([rpc('mytodo_assigned').catch(() => []), rpc('give_groups_list').catch(() => null), rpc('freeze_get').catch(() => null)]); if (fz) GIVE.fz = fz; GIVE.rows = r || []; if (g) GIVE.groups = g; drawGiveStrip();
     const n = giveSends(GIVE.rows).filter(l => l.some(x => !x.done) && !givePend(l[0])).length; const c = $('#giveCnt'); if (c) c.textContent = n || ''; }
   const nextWork = () => { let d = addDays(today(), 1); while ([0, 1].includes(new Date(d + 'T00:00:00').getDay())) d = addDays(d, 1); return d; }; // 다음 진료일 (일·월 휴진 건너뜀)
   const wdK = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
@@ -2121,7 +2121,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'gv-l', style: 'justify-content:flex-end' }, msg, send)), fm),
       el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그 시간에(5분 단위) 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하면 원장님께 알림.' }),
       ...sec('⏳ 예약', wait.sort((a, b) => a[0].show_at.localeCompare(b[0].show_at))), ...sec('진행 중', doing), ...sec('완료 (30일)', done),
-      !rows.length ? el('div', { class: 'empty', text: '아직 맡긴 일이 없어요' }) : null));
+      !rows.length ? el('div', { class: 'empty', text: '아직 맡긴 일이 없어요' }) : null, freezeRow()));
   }
   function giveEdit(l) { // l: 한 번에 보낸 것(여러 명일 수 있음). 고치기는 아직 안 끝낸 사람 모두에게 적용
     const left = l.filter(y => !y.done), T = left.length ? left : l, x = T[0], many = l.length > 1;
@@ -2178,6 +2178,23 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'actions' }, btn('저장', 'primary', save), g ? btn('묶음 삭제', 'danger', async () => { if (!confirm(`"${g.name}" 묶음을 지울까요? 이미 맡긴 일은 그대로 있어요.`)) return; try { await rpc('give_group_delete', { p_id: g.id }); await after('묶음을 지웠어요'); } catch (e) { msg.textContent = errMsg(e); } }) : null, btn('닫기', 'ghost', closeModal))));
     setTimeout(() => nm.focus(), 50);
   }
+  // 🚰 영하 예보 때 자동으로 가는 동파 방지 할 일 (원장 12-22)
+  const fzTemp = n => n === 0 ? '영하' : `${n}℃ 아래`;
+  function freezeRow() { const f = GIVE.fz; if (!f) return null; const L = (f.log || []).find(x => x.alerted);
+    return el('div', { class: 'my-r', style: 'cursor:pointer;margin-top:12px;border:1px solid var(--line);border-radius:10px', onclick: freezeModal }, el('span', { class: 'my-av', style: `--c:${f.on ? '#0ea5e9' : '#9ca3af'}`, text: '🚰' }),
+      el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: '동파 방지 자동 할 일' + (f.on ? '' : ' · 꺼짐') }), el('div', { class: 'my-m' }, el('span', { text: f.on ? `예보가 ${fzTemp(f.th)}이면 오후 2시에 ${f.to.length ? f.to.length + '명' : '직원 모두'}에게` : '보내지 않아요' }),
+        L ? el('span', { text: `· 최근 ${md(L.d)} ${L.tmin}℃${L.name ? ` ✓ ${L.name}` : ''}` }) : null)), el('span', { class: 'cl-a', text: '내용 고치기' })); }
+  function freezeModal() { const f = GIVE.fz, all = givePeople().map(x => x.id), to = f.to.length ? f.to.filter(i => all.includes(i)) : [...all];
+    const ta = el('textarea', { rows: 5, maxlength: 400, 'data-nodraft': '', placeholder: '할 일을 한 줄에 하나씩' }); ta.value = f.body;
+    const on = el('input', { type: 'checkbox' }); on.checked = f.on; const T = [0, -3, -5, -10], th = el('select', { style: 'width:auto' }, ...[...new Set([...T, f.th])].sort((a, b) => b - a).map(n => el('option', { value: String(n), text: n === 0 ? '영하 (0℃ 아래)' : `${n}℃ 아래` }))); th.value = String(f.th);
+    const msg = el('div', { class: 'note', style: 'color:var(--danger)' });
+    openModal(el('div', {}, el('h3', { style: 'margin-bottom:18px', text: '🚰 동파 방지 자동 할 일' }), ta,
+      el('div', { class: 'gv-l', style: 'margin-top:8px' }, el('span', { class: 'gv-k', text: '예보 기온' }), th, el('label', { style: 'display:inline-flex;gap:6px;align-items:center;margin:0 0 0 10px' }, on, el('span', { text: '켜기' }))),
+      el('div', { class: 'gv-l', style: 'margin-top:6px' }, el('span', { class: 'gv-k', text: '받을 사람' }), giveWho(to, () => { msg.textContent = ''; })),
+      el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6', text: '진료일 오후 2시에 예보를 보고 각자 "내 할 일"과 휴대폰 알림으로 보내요(원장님 포함). 한 명이 완료하면 모두 완료돼요. 다음 날이 휴진이면 다시 문 여는 날 아침까지의 최저기온을 봐요.' }),
+      f.log.length ? el('div', { class: 'note', style: 'margin-top:8px;line-height:1.7' }, ...f.log.filter(x => x.tmin != null).map(x => el('div', { text: `${md(x.d)}(${wdK(x.d)}) 최저 ${x.tmin}℃ · ${x.alerted ? '보냄' : '안 보냄'}${x.name ? ` · ✓ ${x.name} ${fmtDT(x.done_at)}` : ''}` }))) : null, msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { const b = ev.currentTarget; if (!ta.value.trim()) { msg.textContent = '할 일 내용을 적어 주세요'; ta.focus(); return; } if (!to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; }
+        b.disabled = true; try { await rpc('freeze_save', { p: { on: on.checked, th: +th.value, to: to.length === all.length ? [] : to, body: ta.value } }); closeModal(); toast('저장했어요'); renderGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } }), btn('닫기', 'ghost', closeModal)))); }
   function giveModal(ids) {
     const w = { show: 'now', date: '', time: '' }, to = [...ids];
     const label = () => { const m = GIVE.groups.find(y => sameSet(groupIds(y), to)); return m ? `${m.name} ${to.length}명` : to.length === 1 ? staffName(to[0]) : `${to.length}명`; };
