@@ -701,6 +701,7 @@
   .gh-sheet{position:fixed;left:-10000px;top:0;z-index:-1}.gh-sheet>div>*{flex-shrink:0}
   @media(max-width:640px){.gh-row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.gh-row>span{font-size:12px}.gh-h{display:none}}
   .gv-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.gv-sk{font-size:12.5px;color:var(--muted);margin-right:2px}.gv-p{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px 2px 3px;font:inherit;font-size:12.5px;cursor:pointer}.gv-p:hover{border-color:#1f6b50}.gv-p .my-av{width:22px;height:22px;font-size:9.5px}.gv-form{display:grid;gap:8px}.gv-form textarea{min-height:54px}.gv-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gv-k{font-size:12.5px;color:var(--muted);min-width:68px}.gv-who{margin:0}.gv-l input[type=date],.gv-l input[type=time]{width:auto;padding:4px 8px}.gv-all{font-size:12px}.gv-when button.on,.gv-who button.on{background:#1f6b50;color:#fff;border-color:#1f6b50}.my-tag.give{background:#fff1e6;color:#b45309}@media (max-width:640px){.gv-strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gv-strip::-webkit-scrollbar{display:none}.gv-strip>*{flex:0 0 auto}.gv-sk{font-size:0}.gv-sk::before{content:'📌 맡기기';font-size:12px}}
+  .otp-bg{z-index:60}.otp-in{font-size:20px;letter-spacing:.3em;text-align:center;margin-top:8px}.otp-in::placeholder{letter-spacing:0;font-size:15px}
   .cv-ur{color:#d4a106;font-weight:800;font-size:12px;cursor:help}
   .ovs-pick{position:relative}.ovs-sr{display:flex;flex-direction:column;max-height:240px;overflow:auto;border-radius:8px}.ovs-sr:not(:empty){border:1px solid var(--line);margin-top:4px;background:#fff}.ovs-si{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 10px;cursor:pointer;font:inherit;font-size:13.5px;border-top:1px solid #f1f3f2}.ovs-si:first-child{border-top:0}.ovs-si:hover,.ovs-si.hi{background:#eaf6f0}.ovs-si .m,.ovs-pl .m{color:var(--muted);font-size:12px}.ovs-pl{font-size:13px;margin-top:5px;color:#1f6b50;font-weight:600}
   .ovs-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}.ovs-side{position:sticky;top:12px;display:grid;gap:8px}
@@ -1263,7 +1264,7 @@
   const localISO = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
   const today = () => localISO(new Date());
   const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); };
-  const errMsg = e => { const m = (e && e.message) || String(e); if (/MFA_REQUIRED/.test(m)) return 'OTP 인증이 필요합니다'; if (/AUTH/.test(m)) return '로그인이 필요합니다'; if (/FORBIDDEN/.test(m)) return '권한이 없습니다'; return m; };
+  const errMsg = e => { const m = (e && e.message) || String(e); if (/MFA_REQUIRED|OTP_REQUIRED/.test(m)) return 'OTP 인증이 필요합니다'; if (/AUTH/.test(m)) return '로그인이 필요합니다'; if (/FORBIDDEN/.test(m)) return '권한이 없습니다'; return m; };
 
   let me = null;            // {id,name,role,login_id}
   let staff = [];           // login list
@@ -1273,7 +1274,24 @@
   const staffName = id => (staff.find(s => s.id === id) || (typeof wf !== 'undefined' && (wf.staffAll || []).find(s => s.id === id)) || {}).name || '직원';
   const live = () => items.filter(i => !i.deleted_at);
 
-  async function rpc(fn, args = {}) {
+  // ---------- 원장 OTP 확인 창 (금고·명세서·백업·계정 관리: 30분 안에 OTP를 친 적이 없으면 서버가 OTP_REQUIRED로 막는다) ----------
+  const needOtp = e => !!e && (e.code === 'OTP_REQUIRED' || /OTP_REQUIRED|OTP 인증이 필요/.test(e.message || ''));
+  async function otpCheck(code) { // 등록한 OTP 기기 중 어느 쪽 코드든
+    const { data } = await sb.auth.mfa.listFactors(); const fs = (data && data.totp || []).filter(x => x.status === 'verified'); if (!fs.length) throw Object.assign(new Error('NO_OTP'), { code: 'NO_OTP' });
+    for (const f of fs) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }); if (!error) return true; } return false; }
+  function otpForm(done, cancel, why) {
+    const inp = el('input', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '6자리 코드', 'aria-label': 'OTP 6자리 코드', class: 'otp-in' }), msg = el('div', { class: 'note', style: 'color:var(--danger);min-height:18px' }); let busy = false;
+    const go = async () => { const c = inp.value.replace(/\D/g, ''); if (busy) return; if (c.length !== 6) { msg.textContent = '6자리 코드를 넣어 주세요'; inp.focus(); return; } busy = true; ok.disabled = true; msg.textContent = '';
+      try { if (await otpCheck(c)) { await done(); return; } msg.textContent = '코드가 맞지 않습니다'; inp.value = ''; inp.focus(); } catch (e) { msg.textContent = e.code === 'NO_OTP' ? 'OTP가 꺼져 있어요. 더보기 → 2단계 인증에서 먼저 켜 주세요' : '확인하지 못했어요. 다시 해 주세요'; } finally { busy = false; ok.disabled = false; } };
+    const ok = btn('확인', 'primary', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } }); inp.addEventListener('input', () => { if (inp.value.replace(/\D/g, '').length === 6) go(); });
+    setTimeout(() => inp.focus(), 50);
+    return el('div', { class: 'otp-f' }, el('h3', { style: 'margin:0 0 6px', text: '🔐 OTP 확인' }), el('div', { class: 'note', style: 'line-height:1.7', text: (why || '이 작업에는 OTP가 필요해요.') + ' OTP 앱(또는 맥 암호 앱)의 6자리 코드를 넣어 주세요. 한 번 확인하면 30분 동안 다시 묻지 않아요.' }), inp, msg, el('div', { class: 'actions' }, ok, cancel ? btn('취소', '', cancel) : null));
+  }
+  let otpP = null; // 여러 요청이 한꺼번에 막혀도 창은 하나만
+  const askOtp = () => otpP || (otpP = new Promise(res => { const end = v => { bg.remove(); otpP = null; res(v); }; const bg = el('div', { class: 'modal-bg show otp-bg' }, el('div', { class: 'modal' }, otpForm(() => end(true), () => end(false)))); document.body.append(bg); }));
+  const withOtp = async f => { try { return await f(); } catch (e) { if (!needOtp(e) || !isOwner() || !(await askOtp())) throw e; return await f(); } };
+  const rpc = (fn, args) => withOtp(() => rpc1(fn, args));
+  async function rpc1(fn, args = {}) {
     const { data, error } = await sb.rpc(fn, { p_staff: me ? me.id : null, p_pin: '', ...args });
     if (error && /MFA_REQUIRED|AUTH/.test(error.message || '') && me) { toast('다시 로그인해 주세요'); logout(); }
     if (error) throw error;
@@ -1321,7 +1339,8 @@
   try { localStorage.removeItem('kt_me'); } catch (e) {}  // 예전 PIN 저장분 삭제
   const loginMsg = t => { $('#loginMsg').textContent = t || ''; };
   const showLogin = box => { if (box !== 'qrBox' && typeof qrStop === 'function') qrStop(); ['loginForm', 'otpBox', 'migrateBox', 'qrBox'].forEach(id => $('#' + id).style.display = id === box ? '' : 'none'); $('#login').style.display = ''; $('#app').style.display = 'none'; };
-  async function callAccount(body) {
+  const callAccount = body => withOtp(() => callAccount1(body));
+  async function callAccount1(body) {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(FN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (session ? session.access_token : SUPABASE_KEY) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -1345,17 +1364,16 @@
     finally { $('#li-btn').disabled = false; }
   });
   async function afterSignIn() {
-    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') { showLogin('otpBox'); loginMsg(''); setTimeout(() => $('#otp-code').focus(), 50); return; }
+    // OTP가 필요한지는 서버가 정한다: 비밀번호로 들어온 원장은 필요, 등록된 휴대폰의 지문·얼굴(QR 승인 포함)은 필요 없음
     try { me = await sb.rpc('whoami').then(r => { if (r.error) throw r.error; return r.data; }); }
-    catch (e) { await sb.auth.signOut(); showLogin('loginForm'); loginMsg(/AUTH/.test(e.message) ? '이 계정은 사용이 중지되었거나 연결된 직원이 없습니다' : e.message); return; }
+    catch (e) { if (/MFA_REQUIRED/.test(e.message || '')) { showLogin('otpBox'); loginMsg(''); setTimeout(() => $('#otp-code').focus(), 50); return; }
+      await sb.auth.signOut(); showLogin('loginForm'); loginMsg(/AUTH/.test(e.message) ? '이 계정은 사용이 중지되었거나 연결된 직원이 없습니다' : e.message); return; }
     await loadStaff(); enterApp();
   }
   $('#otpBox').addEventListener('submit', async e => {
     e.preventDefault(); const code = $('#otp-code').value.replace(/\D/g, ''); if (code.length !== 6) { loginMsg('6자리 코드를 입력하세요'); return; }
     // OTP가 여러 개(휴대폰 + 백업: 맥 암호 앱 등)면 어느 쪽 코드든 받는다
-    try { const { data } = await sb.auth.mfa.listFactors(); const fs = (data.totp || []).filter(x => x.status === 'verified'); let ok = false;
-      for (const f of fs) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code }); if (!error) { ok = true; break; } }
+    try { const ok = await otpCheck(code);
       if (!ok) throw new Error('BAD'); $('#otp-code').value = ''; await afterSignIn(); }
     catch (err) { loginMsg('코드가 맞지 않습니다'); }
   });
@@ -1368,7 +1386,8 @@
     const r = await fetch(PK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, body: JSON.stringify({ ...body, touch: isPhone() }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'SERVER'), { code: j.error || 'SERVER' }); return j;
   }
-  async function pkSession(tokenHash) { let r = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'email' }); if (r.error) r = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' }); if (r.error) throw Object.assign(new Error('SESSION'), { code: 'SESSION' }); }
+  async function pkSession({ token_hash: tokenHash, ticket }, rid) { let r = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'email' }); if (r.error) r = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' }); if (r.error) throw Object.assign(new Error('SESSION'), { code: 'SESSION' });
+    if (ticket) try { await callPk1({ action: 'login_mark', rid, ticket }); } catch (e) {} } // 실패하면 원장은 OTP를 한 번 묻는다
   const keepFromBox = () => { try { if ($('#li-keep').checked) localStorage.setItem(KEEP_K, '1'); else localStorage.removeItem(KEEP_K); } catch (e) {} };
   const pkLoginErr = e => e && e.code === 'NO_CRED' ? '이 휴대폰 등록이 초기화됐어요. 비밀번호로 로그인한 뒤 급여명세서 화면에서 다시 등록해 주세요'
     : e && e.name === 'NotAllowedError' ? '취소됐거나, 이 휴대폰이 아직 등록되지 않았어요. 처음에는 비밀번호로 로그인한 뒤 급여명세서 화면에서 "지금 미리 등록"을 해 주세요'
@@ -1378,7 +1397,7 @@
   function loginAltInit(pre) { const sup = pkSupported(), ph = isPhone(); $('#li-alt').style.display = sup || !ph ? '' : 'none'; $('#li-pk').style.display = ph && sup ? '' : 'none'; $('#li-qr').style.display = ph ? 'none' : ''; if (pre && ph && sup && !me && (!pkPre || Date.now() - pkPre.at > 100000)) pkPrefetch(); }
   $('#li-pk').addEventListener('click', async () => { loginMsg(''); const b = $('#li-pk'); b.disabled = true; keepFromBox();
     try { let o = pkPre && Date.now() - pkPre.at < 100000 ? await pkPre.p : null; pkPre = null; if (!o) o = await pkPub({ action: 'login_options' });
-      const resp = await pkGet(o.options); const r = await pkPub({ action: 'login_verify', rid: o.rid, response: resp }); await pkSession(r.token_hash); await afterSignIn(); }
+      const resp = await pkGet(o.options); const r = await pkPub({ action: 'login_verify', rid: o.rid, response: resp }); await pkSession(r, o.rid); await afterSignIn(); }
     catch (e) { loginMsg(pkLoginErr(e)); pkPrefetch(); } finally { b.disabled = false; } });
   // PC QR
   let qrP = null; const loadQR = () => qrP || (qrP = new Promise((res, rej) => { if (window.qrcode) return res(window.qrcode); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; sc.onload = () => res(window.qrcode); sc.onerror = () => { qrP = null; rej(new Error('QR 도구를 불러오지 못했어요')); }; document.head.append(sc); }));
@@ -1394,7 +1413,7 @@
       let n = 0; QR.timer = setInterval(async () => { const left = Math.max(0, Math.ceil((QR.until - Date.now()) / 1000)); $('#qrLeft').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 남음`;
         if (!left) { end('시간이 지났어요. QR을 다시 만들어 주세요'); return; } if (++n % 2 || QR.busy) return; QR.busy = true;
         try { const rid = QR.rid, t = await pkPub({ action: 'qr_poll', rid, poll_key: QR.key }); if (rid !== QR.rid) return;
-          if (t.status === 'ok') { clearInterval(QR.timer); QR.timer = null; QR.rid = QR.key = null; $('#qrImg').replaceChildren(el('div', { class: 'note', text: '승인됐어요. 로그인하는 중…' })); try { await pkSession(t.token_hash); await afterSignIn(); } catch (e) { showLogin('loginForm'); loginMsg(pkLoginErr(e)); } }
+          if (t.status === 'ok') { clearInterval(QR.timer); QR.timer = null; QR.rid = QR.key = null; $('#qrImg').replaceChildren(el('div', { class: 'note', text: '승인됐어요. 로그인하는 중…' })); try { await pkSession(t, rid); await afterSignIn(); } catch (e) { showLogin('loginForm'); loginMsg(pkLoginErr(e)); } }
           else if (t.status === 'cancelled') end('휴대폰에서 고른 숫자가 달라 취소됐어요. QR을 다시 만들어 주세요'); else if (t.status === 'expired') end('시간이 지났어요. QR을 다시 만들어 주세요'); }
         catch (e) {} finally { QR.busy = false; } }, 1000);
     } catch (e) { showLogin('loginForm'); loginMsg(e && e.code ? pkLoginErr(e) : (e.message || 'QR을 만들지 못했어요')); } }
@@ -1493,11 +1512,14 @@
     $('#mfaActions').replaceChildren(...(!f ? [btn('🔐 OTP 켜기', 'primary', () => enrollMfa())] : [
       ...vf.map(x => el('div', { class: 'mfadev' }, el('span', { text: '📱 ' + (x.friendly_name || 'OTP') + ' · ' + fmtDate(x.created_at) }),
         vf.length > 1 ? btn('삭제', 'ghost', () => openModal(el('div', {}, el('h3', { text: 'OTP 기기 삭제' }), el('div', { class: 'note', text: `"${x.friendly_name}"을 지우면 그 기기 코드로는 더 이상 로그인할 수 없습니다. 잃어버린 휴대폰이면 지우세요.` }),
-          el('div', { class: 'actions' }, btn('삭제', 'danger', async () => { const { error } = await sb.auth.mfa.unenroll({ factorId: x.id }); closeModal(); if (error) toast(error.message); else { toast('삭제했습니다'); refreshMfa(); } }), btn('취소', '', closeModal))))) : null)),
+          el('div', { class: 'actions' }, btn('삭제', 'danger', async () => { if (!(await otpAal2())) return; const { error } = await sb.auth.mfa.unenroll({ factorId: x.id }); closeModal(); if (error) toast(error.message); else { toast('삭제했습니다'); refreshMfa(); } }), btn('취소', '', closeModal))))) : null)),
       btn('➕ 백업 기기 추가', vf.length < 2 ? 'primary' : '', () => enrollMfa(true))]));
     if (!f && !$('#banner').querySelector('.mfawarn')) $('#banner').append(el('div', { class: 'banner mfawarn', text: '🔐 원장 계정에 OTP(2단계 인증)를 켜 주세요 — 더보기 → 2단계 인증' }));
   }
+  // OTP 기기를 더하거나 지우려면 이 로그인에서 OTP를 친 적이 있어야 한다
+  const otpAal2 = async () => { const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return !a || a.nextLevel !== 'aal2' || a.currentLevel === 'aal2' || await askOtp(); };
   async function enrollMfa(backup) {
+    if (!(await otpAal2())) return;
     const { data: old } = await sb.auth.mfa.listFactors(); for (const f of (old && old.all || []).filter(x => x.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
     const n = (old && old.totp || []).filter(x => x.status === 'verified').length;
     const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: '키탑 워크스페이스', friendlyName: n ? `백업 ${n} (${today().slice(5)})` : '키탑 워크스페이스' });
@@ -5822,7 +5844,8 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   const pkUA = () => (isPhone() && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iPad ' : '') + navigator.userAgent;
   const b64u = { enc: buf => { const u = new Uint8Array(buf); let t = ''; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
     dec: str => { const t = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - str.length % 4) % 4)); const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; } };
-  async function callPk(body) {
+  const callPk = body => withOtp(() => callPk1(body));
+  async function callPk1(body) {
     const { data: { session } } = await sb.auth.getSession(); if (!session) throw Object.assign(new Error('AUTH'), { code: 'AUTH' });
     const r = await fetch(PK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ ...body, touch: isPhone() }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'SERVER'), { code: j.error || 'SERVER' }); return j;
@@ -6307,7 +6330,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       el('span', { class: 'note', text: `${fmtDate(localISO(x.created_at)).slice(5)} 등록${x.last_used_at ? ' · 마지막 ' + fmtDT(x.last_used_at) : ''}` }),
       el('span', { class: 'ps-ma' }, btn('삭제', '', ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말 삭제?'; b.classList.add('danger'); setTimeout(() => { b._s = 0; b.textContent = '삭제'; b.classList.remove('danger'); }, 3000); return; } rpc('vault_pk_remove', { p_cred_id: x.cred_id }).then(() => { toast('삭제했어요'); vaultPkManage(); }).catch(e => toast(errMsg(e))); }))));
     openModal(el('div', { class: 'vpk-m' }, el('h3', { text: '🔐 지문·얼굴로 금고 열기' }),
-      el('div', { class: 'note', style: 'line-height:1.7', text: '등록한 기기에서는 금고 비밀번호를 치지 않고 지문·얼굴로 열 수 있어요. 금고 비밀번호는 예비로 그대로 쓸 수 있어요.' }),
+      el('div', { class: 'note', style: 'line-height:1.7', text: '등록한 기기에서는 금고 비밀번호를 치지 않고 지문·얼굴로 열 수 있어요(OTP는 따로). 등록한 휴대폰은 로그인할 때 OTP도 묻지 않아요. 기기를 지우면 지문·얼굴로 한 로그인도 모두 끊겨요.' }),
       ...(rows.length ? rows : [el('div', { class: 'empty', style: 'padding:12px', text: '아직 등록한 기기가 없어요' })]),
       el('div', { class: 'note', style: 'margin-top:10px;line-height:1.7;color:var(--danger)', text: '원장님만 쓰는 기기에서만 등록하세요. 병원 공용 PC처럼 다른 사람이 잠금을 풀 수 있는 기기는 등록하지 마세요.' }),
       el('div', { class: 'actions' }, VB.pk.length < 5 ? btn('이 기기 등록', 'primary', vaultPkAdd) : null, btn('닫기', '', closeModal))));
@@ -6349,7 +6372,8 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   async function renderVault() {
     const box = $('#vaultBody'); if (!box || !isOwner()) return;
     if (!VB.key) {
-      let meta = null; try { const [g, k] = await Promise.all([rpc('vault_get'), rpc('vault_pk_list').catch(() => [])]); meta = g.meta; VB.pk = k || []; } catch (e) { box.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; }
+      if ($('#tab-vault').style.display === 'none') { box.replaceChildren(); return; } // 다른 화면을 보는 중에 저절로 잠긴 것
+      let meta = null; try { const [g, k] = await Promise.all([rpc1('vault_get'), rpc1('vault_pk_list').catch(() => [])]); meta = g.meta; VB.pk = k || []; } catch (e) { box.replaceChildren(needOtp(e) ? el('div', { class: 'card', style: 'max-width:420px' }, otpForm(renderVault, null, '원장 금고를 열려면 OTP가 필요해요.')) : el('div', { class: 'banner', text: errMsg(e) })); return; }
       VB.meta = meta;
       const pw = el('input', { type: 'password', placeholder: '금고 비밀번호', autocomplete: 'off' });
       if (!meta) {

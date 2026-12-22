@@ -9,7 +9,7 @@ import {
 import { isoBase64URL } from "npm:@simplewebauthn/server@14.2.0/helpers";
 
 export type Cred = { cred_id: string; public_key: string; counter: number; transports: string[] | null };
-export type Ctx = { staff_id: string; name: string; login_id: string | null; role: string; session_age: number | null; creds: Cred[] };
+export type Ctx = { staff_id: string; name: string; login_id: string | null; role: string; otp_fresh?: boolean; session_age: number | null; creds: Cred[] };
 export type Who = { user_id: string; session_id: string; ua: string; mobile: boolean };
 export type Cfg = { rpID: string; rpName: string; origins: string[] };
 export type Store = {
@@ -26,6 +26,8 @@ export type Store = {
   lrApprove(id: string, kind: "self" | "qr", user: string, cred_id: string, counter: number, code: string | null): Promise<{ email?: string; name?: string; error?: string }>;
   lrTake(id: string, pollKey: string): Promise<{ status: string; email?: string }>;
   lrCancel(id: string, pollKey: string): Promise<void>;
+  loginTicket(id: string): Promise<string | null>;   // 로그인 직후 세션에 "지문·얼굴 확인됨"을 붙일 일회용 표
+  loginMark(user: string, session: string, id: string, ticket: string): Promise<boolean>;
   mint(email: string): Promise<string>;   // 그 계정의 일회용 로그인 토큰(브라우저가 세션으로 바꿈)
 };
 export class Fail extends Error {
@@ -34,8 +36,7 @@ export class Fail extends Error {
 
 const PURPOSES = ["payslip", "vault"];  // 인증으로 열 수 있는 것: 직원 급여명세서(휴대폰만), 원장 금고(원장 기기)
 const REG_FRESH_S = 300;                // 직원 기기 등록은 비밀번호를 방금(5분 안) 넣은 세션에서만
-// 원장 기기는 금고용이다. 금고는 서버가 아니라 금고 비밀번호·기기 비밀값으로 잠겨 있어(등록할 때 금고 비밀번호 필요)
-// 등록만으로는 아무것도 열리지 않으므로, 휴대폰 전용·세션 신선도 조건을 두지 않는다.
+// 원장 기기(휴대폰)는 등록하면 OTP 없이 로그인할 수 있게 되므로, 등록할 때 30분 안의 OTP 확인이 반드시 필요하다.
 const maxCreds = (role: string) => (role === "owner" ? 5 : 1);
 const enc = new TextEncoder();
 
@@ -55,7 +56,14 @@ export async function handle(store: Store, cfg: Cfg, who: Who, body: Record<stri
   const action = String(body.action ?? "");
   const owner = ctx.role === "owner";
 
+  // 지문·얼굴(QR 포함)로 방금 만든 세션임을 표시: 원장은 OTP 없이 들어온다(금고는 따로 OTP). 직원에게는 아무 일도 하지 않는다.
+  if (action === "login_mark") {
+    if (!UUID_RE.test(String(body.rid ?? "")) || typeof body.ticket !== "string") return { ok: false };
+    return { ok: await store.loginMark(who.user_id, who.session_id, String(body.rid), body.ticket) };
+  }
+
   if (action === "reg_options") {
+    if (owner && !ctx.otp_fresh) throw new Fail("OTP_REQUIRED", 403);
     if (!owner && !who.mobile) throw new Fail("PHONE_ONLY", 403);
     if (ctx.creds.length >= maxCreds(ctx.role)) throw new Fail("ALREADY", 409);
     if (!owner && ctx.session_age > REG_FRESH_S) throw new Fail("PW_AGAIN", 403);
@@ -71,6 +79,7 @@ export async function handle(store: Store, cfg: Cfg, who: Who, body: Record<stri
   }
 
   if (action === "reg_verify") {
+    if (owner && !ctx.otp_fresh) throw new Fail("OTP_REQUIRED", 403);
     if (!owner && !who.mobile) throw new Fail("PHONE_ONLY", 403);
     if (ctx.creds.length >= maxCreds(ctx.role)) throw new Fail("ALREADY", 409);
     if (!owner && ctx.session_age > REG_FRESH_S) throw new Fail("PW_AGAIN", 403);
@@ -197,7 +206,7 @@ export async function handlePublic(store: Store, cfg: Cfg, meta: { ua: string; i
     const { cred, counter } = await verifyBy(store, cfg, r.challenge, body.response);
     const a = await store.lrApprove(rid, "self", cred.user_id, cred.cred_id, counter, null);
     if (a.error || !a.email) throw new Fail(a.error || "VERIFY", 400);
-    return { token_hash: await store.mint(a.email), name: a.name };
+    return { token_hash: await store.mint(a.email), ticket: await store.loginTicket(rid), name: a.name };
   }
   if (action === "qr_start") {
     const pollKey = isoBase64URL.fromBuffer(crypto.getRandomValues(new Uint8Array(32)));
@@ -224,7 +233,7 @@ export async function handlePublic(store: Store, cfg: Cfg, meta: { ua: string; i
     if (!UUID_RE.test(rid) || typeof body.poll_key !== "string") return { status: "expired" };
     const t = await store.lrTake(rid, body.poll_key);
     if (t.status !== "ok" || !t.email) return { status: t.status };
-    return { status: "ok", token_hash: await store.mint(t.email) };
+    return { status: "ok", token_hash: await store.mint(t.email), ticket: await store.loginTicket(rid) };
   }
   if (action === "qr_cancel") {
     if (UUID_RE.test(rid) && typeof body.poll_key === "string") await store.lrCancel(rid, body.poll_key);

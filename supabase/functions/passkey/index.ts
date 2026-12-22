@@ -35,6 +35,8 @@ const store: Store = {
   credLookup: (id) => call("_pk_cred_lookup", { p_cred_id: id }),
   lrApprove: (id, k, u, c, n, code) => call("_pk_lr_approve", { p_id: id, p_kind: k, p_user: u, p_cred_id: c, p_counter: n, p_code: code }),
   lrTake: (id, pk) => call("_pk_lr_take", { p_id: id, p_poll_key: pk }),
+  loginTicket: (id) => call("_pk_login_ticket", { p_id: id }),
+  loginMark: (u, s, id, t) => call("_pk_login_mark", { p_user: u, p_session: s, p_id: id, p_ticket: t }),
   lrCancel: (id, pk) => call("_pk_lr_cancel", { p_id: id, p_poll_key: pk }),
   // 검증이 끝난 계정에만 일회용 로그인 토큰을 만든다(메일은 보내지 않음). 브라우저가 verifyOtp로 세션으로 바꾼다.
   mint: async (email) => {
