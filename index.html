@@ -1312,7 +1312,7 @@
     return [me.id, md ? 'm:' + (h ? h.textContent.trim() : '') : 't:' + ((ta.closest('section[id]') || {}).id || ''), k ? k.dataset.key : '', ta.placeholder || ta.name || '', sib.indexOf(ta)].join('|');
   }
   function draftSave(ta) { const k = draftKey(ta) || (!ta.isConnected && ta._drK); if (!k) return; ta._drK = k; const all = draftStore(), v = ta.value;
-    if (v.trim().length < 5) { if (all[k]) { delete all[k]; draftPut(all); } return; }
+    if (v.trim().length < 2) { if (all[k]) { delete all[k]; draftPut(all); } return; }
     all[k] = { v, at: Date.now() }; draftPut(all); }
   function draftRestore(ta) {
     if (ta._drChecked) return; ta._drChecked = true; if (ta.value.trim()) return; const k = draftKey(ta); if (!k) return; ta._drK = k;
@@ -1465,7 +1465,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; MYADD = null; GIVE.keep = ''; GIVE.body = ''; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1539,12 +1539,20 @@
 
   // ---------- data ----------
   let pollTimer = null;
-  function startPolling() { clearInterval(pollTimer); pollTimer = setInterval(() => { if (document.visibilityState === 'visible') refresh(true); }, 30000); }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true); });
-  async function refresh(silent) {
+  function startPolling() { clearInterval(pollTimer); pollTimer = setInterval(() => { if (document.visibilityState === 'visible') refresh(true, true); }, 30000); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) refresh(true, true); });
+  // 글 쓰는 중에는 자동 새로고침(30초·창 전환)이 화면을 다시 그리지 않게 미룸 (원장 12-22: 할일 적다가 글이 지워짐). 칸을 벗어나거나 2분 동안 안 쓰면 그때 그림
+  let typeAt = 0, heldDraw = false; const TYPE_IDLE = 120e3;
+  const typeEl = () => { const a = document.activeElement; return a && !a.readOnly && !a.closest('#modal') && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/.test(a.type))) ? a : null; };
+  const typing = () => (!!typeEl() && Date.now() - typeAt < TYPE_IDLE) || [...document.querySelectorAll('.ia-th')].some(x => x.offsetParent && !x.closest('#modal, #myTodo')); // 첨부만 하고 아직 안 보낸 사진도 지킴
+  ['input', 'focusin', 'compositionupdate'].forEach(ev => document.addEventListener(ev, () => { typeAt = Date.now(); }, true));
+  document.addEventListener('focusout', () => { if (heldDraw) setTimeout(bgDraw, 400); }, true);
+  function bgDraw() { if (!me) { heldDraw = false; return; } if (typing()) { heldDraw = true; return; } heldDraw = false;
+    document.querySelectorAll('textarea').forEach(ta => { if (!ta._drSent && ta.value.trim()) draftSave(ta); }); renderAll(); renderBackup(); }
+  async function refresh(silent, bg) {
     if (!me) return;
     if (me.limited) { await loadPayMine(); renderPayslip(true); return; }
-    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadLgChecks(), loadPayMine()]); $('#banner').replaceChildren(); renderAll(); renderBackup(); }
+    try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadLgChecks(), loadPayMine()]); $('#banner').replaceChildren(); if (bg) bgDraw(); else { renderAll(); renderBackup(); } }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
   // 사이드바 구역 제목(원무·간호·행정·마케팅·원장, 원장 12-16): 그 구역에 보이는 메뉴가 없으면 제목도 숨김
@@ -1951,6 +1959,28 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function myCalendar(list) { const t = today(), nod = list.filter(x => !x.done && !x.due && !x.start_date).length; MYST.sel = myCalSel;
     const out = genCal(list, MYST, { range: x => [x.start_date || x.due, x.due || x.start_date], text: x => x.body, cls: x => (x.done ? 'dn' : '') + (x.due && x.due < t && !x.done ? ' ov' : ''), click: x => myEdit(x),
       rerender: () => { myCalSel = MYST.sel; renderMyTodo(); }, note: nod ? `날짜 없는 할 일 ${nod}개는 목록에서` : '' }); return out; }
+  // 새 할 일 적는 줄 — 사람마다 한 번만 만들어 두고 화면을 다시 그려도 같은 칸을 씀(적던 글·기간·사진이 그대로). 글은 이 기기에도 임시저장
+  let MYADD = null;
+  function myAdd() {
+    if (MYADD && MYADD.id === me.id) return MYADD;
+    const DK = 'kt_myadd_' + me.id, inp = el('input', { placeholder: '할 일을 적고 Enter (예: 유나쌤 3주년 챙길 준비)', maxlength: 500 }), per = { start: null, due: null, remind: null };
+    const due = el('button', { type: 'button', class: 'my-per', text: '📅 기간' });
+    const drawPer = () => { const tx = periodText(per.start, per.due); due.textContent = tx ? `📅 ${tx}${per.remind != null ? ' ' + remLabel(per.remind) : ''}` : '📅 기간'; due.classList.toggle('set', !!tx); };
+    due.addEventListener('click', () => periodDialog(per, v => { Object.assign(per, v); drawPer(); }));
+    const shr = el('input', { type: 'checkbox' }); try { shr.checked = localStorage.getItem('kt_myshare') === '1'; } catch (e) {}
+    shr.addEventListener('change', () => { try { localStorage.setItem('kt_myshare', shr.checked ? '1' : '0'); } catch (e) {} });
+    const addRow = el('div', { class: 'my-add' }), ia = imgAttach(inp, [inp, addRow]);
+    try { inp.value = localStorage.getItem(DK) || ''; } catch (e) {}
+    const keep = () => { try { inp.value.trim() ? localStorage.setItem(DK, inp.value) : localStorage.removeItem(DK); } catch (e) {} };
+    inp.addEventListener('input', keep);
+    let busy = false;
+    const add = async () => { if (busy) return; let body = inp.value.trim(); if (!body && !ia.has()) { inp.focus(); return; } if (!body) body = '📷 사진';
+      busy = true; try { const id = await rpc('mytodo_save', { p: { body, start: per.start, due: per.due, remind: per.remind, shared: shr.checked } }); if (ia.has()) { const ids = await ia.upload('todo', id); await rpc('mytodo_imgs', { p_id: id, p_imgs: ids }); }
+        inp.value = ''; keep(); Object.assign(per, { start: null, due: null, remind: null }); drawPer(); ia.clear(); await loadMyTodos(); renderMyTodo(); inp.focus(); } catch (e) { toast(errMsg(e)); } finally { busy = false; } };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
+    addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add));
+    return (MYADD = { id: me.id, addRow, ia, inp });
+  }
   function renderMyTodo() {
     if (!me) return;
     const v = todoView || (isOwner() ? 'ask' : 'mine');
@@ -1966,23 +1996,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (v === 'team') return renderTeamTodo();
     if (v === 'memo') return renderMemo();
     if (v !== 'mine') return;
-    const inp = el('input', { placeholder: '할 일을 적고 Enter (예: 유나쌤 3주년 챙길 준비)', maxlength: 500 }), per = { start: null, due: null, remind: null };
-    const due = el('button', { type: 'button', class: 'my-per', text: '📅 기간' });
-    const drawPer = () => { const tx = periodText(per.start, per.due); due.textContent = tx ? `📅 ${tx}${per.remind != null ? ' ' + remLabel(per.remind) : ''}` : '📅 기간'; due.classList.toggle('set', !!tx); };
-    due.addEventListener('click', () => periodDialog(per, v => { Object.assign(per, v); drawPer(); }));
-    const shr = el('input', { type: 'checkbox' }); try { shr.checked = localStorage.getItem('kt_myshare') === '1'; } catch (e) {}
-    shr.addEventListener('change', () => { try { localStorage.setItem('kt_myshare', shr.checked ? '1' : '0'); } catch (e) {} });
-    const addRow = el('div', { class: 'my-add' }), ia = imgAttach(inp, [inp, addRow]);
-    const add = async () => { let body = inp.value.trim(); if (!body && !ia.has()) { inp.focus(); return; } if (!body) body = '📷 사진';
-      try { const id = await rpc('mytodo_save', { p: { body, start: per.start, due: per.due, remind: per.remind, shared: shr.checked } }); if (ia.has()) { const ids = await ia.upload('todo', id); await rpc('mytodo_imgs', { p_id: id, p_imgs: ids }); }
-        inp.value = ''; Object.assign(per, { start: null, due: null, remind: null }); drawPer(); ia.clear(); await loadMyTodos(); renderMyTodo(); $('#myTodo input')?.focus(); } catch (e) { toast(errMsg(e)); } };
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) add(); });
+    const { addRow, ia, inp } = myAdd(), hadFocus = document.activeElement === inp;
     const sortSel = el('select', { class: 'my-sort' }, ...[['due', '마감순'], ['new', '최신순'], ['old', '오래된순']].map(([k, t]) => { const o = el('option', { value: k, text: t }); if (k === mySort) o.selected = true; return o; }));
     sortSel.addEventListener('change', () => { mySort = sortSel.value; try { localStorage.setItem('kt_mysort', mySort); } catch (e) {} renderMyTodo(); });
     const sorted = open.slice().sort(mySort === 'new' ? (a, b) => b.created_at.localeCompare(a.created_at) : mySort === 'old' ? (a, b) => a.created_at.localeCompare(b.created_at)
       : (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || b.created_at.localeCompare(a.created_at));
     const kids = [
-      (addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add)), addRow), ia.strip,
+      addRow, ia.strip,
       isOwner() ? giveStrip() : null,
     ];
     // 달력(왼쪽) + 목록(오른쪽). 날짜를 누르면 그날 걸친 할 일만 목록에 보임
@@ -1996,7 +2016,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (myShowDone) right.push(el('div', { class: 'my-list done' }, ...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(myRow)));
     }
     kids.push(el('div', { class: 'my-split' }, el('div', { class: 'my-calcol' }, myCalendar(mytodos, true)), el('div', { class: 'my-listcol' }, ...right)));
-    $('#myTodo').replaceChildren(el('div', { class: 'card my-card' }, ...kids));
+    $('#myTodo').replaceChildren(el('div', { class: 'card my-card' }, ...kids)); if (hadFocus) inp.focus();
   }
   function renderTeamTodo() {
     const names = [...new Map(teamtodos.map(t => [t.staff_id, t.name])).entries()];
@@ -2159,13 +2179,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function giveModal(ids) {
     const w = { show: 'now', date: '', time: '' }, to = [...ids];
     const label = () => { const m = GIVE.groups.find(y => sameSet(groupIds(y), to)); return m ? `${m.name} ${to.length}명` : to.length === 1 ? staffName(to[0]) : `${to.length}명`; };
-    const h = el('h3', {}), ta = el('textarea', { maxlength: 500, rows: 3, placeholder: '맡길 일', 'data-nodraft': '' });
+    const h = el('h3', {}), ta = el('textarea', { maxlength: 500, rows: 3, placeholder: '맡길 일', 'data-nodraft': '' }); ta.value = GIVE.keep || ''; ta.addEventListener('input', () => { GIVE.keep = ta.value; });
     const due = el('input', { type: 'date' }), msg = el('div', { class: 'note' });
     const pick = givePick(w, () => upd());
     const send = btn('지금 보내기', 'primary', async ev => { const b = ev.currentTarget, body = ta.value.trim(), d = pick.get(), er = pick.err();
       if (!body) { msg.textContent = '맡길 일을 적어 주세요'; ta.focus(); return; } if (!to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; } if (er) { msg.textContent = er; return; }
-      const t = label(); b.disabled = true; try { await rpc('mytodo_assign', { p: { to, body, due: due.value || '', show_on: d } }); closeModal(); toast(d ? `${whenK(d)}에 ${t}에게 보낼게요` : `${t}에게 보냈어요`); loadGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
-    const mk = el('button', { type: 'button', class: 'cl-a', onclick: () => { if (ta.value.trim() && !confirm('적던 내용은 사라져요. 묶음 화면으로 갈까요?')) return; const m = GIVE.groups.find(y => sameSet(groupIds(y), to)); groupModal(m || null, to); } });
+      const t = label(); b.disabled = true; try { await rpc('mytodo_assign', { p: { to, body, due: due.value || '', show_on: d } }); GIVE.keep = ''; closeModal(); toast(d ? `${whenK(d)}에 ${t}에게 보낼게요` : `${t}에게 보냈어요`); loadGive(); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } });
+    const mk = el('button', { type: 'button', class: 'cl-a', onclick: () => { const m = GIVE.groups.find(y => sameSet(groupIds(y), to)); groupModal(m || null, to); } });
     const upd = () => { const d = pick.get(); msg.textContent = ''; h.textContent = to.length ? `📌 ${label()}에게 맡기기` : '📌 맡기기'; const inG = GIVE.groups.some(y => sameSet(groupIds(y), to)); mk.textContent = inG ? '이 묶음 고치기' : '이 사람들 묶어 두기'; mk.style.display = to.length > 1 ? '' : 'none';
       const n = to.length > 1 ? ` ${to.length}명에게` : ''; send.textContent = d ? `📅 ${whenK(d)}에${n} 보내기` : w.show === 'now' ? `지금${n} 보내기` : '보내기'; };
     pick.draw(); upd();
@@ -4764,6 +4784,7 @@ The above medication is essential for the patient's treatment. We kindly request
     const today=()=>{ const n=new Date(); return new Date(n.getTime()-n.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
     const PENS=[
       {id:'e48',brand:'Eutropin',cap:48,u:'IU',step:5,mg:false},
+      {id:'e36',brand:'Eutropin',kind:'S펜',cap:36,u:'IU',step:5,mg:false},   // 원장 12-22: S펜 1개 36 IU
       {id:'e12',brand:'Eutropin',cap:12,u:'IU',step:5,mg:false},
       // 그로트로핀 수동펜: 0.1마다 설정되지만(x.5·x.6은 한 칸) 숫자 눈금은 2.0·2.3·2.7·3.0 … 6.7만 → 그 눈금으로 맞춘다(원장 12-16). 범위 밖이면 0.1 설정으로.
       {id:'g30',brand:'Growtropin',kind:'수동펜',cap:30,u:'IU',step:1,mg:false,merge:true,marks:[20,23,27,30,33,37,40,43,47,50,53,57,60,63,67]},
