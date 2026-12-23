@@ -359,6 +359,7 @@
   .prow{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 0;border-top:1px solid #f1f2f4;cursor:pointer;box-shadow:inset 4px 0 0 var(--c)}.prow:first-child{border-top:0}.prow:hover{background:#f9fafb}.prow.over{background:#fef2f2}
   .prow-d{flex:0 0 54px;text-align:center;line-height:1.1}.prow-d b{display:block;font-size:15px}.prow-d small{font-size:11px;color:var(--muted)}.prow-d.tbd b{color:#9ca3af}.prow-d.g span{font-size:16px}
   .prow-m{flex:1;min-width:0}.prow-t{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.prow-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  .prow-dt{flex:0 0 auto;border:1px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:999px;padding:1px 9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.prow-dt:hover{background:#fef2f2}.pd-c{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.pd-c.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .prow-ch{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--c)}.prow-s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
   .cal .day.hl{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
 .rx{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:3px;position:relative}.rx.r{justify-content:flex-end}
@@ -2674,7 +2675,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           el('div', { class: 'meta', style: 'display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--muted);align-items:center' }, chTag(p.channel), (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null, el('span', { text: PST[p.status] }),
             rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null)),
         el('div', { style: 'flex:0 0 auto;text-align:right' },
-          done ? el('span', { class: 'pill purchased', text: '✓ 업로드' }) : n < 0 && upLate(p) ? el('span', { class: 'pill rejected', text: `${-n}일 지남` }) : el('span', { class: 'pill ' + (n === 0 ? 'urgent' : n <= 3 ? 'week' : 'approved'), text: n === 0 ? '오늘' : 'D-' + n })));
+          done ? el('span', { class: 'pill purchased', text: '✓ 업로드' }) : n < 0 && upLate(p) ? el('div', { style: 'display:flex;flex-direction:column;gap:5px;align-items:flex-end' }, el('span', { class: 'pill rejected', text: `${-n}일 지남` }), dateBtn(p)) : el('span', { class: 'pill ' + (n === 0 ? 'urgent' : n <= 3 ? 'week' : 'approved'), text: n === 0 ? '오늘' : 'D-' + n })));
     };
     const g = (title, arr, style) => { if (!arr.length) return; const key = 'up' + title.replace(/[^가-힣a-z]/gi, ''), closed = !!grpClosed[key];
       kids.push(el('div', { class: 'tgroup', 'data-g': key, style: (style || '') + ';cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none',
@@ -2694,6 +2695,25 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (undated) kids.push(el('div', { class: 'note', style: 'margin:10px 2px', text: `업로드일 미정 ${undated}건은 "📋 작업 · 검토"에서 볼 수 있어요.` }));
     $('#postLists').replaceChildren(...kids);
   }
+  // 📅 일정만 바로 바꾸기 (원장 12-23). 본문은 보내지 않아 다른 사람이 고친 글을 덮지 않음
+  const dateBtn = p => el('button', { type: 'button', class: 'prow-dt', title: '업로드일·검토 마감 바꾸기', text: '📅 일정 변경', onclick: e => { e.stopPropagation(); postDates(p); } });
+  function postDates(p, back) {
+    const v = { due: p.review_due || '', up: p.planned_date || '' }, gap = p.review_due && p.planned_date && p.planned_date > p.review_due ? Math.round((new Date(p.planned_date) - new Date(p.review_due)) / 864e5) : 0;
+    const showDue = !['approved', 'hold'].includes(p.review) && !!(p.review_due || p.review), msg = el('div', { class: 'note', style: 'min-height:18px;margin-top:6px' }), box = el('div', {});
+    const wk = d => `${+d.slice(5, 7)}/${+d.slice(8)}(${'일월화수목금토'[new Date(d + 'T00:00:00').getDay()]})`;
+    const line = (k, name, none) => { const t = today(), inp = el('input', { type: 'date', value: v[k], style: 'width:auto', 'aria-label': name, onchange: () => set(k, inp.value) });
+      return el('div', { class: 'gv-l', style: 'margin-top:8px' }, el('span', { class: 'gv-k', text: name }), el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center' }, inp,
+        ...[[0, '오늘'], [1, '내일'], [3, '3일 뒤'], [7, '1주 뒤']].map(([n, l]) => { const d = addDays(t, n); return el('button', { type: 'button', class: 'pd-c' + (v[k] === d ? ' on' : ''), title: wk(d), text: l, onclick: () => set(k, d) }); }),
+        el('button', { type: 'button', class: 'pd-c' + (v[k] ? '' : ' on'), text: none, onclick: () => set(k, '') }))); };
+    const set = (k, d) => { v[k] = d; let t = ''; if (k === 'due' && d && v.up && v.up < d) { v.up = addDays(d, gap); t = `업로드일도 ${wk(v.up)}로 맞췄어요`; } draw(); msg.style.color = ''; msg.textContent = t || (showDue && v.due && v.up && v.up < v.due ? '업로드일이 검토 마감보다 빨라요' : ''); };
+    const draw = () => box.replaceChildren(showDue ? line('due', '검토 마감', '없음') : '', line('up', '업로드일', '미정'));
+    draw();
+    openModal(el('div', {}, el('h3', { style: 'margin:0 40px 4px 0', text: '📅 일정 변경' }), el('div', { class: 'note', text: `[${p.channel}] ${p.title}` }), box, msg,
+      el('div', { class: 'note', text: '저장하면 기록이 남고, 글쓴이와 대화에 참여한 사람에게 알림이 가요.' }),
+      el('div', { class: 'actions' }, btn('저장', 'primary', async ev => { const b = ev.currentTarget; if (v.due === (p.review_due || '') && v.up === (p.planned_date || '')) { msg.textContent = '바뀐 날짜가 없어요'; return; }
+        b.disabled = true; try { await rpc('post_dates', { p_post: p.id, p_planned: v.up, p_due: v.due }); await loadPosts(); renderPosts(); if (back) postDetail(p.id); else closeModal(); toast('일정을 바꿨어요'); } catch (e) { b.disabled = false; msg.style.color = 'var(--danger)'; msg.textContent = errMsg(e); } }),
+        btn('닫기', 'ghost', () => back ? postDetail(p.id) : closeModal()))));
+  }
   // 한 줄 목록: 왼쪽 날짜(달력 칸과 같은 날) · 채널 색 띠 · 제목 · 상태
   function postRow(p) {
     const rv = RV[p.review], du = dueInfo(p), ul = upLate(p), g = isGuide(p), c = CH[p.channel] || CH['기타'];
@@ -2703,7 +2723,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'prow-d' + (g ? ' g' : '') + (k && !p.planned_date ? ' tbd' : '') }, g ? el('span', { text: '📌' }) : el('b', { text: `${dt.getMonth() + 1}.${dt.getDate()}` }), el('small', { text: g ? '자료' : p.planned_date ? '일월화수목금토'[dt.getDay()] : '작성일' })),
       el('div', { class: 'prow-m' },
         el('div', { class: 'prow-t' }, el('span', { class: 'prow-ch', text: p.channel }), el('b', { text: p.title })),
-        el('div', { class: 'prow-s' }, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null, ul ? el('span', { class: 'pill rejected', text: '⏰ ' + ul.text.replace(/ \(.*\)$/, '') }) : null, (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null,
+        el('div', { class: 'prow-s' }, du ? el('span', { class: 'pill ' + du.cls, text: '⏰ ' + du.text }) : null, ul ? el('span', { class: 'pill rejected', text: '⏰ ' + ul.text.replace(/ \(.*\)$/, '') }) : null, isLate(p) ? dateBtn(p) : null, (pjSel === 'all' || pjKids(pjSel).length) ? pjTag(p) : null,
           g ? null : el('span', { text: PST[p.status] }), el('span', { text: staffName(p.created_by) }), p.n_events ? el('span', { text: '💬 ' + p.n_events }) : null)),
       rv ? el('span', { class: 'pill ' + rv[1], text: rv[0] }) : null);
   }
@@ -2736,6 +2756,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'actions' },
         p.body ? btn('문구 복사', '', async () => { try { await navigator.clipboard.writeText(p.body); toast('복사됨'); } catch (e) { toast('복사가 막혀 있어요. 길게 눌러 선택해 주세요'); } }) : null,
         btn('수정', '', () => postForm(p)),
+        p.status !== 'published' && !isGuide(p) ? btn('📅 일정 변경', '', () => postDates(p, true)) : null,
         p.status !== 'published' ? btn('업로드 완료로', 'ok', async () => { try { await rpc('post_save', { p: { ...formOf(p), status: 'published' } }); await loadPosts(); renderPosts(); postDetail(id); } catch (e) { toast(errMsg(e)); } }) : null,
         (isOwner() || p.created_by === me.id) ? btn('삭제', 'danger', async () => { closeModal(); try { await rpc('post_delete', { p_post: id }); await loadPosts(); renderPosts(); toast('삭제됨'); } catch (e) { toast(errMsg(e)); } }) : null),
       el('div', { class: 'tgroup', text: '의견 · 대화' }), evBox, ia.strip, el('div', { class: 'tk-row' }, ia.clip, ia.pick, ta),
