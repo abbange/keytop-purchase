@@ -860,7 +860,7 @@
   .geo-map text{font-size:12.5px;font-weight:600;font-family:inherit;fill:#14222c;pointer-events:none;text-anchor:middle}.geo-map .nb{font-weight:800;fill:#c2182f}.geo-map rect.pl{fill:rgba(255,255,255,.93);stroke:rgba(20,34,44,.18);stroke-width:.8}
   .geo-map text.lt,.geo-map text.gn,.geo-map text.ck{paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3.5px}.geo-map text.gn{font-size:14px;font-weight:700;fill:#5b6d78}.geo-map.sat text.gn{fill:#fff;stroke:rgba(8,20,28,.75)}.geo-map text.ck{font-size:14px;font-weight:800;fill:#e0245e}
   @media(max-width:600px){.geo-lg{display:none}.geo-ov{left:8px !important;top:8px !important;padding:4px 9px !important}.geo-ov b{font-size:19px !important}.geo-ov span{font-size:11.5px !important}.geo-cr{font-size:8.5px !important}}
-  .geo-map .tl{filter:brightness(1.5) saturate(.95)}.geo-map svg.zm{cursor:grab}
+  .geo-map .tl{filter:brightness(1.5) saturate(.95)}.geo-map.vw .tl{filter:none}.geo-map svg.zm{cursor:grab}
   .geo-zm{position:absolute;right:12px;bottom:26px;display:grid;border-radius:9px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.3)}.geo .geo-zm button{width:34px;height:34px;border:0;border-top:1px solid #dde3e7;background:#fff;color:#14222c;font-size:18px;cursor:pointer}.geo-zm button:first-child{border-top:0}
   .geo-cr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.8);color:#33434d;font-size:10.5px;padding:1px 7px;max-width:100%}.geo-cr a{color:inherit}
   .geo-map .pulse{transform-box:fill-box;transform-origin:center;animation:geoPulse 2.2s ease-out infinite}
@@ -5274,6 +5274,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (!me || !me.geo) return;
     const [d, g] = await Promise.all([rpc('geo_all'), GEO.geom ? GEO.geom : fetch('geo-kr.json').then(r => r.json())]);
     GEO.geom = g; GEO.rows = d.rows || []; GEO.meta = d.months || []; geoBuild(); geoBuildExtra(d); GEO.loaded = true;
+    if (GEO.vk === undefined) { GEO.vk = null; try { GEO.vk = (await rpc('geo_mapkey_get')) || null; } catch (e) {} }
   }
   function geoBuild() {
     const G = GEO, yms = G.rows.map(r => r[0]).sort();
@@ -5315,7 +5316,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const keys = GEO_GROUPS.map(([g, c]) => `<span style="--c:${c}">${g}</span>`).join('');
     box.innerHTML = `<div class="geo">
       <div class="geo-top"><div><h2>신환은 어디서 오나 · <em>${geoEsc(geoLbl(G.months[0]))}–${geoEsc(geoLbl(G.months[last]))}</em></h2><p>재생하거나 아래 막대를 끌어 달을 옮기세요.${isOwner() ? ' 분홍·금색 표시는 바깥에서 일어난 일입니다.' : ''}</p></div>
-        <div class="geo-act"><button type="button" class="pri" id="geoUp">📥 이번 달 자료 넣기</button><button type="button" id="geoHist">넣은 기록</button></div></div>
+        <div class="geo-act"><button type="button" class="pri" id="geoUp">📥 이번 달 자료 넣기</button><button type="button" id="geoHist">넣은 기록</button>${isOwner() ? '<button type="button" id="geoVk">🛰 사진 화질</button>' : ''}</div></div>
       <div class="geo-kpi"><div><b>${cum.toLocaleString()}명</b><span>누적 신환 (${M}개월)</span></div>
         <div><b>${G.total[last]}명 <i>${sg(lyoy)}</i></b><span>${geoEsc(geoLbl(G.months[last]))} · 전년 같은 달 대비</span></div>
         <div><b>${pct(y0, GEO_NEAR).toFixed(1)}% → <i>${pct(y1, GEO_NEAR).toFixed(1)}%</i></b><span>인접 4곳 비중 ${y0} → ${y1}</span></div>
@@ -5326,7 +5327,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           <div class="geo-lg"><span>신환 수</span><i id="geoLb"></i><span id="geoLr"></span></div>
           <div class="geo-ev" id="geoEv"></div><div class="geo-tip" id="geoTip"></div>
           <div class="geo-zm"><button type="button" data-gz="+" title="확대" aria-label="확대">＋</button><button type="button" data-gz="-" title="축소" aria-label="축소">−</button><button type="button" data-gz="0" title="처음 크기로" aria-label="처음 크기로">⤢</button></div>
-          <div class="geo-cr" id="geoCr"><a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> · EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)</div></div>
+          <div class="geo-cr" id="geoCr"></div></div>
         <div class="gcard geo-tl"><div class="geo-tlr"><button class="geo-play" id="geoPlay" type="button" aria-label="재생"><svg viewBox="0 0 16 16" id="geoPi"><path d="M3 1.5v13l11-6.5z"/></svg></button>
           <div class="geo-scrub" id="geoScrub" role="slider" tabindex="0" aria-label="월 선택" aria-valuemin="0" aria-valuemax="${last}"><div class="geo-bars" id="geoBars"></div></div></div>
           <div class="geo-ticks" id="geoTicks"></div><div class="geo-evk" id="geoEvk"></div>
@@ -5352,7 +5353,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         <li>서울 '동 미확인'은 동 지도에서 빠지고 구·시 보기와 상위 목록 비중에만 들어갑니다. 위례동처럼 2015년 법정동 경계에 없는 동도 같습니다.</li>
         ${isOwner() ? '<li>바깥 사건·주변 개원 표시는 시점이 겹친다는 뜻일 뿐 원인을 증명하지 않습니다.</li>' : ''}
         <li>위성사진은 2016~2017년에 찍은 것이라 그 뒤에 지은 건물은 보이지 않을 수 있습니다. 크게 확대하면 흐려집니다.</li><li>경계: 서울 법정동은 southkorea/seoul-maps(2015), 구·시는 통계청 SGIS 자료를 다듬은 vuski/admdongkor(2026년 10월, CC BY 4.0)입니다. 병원 표시는 문정동 법조단지 부근의 대략 좌표입니다.</li></ul></details></div>`;
-    $('#geoUp').onclick = geoUpload; $('#geoHist').onclick = geoHistory;
+    $('#geoUp').onclick = geoUpload; $('#geoHist').onclick = geoHistory; if ($('#geoVk')) $('#geoVk').onclick = geoKeyForm;
     document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.onclick = () => { G.view = b.dataset.gv; geoMap(); });
     document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.onclick = () => { G.mode = +b.dataset.gm; geoMap(); });
     document.querySelectorAll('#geoBody [data-gb]').forEach(b => b.onclick = () => { G.base = b.dataset.gb; G.tok = 0; geoMap(); });
@@ -5398,23 +5399,28 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const geoSeries = f => f.lvl === 'dong' ? GEO.dong[f.key] : GEO.gu[f.key];
   // 위성사진: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0 — 상업적 사용 가능, 출처 표시 필수). 지역별 숫자는 밖으로 나가지 않고 지도 조각만 받아 온다.
   const GEO_SAT = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`, GEO_ZMAX = 14;
-  const GEO_W = 900, GEO_H = 720;
+  // 더 선명한 사진: 브이월드(국토교통부) 인증키가 저장돼 있으면 그쪽을 쓰고, 실패하면 위의 기본 사진으로 돌아간다. 키는 서버에만 저장(이 파일·저장소에 적지 않는다)
+  const GEO_VW = (l, e) => (z, x, y) => `https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(GEO.vk)}/${l}/${z}/${y}/${x}.${e}`;
+  const GEO_W = 900, GEO_H = 720, GEO_CR = `<a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> · EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)`;
   function geoTiles() {   // 지금 보이는 범위의 위성 조각만 채운다. 덜 선명한 조각은 아래에 남겨 빈칸이 안 보이게
     const G = GEO; if (!G.gT || G.base !== 'sat') return;
     const b = G.bbox, kx = GEO_W / (G.proj([b[1][0], b[0][1]])[0] - G.proj(b[0])[0]) * (b[1][0] - b[0][0]) / G.v.k; // 화면에 보이는 경도 폭
-    const px = $('#geoSvg').getBoundingClientRect().width * Math.min(2, devicePixelRatio || 1) || GEO_W, z = Math.max(7, Math.min(GEO_ZMAX, Math.ceil(Math.log2(px / 256 * 360 / kx) - .35))), n = 2 ** z;
+    const px = $('#geoSvg').getBoundingClientRect().width * Math.min(2, devicePixelRatio || 1) || GEO_W, z = Math.max(7, Math.min(G.vk ? 19 : GEO_ZMAX, Math.ceil(Math.log2(px / 256 * 360 / kx) - .35))), n = 2 ** z;
     const o = G.proj([0, 0]), u = G.proj([1, 0])[0] - o[0], T = u * 360 / n, X0 = o[0] - 180 * u, Y0 = o[1] - 180 * u; // 메르카토르 전체를 n×n으로 나눈 한 조각의 크기와 왼쪽 위
     const inv = (sx, sy) => [((sx - G.v.x) / G.v.k - X0) / T, ((sy - G.v.y) / G.v.k - Y0) / T], a = inv(0, 0), c = inv(GEO_W, GEO_H);
     for (let x = Math.floor(a[0]); x <= Math.floor(c[0]); x++) for (let y = Math.floor(a[1]); y <= Math.floor(c[1]); y++) {
-      const id = z + '/' + x + '/' + y; if (G.tset.has(id)) continue; G.tset.add(id);
-      const im = geoEl('image', { x: (X0 + x * T).toFixed(3), y: (Y0 + y * T).toFixed(3), width: (T * 1.004).toFixed(3), height: (T * 1.004).toFixed(3), href: GEO_SAT(z, x, y), 'data-z': z, preserveAspectRatio: 'none' });
-      im.addEventListener('error', () => { im.remove(); G.terr = (G.terr || 0) + 1; if (G.terr > 8 && !G.tok && G.base === 'sat') { G.base = 'plain'; geoMap(); toast('위성사진을 불러오지 못해 밝은 지도로 보여 드려요'); } });
+      for (const [src, ov] of G.vk ? [[GEO_VW('Satellite', 'jpeg'), 0], ...(G.v.k >= 3 ? [[GEO_VW('Hybrid', 'png'), 1]] : [])] : [[GEO_SAT, 0]]) {
+      const id = ov + ':' + z + '/' + x + '/' + y; if (G.tset.has(id)) continue; G.tset.add(id);
+      const im = geoEl('image', { x: (X0 + x * T).toFixed(3), y: (Y0 + y * T).toFixed(3), width: (T * 1.004).toFixed(3), height: (T * 1.004).toFixed(3), href: src(z, x, y), 'data-z': ov ? 100 + z : z, class: ov ? 'hy' : '', preserveAspectRatio: 'none' });
+      im.addEventListener('error', () => { im.remove(); if (ov) return; G.terr = (G.terr || 0) + 1; if (G.terr > 5 && !G.tok && G.base === 'sat') { if (G.vk) { G.vk = null; geoMap(); toast('브이월드 사진을 불러오지 못해 기본 위성사진으로 보여 드려요'); return; } G.base = 'plain'; geoMap(); toast('위성사진을 불러오지 못해 밝은 지도로 보여 드려요'); } });
       im.addEventListener('load', () => { G.tok = 1; });
-      const nx = [...G.gT.children].find(e => +e.dataset.z > z); G.gT.insertBefore(im, nx || null); }
+      const dz = +im.dataset.z, nx = [...G.gT.children].find(e => +e.dataset.z > dz); G.gT.insertBefore(im, nx || null); } }
+    G.gT.querySelectorAll('.hy').forEach(e => { e.style.display = G.v.k >= 3 && +e.dataset.z === 100 + z ? '' : 'none'; });
+    if (G.gT.children.length > 600) [...G.gT.children].filter(e => Math.abs(+e.dataset.z % 100 - z) > 1).forEach(e => { G.tset.clear(); e.remove(); });
   }
   const geoAt = p => [GEO.v.x + GEO.v.k * p[0], GEO.v.y + GEO.v.k * p[1]];
   function geoView(k, cx, cy, quiet) {   // 확대·이동. (cx,cy)는 화면에서 붙잡아 둘 점
-    const v = GEO.v, nk = Math.max(1, Math.min(12, k)), q = nk / v.k; v.x = cx - (cx - v.x) * q; v.y = cy - (cy - v.y) * q; v.k = nk; geoMove(quiet); }
+    const v = GEO.v, nk = Math.max(1, Math.min(GEO.vk && GEO.base === 'sat' ? 48 : 12, k)), q = nk / v.k; v.x = cx - (cx - v.x) * q; v.y = cy - (cy - v.y) * q; v.k = nk; geoMove(quiet); }
   function geoMove(quiet) {
     const v = GEO.v; v.x = Math.min(0, Math.max(GEO_W * (1 - v.k), v.x)); v.y = Math.min(0, Math.max(GEO_H * (1 - v.k), v.y));
     GEO.gZ.setAttribute('transform', `translate(${v.x.toFixed(2)},${v.y.toFixed(2)}) scale(${v.k.toFixed(4)})`); $('#geoSvg').style.touchAction = v.k > 1 ? 'none' : 'pan-y'; $('#geoSvg').classList.toggle('zm', v.k > 1);
@@ -5442,7 +5448,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.gm === G.mode));
     document.querySelectorAll('#geoBody [data-gb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gb === G.base));
     const W = GEO_W, H = GEO_H, dv = G.view === 'dong', sat = G.base === 'sat'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.parentElement.classList.toggle('sat', sat); $('#geoCr').style.display = sat ? '' : 'none';
+    svg.parentElement.classList.toggle('sat', sat); svg.parentElement.classList.toggle('vw', sat && !!G.vk); $('#geoCr').innerHTML = G.vk ? '위성사진 · <a href="https://www.vworld.kr" target="_blank" rel="noopener noreferrer">브이월드</a>(국토교통부)' : GEO_CR; $('#geoCr').style.display = sat ? '' : 'none';
     G.feats = [];
     for (const f of G.geom.sggF) { if (dv && f.k.startsWith('서울특별시')) continue; G.feats.push({ g: f.g, key: f.k, lvl: 'gu' }); }
     if (dv) for (const f of G.geom.dongF) G.feats.push({ g: f.g, key: f.k, lvl: 'dong' });
@@ -5467,6 +5473,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     $('#geoLb').style.background = `linear-gradient(90deg,${[0, .25, .5, .75, 1].map(geoRamp).join(',')})`;
     if (!svg.dataset.on) { svg.dataset.on = 1; geoPan(svg); }
     geoMove(); geoPaint();
+  }
+  function geoKeyForm() {
+    const inp = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: GEO.vk ? '저장된 키가 있어요. 바꾸려면 새 키를 넣으세요' : '브이월드 인증키 붙여넣기', 'aria-label': '브이월드 인증키' }), msg = el('div', { class: 'note' });
+    const save = async v => { if (v && !/^[A-Za-z0-9-]{20,60}$/.test(v)) { msg.textContent = '인증키 모양이 아니에요. 영문·숫자·줄표(-)만 있는지 확인해 주세요'; return; }
+      try { await rpc('geo_mapkey_set', { p_key: v || null }); GEO.vk = v || null; GEO.tok = 0; GEO.base = 'sat'; closeModal(); geoMap(); toast(v ? '브이월드 사진으로 바꿨어요' : '기본 위성사진으로 돌렸어요'); } catch (e) { msg.textContent = errMsg(e); } };
+    openModal(el('div', {}, el('h3', { text: '위성사진 화질' }), el('div', { class: 'note', style: 'line-height:1.6', text: '국토교통부 브이월드에서 받은 무료 인증키를 넣으면 더 선명한 사진으로 바뀝니다. 키를 신청할 때 서비스 주소는 https://keytopgrowth.com 으로 적어 주세요.' }), inp, msg,
+      el('div', { class: 'actions', style: 'margin-top:10px' }, btn('저장', 'primary', () => { const v = inp.value.trim(); if (v) save(v); else inp.focus(); }), GEO.vk ? btn('기본 사진으로', '', () => save('')) : null, btn('닫기', 'ghost', closeModal))));
   }
   function geoPan(svg) {
     const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GEO_W, (e.clientY - r.top) / r.height * GEO_H]; }, P = new Map(); let d0 = 0;
