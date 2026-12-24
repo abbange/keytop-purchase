@@ -359,6 +359,8 @@
   .prow{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 0;border-top:1px solid #f1f2f4;cursor:pointer;box-shadow:inset 4px 0 0 var(--c)}.prow:first-child{border-top:0}.prow:hover{background:#f9fafb}.prow.over{background:#fef2f2}
   .prow-d{flex:0 0 54px;text-align:center;line-height:1.1}.prow-d b{display:block;font-size:15px}.prow-d small{font-size:11px;color:var(--muted)}.prow-d.tbd b{color:#9ca3af}.prow-d.g span{font-size:16px}
   .prow-m{flex:1;min-width:0}.prow-t{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.prow-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+  .tkl{display:flex;gap:6px;align-items:baseline;font-size:13px;margin-top:3px;color:#374151;min-width:0}.tkl b{flex:0 0 auto;color:#1f6b50}.tkl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkl i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:5px;padding:0 5px}.tkl.new span{font-weight:700}.my-r.is-done .tkl{text-decoration:none}
+  .tkb{border:1px solid #bbd6ca;color:#1f6b50;border-radius:999px;padding:0 8px;font-weight:600;cursor:pointer}.tkbox{margin-top:8px}.tkp{margin-bottom:8px}.tkh{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0 2px}.tkm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0;font-size:14px}.tkm small{color:var(--muted);font-size:11.5px}.tkm textarea{flex:1}.tkx{background:#f3f4f6;border-radius:10px;padding:5px 10px;white-space:pre-wrap;word-break:break-word;max-width:100%}.tkm.me .tkx{background:#e3f1ea}.tkbox .tk-row{align-items:center}.tkbox .gv-who{margin:6px 0}
   .prow-dt{flex:0 0 auto;border:1px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:999px;padding:1px 9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.prow-dt:hover{background:#fef2f2}.pd-c{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.pd-c.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .prow-ch{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--c)}.prow-s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
   .cal .day.hl{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
@@ -1921,7 +1923,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ----- 📝 내 할 일 (본인만 보임) -----
   let teamtodos = [], teamWho = 'all', mytodos = [], todoView = 'mine', myShowDone = false, mySort = 'due';
   try { todoView = localStorage.getItem('kt_todoview') || ''; mySort = localStorage.getItem('kt_mysort') || 'due'; } catch (e) {}
-  async function loadMyTodos() { try { const [a, b] = await Promise.all([rpc('mytodo_list'), rpc('team_todo_list')]); mytodos = a || []; teamtodos = b || []; } catch (e) { console.error(e); } }
+  async function loadMyTodos() { try { const [a, b] = await Promise.all([rpc('mytodo_list'), rpc('team_todo_list')]); mytodos = a || []; teamtodos = b || []; } catch (e) { console.error(e); } if (me && isOwner()) try { GIVE.rows = await rpc('mytodo_assigned') || []; } catch (e) {} }
   function setTodoView(v) { todoView = v; try { localStorage.setItem('kt_todoview', v); } catch (e) {} renderMyTodo(); }
   document.querySelectorAll('#todoSeg button').forEach(b => b.addEventListener('click', () => setTodoView(b.dataset.v)));
   function myDue(d) { if (!d) return null; const n = dayDiff(d); return { n, text: n === 0 ? 'D-day' : n > 0 ? `D-${n}` : `D+${-n}`, cls: n < 0 ? 'over' : n <= 2 ? 'soon' : '' }; }
@@ -2003,6 +2005,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     $('#myCnt').textContent = open.length ? open.length : '';
     document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none'; $('#memoBox').style.display = v === 'memo' ? '' : 'none';
+    { const n = isOwner() ? GIVE.rows.filter(tkNew).length : 0; $('#giveSegBtn').replaceChildren('📌 맡긴 일', n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
     $('#giveSegBtn').style.display = isOwner() ? '' : 'none'; if (isOwner() && !GIVE.loaded) { GIVE.loaded = true; loadGive(); } $('#giveBox').style.display = v === 'give' && isOwner() ? '' : 'none';
     if (v === 'give') return isOwner() ? renderGive() : setTodoView('mine');
     const tOpen = teamtodos.filter(t => !t.done); $('#teamCnt').textContent = tOpen.length ? tOpen.length : '';
@@ -2024,6 +2027,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const right = [el('div', { class: 'my-h' }, el('b', { text: myCalSel ? `${md(myCalSel)} 할 일 ${shown.length}` : `진행 중 ${open.length}` }),
         myCalSel ? el('button', { type: 'button', class: 'cl-a', text: '전체 보기', onclick: () => { myCalSel = null; renderMyTodo(); } }) : el('span', { class: 'note', text: '🔒 나만 · 👥 공유' }), sortSel),
       shown.length ? el('div', { class: 'my-list' }, ...shown.map(myRow)) : el('div', { class: 'empty', text: myCalSel ? '이날 할 일이 없어요' : '할 일이 없어요. 위에 적어 보세요' })];
+    { const nw = done.filter(tkNew); if (nw.length && !myCalSel) right.push(el('div', { class: 'my-h' }, el('b', { text: `💬 완료한 일에 새 답글 ${nw.length}` })), el('div', { class: 'my-list' }, ...nw.map(myRow))); }
     if (done.length && !myCalSel) {
       right.push(el('button', { type: 'button', class: 'btn ghost sm', style: 'margin-top:10px', text: (myShowDone ? '▾' : '▸') + ` 완료 ${done.length} (60일 보관)`, onclick: () => { myShowDone = !myShowDone; renderMyTodo(); } }));
       if (myShowDone) right.push(el('div', { class: 'my-list done' }, ...done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).map(myRow)));
@@ -2053,14 +2057,47 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         sel ? el('div', { class: 'my-h', style: 'margin-top:0' }, el('b', { text: `${md(sel)} 팀 할 일 ${fo.length + fd.length}` }), el('button', { type: 'button', class: 'cl-a', text: '전체 보기', onclick: () => { TEAMST.sel = null; renderTeamTodo(); } })) : null,
         fo.length || fd.length ? el('div', { class: 'my-list' }, ...fo.map(row), ...fd.map(row)) : el('div', { class: 'empty', text: sel ? '이날 팀 할 일이 없어요' : '아직 공유된 할 일이 없어요. 내 할 일에서 "👥 팀 공유"를 켜고 추가하면 여기에 보여요' })))));
   }
+  // 💬 맡긴 일 답변 (원장 12-24 "했다는 건지 아닌지 알 수가 없다"). 원장과 받은 직원 두 사람만 봄
+  const tkGive = t => !!t.assigned_by && t.assigned_by !== me.id;
+  const tkNew = t => { const m = (t.thread || []).slice(-1)[0], at = isOwner() ? t.seen_owner : t.seen_staff; return !!m && m.by !== me.id && (!at || new Date(m.at) > new Date(at)); };
+  const tkWho = by => by === me.id ? '나' : staffName(by) || '원장님';
+  const tkLast = (t, name) => { const m = (t.thread || []).slice(-1)[0]; return m ? el('div', { class: 'tkl' + (tkNew(t) ? ' new' : '') }, el('b', { text: '💬 ' + (name || tkWho(m.by)) }), el('span', { text: m.text }), tkNew(t) ? el('i', { text: '새 답변' }) : null) : null; };
+  const tkSeen = l => l.filter(tkNew).forEach(t => { t[isOwner() ? 'seen_owner' : 'seen_staff'] = new Date().toISOString(); rpc('mytodo_seen', { p_id: t.id }).catch(() => {}); });
+  // l: 한 번에 보낸 것들(직원 화면에서는 하나). again: 보낸 뒤 창을 다시 그림
+  function tkBox(l, again) {
+    const many = l.length > 1, to = l.map(x => x.id), msg = el('div', { class: 'note', style: 'color:var(--danger)' }), inp = el('textarea', { rows: 1, maxlength: 500, 'data-nodraft': '', placeholder: isOwner() ? '답글 · 더 물어볼 것' : '원장님께 답변', style: 'min-height:40px' });
+    const act = async (t, m, text) => { try { await rpc('mytodo_msg', { p_id: t.id, p_text: text, p_msg: m.id }); await loadMyTodos(); renderMyTodo(); again(); } catch (e) { msg.textContent = errMsg(e); } };
+    const line = (t, m) => { const mine = m.by === me.id, tx = el('span', { class: 'tkx', text: m.text }), row = el('div', { class: 'tkm' + (mine ? ' me' : '') }, tx, el('small', { text: `${many && !mine ? '' : tkWho(m.by) + ' · '}${fmtDT(m.at)}${m.edited ? ' · 수정됨' : ''}` }),
+        mine ? el('button', { type: 'button', class: 'cl-a', text: '수정', onclick: () => { const e = el('textarea', { rows: 1, maxlength: 500, 'data-nodraft': '', style: 'min-height:38px' }); e.value = m.text; row.replaceChildren(e, btn('저장', 'primary sm', () => e.value.trim() && act(t, m, e.value)), btn('취소', 'ghost sm', again)); e.focus(); } }) : null,
+        mine ? el('button', { type: 'button', class: 'cl-a', text: '삭제', onclick: () => { if (confirm('이 답변을 지울까요?')) act(t, m, ''); } }) : null); return row; };
+    const who = many ? el('div', { class: 'my-who gv-who' }) : null;
+    if (many) { const draw = () => who.replaceChildren(...l.map(x => el('button', { type: 'button', class: to.includes(x.id) ? 'on' : '', text: x.name, onclick: () => { to.includes(x.id) ? to.splice(to.indexOf(x.id), 1) : to.push(x.id); draw(); } }))); draw(); }
+    const send = btn('보내기', 'primary', async () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } if (!to.length) { msg.textContent = '받을 사람을 골라 주세요'; return; }
+      send.disabled = true; try { for (const id of [...to]) { await rpc('mytodo_msg', { p_id: id, p_text: v }); to.splice(to.indexOf(id), 1); } await loadMyTodos(); renderMyTodo(); again(); } catch (e) { send.disabled = false; msg.textContent = errMsg(e); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); } });
+    return el('div', { class: 'tkbox' }, ...l.map(t => { const th = t.thread || []; return many || th.length ? el('div', { class: 'tkp' }, many ? el('div', { class: 'tkh' }, el('b', { text: t.name }), el('span', { class: 'my-tag', text: t.done ? `✓ 완료 ${md(localISO(t.done_at))}` : '진행 중' }), th.length ? null : el('span', { class: 'note', text: '답변 없음' })) : null, ...th.map(m => line(t, m))) : null; }),
+      who, el('div', { class: 'tk-row' }, inp, send), msg);
+  }
+  // 직원: 맡은 일 보기 · 답변 · 완료. fin: ○를 눌러 완료하는 중
+  function tkOpen(id, fin) {
+    const t = mytodos.find(x => x.id === id); if (!t) return closeModal(); tkSeen([t]);
+    const head = [el('h3', { style: 'margin:0 40px 8px 0', text: fin ? '✓ 어떻게 됐나요?' : '📌 원장님이 맡긴 일' }), el('div', { class: 'pbody', style: 'max-height:34vh;overflow:auto', text: t.body }), imgThumbs(t.imgs)];
+    if (!fin) return openModal(el('div', {}, ...head, tkBox([t], () => tkOpen(id)), el('div', { class: 'actions' }, t.done ? btn('완료 취소', '', () => tkDone(t, false)) : btn('✓ 완료하기', 'ok', () => tkOpen(id, true)), btn('기간 · 공유', '', () => myEdit(t)), btn('닫기', 'ghost', closeModal))));
+    const ta = el('textarea', { rows: 2, maxlength: 500, 'data-nodraft': '', placeholder: '예: 12/20에 신고했습니다' }), msg = el('div', { class: 'note', style: 'color:var(--danger)' });
+    openModal(el('div', {}, ...head, el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px' }, ...['다 했습니다', '이미 했습니다', '확인했습니다', '해당 없습니다'].map(x => el('button', { type: 'button', class: 'pd-c', text: x, onclick: () => { ta.value = x; msg.textContent = ''; ta.focus(); } }))), ta, msg,
+      el('div', { class: 'actions' }, btn('완료하고 답변 보내기', 'primary', async ev => { const b = ev.currentTarget; if (!ta.value.trim()) { msg.textContent = '답을 고르거나 적어 주세요'; ta.focus(); return; }
+        b.disabled = true; try { await rpc('mytodo_msg', { p_id: id, p_text: ta.value, p_done: true }); await loadMyTodos(); renderMyTodo(); closeModal(); toast('완료하고 원장님께 답변을 보냈어요'); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } }),
+        btn('답변 없이 완료', '', () => tkDone(t, true)), btn('닫기', 'ghost', closeModal))));
+  }
+  async function tkDone(t, on) { try { await rpc('mytodo_done', { p_id: t.id, p_done: on }); await loadMyTodos(); renderMyTodo(); closeModal(); } catch (e) { toast(errMsg(e)); } }
   function myRow(t) {
     const d = !t.done && myDue(t.due);
-    const toggle = async () => { try { await rpc('mytodo_done', { p_id: t.id, p_done: !t.done }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } };
+    const toggle = async () => { if (tkGive(t) && !t.done) return tkOpen(t.id, true); try { await rpc('mytodo_done', { p_id: t.id, p_done: !t.done }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } };
     const when = new Date(t.created_at), wtx = `${when.getMonth() + 1}월 ${when.getDate()}일(${'일월화수목금토'[when.getDay()]}) ${when.getHours() < 12 ? '오전' : '오후'} ${(when.getHours() % 12) || 12}:${String(when.getMinutes()).padStart(2, '0')}`;
     return el('div', { class: 'my-r' + (t.done ? ' is-done' : '') },
       el('button', { type: 'button', class: 'my-chk', title: t.done ? '완료 취소' : '완료', text: t.done ? '✓' : '', onclick: toggle }),
-      el('div', { class: 'my-tx', onclick: e => { if (e.target.closest('.ia-show')) return; myEdit(t); } }, el('div', { class: 'my-b', text: t.body }), imgThumbs(t.imgs),
-        el('div', { class: 'my-m' }, t.assigned_by && t.assigned_by !== me.id ? el('span', { class: 'my-tag give', text: '📌 원장님이 맡김' }) : null, t.freeze_d ? el('span', { class: 'my-tag', text: t.done ? `✓ ${t.done_by === me.id ? '내' : staffName(t.done_by) || '원장님'}${t.done_by === me.id ? '가' : ''} 완료` : '한 명이 하면 모두 완료' }) : null, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), (t.due || t.start_date) ? el('span', { class: 'my-pd', text: '📅 ' + periodText(t.start_date, t.due) }) : null, t.remind_days != null && !t.done ? el('span', { text: remLabel(t.remind_days) }) : null)),
+      el('div', { class: 'my-tx', onclick: e => { if (e.target.closest('.ia-show')) return; tkGive(t) ? tkOpen(t.id) : myEdit(t); } }, el('div', { class: 'my-b', text: t.body }), imgThumbs(t.imgs), tkLast(t),
+        el('div', { class: 'my-m' }, t.assigned_by && t.assigned_by !== me.id ? el('span', { class: 'my-tag give', text: '📌 원장님이 맡김' }) : null, tkGive(t) ? el('span', { class: 'tkb', text: '💬 답변' }) : null, t.freeze_d ? el('span', { class: 'my-tag', text: t.done ? `✓ ${t.done_by === me.id ? '내' : staffName(t.done_by) || '원장님'}${t.done_by === me.id ? '가' : ''} 완료` : '한 명이 하면 모두 완료' }) : null, t.shared ? el('span', { class: 'my-tag sh', text: '👥 공유' }) : null, t.edited ? el('span', { class: 'my-tag', text: '수정됨' }) : null, el('span', { text: wtx }), (t.due || t.start_date) ? el('span', { class: 'my-pd', text: '📅 ' + periodText(t.start_date, t.due) }) : null, t.remind_days != null && !t.done ? el('span', { text: remLabel(t.remind_days) }) : null)),
       d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null);
   }
   function myEdit(t) {
@@ -2121,7 +2158,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const row = l => { const x = l.find(y => !y.done) || l[0], fin = l.every(y => y.done), k = l.filter(y => y.done).length, d = !fin && myDue(x.due), many = l.length > 1;
       return el('div', { class: 'my-r' + (fin ? ' is-done' : ''), style: 'cursor:pointer', onclick: e => { if (e.target.closest('.ia-show')) return; giveEdit(l); } },
         many ? el('span', { class: 'my-av', style: '--c:#475569', text: `${l.length}명` }) : el('span', { class: 'my-av', style: `--c:${staffColor(wf.staff.find(y => y.id === x.staff_id) || { name: x.name })}`, text: (x.name || '').slice(-2) }),
-        el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: x.body }), imgThumbs(x.imgs),
+        el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: x.body }), imgThumbs(x.imgs), ...l.map(y => tkLast(y, (y.thread || []).slice(-1)[0]?.by === me.id ? `나 → ${y.name}` : y.name)),
           el('div', { class: 'my-m' }, ...l.map(y => el('b', { class: many && y.done ? 'gv-ok' : '', text: (many && y.done ? '✓' : '') + y.name })), givePend(x) ? el('span', { class: 'my-tag give', text: `⏳ ${whenK(kstOf(x.show_at))}에 보냄` }) : el('span', { text: `보냄 ${md(x.show_on || localISO(x.created_at))}` }),
             x.due ? el('span', { text: `· 마감 ${md(x.due)}` }) : null, many && k && !fin ? el('span', { class: 'my-tag', text: `${k}/${l.length} 완료` }) : null, fin ? el('span', { class: 'my-tag', text: `✓ ${many ? '모두 ' : ''}완료 ${md(localISO(l.map(y => y.done_at).sort().pop()))}` }) : null)),
         d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null); };
@@ -2131,7 +2168,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '보낼 때' }), ...pick.nodes),
         el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '마감 (선택)' }), dueIn),
         el('div', { class: 'gv-l', style: 'justify-content:flex-end' }, msg, send)), fm),
-      el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그 시간에(5분 단위) 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하면 원장님께 알림.' }),
+      el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그 시간에(5분 단위) 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하거나 답변하면 원장님께 알림. 줄을 누르면 답변을 보고 더 물어볼 수 있어요.' }),
       ...sec('⏳ 예약', wait.sort((a, b) => a[0].show_at.localeCompare(b[0].show_at))), ...sec('진행 중', doing), ...sec('완료 (30일)', done),
       !rows.length ? el('div', { class: 'empty', text: '아직 맡긴 일이 없어요' }) : null, freezeRow()));
   }
@@ -2145,8 +2182,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (at === null) { msg.textContent = '보낼 날짜와 시간을 골라 주세요'; return; } if (at && whenPast(at)) { msg.textContent = '이미 지난 시간이에요. 바로 보내려면 "지금 보내기"를 눌러 주세요'; return; }
       try { for (const y of T) await rpc('mytodo_assign_edit', { p_id: y.id, p_body: ta.value, p_due: due.value || '', p_show: at, p_cancel: !!cancel }); closeModal(); toast(cancel ? '취소했어요' : sendNow ? '지금 보냈어요' : '고쳤어요'); renderGive(); } catch (e) { msg.textContent = errMsg(e); } };
     const drop = async y => { if (!confirm(`${y.name}만 뺄까요?`)) return; try { await rpc('mytodo_assign_edit', { p_id: y.id, p_body: y.body, p_due: y.due || '', p_show: '', p_cancel: true }); closeModal(); toast(`${y.name}을(를) 뺐어요`); renderGive(); } catch (e) { msg.textContent = errMsg(e); } };
+    tkSeen(l); const again = () => { const n = GIVE.rows.filter(y => l.some(z => z.id === y.id)); n.length ? giveEdit(n) : closeModal(); };
     openModal(el('div', {}, el('h3', { text: many ? `${l.length}명에게 맡긴 일` : `${x.name}에게 맡긴 일` }),
-      many ? el('div', { class: 'gv-pp' }, ...l.map(y => el('span', { class: y.done ? 'ok' : '' }, el('b', { text: (y.done ? '✓ ' : '') + y.name }), y.done ? el('small', { text: `${md(localISO(y.done_at))} 완료` }) : el('button', { type: 'button', text: '빼기', onclick: () => drop(y) })))) : null, ta, imgThumbs(x.imgs),
+      many ? el('div', { class: 'gv-pp' }, ...l.map(y => el('span', { class: y.done ? 'ok' : '' }, el('b', { text: (y.done ? '✓ ' : '') + y.name }), y.done ? el('small', { text: `${md(localISO(y.done_at))} 완료` }) : el('button', { type: 'button', text: '빼기', onclick: () => drop(y) })))) : null, ta, imgThumbs(x.imgs), pending ? null : el('div', { class: 'tgroup', style: 'margin:10px 0 4px', text: '💬 답변' }), pending ? null : tkBox(l, again),
       el('div', { class: 'row' }, pending ? el('div', {}, el('label', { text: '보낼 날' }), sh) : null, pending ? el('div', {}, el('label', { text: '보낼 시간' }), st) : null, el('div', {}, el('label', { text: '마감' }), due)),
       el('div', { class: 'note', text: x.done ? (many ? '모두 완료했어요' : `✓ ${fmtDT(x.done_at)} 완료`) : pending ? '아직 직원에게 안 보이는 예약이에요' : '직원에게 보낸 일이에요' + (many && left.length < l.length ? ' · 고치면 아직 안 끝낸 사람에게만 적용돼요' : '') }), msg,
       el('div', { class: 'actions' }, btn('저장', 'primary', () => save(false, false)), pending ? btn('지금 보내기', '', () => save(false, true)) : null,
@@ -3005,6 +3043,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
       if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
+    { const nw = (isOwner() ? GIVE.rows : mytodos).filter(tkNew); if (nw.length) add('warn', '💬', `맡긴 일 새 답변 ${nw.length}건`, nw.map(x => `${isOwner() ? x.name + ': ' : ''}${x.thread.slice(-1)[0].text}`).slice(0, 2).join(', '), 'todo', nw.length, () => { showTab('todo'); setTodoView(isOwner() ? 'give' : 'mine'); }); }
     { const mo = (typeof mytodos !== 'undefined' ? mytodos : []).filter(x => !x.done && x.due && x.due <= t);
       if (mo.length) add(mo.some(x => x.due < t) ? 'danger' : 'warn', '📝', `내 할 일 ${mo.length}건 ${mo.some(x => x.due < t) ? '마감 지남' : '오늘 마감'}`, mo.map(x => x.body).slice(0, 2).join(', '), 'todo', mo.length); }
     { const y = +t.slice(0, 4), ed = edu && edu.editor, left = typeof eduTodo === 'function' ? eduTodo(y, ed ? null : me.id) : [];
