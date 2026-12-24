@@ -362,6 +362,8 @@
   .tkl{display:flex;gap:6px;align-items:baseline;font-size:13px;margin-top:3px;color:#374151;min-width:0}.tkl b{flex:0 0 auto;color:#1f6b50}.tkl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkl i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:5px;padding:0 5px}.tkl.new span{font-weight:700}.my-r.is-done .tkl{text-decoration:none}
   .tkb{border:1px solid #bbd6ca;color:#1f6b50;border-radius:999px;padding:0 8px;font-weight:600;cursor:pointer}.tkbox{margin-top:8px}.tkp{margin-bottom:8px}.tkh{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0 2px}.tkm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0;font-size:14px}.tkm small{color:var(--muted);font-size:11.5px}.tkm textarea{flex:1}.tkx{background:#f3f4f6;border-radius:10px;padding:5px 10px;white-space:pre-wrap;word-break:break-word;max-width:100%}.tkm.me .tkx{background:#e3f1ea}.tkbox .tk-row{align-items:center}.tkbox .gv-who{margin:6px 0}
   #ackGate{position:fixed;inset:0;z-index:19;background:rgba(23,32,46,.6);display:flex;overflow:auto;padding:16px}.ag-box{margin:auto;width:min(560px,100%);background:#fff;border-radius:16px;padding:16px}.ag-h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:17px}.ag-i{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.ag-b{white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto}.ag-i textarea{min-height:40px;margin-top:8px}.ag-push{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:#92400e;margin-top:12px}.ag-no{color:#b91c1c;font-weight:600;background:#fef2f2;border-radius:5px;padding:0 5px}.ag-ok{color:var(--muted)}
+  .ck-d{margin-top:6px}.ck-d summary{cursor:pointer;font-size:13px;color:#1f6b50;font-weight:600}.ck-a{font-size:12px}.tseg-wrap{overflow-x:auto;max-width:100%}.tseg-wrap .tseg{width:max-content;min-width:min(100%,max-content)}.tseg-wrap .tseg button{white-space:nowrap}
+  .ck-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer}.ck-h>b{font-size:16px}.ck-bar{height:5px;border-radius:5px;background:#eef0f2;overflow:hidden;margin-top:8px}.ck-bar i{display:block;height:100%;background:var(--brand)}.ck-in{white-space:pre-wrap;line-height:1.65;font-size:13.5px;background:#f8faf9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}input.ck-n{width:100%;font-size:13px;padding:4px 8px;margin-top:4px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;background:transparent}input.ck-n:focus{border-color:var(--brand);background:#fff}#chkBox .is-done .note{opacity:.6}
   .prow-dt{flex:0 0 auto;border:1px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:999px;padding:1px 9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.prow-dt:hover{background:#fef2f2}.pd-c{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.pd-c.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .prow-ch{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--c)}.prow-s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
   .cal .day.hl{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
@@ -1053,10 +1055,11 @@
   <section id="tab-family" style="display:none"><div id="famBody"></div></section>
 
   <section id="tab-todo" style="display:none">
-    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button><button type="button" data-v="give" id="giveSegBtn" style="display:none">📌 맡긴 일 <span class="tsc" id="giveCnt"></span></button></div></div>
+    <div class="tseg-wrap"><div class="seg tseg" id="todoSeg"><button type="button" data-v="mine">내 할 일 <span class="tsc" id="myCnt"></span></button><button type="button" data-v="chk" id="chkSegBtn" style="display:none">☑️ 체크리스트</button><button type="button" data-v="team">팀 할 일 <span class="tsc" id="teamCnt"></span></button><button type="button" data-v="ask" id="askSegBtn">원장님께 부탁</button><button type="button" data-v="memo">📝 내 메모</button><button type="button" data-v="give" id="giveSegBtn" style="display:none">📌 맡긴 일 <span class="tsc" id="giveCnt"></span></button></div></div>
     <div id="myTodo"></div>
     <div id="memoBox"></div>
     <div id="giveBox" style="display:none"></div>
+    <div id="chkBox" style="display:none"></div>
     <div id="teamTodo"></div>
     <div id="askWrap">
     <button type="button" class="btn ghost sm" id="askFormToggle" style="margin-bottom:8px;display:none">＋ 직접 메모 남기기</button>
@@ -1480,7 +1483,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; MYADD = null; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1924,7 +1927,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ----- 📝 내 할 일 (본인만 보임) -----
   let teamtodos = [], teamWho = 'all', mytodos = [], todoView = 'mine', myShowDone = false, mySort = 'due';
   try { todoView = localStorage.getItem('kt_todoview') || ''; mySort = localStorage.getItem('kt_mysort') || 'due'; } catch (e) {}
-  async function loadMyTodos() { try { const [a, b] = await Promise.all([rpc('mytodo_list'), rpc('team_todo_list')]); mytodos = a || []; teamtodos = b || []; } catch (e) { console.error(e); } if (me && isOwner()) try { GIVE.rows = await rpc('mytodo_assigned') || []; } catch (e) {} }
+  async function loadMyTodos() { try { const [a, b] = await Promise.all([rpc('mytodo_list'), rpc('team_todo_list')]); mytodos = a || []; teamtodos = b || []; } catch (e) { console.error(e); } if (me && !me.limited) try { CHK.rows = await rpc('checklist_list') || []; } catch (e) {} if (me && isOwner()) try { GIVE.rows = await rpc('mytodo_assigned') || []; } catch (e) {} }
   function setTodoView(v) { todoView = v; try { localStorage.setItem('kt_todoview', v); } catch (e) {} renderMyTodo(); }
   document.querySelectorAll('#todoSeg button').forEach(b => b.addEventListener('click', () => setTodoView(b.dataset.v)));
   function myDue(d) { if (!d) return null; const n = dayDiff(d); return { n, text: n === 0 ? 'D-day' : n > 0 ? `D-${n}` : `D+${-n}`, cls: n < 0 ? 'over' : n <= 2 ? 'soon' : '' }; }
@@ -1997,6 +2000,38 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add));
     return (MYADD = { id: me.id, addRow, ia, inp });
   }
+  // ☑️ 함께 보는 체크리스트 (원장 12-24): 원장이 고른 사람만 보고, 같이 체크·메모. 내용은 DB에만 있음
+  const CHK = { rows: [], open: {} };
+  const chkD = d => { const n = dayDiff(d); return n < 0 ? { cls: 'rejected', text: `${-n}일 지남` } : { cls: n <= 7 ? 'urgent' : 'week', text: n === 0 ? '오늘까지' : `${md(d)}까지 · D-${n}` }; };
+  function renderChk() {
+    const box = $('#chkBox'), set = async (c, x, p) => { try { await rpc('checklist_item', { p_id: c.id, p_item: x.id, ...p }); await loadMyTodos(); renderMyTodo(); } catch (e) { toast(errMsg(e)); } };
+    const item = (c, x) => { const inp = el('input', { class: 'ck-n', value: x.note || '', maxlength: 300, placeholder: '메모 (날짜 · 접수번호 등)', 'aria-label': '메모' }); inp.addEventListener('change', () => { if (inp.value.trim() !== (x.note || '')) set(c, x, { p_note: inp.value }); });
+      const add = x.note ? null : el('button', { type: 'button', class: 'cl-a ck-a', text: '＋ 메모', onclick: () => { add.replaceWith(inp); inp.focus(); } });
+      return el('div', { class: 'my-r' + (x.done ? ' is-done' : '') }, el('button', { type: 'button', class: 'my-chk', title: x.done ? '체크 풀기' : '체크', 'aria-pressed': String(!!x.done), text: x.done ? '✓' : '', onclick: () => set(c, x, { p_done: !x.done }) }),
+        el('div', { class: 'my-tx', style: 'cursor:default' }, el('div', { class: 'my-b', text: x.text }), x.hint ? el('div', { class: 'note', style: 'line-height:1.55', text: x.hint }) : null, x.note ? inp : null,
+          el('div', { class: 'my-m' }, add, x.done ? el('span', { text: `✓ ${staffName(x.by) || '원장님'} ${fmtDT(x.at)}` }) : null, x.note && x.nby ? el('span', { text: `메모 ${staffName(x.nby) || '원장님'} ${fmtDT(x.nat)}` }) : null))); };
+    const card = c => { const n = c.items.filter(x => x.done).length, all = n === c.items.length, op = CHK.open[c.id] ?? !all, secs = [...new Set(c.items.map(x => x.sec || ''))], d = c.due && !all ? chkD(c.due) : null;
+      return el('div', { class: 'card my-card', style: 'margin-bottom:12px' },
+        el('div', { class: 'ck-h', onclick: () => { CHK.open[c.id] = !op; renderChk(); } }, el('b', { text: c.title }), d ? el('span', { class: 'pill ' + d.cls, text: d.text }) : null, el('span', { class: 'my-tag', text: all ? '✓ 모두 완료' : `${n}/${c.items.length}` }), el('span', { style: 'flex:1' }), el('span', { class: 'note', text: op ? '접기 ▴' : '펼치기 ▾' })),
+        el('div', { class: 'ck-bar' }, el('i', { style: `width:${Math.round(n / c.items.length * 100)}%` })),
+        ...(op ? [el('div', { class: 'note', style: 'margin:6px 0 0', text: '👀 원장님, ' + c.members.map(staffName).filter(Boolean).join(', ') }), c.intro ? (() => { const d = el('details', { class: 'ck-d' }, el('summary', { text: '📄 설명 보기' }), el('div', { class: 'ck-in', text: c.intro })); d.open = CHK.open['d' + c.id] ?? n === 0; d.addEventListener('toggle', () => { CHK.open['d' + c.id] = d.open; }); return d; })() : null,
+          ...secs.flatMap(k => { const L = c.items.filter(x => (x.sec || '') === k); return [k ? el('div', { class: 'my-h' }, el('b', { text: k }), el('span', { class: 'note', text: `${L.filter(x => x.done).length}/${L.length}` })) : null, el('div', { class: 'my-list' }, ...L.map(x => item(c, x)))]; }),
+          isOwner() ? el('div', { class: 'actions', style: 'margin-top:10px' }, btn('내용 · 사람 고치기', 'sm', () => chkEdit(c))) : null] : [])); };
+    box.replaceChildren(...(isOwner() ? [el('div', { style: 'margin:0 0 10px;text-align:right' }, btn('＋ 새 체크리스트', 'primary sm', () => chkEdit(null)))] : []), ...(CHK.rows.length ? CHK.rows.map(card) : [el('div', { class: 'empty', text: '아직 체크리스트가 없어요' })]));
+  }
+  function chkEdit(c) { // 글로 고침: "# 묶음", 한 줄에 하나, "|" 뒤는 설명. 글이 같은 줄은 체크·메모 유지
+    const T = el('input', { value: c ? c.title : '', maxlength: 100 }), I = el('textarea', { rows: 4, maxlength: 3000, 'data-nodraft': '' }), B = el('textarea', { rows: 12, 'data-nodraft': '', placeholder: '# 묶음 이름\n할 일 한 줄에 하나\n할 일 | 작은 글씨 설명' }), D = el('input', { type: 'date', value: c && c.due || '' }), to = c ? [...c.members] : [], msg = el('div', { class: 'note', style: 'color:var(--danger)' });
+    I.value = c ? c.intro : ''; if (c) { let k = null; B.value = c.items.map(x => { const h = (x.sec || '') !== k ? `${k === null ? '' : '\n'}${x.sec ? '# ' + x.sec + '\n' : ''}` : ''; k = x.sec || ''; return h + x.text + (x.hint ? ' | ' + x.hint : ''); }).join('\n'); }
+    const save = async ev => { const b = ev.currentTarget; let sec = ''; const used = new Set(), its = [], raw = B.value.split('\n').map(x => x.trim()).filter(Boolean);
+      raw.forEach(l => { if (l.startsWith('#')) { sec = l.replace(/^#+\s*/, ''); return; } const i = l.indexOf('|'); its.push({ sec, text: (i < 0 ? l : l.slice(0, i)).trim(), hint: i < 0 ? '' : l.slice(i + 1).trim() }); });
+      const old = c ? c.items : []; its.forEach(x => { const o = old.find(y => !used.has(y.id) && y.text === x.text); if (o) { used.add(o.id); x.id = o.id; } });
+      if (its.length === old.length) its.forEach((x, i) => { if (!x.id && !used.has(old[i].id)) { x.id = old[i].id; used.add(old[i].id); } }); // 줄 수가 같으면 같은 자리의 글만 고친 것으로 봄
+      if (!T.value.trim() || !its.length) { msg.textContent = '제목과 할 일을 적어 주세요'; return; } const lost = old.filter(y => !used.has(y.id) && (y.done || y.note)).length; if (lost && !confirm(`체크하거나 메모한 항목 ${lost}개가 지워져요. 저장할까요?`)) return;
+      b.disabled = true; try { await rpc('checklist_save', { p: { id: c ? c.id : '', title: T.value, intro: I.value, due: D.value, members: to, items: its } }); await loadMyTodos(); closeModal(); renderMyTodo(); toast('저장했어요'); } catch (e) { b.disabled = false; msg.textContent = errMsg(e); } };
+    openModal(el('div', {}, el('h3', { style: 'margin:0 40px 8px 0', text: c ? '체크리스트 고치기' : '새 체크리스트' }), el('label', { text: '제목' }), T, el('label', { text: '설명 (선택)' }), I, el('label', { text: '할 일 — 한 줄에 하나 · "# 묶음" · "| 설명"' }), B,
+      el('div', { class: 'gv-l', style: 'margin-top:8px' }, el('span', { class: 'gv-k', text: '함께 볼 사람' }), giveWho(to, () => {})), el('div', { class: 'gv-l', style: 'margin-top:6px' }, el('span', { class: 'gv-k', text: '기한 (선택)' }), D), msg,
+      el('div', { class: 'actions' }, btn('저장', 'primary', save), c ? btn('삭제', 'danger', async () => { if (!confirm('이 체크리스트를 지울까요? 체크와 메모도 함께 지워지고 되돌릴 수 없어요.')) return; try { await rpc('checklist_delete', { p_id: c.id }); await loadMyTodos(); closeModal(); renderMyTodo(); toast('지웠어요'); } catch (e) { msg.textContent = errMsg(e); } }) : null, btn('닫기', 'ghost', closeModal))));
+  }
   // 🔔 확인할 때까지 닫히지 않는 창 (원장 12-24 "확인 안하면 체크할 수밖에 없게"). 원장이 맡긴 일·답글 중 ack_at 이 빈 것
   const GATE = { nodes: new Map() };
   function gateSync() {
@@ -2030,6 +2065,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none'; $('#memoBox').style.display = v === 'memo' ? '' : 'none';
     { const n = isOwner() ? GIVE.rows.filter(tkNew).length : 0; $('#giveSegBtn').replaceChildren('📌 맡긴 일', n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
     $('#giveSegBtn').style.display = isOwner() ? '' : 'none'; if (isOwner() && !GIVE.loaded) { GIVE.loaded = true; loadGive(); } $('#giveBox').style.display = v === 'give' && isOwner() ? '' : 'none';
+    { const has = isOwner() || CHK.rows.length > 0, n = CHK.rows.reduce((a, c) => a + c.items.filter(x => !x.done).length, 0); $('#chkSegBtn').style.display = has ? '' : 'none'; $('#chkSegBtn').replaceChildren('☑️ 체크리스트', n ? el('span', { class: 'tsc', text: ' ' + n }) : ''); $('#chkBox').style.display = v === 'chk' && has ? '' : 'none'; if (v === 'chk') return has ? renderChk() : setTodoView('mine'); }
     if (v === 'give') return isOwner() ? renderGive() : setTodoView('mine');
     const tOpen = teamtodos.filter(t => !t.done); $('#teamCnt').textContent = tOpen.length ? tOpen.length : '';
     if (v === 'team') return renderTeamTodo();
@@ -3070,6 +3106,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
     if (isOwner()) { const na = GIVE.rows.filter(x => !x.ack_at && x.nag_n >= 3); if (na.length) add('danger', '⏰', `맡긴 일 미확인 ${na.length}건`, na.map(x => `${x.name}: ${x.body}`).slice(0, 2).join(', '), 'todo', na.length, () => { showTab('todo'); setTodoView('give'); }); }
+    CHK.rows.forEach(c => { const n = c.items.filter(x => !x.done).length; if (n && c.due && dayDiff(c.due) <= 14) add(dayDiff(c.due) <= 7 ? 'danger' : 'warn', '☑️', `${c.title} · ${c.items.length - n}/${c.items.length}`, chkD(c.due).text, 'todo', n, () => { showTab('todo'); setTodoView('chk'); }); });
     { const nw = (isOwner() ? GIVE.rows : mytodos).filter(tkNew); if (nw.length) add('warn', '💬', `맡긴 일 새 답변 ${nw.length}건`, nw.map(x => `${isOwner() ? x.name + ': ' : ''}${x.thread.slice(-1)[0].text}`).slice(0, 2).join(', '), 'todo', nw.length, () => { showTab('todo'); setTodoView(isOwner() ? 'give' : 'mine'); }); }
     { const mo = (typeof mytodos !== 'undefined' ? mytodos : []).filter(x => !x.done && x.due && x.due <= t);
       if (mo.length) add(mo.some(x => x.due < t) ? 'danger' : 'warn', '📝', `내 할 일 ${mo.length}건 ${mo.some(x => x.due < t) ? '마감 지남' : '오늘 마감'}`, mo.map(x => x.body).slice(0, 2).join(', '), 'todo', mo.length); }
