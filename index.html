@@ -853,18 +853,22 @@
   @media(max-width:700px){.geo-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .geo-stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:start}
   @media(max-width:900px){.geo-stage{grid-template-columns:minmax(0,1fr)}}
-  .geo-map{position:relative;overflow:hidden;background:#071b31}
+  .geo .geo-map{position:relative;overflow:hidden;background:#eef2f4}.geo .geo-map.sat{background:#2b3a37}
   .geo-map svg{display:block;width:100%;height:auto;aspect-ratio:1/.8}
-  .geo-map path.a{stroke:#071b31;stroke-width:.5;transition:fill .4s}.geo-map path.a:hover{stroke:var(--gpink);stroke-width:1.8}
-  .geo-map path.o{fill:none;stroke:rgba(200,230,255,.5);stroke-width:1.1;pointer-events:none}
-  .geo-map text{font-size:11px;font-weight:600;font-family:inherit;fill:#071b31;paint-order:stroke;stroke:rgba(255,255,255,.6);stroke-width:2.6px;pointer-events:none;text-anchor:middle}
-  .geo-map text.lt{fill:#f3f8fc;stroke:rgba(7,27,49,.85)}.geo-map text.gn{font-size:13px;font-weight:700;fill:rgba(200,230,255,.45);stroke:none}
+  .geo-map path{vector-effect:non-scaling-stroke}.geo-map path.a{stroke:rgba(60,80,95,.28);stroke-width:.7;pointer-events:all;transition:fill .4s,fill-opacity .4s}.geo-map path.a:hover{stroke:#e0245e;stroke-width:2.4}
+  .geo-map.sat path.a{stroke:rgba(255,255,255,.3)}.geo-map path.o{fill:none;stroke:#7d909c;stroke-width:1.4;pointer-events:none}.geo-map.sat path.o{stroke:rgba(255,255,255,.85);stroke-width:1.5}
+  .geo-map text{font-size:12.5px;font-weight:600;font-family:inherit;fill:#14222c;pointer-events:none;text-anchor:middle}.geo-map .nb{font-weight:800;fill:#c2182f}.geo-map rect.pl{fill:rgba(255,255,255,.93);stroke:rgba(20,34,44,.18);stroke-width:.8}
+  .geo-map text.lt,.geo-map text.gn,.geo-map text.ck{paint-order:stroke;stroke:rgba(255,255,255,.95);stroke-width:3.5px}.geo-map text.gn{font-size:14px;font-weight:700;fill:#5b6d78}.geo-map.sat text.gn{fill:#fff;stroke:rgba(8,20,28,.75)}.geo-map text.ck{font-size:14px;font-weight:800;fill:#e0245e}
+  @media(max-width:600px){.geo-lg{display:none}.geo-ov{left:8px !important;top:8px !important;padding:4px 9px !important}.geo-ov b{font-size:19px !important}.geo-ov span{font-size:11.5px !important}.geo-cr{font-size:8.5px !important}}
+  .geo-map .tl{filter:brightness(1.5) saturate(.95)}.geo-map svg.zm{cursor:grab}
+  .geo-zm{position:absolute;right:12px;bottom:26px;display:grid;border-radius:9px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.3)}.geo .geo-zm button{width:34px;height:34px;border:0;border-top:1px solid #dde3e7;background:#fff;color:#14222c;font-size:18px;cursor:pointer}.geo-zm button:first-child{border-top:0}
+  .geo-cr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.8);color:#33434d;font-size:10.5px;padding:1px 7px;max-width:100%}.geo-cr a{color:inherit}
   .geo-map .pulse{transform-box:fill-box;transform-origin:center;animation:geoPulse 2.2s ease-out infinite}
   @keyframes geoPulse{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
-  .geo-ov{position:absolute;left:14px;top:10px;pointer-events:none}.geo-ov b{display:block;font-size:clamp(30px,4.4vw,46px);font-weight:200;line-height:1}.geo-ov span{font-size:13px;color:var(--gmut)}
+  .geo-ov{position:absolute;left:14px;top:10px;pointer-events:none}.geo-ov b{display:block;font-size:clamp(30px,4.4vw,46px);font-weight:200;line-height:1}.geo-ov,.geo-lg{background:rgba(255,255,255,.92);color:#14222c;border-radius:10px;padding:7px 11px;box-shadow:0 1px 5px rgba(0,0,0,.18)}.geo-ov b{font-weight:600 !important;font-size:26px !important;margin-bottom:3px}.geo-ov span{font-size:13px;color:#42525c}
   .geo-ov .d{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:700}
   .geo-ev{position:absolute;left:12px;bottom:12px;max-width:min(80%,420px);background:var(--gpink);color:#fff;border-radius:10px;padding:6px 11px;font-size:13px;line-height:1.4;opacity:0;transform:translateY(6px);transition:.3s;pointer-events:none}.geo-ev.on{opacity:1;transform:none}.geo-ev b{display:block;font-size:11.5px;opacity:.85;font-weight:600}
-  .geo-lg{position:absolute;right:12px;top:12px;font-size:11.5px;color:var(--gmut);text-align:right;pointer-events:none}.geo-lg i{display:block;width:120px;height:7px;border-radius:4px;margin:4px 0 2px auto}
+  .geo-lg{position:absolute;right:12px;top:12px;font-size:11.5px;color:#42525c;text-align:right;pointer-events:none}.geo-lg i{display:block;width:120px;height:7px;border-radius:4px;margin:4px 0 2px auto}
   .geo-tip{position:absolute;pointer-events:none;background:#f3f8fc;color:#0a2540;padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.4;display:none;max-width:230px;z-index:3}
   .geo-tl{margin-top:8px;padding:10px 12px 8px}
   .geo-tlr{display:flex;gap:10px;align-items:center}
@@ -5249,7 +5253,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   
   // ---------- 🗺 신환 지역 (원장 + staff.geo: 이현아·문민영) ----------
   // 지역별 신환 수(월 × 시도·시군구·동)만 서버(geo_counts)에 둔다. 명단·주소는 브라우저 안에서만 읽고 버린다.
-  // 경계 자료 geo-kr.json: 서울 법정동(2015)·전국 시군구(2013) 공개 경계(southkorea-maps), 수도권만.
+  // 경계 자료 geo-kr.json: 서울 법정동(seoul-maps 2015)·시군구(vuski/admdongkor 2026-10, 통계청 SGIS 바탕), 수도권만.
   var GEO = { loaded: false, geom: null, rows: [], months: [], i: 0, view: 'dong', mode: 1, timer: null };
   const GEO_GROUPS = [['송파구', '#8fd3ff'], ['강동구', '#3f8fd2'], ['하남시', '#ffd166'], ['성남시', '#f4a261'], ['강남·서초', '#b79cf0'], ['서울 기타', '#6f8fae'], ['경기·인천 기타', '#3f6488'], ['지방', '#c2d6e8']];
   const geoEvs = () => isOwner() ? GEO_EVENTS : [];
@@ -5320,11 +5324,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         <div class="gcard geo-map"><svg id="geoSvg" role="img" aria-label="월별 신환 거주지 지도"></svg>
           <div class="geo-ov"><b id="geoMl">–</b><span id="geoMs"></span></div>
           <div class="geo-lg"><span>신환 수</span><i id="geoLb"></i><span id="geoLr"></span></div>
-          <div class="geo-ev" id="geoEv"></div><div class="geo-tip" id="geoTip"></div></div>
+          <div class="geo-ev" id="geoEv"></div><div class="geo-tip" id="geoTip"></div>
+          <div class="geo-zm"><button type="button" data-gz="+" title="확대" aria-label="확대">＋</button><button type="button" data-gz="-" title="축소" aria-label="축소">−</button><button type="button" data-gz="0" title="처음 크기로" aria-label="처음 크기로">⤢</button></div>
+          <div class="geo-cr" id="geoCr"><a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a> · EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)</div></div>
         <div class="gcard geo-tl"><div class="geo-tlr"><button class="geo-play" id="geoPlay" type="button" aria-label="재생"><svg viewBox="0 0 16 16" id="geoPi"><path d="M3 1.5v13l11-6.5z"/></svg></button>
           <div class="geo-scrub" id="geoScrub" role="slider" tabindex="0" aria-label="월 선택" aria-valuemin="0" aria-valuemax="${last}"><div class="geo-bars" id="geoBars"></div></div></div>
           <div class="geo-ticks" id="geoTicks"></div><div class="geo-evk" id="geoEvk"></div>
           <div class="geo-seg"><div role="group" aria-label="보기"><button type="button" data-gv="dong">동남권 · 동 단위</button><button type="button" data-gv="metro">수도권 · 구·시</button></div>
+            <div role="group" aria-label="바탕"><button type="button" data-gb="sat">🛰 위성</button><button type="button" data-gb="plain">밝은 지도</button></div>
             <div role="group" aria-label="집계"><button type="button" data-gm="1">월별</button><button type="button" data-gm="3">최근 3개월 합</button></div></div></div>
       </div><div>
         <div class="gcard geo-side"><h3>거주지 구성 <small id="geoMixS"></small></h3><div class="geo-mix" id="geoMix"></div><div class="geo-keys">${keys}</div></div>
@@ -5344,10 +5351,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         <li>서울은 동, 서울 밖은 시·군 단위입니다. 하남시·성남시는 시 전체에 한 색이 칠해집니다.</li>
         <li>서울 '동 미확인'은 동 지도에서 빠지고 구·시 보기와 상위 목록 비중에만 들어갑니다. 위례동처럼 2015년 법정동 경계에 없는 동도 같습니다.</li>
         ${isOwner() ? '<li>바깥 사건·주변 개원 표시는 시점이 겹친다는 뜻일 뿐 원인을 증명하지 않습니다.</li>' : ''}
-        <li>경계: southkorea-maps 공개 경계(서울 법정동 2015, 시군구 2013). 병원 표시는 문정동 법조단지 부근의 대략 좌표입니다.</li></ul></details></div>`;
+        <li>위성사진은 2016~2017년에 찍은 것이라 그 뒤에 지은 건물은 보이지 않을 수 있습니다. 크게 확대하면 흐려집니다.</li><li>경계: 서울 법정동은 southkorea/seoul-maps(2015), 구·시는 통계청 SGIS 자료를 다듬은 vuski/admdongkor(2026년 10월, CC BY 4.0)입니다. 병원 표시는 문정동 법조단지 부근의 대략 좌표입니다.</li></ul></details></div>`;
     $('#geoUp').onclick = geoUpload; $('#geoHist').onclick = geoHistory;
     document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.onclick = () => { G.view = b.dataset.gv; geoMap(); });
     document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.onclick = () => { G.mode = +b.dataset.gm; geoMap(); });
+    document.querySelectorAll('#geoBody [data-gb]').forEach(b => b.onclick = () => { G.base = b.dataset.gb; G.tok = 0; geoMap(); });
     $('#geoPlay').onclick = () => G.timer ? geoStop() : geoPlay();
     if (isOwner()) { $('#geoMxE').onclick = geoMacroEdit; $('#geoRvA').onclick = () => geoRivalEdit(null); $('#geoPpE').onclick = geoPopEdit; }
     geoTimeline(); geoYoY(); geoShare(); geoSeason(); geoRivalPanel(); geoPopPanel(); geoMap();
@@ -5382,50 +5390,102 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function geoFit(box, W, H, pad, top) { const a = geoMerc(box[0]), b = geoMerc(box[1]), k = Math.min((W - 2 * pad) / (b[0] - a[0]), (H - top - pad) / (a[1] - b[1]));
     const ox = (W - k * (b[0] - a[0])) / 2 - k * a[0], oy = top + (H - top - pad - k * (a[1] - b[1])) / 2 - k * b[1]; return p => { const m = geoMerc(p); return [ox + k * m[0], oy + k * m[1]]; }; }
   const geoPolys = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-  const geoD = g => geoPolys(g).map(p => p.map(r => 'M' + r.map(c => GEO.proj(c).map(v => v.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
+  const geoD = g => geoPolys(g).map(p => p.map(r => 'M' + r.map(c => GEO.proj(c).map(v => v.toFixed(2)).join(',')).join('L') + 'Z').join('')).join('');
   function geoAcc(acc, g) { for (const p of geoPolys(g)) { const r = p[0].map(GEO.proj); let A = 0, x = 0, y = 0;
     for (let i = 0; i < r.length - 1; i++) { const c = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; A += c; x += (r[i][0] + r[i + 1][0]) * c; y += (r[i][1] + r[i + 1][1]) * c; }
     if (A) { acc.a += A / 2; acc.x += x / 6; acc.y += y / 6; } } }
   const geoEl = (n, a, p) => { const e = document.createElementNS(GEO_NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
   const geoSeries = f => f.lvl === 'dong' ? GEO.dong[f.key] : GEO.gu[f.key];
+  // 위성사진: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0 — 상업적 사용 가능, 출처 표시 필수). 지역별 숫자는 밖으로 나가지 않고 지도 조각만 받아 온다.
+  const GEO_SAT = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`, GEO_ZMAX = 14;
+  const GEO_W = 900, GEO_H = 720;
+  function geoTiles() {   // 지금 보이는 범위의 위성 조각만 채운다. 덜 선명한 조각은 아래에 남겨 빈칸이 안 보이게
+    const G = GEO; if (!G.gT || G.base !== 'sat') return;
+    const b = G.bbox, kx = GEO_W / (G.proj([b[1][0], b[0][1]])[0] - G.proj(b[0])[0]) * (b[1][0] - b[0][0]) / G.v.k; // 화면에 보이는 경도 폭
+    const px = $('#geoSvg').getBoundingClientRect().width * Math.min(2, devicePixelRatio || 1) || GEO_W, z = Math.max(7, Math.min(GEO_ZMAX, Math.ceil(Math.log2(px / 256 * 360 / kx) - .35))), n = 2 ** z;
+    const o = G.proj([0, 0]), u = G.proj([1, 0])[0] - o[0], T = u * 360 / n, X0 = o[0] - 180 * u, Y0 = o[1] - 180 * u; // 메르카토르 전체를 n×n으로 나눈 한 조각의 크기와 왼쪽 위
+    const inv = (sx, sy) => [((sx - G.v.x) / G.v.k - X0) / T, ((sy - G.v.y) / G.v.k - Y0) / T], a = inv(0, 0), c = inv(GEO_W, GEO_H);
+    for (let x = Math.floor(a[0]); x <= Math.floor(c[0]); x++) for (let y = Math.floor(a[1]); y <= Math.floor(c[1]); y++) {
+      const id = z + '/' + x + '/' + y; if (G.tset.has(id)) continue; G.tset.add(id);
+      const im = geoEl('image', { x: (X0 + x * T).toFixed(3), y: (Y0 + y * T).toFixed(3), width: (T * 1.004).toFixed(3), height: (T * 1.004).toFixed(3), href: GEO_SAT(z, x, y), 'data-z': z, preserveAspectRatio: 'none' });
+      im.addEventListener('error', () => { im.remove(); G.terr = (G.terr || 0) + 1; if (G.terr > 8 && !G.tok && G.base === 'sat') { G.base = 'plain'; geoMap(); toast('위성사진을 불러오지 못해 밝은 지도로 보여 드려요'); } });
+      im.addEventListener('load', () => { G.tok = 1; });
+      const nx = [...G.gT.children].find(e => +e.dataset.z > z); G.gT.insertBefore(im, nx || null); }
+  }
+  const geoAt = p => [GEO.v.x + GEO.v.k * p[0], GEO.v.y + GEO.v.k * p[1]];
+  function geoView(k, cx, cy, quiet) {   // 확대·이동. (cx,cy)는 화면에서 붙잡아 둘 점
+    const v = GEO.v, nk = Math.max(1, Math.min(12, k)), q = nk / v.k; v.x = cx - (cx - v.x) * q; v.y = cy - (cy - v.y) * q; v.k = nk; geoMove(quiet); }
+  function geoMove(quiet) {
+    const v = GEO.v; v.x = Math.min(0, Math.max(GEO_W * (1 - v.k), v.x)); v.y = Math.min(0, Math.max(GEO_H * (1 - v.k), v.y));
+    GEO.gZ.setAttribute('transform', `translate(${v.x.toFixed(2)},${v.y.toFixed(2)}) scale(${v.k.toFixed(4)})`); $('#geoSvg').style.touchAction = v.k > 1 ? 'none' : 'pan-y'; $('#geoSvg').classList.toggle('zm', v.k > 1);
+    geoLabels(); clearTimeout(GEO.tt); GEO.tt = setTimeout(geoTiles, quiet ? 160 : 60); }
+  function geoLabels() {   // 이름표: 많은 곳부터 놓고, 겹치면 건너뛴다. 확대하면 더 나온다
+    const G = GEO, i = G.i, box = []; if (!G.gL) return; G.gL.replaceChildren();
+    const hit = b => box.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const S0 = Math.max(1, Math.min(2.1, 620 / ($('#geoSvg').getBoundingClientRect().width || GEO_W)));
+    const [cx, cy] = geoAt(G.proj(G.geom.clinic)); G.gC.setAttribute('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${S0.toFixed(2)})`); box.push([cx - 20 * S0, cy - 26 * S0, cx + 20 * S0, cy + 9 * S0]);
+    geoRivalMarks(G.gR); G.gR.querySelectorAll('rect').forEach(e => { const x = +e.getAttribute('x') + 6, y = +e.getAttribute('y') + 6; box.push([x - 24, y - 9, x + 24, y + 24]); });
+    const S = S0; // 휴대폰에서는 이름표를 키우고 수를 줄인다
+    let left = Math.round(20 / S ** 1.5 * G.v.k ** 1.6);
+    G.keyC.map(k => ({ k, v: geoVal(geoSeries(k), i) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).forEach(({ k, v }) => {
+      const [x, y0] = geoAt(k.xy); if (left <= 0 || x < 10 || x > GEO_W - 10 || y0 < 12 || y0 > GEO_H - 8) return;
+      const nm = G.name[k.key] || geoShort(k.key.split('|').pop()), w = nm.length * 12 + String(v).length * 9 + 14, hw = w * S / 2, hh = 11 * S;
+      const y = [0, 24, -24].map(d => y0 + d * S).find(yy => !hit([x - hw, yy - hh, x + hw, yy + hh])); if (y == null) return; left--; box.push([x - hw, y - hh, x + hw, y + hh]);
+      const t = geoEl('g', { transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${S.toFixed(2)})` }, G.gL); geoEl('rect', { class: 'pl', x: (-w / 2).toFixed(1), y: -11, width: w.toFixed(1), height: 21, rx: 10.5 }, t);
+      const e = geoEl('text', { y: 4 }, t); e.textContent = nm + ' '; const b = geoEl('tspan', { class: 'nb' }, e); b.textContent = v; });
+    if (S < 1.3) for (const g of G.guC || []) { const [x, y] = geoAt(g.xy), w = 44; if (hit([x - w / 2, y - 10, x + w / 2, y + 10])) continue; geoEl('text', { class: 'gn', x: x.toFixed(1), y: (y + 5).toFixed(1) }, G.gL).textContent = g.n; }
+  }
   function geoMap() {
     const G = GEO, svg = $('#geoSvg'); if (!svg) return; svg.replaceChildren();
+    G.base = G.base || 'sat'; if (G.vv !== G.view) { G.v = { k: 1, x: 0, y: 0 }; G.vv = G.view; }
     document.querySelectorAll('#geoBody [data-gv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gv === G.view));
     document.querySelectorAll('#geoBody [data-gm]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.gm === G.mode));
-    const W = 900, H = 720, dv = G.view === 'dong'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    document.querySelectorAll('#geoBody [data-gb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gb === G.base));
+    const W = GEO_W, H = GEO_H, dv = G.view === 'dong', sat = G.base === 'sat'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.parentElement.classList.toggle('sat', sat); $('#geoCr').style.display = sat ? '' : 'none';
     G.feats = [];
     for (const f of G.geom.sggF) { if (dv && f.k.startsWith('서울특별시')) continue; G.feats.push({ g: f.g, key: f.k, lvl: 'gu' }); }
     if (dv) for (const f of G.geom.dongF) G.feats.push({ g: f.g, key: f.k, lvl: 'dong' });
-    G.proj = geoFit(dv ? [[126.99, 37.415], [127.26, 37.605]] : [[126.55, 36.95], [127.75, 38.03]], W, H, 10, 70);
-    const defs = geoEl('defs', {}, svg), rg = geoEl('radialGradient', { id: 'geoVg', cx: '55%', cy: '60%', r: '75%' }, defs);
-    geoEl('stop', { offset: '0', 'stop-color': '#0b2440' }, rg); geoEl('stop', { offset: '1', 'stop-color': '#050f1d' }, rg);
-    geoEl('rect', { width: W, height: H, fill: 'url(#geoVg)' }, svg);
-    const gA = geoEl('g', {}, svg), acc = {};
+    G.bbox = dv ? [[126.99, 37.415], [127.26, 37.605]] : [[126.55, 36.95], [127.75, 38.03]]; G.proj = geoFit(G.bbox, W, H, 10, dv ? 40 : 10);
+    G.gZ = geoEl('g', {}, svg); G.gT = geoEl('g', { class: 'tl', 'pointer-events': 'none' }, G.gZ); G.tset = new Set(); G.terr = 0;
+    const gA = geoEl('g', {}, G.gZ), acc = {};
     for (const f of G.feats) { f.el = geoEl('path', { class: 'a', d: geoD(f.g) }, gA);
-      f.el.addEventListener('pointermove', e => geoTip(e, f)); f.el.addEventListener('pointerleave', () => $('#geoTip').style.display = 'none');
+      f.el.addEventListener('pointermove', e => { if (!G.drag) geoTip(e, f); }); f.el.addEventListener('pointerleave', () => $('#geoTip').style.display = 'none');
       geoAcc(acc[f.key] = acc[f.key] || { a: 0, x: 0, y: 0, lvl: f.lvl }, f.g); }
-    G.keyC = Object.entries(acc).map(([k, a]) => ({ key: k, lvl: a.lvl, xy: [a.x / a.a, a.y / a.a] }));
-    if (dv) { const gO = geoEl('g', {}, svg), ga = {};
-      for (const f of G.geom.sggF) if (f.k.startsWith('서울특별시')) { geoEl('path', { class: 'o', d: geoD(f.g) }, gO); geoAcc(ga[f.k] = ga[f.k] || { a: 0, x: 0, y: 0 }, f.g); }
-      for (const k of ['송파구', '강동구', '강남구', '서초구', '광진구']) { const a = ga['서울특별시|' + k]; if (a) geoEl('text', { class: 'gn', x: (a.x / a.a).toFixed(1), y: (a.y / a.a + 26).toFixed(1) }, svg).textContent = k; } }
-    G.gL = geoEl('g', {}, svg); G.gR = geoEl('g', { 'pointer-events': 'none' }, svg);
-    const [cx, cy] = G.proj(G.geom.clinic), c = geoEl('g', { transform: `translate(${cx.toFixed(1)},${cy.toFixed(1)})`, 'pointer-events': 'none' }, svg);
-    geoEl('circle', { class: 'pulse', r: 9, fill: 'none', stroke: '#ff5c8a', 'stroke-width': 2 }, c); geoEl('circle', { r: 6, fill: '#ff5c8a', stroke: '#fff', 'stroke-width': 2 }, c);
-    geoEl('text', { class: 'lt', y: -14, style: 'font-size:12.5px;font-weight:800;fill:#ff5c8a' }, c).textContent = '키탑';
+    G.keyC = Object.entries(acc).map(([k, a]) => ({ key: k, lvl: a.lvl, xy: [a.x / a.a, a.y / a.a] })); G.guC = [];
+    for (const c of G.keyC) { if (c.lvl !== 'gu' || (c.xy[0] > 40 && c.xy[0] < W - 40 && c.xy[1] > 30 && c.xy[1] < H - 40)) continue; // 중심이 화면 밖인 시는 보이는 부분의 가운데에 이름표
+      const el0 = G.feats.find(f => f.key === c.key).el, in0 = []; if (!el0.isPointInFill) continue; for (let x = 45; x < W - 50; x += 25) for (let y = 75; y < H - 45; y += 25) if (el0.isPointInFill(new DOMPoint(x, y))) in0.push([x, y]);
+      if (in0.length < 4) continue; const mx0 = in0.reduce((a, q) => a + q[0], 0) / in0.length, my0 = in0.reduce((a, q) => a + q[1], 0) / in0.length; c.xy = in0.reduce((a, q) => Math.hypot(q[0] - mx0, q[1] - my0) < Math.hypot(a[0] - mx0, a[1] - my0) ? q : a); }
+    if (dv) { const gO = geoEl('g', {}, G.gZ), ga = {};
+      for (const f of G.geom.sggF) { geoEl('path', { class: 'o', d: geoD(f.g) }, gO); if (f.k.startsWith('서울특별시')) geoAcc(ga[f.k] = ga[f.k] || { a: 0, x: 0, y: 0 }, f.g); }
+      for (const k in ga) G.guC.push({ n: k.split('|')[1], xy: [ga[k].x / ga[k].a, ga[k].y / ga[k].a] }); }
+    G.gL = geoEl('g', { 'pointer-events': 'none' }, svg); G.gR = geoEl('g', { 'pointer-events': 'none' }, svg);
+    const c = G.gC = geoEl('g', { 'pointer-events': 'none' }, svg);
+    geoEl('circle', { class: 'pulse', r: 9, fill: 'none', stroke: '#e0245e', 'stroke-width': 2 }, c); geoEl('circle', { r: 6.5, fill: '#e0245e', stroke: '#fff', 'stroke-width': 2.5 }, c);
+    geoEl('text', { class: 'ck', y: -13 }, c).textContent = '키탑';
     let mx = 1; for (const k of G.keyC) { const s = geoSeries(k); if (s) for (let i = 0; i < G.months.length; i++) mx = Math.max(mx, geoVal(s, i)); } G.max = mx;
     $('#geoLb').style.background = `linear-gradient(90deg,${[0, .25, .5, .75, 1].map(geoRamp).join(',')})`;
-    geoPaint();
+    if (!svg.dataset.on) { svg.dataset.on = 1; geoPan(svg); }
+    geoMove(); geoPaint();
   }
-  const GEO_STOPS = ['#12345a', '#1d5a8c', '#3f8fd2', '#8fd3ff', '#f1fbff'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  function geoPan(svg) {
+    const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * GEO_W, (e.clientY - r.top) / r.height * GEO_H]; }, P = new Map(); let d0 = 0;
+    svg.addEventListener('pointerdown', e => { P.set(e.pointerId, at(e)); d0 = 0; });
+    svg.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId), p = at(e);
+      if (P.size === 2) { P.set(e.pointerId, p); const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) geoView(GEO.v.k * d / d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, true); d0 = d; return; }
+      if (GEO.v.k <= 1) return; if (!GEO.drag) { if (Math.hypot(p[0] - o[0], p[1] - o[1]) < 4) return; GEO.drag = true; svg.setPointerCapture(e.pointerId); $('#geoTip').style.display = 'none'; }
+      GEO.v.x += p[0] - o[0]; GEO.v.y += p[1] - o[1]; P.set(e.pointerId, p); geoMove(true); });
+    const up = e => { P.delete(e.pointerId); d0 = 0; GEO.drag = false; }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', e => { if (!GEO.drag) P.delete(e.pointerId); });
+    svg.addEventListener('dblclick', e => { const p = at(e); geoView(GEO.v.k * 1.8, p[0], p[1]); });
+    svg.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const p = at(e); geoView(GEO.v.k * Math.exp(-e.deltaY * .004), p[0], p[1], true); }, { passive: false });
+    document.querySelectorAll('#geoBody [data-gz]').forEach(b => b.onclick = () => { const z = b.dataset.gz; if (z === '0') { GEO.v = { k: 1, x: 0, y: 0 }; geoMove(); } else { const [x, y] = GEO.v.k > 1 ? [GEO_W / 2, GEO_H / 2] : geoAt(GEO.proj(GEO.geom.clinic)); geoView(GEO.v.k * (z === '+' ? 1.6 : 1 / 1.6), x, y); } });
+  }
+  const GEO_STOPS = ['#ffe08a', '#ffb93b', '#ff8424', '#ee3f2c', '#b0103c'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
   function geoRamp(t) { t = Math.max(0, Math.min(1, t)) * (GEO_STOPS.length - 1); const i = Math.min(GEO_STOPS.length - 2, Math.floor(t)), u = t - i; return 'rgb(' + GEO_STOPS[i].map((v, j) => Math.round(v + (GEO_STOPS[i + 1][j] - v) * u)).join(',') + ')'; }
-  const geoColor = v => v <= 0 ? '#0c2643' : geoRamp(Math.sqrt(v / GEO.max));
   function geoPaint() {
     const G = GEO, i = G.i, ym = G.months[i]; if (!$('#geoSvg') || !G.feats) return;
-    for (const f of G.feats) f.el.setAttribute('fill', geoColor(geoVal(geoSeries(f), i)));
-    G.gL.replaceChildren();
-    G.keyC.map(k => ({ k, v: geoVal(geoSeries(k), i) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, G.view === 'dong' ? 14 : 12).forEach(({ k, v }) => {
-      const t = geoEl('text', { transform: `translate(${k.xy[0].toFixed(1)},${k.xy[1].toFixed(1)})` }, G.gL); if (Math.sqrt(v / G.max) < .55) t.setAttribute('class', 'lt');
-      t.textContent = `${G.name[k.key] || geoShort(k.key.split('|').pop())} ${v}`; });
+    for (const f of G.feats) { const v = geoVal(geoSeries(f), i), t = Math.sqrt(v / G.max); f.el.setAttribute('fill', v > 0 ? geoRamp(t) : '#fff'); f.el.setAttribute('fill-opacity', v > 0 ? ((G.base === 'sat' ? .34 + .3 * t : .55 + .4 * t) * (f.lvl === 'gu' && G.view === 'dong' ? .72 : 1)).toFixed(2) : 0); }
+    geoLabels();
     $('#geoMl').textContent = ym.replace('-', '.');
     const tot = geoVal(G.total, i); let dl = '';
     if (G.mode === 1 && i >= 12 && G.total[i - 12]) { const p = (G.total[i] / G.total[i - 12] - 1) * 100; dl = `<span class="d" style="background:${p >= 0 ? '#8fd3ff' : '#ff5c8a'};color:${p >= 0 ? '#0a2540' : '#fff'}">전년 같은 달 ${p >= 0 ? '+' : ''}${p.toFixed(0)}%</span>`; }
@@ -5439,7 +5499,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const sc = $('#geoScrub'); sc.setAttribute('aria-valuenow', i); sc.setAttribute('aria-valuetext', ym);
     document.querySelectorAll('#geoYoy .c').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
     document.querySelectorAll('#geoSh .geo-srow').forEach(r => r.classList.toggle('on', r.dataset.q === ym.slice(0, 4) + 'Q' + Math.ceil(+ym.slice(5) / 3)));
-    geoSide(i); if (G.gR) geoRivalMarks(G.gR); geoMacroPanel();
+    geoSide(i); geoMacroPanel();
   }
   function geoTip(e, f) {
     const G = GEO, t = $('#geoTip'), s = geoSeries(f), cum = s ? s.reduce((a, b) => a + b, 0) : 0;
@@ -5703,7 +5763,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function geoRivalMarks(g) {   // 지도 위 보라 마름모: 지금 보는 달까지 문을 연 곳
     const G = GEO, ym = G.months[G.i], cache = {}; g.replaceChildren();
-    const cen = key => { if (key in cache) return cache[key]; let fs = G.geom.sggF.filter(f => f.k === key); if (!fs.length) fs = G.geom.dongF.filter(f => f.k === key); const a = { a: 0, x: 0, y: 0 }; fs.forEach(f => geoAcc(a, f.g)); return cache[key] = a.a ? [a.x / a.a, a.y / a.a] : null; };
+    const cen = key => { if (key in cache) return cache[key]; let fs = G.geom.sggF.filter(f => f.k === key); if (!fs.length) fs = G.geom.dongF.filter(f => f.k === key); const a = { a: 0, x: 0, y: 0 }; fs.forEach(f => geoAcc(a, f.g)); return cache[key] = a.a ? geoAt([a.x / a.a, a.y / a.a]) : null; };
     for (const r of G.rivals || []) { if (r.ym > ym || (r.closed && String(r.closed).slice(0, 7) <= ym)) continue; const k = geoRivalKey(r), p = cen(k.key); if (!p) continue;
       geoEl('rect', { x: (p[0] - 6).toFixed(1), y: (p[1] - 6).toFixed(1), width: 12, height: 12, transform: `rotate(45 ${p[0].toFixed(1)} ${p[1].toFixed(1)})`, fill: GEO_RIVAL_C, stroke: '#fff', 'stroke-width': 1.5 }, g);
       geoEl('text', { class: 'lt', x: p[0].toFixed(1), y: (p[1] + 20).toFixed(1), style: `fill:${GEO_RIVAL_C};font-weight:700` }, g).textContent = r.name; }
