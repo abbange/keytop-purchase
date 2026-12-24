@@ -728,6 +728,9 @@
   .ovs-q{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.ovs-mvr{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ovs-mvl{font-size:13px;font-weight:600;color:#1f6b50}.ovs-hist{margin-top:8px;font-size:12.5px}.ovs-hist .m{color:var(--muted);padding:1px 0}
   @media(max-width:600px){.ovs-grid,.ovs-grid.reg{grid-template-columns:1fr!important;gap:5px}.ovs-mc{min-height:0}.ovs-mc:has(.ovs-e){display:flex;align-items:center;padding:3px 6px}.ovs-mc:has(.ovs-e) .ovs-mh{padding:0 4px}.ovs-il{flex-wrap:wrap}.ovs-il>span:first-child{min-width:0}.ovs-big{font-size:22px}}
   @media(max-width:820px){.ovs-wrap{grid-template-columns:1fr}.ovs-side{position:static;grid-template-columns:150px minmax(0,1fr);align-items:center}.ovs-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+  /* 넓은 화면: 칸을 늘리지 않고 한 줄에 더 많이(12달은 6칸 × 2줄). 다른 화면 폭은 그대로 */
+  @media(min-width:1500px){body[data-cur=ovs] .wrap{max-width:2240px !important}#tab-ovs{max-width:none !important}.ovs-grid.reg{grid-template-columns:repeat(auto-fit,minmax(370px,1fr))}}
+  @media(min-width:1800px){.ovs-grid:not(.reg){grid-template-columns:repeat(6,minmax(0,1fr))}.ovs-wrap{grid-template-columns:320px minmax(0,1fr)}.ovs-none{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:8px}.ovs-none .ovs-mh{grid-column:1/-1}.ovs-main>.ovs-mc:not(.ovs-none){columns:3;column-gap:20px}.ovs-main>.ovs-mc:not(.ovs-none)>.ovs-m{break-inside:avoid}}
   #tab-ovs{max-width:1240px}.ovs-bar{display:flex;gap:8px;align-items:center;margin:10px 0}.ovs-bar input{flex:1;max-width:320px}
   .ovs-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .ovs-r{display:grid;grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.3fr) 178px 92px 22px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer;font-size:13.5px}
@@ -1616,6 +1619,7 @@
     try { if (!NAV.init) { NAV.init = true; history.replaceState({ kt: 'tab', tab: name }, ''); } else if (NAV.cur !== name) { history.pushState({ kt: 'tab', tab: name }, ''); NAV.depth++; } } catch (e) {}
     NAV.cur = name; }
   function _showTab(name) {
+    setTimeout(() => { document.body.dataset.cur = ($('#tab-ovs') && $('#tab-ovs').style.display !== 'none') ? 'ovs' : ''; });
     if ((name === 'inbox' || name === 'ghrx' || name === 'docs') && !isOwner()) name = 'home';
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
