@@ -361,6 +361,7 @@
   .prow-m{flex:1;min-width:0}.prow-t{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}.prow-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
   .tkl{display:flex;gap:6px;align-items:baseline;font-size:13px;margin-top:3px;color:#374151;min-width:0}.tkl b{flex:0 0 auto;color:#1f6b50}.tkl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkl i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:5px;padding:0 5px}.tkl.new span{font-weight:700}.my-r.is-done .tkl{text-decoration:none}
   .tkb{border:1px solid #bbd6ca;color:#1f6b50;border-radius:999px;padding:0 8px;font-weight:600;cursor:pointer}.tkbox{margin-top:8px}.tkp{margin-bottom:8px}.tkh{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0 2px}.tkm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:4px 0;font-size:14px}.tkm small{color:var(--muted);font-size:11.5px}.tkm textarea{flex:1}.tkx{background:#f3f4f6;border-radius:10px;padding:5px 10px;white-space:pre-wrap;word-break:break-word;max-width:100%}.tkm.me .tkx{background:#e3f1ea}.tkbox .tk-row{align-items:center}.tkbox .gv-who{margin:6px 0}
+  #ackGate{position:fixed;inset:0;z-index:19;background:rgba(23,32,46,.6);display:flex;overflow:auto;padding:16px}.ag-box{margin:auto;width:min(560px,100%);background:#fff;border-radius:16px;padding:16px}.ag-h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:17px}.ag-i{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.ag-b{white-space:pre-wrap;word-break:break-word;max-height:30vh;overflow:auto}.ag-i textarea{min-height:40px;margin-top:8px}.ag-push{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:#92400e;margin-top:12px}.ag-no{color:#b91c1c;font-weight:600;background:#fef2f2;border-radius:5px;padding:0 5px}.ag-ok{color:var(--muted)}
   .prow-dt{flex:0 0 auto;border:1px solid #fca5a5;background:#fff;color:#b91c1c;border-radius:999px;padding:1px 9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.prow-dt:hover{background:#fef2f2}.pd-c{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.pd-c.on{background:var(--brand);border-color:var(--brand);color:#fff}
   .prow-ch{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--c)}.prow-s{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:1px;flex-wrap:wrap}
   .cal .day.hl{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
@@ -1479,7 +1480,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; MYADD = null; GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; MYADD = null; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1996,8 +1997,30 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     addRow.append(ia.clip, ia.pick, inp, due, el('label', { class: 'my-shr', title: '켜면 팀원 모두가 이 할 일을 볼 수 있어요 (보기만 가능)' }, shr, el('span', { text: '👥 팀 공유' })), btn('추가', 'primary', add));
     return (MYADD = { id: me.id, addRow, ia, inp });
   }
+  // 🔔 확인할 때까지 닫히지 않는 창 (원장 12-24 "확인 안하면 체크할 수밖에 없게"). 원장이 맡긴 일·답글 중 ack_at 이 빈 것
+  const GATE = { nodes: new Map() };
+  function gateSync() {
+    let g = $('#ackGate'); const L = me && !isOwner() && !me.limited ? mytodos.filter(t => tkGive(t) && !t.ack_at) : [];
+    if (!L.length) { if (g) g.remove(); GATE.nodes.clear(); return; }
+    if (!g && $('#modalBg').classList.contains('show')) return; // 다른 창에서 일하는 중이면 닫은 뒤에
+    const key = t => t.id + '|' + (t.thread || []).length; [...GATE.nodes.keys()].forEach(k => { if (!L.some(t => key(t) === k)) GATE.nodes.delete(k); });
+    L.forEach(t => { if (!GATE.nodes.has(key(t))) GATE.nodes.set(key(t), gateItem(t)); });
+    if (!g) { g = el('div', { id: 'ackGate', role: 'dialog', 'aria-modal': 'true', 'aria-label': '확인할 일' }); document.body.append(g); }
+    const pu = el('div', { class: 'ag-push' });
+    g.replaceChildren(el('div', { class: 'ag-box' }, el('div', { class: 'ag-h' }, el('b', { text: `🔔 원장님이 맡긴 일 ${L.length}건` }), el('button', { type: 'button', class: 'cl-a', style: 'font-size:12.5px;white-space:nowrap', text: `${me.name} 아니면 나가기`, onclick: () => { g.remove(); logout(); } })),
+      el('div', { class: 'note', text: '확인을 눌러야 다음 화면으로 넘어가요.' }), ...L.map(t => GATE.nodes.get(key(t))), pu));
+    if (isPhone() && pushSupported() && !(isIOS && !standalone())) currentSub().then(x => { if (!x && Notification.permission !== 'denied') pu.replaceChildren(el('span', { text: '이 휴대폰은 알림이 꺼져 있어요' }), btn('🔔 알림 켜기', 'sm', enablePush)); }).catch(() => {});
+  }
+  function gateItem(t) {
+    const last = (t.thread || []).slice(-1)[0], ask = last && last.by !== me.id ? last : null, msg = el('div', { class: 'note', style: 'color:var(--danger)' });
+    const ta = el('textarea', { rows: 1, maxlength: 500, 'data-nodraft': '', placeholder: '답변 (선택) 예: 12/20에 신고했습니다' }), bs = [];
+    const run = async fn => { bs.forEach(b => b.disabled = true); try { await fn(); t.ack_at = new Date().toISOString(); await loadMyTodos(); renderMyTodo(); } catch (e) { bs.forEach(b => b.disabled = false); msg.textContent = errMsg(e); } };
+    bs.push(btn(t.done || ask ? '확인했어요' : '확인했어요 · 할게요', 'primary', () => run(() => ta.value.trim() ? rpc('mytodo_msg', { p_id: t.id, p_text: ta.value }) : rpc('mytodo_ack', { p_ids: [t.id] }))));
+    if (!t.done) bs.push(btn('✓ 이미 끝냈어요', 'ok', () => run(() => rpc('mytodo_msg', { p_id: t.id, p_text: ta.value.trim() || '다 했습니다', p_done: true }))));
+    return el('div', { class: 'ag-i' }, el('div', { class: 'ag-b', text: t.body }), imgThumbs(t.imgs), ask ? el('div', { class: 'tkl new' }, el('b', { text: '💬 원장님' }), el('span', { style: 'white-space:pre-wrap', text: ask.text })) : null, t.due ? el('div', { class: 'note', text: `마감 ${md(t.due)}` }) : null, ta, msg, el('div', { class: 'actions', style: 'margin-top:8px' }, ...bs));
+  }
   function renderMyTodo() {
-    if (!me) return;
+    if (!me) return; gateSync();
     const v = todoView || (isOwner() ? 'ask' : 'mine');
     { const n = isOwner() ? tasks.filter(x => x.status === 'open' && !taskLater(x)).length : tasks.filter(x => x.status === 'reply').length;
       $('#askSegBtn').replaceChildren(isOwner() ? '직원 요청' : '원장님께 부탁', n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
@@ -2134,10 +2157,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const err = () => w.show === 'now' ? '' : !day() ? '보낼 날짜를 골라 주세요' : !w.time ? '보낼 시간을 골라 주세요' : whenPast(get()) ? '이미 지난 시간이에요. 다시 골라 주세요' : '';
     return { nodes: [chips, dIn, tIn], get, err, draw };
   }
-  async function loadGive() { const [r, g, fz] = await Promise.all([rpc('mytodo_assigned').catch(() => []), rpc('give_groups_list').catch(() => null), rpc('freeze_get').catch(() => null)]); if (fz) GIVE.fz = fz; GIVE.rows = r || []; if (g) GIVE.groups = g; drawGiveStrip();
+  async function loadGive() { const [r, g, fz] = await Promise.all([rpc('mytodo_assigned').catch(() => []), rpc('give_groups_list').catch(() => null), rpc('freeze_get').catch(() => null)]); if (fz) GIVE.fz = fz; try { GIVE.push = await rpc('push_who') || []; } catch (e) {} GIVE.rows = r || []; if (g) GIVE.groups = g; drawGiveStrip();
     const n = giveSends(GIVE.rows).filter(l => l.some(x => !x.done) && !givePend(l[0])).length; const c = $('#giveCnt'); if (c) c.textContent = n || ''; }
-  const nextWork = () => { let d = addDays(today(), 1); while ([0, 1].includes(new Date(d + 'T00:00:00').getDay())) d = addDays(d, 1); return d; }; // 다음 진료일 (일·월 휴진 건너뜀)
+  const CLOSED = new Set('2026-12-25,2027-01-01,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-03-01,2027-05-01,2027-05-03,2027-05-05,2027-05-13,2027-06-06,2027-07-17,2027-07-19,2027-08-15,2027-08-16,2027-09-14,2027-09-15,2027-09-16,2027-10-03,2027-10-04,2027-10-09,2027-10-11,2027-12-25,2027-12-27'.split(',')); // 공휴일 — 서버 settings.closed_days, 홈페이지 목록과 같게 해마다 갱신
+  const nextWork = () => { let d = addDays(today(), 1); while ([0, 1].includes(new Date(d + 'T00:00:00').getDay()) || CLOSED.has(d)) d = addDays(d, 1); return d; }; // 다음 진료일 (일·월·공휴일 건너뜀)
   const wdK = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
+  const ackTag = y => !y.ack_at ? el('span', { class: 'ag-no', text: '미확인' + (y.nag_n ? ` · ${y.nag_n}번 알림` : '') }) : y.done ? null : el('span', { class: 'ag-ok', title: `${fmtDT(y.ack_at)} 확인`, text: `👀 확인 ${fmtDT(y.ack_at)}` });
+  const noPush = id => !!GIVE.push && !GIVE.push.includes(id);
   async function renderGive(reload) {
     const box = $('#giveBox'); if (!box) return; if (reload !== false) await loadGive();
     const ppl = givePeople();
@@ -2159,7 +2185,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       return el('div', { class: 'my-r' + (fin ? ' is-done' : ''), style: 'cursor:pointer', onclick: e => { if (e.target.closest('.ia-show')) return; giveEdit(l); } },
         many ? el('span', { class: 'my-av', style: '--c:#475569', text: `${l.length}명` }) : el('span', { class: 'my-av', style: `--c:${staffColor(wf.staff.find(y => y.id === x.staff_id) || { name: x.name })}`, text: (x.name || '').slice(-2) }),
         el('div', { class: 'my-tx' }, el('div', { class: 'my-b', text: x.body }), imgThumbs(x.imgs), ...l.map(y => tkLast(y, (y.thread || []).slice(-1)[0]?.by === me.id ? `나 → ${y.name}` : y.name)),
-          el('div', { class: 'my-m' }, ...l.map(y => el('b', { class: many && y.done ? 'gv-ok' : '', text: (many && y.done ? '✓' : '') + y.name })), givePend(x) ? el('span', { class: 'my-tag give', text: `⏳ ${whenK(kstOf(x.show_at))}에 보냄` }) : el('span', { text: `보냄 ${md(x.show_on || localISO(x.created_at))}` }),
+          el('div', { class: 'my-m' }, ...l.map(y => el('span', { style: 'display:inline-flex;gap:3px;align-items:center' }, el('b', { class: many && y.done ? 'gv-ok' : '', text: (many && y.done ? '✓' : '') + y.name }), givePend(y) ? null : ackTag(y))), givePend(x) ? el('span', { class: 'my-tag give', text: `⏳ ${whenK(kstOf(x.show_at))}에 보냄` }) : el('span', { text: `보냄 ${md(x.show_on || localISO(x.created_at))}` }),
             x.due ? el('span', { text: `· 마감 ${md(x.due)}` }) : null, many && k && !fin ? el('span', { class: 'my-tag', text: `${k}/${l.length} 완료` }) : null, fin ? el('span', { class: 'my-tag', text: `✓ ${many ? '모두 ' : ''}완료 ${md(localISO(l.map(y => y.done_at).sort().pop()))}` }) : null)),
         d ? el('span', { class: 'my-d ' + d.cls, text: d.text }) : null); };
     const sec = (title, arr) => arr.length ? [el('div', { class: 'my-h' }, el('b', { text: `${title} ${arr.length}` })), el('div', { class: 'my-list' }, ...arr.map(row))] : [];
@@ -2168,7 +2194,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '보낼 때' }), ...pick.nodes),
         el('div', { class: 'gv-l' }, el('span', { class: 'gv-k', text: '마감 (선택)' }), dueIn),
         el('div', { class: 'gv-l', style: 'justify-content:flex-end' }, msg, send)), fm),
-      el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그 시간에(5분 단위) 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하거나 답변하면 원장님께 알림. 줄을 누르면 답변을 보고 더 물어볼 수 있어요.' }),
+      el('div', { class: 'note', style: 'margin:6px 2px 2px', text: '예약하면 그 시간에(5분 단위) 직원 "내 할 일"에 나타나고 휴대폰 알림이 가요. 그 전에는 직원에게 안 보여요. 직원이 완료하거나 답변하면 원장님께 알림. 줄을 누르면 답변을 보고 더 물어볼 수 있어요. 확인할 때까지 진료시간에 1시간마다 다시 알리고, 앱을 열면 확인 창이 떠요. 🔕 = 휴대폰 알림이 꺼진 직원' }),
       ...sec('⏳ 예약', wait.sort((a, b) => a[0].show_at.localeCompare(b[0].show_at))), ...sec('진행 중', doing), ...sec('완료 (30일)', done),
       !rows.length ? el('div', { class: 'empty', text: '아직 맡긴 일이 없어요' }) : null, freezeRow()));
   }
@@ -2184,7 +2210,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const drop = async y => { if (!confirm(`${y.name}만 뺄까요?`)) return; try { await rpc('mytodo_assign_edit', { p_id: y.id, p_body: y.body, p_due: y.due || '', p_show: '', p_cancel: true }); closeModal(); toast(`${y.name}을(를) 뺐어요`); renderGive(); } catch (e) { msg.textContent = errMsg(e); } };
     tkSeen(l); const again = () => { const n = GIVE.rows.filter(y => l.some(z => z.id === y.id)); n.length ? giveEdit(n) : closeModal(); };
     openModal(el('div', {}, el('h3', { text: many ? `${l.length}명에게 맡긴 일` : `${x.name}에게 맡긴 일` }),
-      many ? el('div', { class: 'gv-pp' }, ...l.map(y => el('span', { class: y.done ? 'ok' : '' }, el('b', { text: (y.done ? '✓ ' : '') + y.name }), y.done ? el('small', { text: `${md(localISO(y.done_at))} 완료` }) : el('button', { type: 'button', text: '빼기', onclick: () => drop(y) })))) : null, ta, imgThumbs(x.imgs), pending ? null : el('div', { class: 'tgroup', style: 'margin:10px 0 4px', text: '💬 답변' }), pending ? null : tkBox(l, again),
+      many ? el('div', { class: 'gv-pp' }, ...l.map(y => el('span', { class: y.done ? 'ok' : '' }, el('b', { text: (y.done ? '✓ ' : '') + y.name }), givePend(y) ? null : ackTag(y), y.done ? el('small', { text: `${md(localISO(y.done_at))} 완료` }) : el('button', { type: 'button', text: '빼기', onclick: () => drop(y) })))) : null, ta, imgThumbs(x.imgs), pending ? null : el('div', { class: 'tgroup', style: 'margin:10px 0 4px', text: '💬 답변' }), pending ? null : tkBox(l, again),
       el('div', { class: 'row' }, pending ? el('div', {}, el('label', { text: '보낼 날' }), sh) : null, pending ? el('div', {}, el('label', { text: '보낼 시간' }), st) : null, el('div', {}, el('label', { text: '마감' }), due)),
       el('div', { class: 'note', text: x.done ? (many ? '모두 완료했어요' : `✓ ${fmtDT(x.done_at)} 완료`) : pending ? '아직 직원에게 안 보이는 예약이에요' : '직원에게 보낸 일이에요' + (many && left.length < l.length ? ' · 고치면 아직 안 끝낸 사람에게만 적용돼요' : '') }), msg,
       el('div', { class: 'actions' }, btn('저장', 'primary', () => save(false, false)), pending ? btn('지금 보내기', '', () => save(false, true)) : null,
@@ -2202,7 +2228,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const set = ids => { to.length = 0; to.push(...ids); draw(); };
     const draw = () => { const gs = GIVE.groups.map(g => [g, groupIds(g)]).filter(([, i]) => i.length);
       box.replaceChildren(...gs.map(([g, ids]) => { const on = sameSet(to, ids); return el('button', { type: 'button', class: 'gv-g' + (on ? ' on' : ''), text: '👥 ' + g.name, onclick: () => set(on ? [] : ids) }); }),
-        ...ppl.map(x => el('button', { type: 'button', class: to.includes(x.id) ? 'on' : '', text: x.name, onclick: () => set(to.includes(x.id) ? to.filter(i => i !== x.id) : [...to, x.id]) })),
+        ...ppl.map(x => el('button', { type: 'button', class: to.includes(x.id) ? 'on' : '', text: x.name + (noPush(x.id) ? ' 🔕' : ''), title: noPush(x.id) ? '휴대폰 알림이 꺼져 있어요. 앱을 열어야 보여요' : '', onclick: () => set(to.includes(x.id) ? to.filter(i => i !== x.id) : [...to, x.id]) })),
         el('button', { type: 'button', class: 'gv-all' + (to.length === ppl.length ? ' on' : ''), text: '모두', onclick: () => set(to.length === ppl.length ? [] : ppl.map(x => x.id)) }));
       onChange(); };
     setTimeout(draw, 0); return box;
@@ -3043,6 +3069,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
       if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
+    if (isOwner()) { const na = GIVE.rows.filter(x => !x.ack_at && x.nag_n >= 3); if (na.length) add('danger', '⏰', `맡긴 일 미확인 ${na.length}건`, na.map(x => `${x.name}: ${x.body}`).slice(0, 2).join(', '), 'todo', na.length, () => { showTab('todo'); setTodoView('give'); }); }
     { const nw = (isOwner() ? GIVE.rows : mytodos).filter(tkNew); if (nw.length) add('warn', '💬', `맡긴 일 새 답변 ${nw.length}건`, nw.map(x => `${isOwner() ? x.name + ': ' : ''}${x.thread.slice(-1)[0].text}`).slice(0, 2).join(', '), 'todo', nw.length, () => { showTab('todo'); setTodoView(isOwner() ? 'give' : 'mine'); }); }
     { const mo = (typeof mytodos !== 'undefined' ? mytodos : []).filter(x => !x.done && x.due && x.due <= t);
       if (mo.length) add(mo.some(x => x.due < t) ? 'danger' : 'warn', '📝', `내 할 일 ${mo.length}건 ${mo.some(x => x.due < t) ? '마감 지남' : '오늘 마감'}`, mo.map(x => x.body).slice(0, 2).join(', '), 'todo', mo.length); }
@@ -7075,7 +7102,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     if (sub) { try { await rpc('push_unsubscribe', { p_endpoint: sub.endpoint }); } catch (e) {} await sub.unsubscribe().catch(() => {}); }
     toast('이 기기 알림을 껐습니다'); refreshPushUI();
   }
-  let pushDismissed = false; try { pushDismissed = localStorage.getItem('kt_push_dismiss') === '1'; } catch (e) {}
+  let pushDismissed = false; try { pushDismissed = Date.now() - (+localStorage.getItem('kt_push_dismiss') || 0) < 7 * 864e5; } catch (e) {}
   async function refreshPushUI() {
     if (!me) return;
     const st = $('#pushStatus'), ac = $('#pushActions'), bn = $('#pushBanner');
@@ -7106,7 +7133,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
         el('span', { text: banner }),
         el('div', { style: 'display:flex;gap:6px' },
           pushSupported() && !(isIOS && !standalone()) && Notification.permission === 'default' ? btn('켜기', 'primary', enablePush) : null,
-          btn('닫기', 'ghost', () => { pushDismissed = true; try { localStorage.setItem('kt_push_dismiss', '1'); } catch (e) {} bn.replaceChildren(); })));
+          btn('닫기', 'ghost', () => { pushDismissed = true; try { localStorage.setItem('kt_push_dismiss', String(Date.now())); } catch (e) {} bn.replaceChildren(); })));
       bn.append(box);
     }
   }
