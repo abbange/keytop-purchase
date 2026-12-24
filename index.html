@@ -729,7 +729,7 @@
   @media(max-width:600px){.ovs-grid,.ovs-grid.reg{grid-template-columns:1fr!important;gap:5px}.ovs-mc{min-height:0}.ovs-mc:has(.ovs-e){display:flex;align-items:center;padding:3px 6px}.ovs-mc:has(.ovs-e) .ovs-mh{padding:0 4px}.ovs-il{flex-wrap:wrap}.ovs-il>span:first-child{min-width:0}.ovs-big{font-size:22px}}
   @media(max-width:820px){.ovs-wrap{grid-template-columns:1fr}.ovs-side{position:static;grid-template-columns:150px minmax(0,1fr);align-items:center}.ovs-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
   /* 넓은 화면: 칸을 늘리지 않고 한 줄에 더 많이(12달은 6칸 × 2줄). 다른 화면 폭은 그대로 */
-  @media(min-width:1500px){body[data-cur=ovs] .wrap{max-width:2240px !important}#tab-ovs{max-width:none !important}.ovs-grid.reg{grid-template-columns:repeat(auto-fit,minmax(370px,1fr))}}
+  @media(min-width:1500px){#tab-ovs{max-width:none !important}.ovs-grid.reg{grid-template-columns:repeat(auto-fit,minmax(370px,1fr))}}
   @media(min-width:1800px){.ovs-grid:not(.reg){grid-template-columns:repeat(6,minmax(0,1fr))}.ovs-wrap{grid-template-columns:320px minmax(0,1fr)}.ovs-none{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:8px}.ovs-none .ovs-mh{grid-column:1/-1}.ovs-main>.ovs-mc:not(.ovs-none){columns:3;column-gap:20px}.ovs-main>.ovs-mc:not(.ovs-none)>.ovs-m{break-inside:avoid}}
   #tab-ovs{max-width:1240px}.ovs-bar{display:flex;gap:8px;align-items:center;margin:10px 0}.ovs-bar input{flex:1;max-width:320px}
   .ovs-l{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
@@ -916,6 +916,39 @@
   .geo-up .pv table{border-collapse:collapse;width:100%;font-size:13px}.geo-up .pv td{padding:2px 6px;border-top:1px solid var(--line-2)}.geo-up .pv td:last-child{text-align:right}
   .geo-up .warn{background:#fff7e6;border:1px solid #f3d9a4;border-radius:8px;padding:7px 10px;font-size:13px}
   .geo-hist{display:grid;gap:2px;font-size:13px}.geo-hist div{display:grid;grid-template-columns:5.5em 3.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;border-top:1px solid var(--line-2)}
+
+  /* ===== 넓은 화면 (원장님 요청 2026-12-24): 줄을 길게 늘이지 않고 나란히 놓는다. 글·입력칸 위주 화면은 읽기 좋은 폭에서 멈춘다 ===== */
+  @media(min-width:1500px){
+    .wrap{max-width:2240px !important}
+    #tab-notice{max-width:1300px}#tab-ledger{max-width:1240px}#tab-inbox,#tab-newpt,#tab-content,#tab-vault{max-width:1960px}
+    #tab-todo,#tab-list,#tab-ghrx,#tab-docs,#tab-ghc{max-width:1560px}#tab-care,#tab-geo{max-width:1800px}
+  }
+  @media(min-width:1800px){
+    /* 홈: 왼쪽 챙길 것·공지·다가오는 날, 오른쪽 달력 */
+    #homeBody:has(>.hc-card){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(12,auto) 1fr;column-gap:16px;align-items:start}
+    #homeBody>*{grid-column:1;min-width:0}#homeBody>.hm-slim,#homeBody>.hm-hero{grid-column:1/-1}#homeBody>.hc-card{grid-column:2;grid-row:2/-1}
+    /* 받은 요청: 묶음을 두 단으로 */
+    #ibBody:has(>.bl~.bl){columns:2;column-gap:20px}#ibBody>.ib-top,#ibBody>.ib-f{column-span:all}#ibBody>.ib-g{break-after:avoid;break-inside:avoid}#ibBody>.bl{break-inside:avoid}
+    /* 약품 재고: 오늘 입력·지금 재고 옆에 주간 장부 */
+    #invBody:has(>.iv-main){display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:14px;align-items:start}#invBody>*{grid-column:1/-1;min-width:0}#invBody>.iv-main{grid-column:1}#invBody>.iv-main+#ivLed{grid-column:2}
+    #tab-inv{max-width:2000px}
+    /* 구매 달력: 달력 옆에 그날 내역 */
+    #tab-cal{max-width:1700px}#tab-cal:not([style*="none"]){display:grid !important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+    /* 의무교육: 표 옆에 면허 신고 */
+    #tab-edu{max-width:1800px}#eduBody:has(>.edu-card~.clist){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:repeat(9,auto) 1fr;column-gap:16px;align-items:start}
+    #eduBody>*{grid-column:2;min-width:0}#eduBody>.edu-head,#eduBody>.edu-bar{grid-column:1/-1}#eduBody>.edu-card{grid-column:1;grid-row:3/-1}
+    /* 연차: 왼쪽 승인·직원별 현황, 오른쪽 달력 */
+    #wfBody:has(>.wcal){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:16px;align-items:start}#wfBody>*{grid-column:1;min-width:0}#wfBody>.wcal{grid-column:2;grid-row:1/-1}
+    /* 장기근속: 포상 진행 옆에 제도 */
+    #tab-policy{max-width:1760px}#polBody:has(>.svcgrid){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}#polBody>*{min-width:0}#polBody>.svcgrid+.tgroup{grid-column:2;grid-row:1}#polBody>.svcgrid{grid-column:1;grid-row:2}#polBody>.svcgrid~.card{grid-column:2;grid-row:2}
+    /* 키탑 식구들: 운동장과 걸어온 길 나란히 */
+    #famBody:has(>.kt-card~.hm-journey){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}#famBody>*{grid-column:1/-1;min-width:0}#famBody>.kt-card{grid-column:1}#famBody>.kt-card+.hm-journey{grid-column:2}
+    #tab-mywf{max-width:1160px}#mwBody>.mw{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}#mwBody>.mw>.mw-h{grid-column:1/-1}
+    #tab-more{max-width:1500px;columns:2;column-gap:16px}#tab-more>*{break-inside:avoid}
+    #tab-receipt{max-width:1100px}
+    /* 체크리스트: 항목을 두 단으로 */
+    #chkBox .ck-two{columns:2;column-gap:18px}#chkBox .ck-two>div{break-inside:avoid}#chkBox .ck-two .my-h{margin-top:0;padding-top:12px}#ibBody:has(>.bl~.bl)>.ib-g{margin-top:0;padding-top:12px}
+  }
 </style>
 </head>
 <body>
@@ -1259,6 +1292,8 @@
   try { if (!keepOn()) Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}  // 예전에 기기에 남아 있던 로그인 지움
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: authStore, persistSession: true, autoRefreshToken: true } });
 
+  // 빈 값(null)을 넣으면 화면에 "null" 글자가 찍히므로 걸러 냄
+  ['replaceChildren', 'append', 'prepend'].forEach(f => { const o = Element.prototype[f]; Element.prototype[f] = function (...k) { return o.apply(this, k.filter(x => x != null && x !== false)); }; });
   const $ = s => document.querySelector(s);
   // 날짜 칸: 연도를 4자리로 묶어 두면 2026을 치는 순간 월로 넘어간다(크롬은 기본이 6자리라 연도에서 안 넘어감). 앱의 모든 날짜·월 칸에 자동 적용
   const DT_MAX = { date: '9999-12-31', month: '9999-12', 'datetime-local': '9999-12-31T23:59' };
@@ -1619,7 +1654,6 @@
     try { if (!NAV.init) { NAV.init = true; history.replaceState({ kt: 'tab', tab: name }, ''); } else if (NAV.cur !== name) { history.pushState({ kt: 'tab', tab: name }, ''); NAV.depth++; } } catch (e) {}
     NAV.cur = name; }
   function _showTab(name) {
-    setTimeout(() => { document.body.dataset.cur = ($('#tab-ovs') && $('#tab-ovs').style.display !== 'none') ? 'ovs' : ''; });
     if ((name === 'inbox' || name === 'ghrx' || name === 'docs') && !isOwner()) name = 'home';
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
@@ -2019,7 +2053,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('div', { class: 'ck-h', onclick: () => { CHK.open[c.id] = !op; renderChk(); } }, el('b', { text: c.title }), d ? el('span', { class: 'pill ' + d.cls, text: d.text }) : null, el('span', { class: 'my-tag', text: all ? '✓ 모두 완료' : `${n}/${c.items.length}` }), el('span', { style: 'flex:1' }), el('span', { class: 'note', text: op ? '접기 ▴' : '펼치기 ▾' })),
         el('div', { class: 'ck-bar' }, el('i', { style: `width:${Math.round(n / c.items.length * 100)}%` })),
         ...(op ? [el('div', { class: 'note', style: 'margin:6px 0 0', text: '👀 원장님, ' + c.members.map(staffName).filter(Boolean).join(', ') }), c.intro ? (() => { const d = el('details', { class: 'ck-d' }, el('summary', { text: '📄 설명 보기' }), el('div', { class: 'ck-in', text: c.intro })); d.open = CHK.open['d' + c.id] ?? n === 0; d.addEventListener('toggle', () => { CHK.open['d' + c.id] = d.open; }); return d; })() : null,
-          ...secs.flatMap(k => { const L = c.items.filter(x => (x.sec || '') === k); return [k ? el('div', { class: 'my-h' }, el('b', { text: k }), el('span', { class: 'note', text: `${L.filter(x => x.done).length}/${L.length}` })) : null, el('div', { class: 'my-list' }, ...L.map(x => item(c, x)))]; }),
+          el('div', { class: 'ck-two' }, ...secs.map(k => { const L = c.items.filter(x => (x.sec || '') === k); return el('div', {}, k ? el('div', { class: 'my-h' }, el('b', { text: k }), el('span', { class: 'note', text: `${L.filter(x => x.done).length}/${L.length}` })) : null, el('div', { class: 'my-list' }, ...L.map(x => item(c, x)))); })),
           isOwner() ? el('div', { class: 'actions', style: 'margin-top:10px' }, btn('내용 · 사람 고치기', 'sm', () => chkEdit(c))) : null] : [])); };
     box.replaceChildren(...(isOwner() ? [el('div', { style: 'margin:0 0 10px;text-align:right' }, btn('＋ 새 체크리스트', 'primary sm', () => chkEdit(null)))] : []), ...(CHK.rows.length ? CHK.rows.map(card) : [el('div', { class: 'empty', text: '아직 체크리스트가 없어요' })]));
   }
