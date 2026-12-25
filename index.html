@@ -954,6 +954,44 @@
     /* 체크리스트: 항목을 두 단으로 */
     #chkBox .ck-two{columns:2;column-gap:18px}#chkBox .ck-two>div{break-inside:avoid}#chkBox .ck-two .my-h{margin-top:0;padding-top:12px}#ibBody:has(>.bl~.bl)>.ib-g{margin-top:0;padding-top:12px}
   }
+  /* ===== 새 디자인(원장 화면에서 먼저 써 보는 중): 도자기처럼 살짝 뜬 카드·버튼, 눌린 메뉴. body.soft 일 때만 적용 =====
+     표 안의 입력칸(장부·재고)과 목록 안쪽은 일부러 평평하게 둔다. 색·간격·글자 크기는 기존과 같다 */
+  body.soft{--bg:#e6edf0;--card:#f9fcfc;--line:#d9e3e6;--line-2:#e6edef;--muted:#5a6976;--r:18px;--r-s:11px;
+    --hi:inset 0 1px 0 rgba(255,255,255,.95);--up:var(--hi),-4px -4px 10px rgba(255,255,255,.8),5px 7px 16px rgba(110,136,152,.26);--up-s:var(--hi),0 0 0 1px rgba(110,136,152,.13),1px 2px 5px rgba(110,136,152,.24);
+    --dn:inset 1px 2px 5px rgba(110,136,152,.34),inset -1px -1px 3px rgba(255,255,255,.95);--sh:var(--up);--face:linear-gradient(180deg,#fff,#edf3f5);--green:linear-gradient(180deg,#2f8772,#1c6555);background:transparent}
+  html:has(body.soft){background:#e6edf0}
+  body.soft::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#eef4f5,#e0e9ee 55%,#e8efec)}
+  body.soft .card,body.soft .svccard,body.soft .npsum{border-color:rgba(255,255,255,.85);box-shadow:var(--up)}
+  body.soft :is(.bl,.my-list,.prows,.wfrows,.wfr,.clist,.ovs-l,.ovs-info,.dash>div,.kp,.pjbar1,.it-tile){background-color:#fafcfd;border-color:rgba(255,255,255,.9);border-radius:15px;box-shadow:var(--up)}
+  body.soft .pjbar1{border-left-color:var(--brand)}
+  body.soft .hm-ri{background:transparent;border-bottom-color:#dfe8eb}body.soft .hm-ri:hover{background:rgba(110,136,152,.09)}
+  body.soft .hm-hero{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),5px 8px 18px rgba(50,95,88,.28)}
+  /* 버튼 */
+  body.soft .btn:not(.primary,.ghost){background:var(--face);border-color:transparent;box-shadow:var(--up-s)}
+  body.soft .btn:not(.primary,.ghost):hover{background:#fff}
+  body.soft .btn.primary{background:var(--green);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),1px 3px 8px rgba(28,101,85,.36)}
+  body.soft .btn.primary:hover{background:#1c6555}
+  body.soft .btn:not(.ghost):active{box-shadow:var(--dn);transform:none}
+  body.soft .btn.primary:active{box-shadow:inset 1px 2px 5px rgba(0,0,0,.35)}
+  body.soft :is(.chips,.filters,.kinds,.ib-f,.my-who,.mw-pick,.fq-cats,.grx-ch) button:not(.on),body.soft :is(.wc-nav,.wc-today,.hc-k,.gv-p,.gv-fin,.pd-c,.dp-q,.my-per,.nt-w,.iv-nav,.ps-chip,.ia-btn):not(.on){background:var(--face);border-color:transparent;box-shadow:var(--up-s)}
+  body.soft :is(.chips,.filters,.kinds,.ib-f,.my-who,.mw-pick,.fq-cats,.grx-ch) button.on{box-shadow:inset 1px 2px 4px rgba(0,0,0,.28)}
+  /* 입력칸: 살짝 파인 모양. 표 안의 칸(장부·재고·초진)은 제외 */
+  body.soft :is(.card,.modal,.my-add) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select):not(td *,.lg-tb *,#tab-inv *,#tab-ledger *,#tab-newpt *){background-color:#eef3f5;border-color:#d3dee2;box-shadow:inset 1px 2px 4px rgba(110,136,152,.22)}
+  body.soft :is(.card,.modal,.my-add) :is(input,textarea,select):not(td *,.lg-tb *,#tab-inv *,#tab-ledger *,#tab-newpt *):focus{background-color:#fff;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  body.soft ::placeholder{color:#7d8995}
+  body.soft .my-chk:not(.on){box-shadow:inset 1px 1px 3px rgba(110,136,152,.35)}
+  /* 전환 단추: 파인 홈 안에 뜬 조각 */
+  body.soft .seg{background:#dfe8eb;box-shadow:var(--dn)}
+  body.soft .seg button.on{background:var(--face);box-shadow:var(--up-s)}
+  /* 메뉴 */
+  body.soft #side{background:linear-gradient(180deg,#eaf1f3,#e2eaee);border-right-color:rgba(255,255,255,.85)}
+  body.soft #side .sn.on{background:#dfe8eb;border-color:transparent;color:var(--brand-ink);box-shadow:var(--dn)}
+  body.soft #side .ss.on{background:rgba(110,136,152,.17)}
+  body.soft header{background:#edf3f5;border-bottom-color:#d3dee2}
+  body.soft .badge,body.soft #side .sb:not(.late){box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(192,54,44,.4)}
+  body.soft .modal{background:#f6fafb}
+  @media (max-width:899px){body.soft{--up:var(--hi),-2px -2px 6px rgba(255,255,255,.8),3px 4px 11px rgba(110,136,152,.24)}}
+  @media print{body.soft{background:#fff}body.soft::before{display:none}}
 </style>
 </head>
 <body>
@@ -1237,6 +1275,11 @@
   <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
 
   <section id="tab-more" style="display:none">
+    <div class="card" id="softCard" style="display:none">
+      <h3 style="margin:0 0 6px;font-size:16px">화면 디자인</h3>
+      <div class="note">원장님 화면에만 적용돼요. 직원 화면은 그대로입니다. 이 기기에 기억됩니다.</div>
+      <div class="seg" id="softSeg" style="margin-top:10px"><button type="button" data-v="1">새 디자인</button><button type="button" data-v="0">기존 디자인</button></div>
+    </div>
     <div class="card lim-hide">
       <h3 style="margin:0 0 6px;font-size:16px">휴지통 <span class="note" id="trashCnt"></span></h3>
       <div class="note">삭제한 항목은 30일 뒤 자동으로 지워집니다.</div>
@@ -1526,7 +1569,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; document.body.classList.remove('soft'); MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
@@ -1540,7 +1583,12 @@
     showLogin('loginForm');
     if (howGet() === 'pk' && pkSupported() && document.visibilityState === 'visible' && !$('#modal').childElementCount) pkLogin(true); // 앱을 열면 바로 지문·얼굴 창. 브라우저가 막으면 버튼으로
   }
-  function enterApp() {
+  // 새 디자인: 원장 계정에서만. 로그아웃하면 끔(같은 PC를 직원이 쓸 때 섞이지 않게)
+  const SOFT_K = 'kt_soft', softOn = () => { try { return localStorage.getItem(SOFT_K) !== '0'; } catch (e) { return true; } };
+  function softApply() { const o = isOwner(), on = o && softOn(); document.body.classList.toggle('soft', on); $('#softCard').style.display = o ? '' : 'none';
+    $('#softSeg').querySelectorAll('button').forEach(b => { const x = (b.dataset.v === '1') === on; b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); }); }
+  $('#softSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem(SOFT_K, b.dataset.v); } catch (x) {} softApply(); });
+  function enterApp() { softApply();
     $('#login').style.display = 'none'; $('#app').style.display = '';
     $('#who').textContent = me.name + (isOwner() ? ' · 원장' : '');
     ['staffCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
