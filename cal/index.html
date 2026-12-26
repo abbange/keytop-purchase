@@ -56,7 +56,7 @@
   if (!APP) { let ev = null; document.body.className = 'tab';
     const ins = el('button', { type: 'button', class: 'p', text: '작업줄 아이콘으로 설치', onclick: async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; ins.hidden = true; } }); ins.hidden = true; box.prepend(ins);
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; ins.hidden = false; });
-    box.append(el('details', { open: '' }, el('summary', { text: '작업줄에 아이콘 만드는 법 (엣지)' }), el('ol', {}, ...['오른쪽 위 ⋯ → 도구 더 보기 → 앱 → "이 사이트를 앱으로 설치"', '주소창에 edge://apps 를 넣고 "예약 달력"의 세부 정보 열기', '"작업 표시줄에 고정"을 누르기', 'PC를 켤 때 저절로 뜨게 하려면 "장치 로그인 시 자동 시작" 켜기'].map(t => el('li', { text: t }))), el('div', { text: '메뉴 이름은 엣지 버전에 따라 조금 다를 수 있어요.' }))); }
+    box.append(el('details', { open: '' }, el('summary', { text: '작업줄에 아이콘 만드는 법 (크롬)' }), el('ol', {}, ...['위의 "작업줄 아이콘으로 설치" 누르기. 버튼이 없으면 오른쪽 위 ⋮ → 전송, 저장 및 공유 → "페이지를 앱으로 설치"', '예약 달력이 열리면 작업줄에 생긴 아이콘을 오른쪽 클릭 → "작업 표시줄에 고정"', 'PC를 켤 때 저절로 뜨게 하려면 주소창에 chrome://apps → 예약 달력 오른쪽 클릭 → "시작할 때 실행"'].map(t => el('li', { text: t }))), el('div', { text: '메뉴 이름은 크롬 버전에 따라 조금 다를 수 있어요.' }))); }
   gnMini(window, box);
   // 설치한 창이 크게 열리면 작은 달력 크기로 줄임(직원이 줄이거나 옮긴 크기는 브라우저가 기억)
   if (APP && window.innerWidth > 700) { try { window.resizeTo(320, 570); } catch (e) {} }
