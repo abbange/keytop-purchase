@@ -955,43 +955,59 @@
     #chkBox .ck-two{columns:2;column-gap:18px}#chkBox .ck-two>div{break-inside:avoid}#chkBox .ck-two .my-h{margin-top:0;padding-top:12px}#ibBody:has(>.bl~.bl)>.ib-g{margin-top:0;padding-top:12px}
   }
   /* ===== 새 디자인(원장 화면에서 먼저 써 보는 중): 도자기처럼 살짝 뜬 카드·버튼, 눌린 메뉴. body.soft 일 때만 적용 =====
-     표 안의 입력칸(장부·재고)과 목록 안쪽은 일부러 평평하게 둔다. 색·간격·글자 크기는 기존과 같다 */
-  body.soft{--bg:#e6edf0;--card:#f9fcfc;--line:#d9e3e6;--line-2:#e6edef;--muted:#5a6976;--r:18px;--r-s:11px;
-    --hi:inset 0 1px 0 rgba(255,255,255,.95);--up:var(--hi),-4px -4px 10px rgba(255,255,255,.8),5px 7px 16px rgba(110,136,152,.26);--up-s:var(--hi),0 0 0 1px rgba(110,136,152,.13),1px 2px 5px rgba(110,136,152,.24);
-    --dn:inset 1px 2px 5px rgba(110,136,152,.34),inset -1px -1px 3px rgba(255,255,255,.95);--sh:var(--up);--face:linear-gradient(180deg,#fff,#edf3f5);--green:linear-gradient(180deg,#2f8772,#1c6555);background:transparent}
-  html:has(body.soft){background:#e6edf0}
-  body.soft::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#eef4f5,#e0e9ee 55%,#e8efec)}
+     표 안의 입력칸(장부·재고)과 목록 안쪽은 일부러 평평하게 둔다. 색은 네이비+아이보리(홈페이지 계열, 원장 12-26 결정). 초록은 완료·승인 뜻으로만 남는다. 간격·글자 크기는 기존과 같다 */
+  body.soft{--bg:#efebe3;--card:#fffdf9;--line:#e6dfd3;--line-2:#efeae0;--brand:#2b3f66;--brand-ink:#1f2f4f;--brand-soft:#e8ebf1;--warn-soft:#fbe5a6;--muted:#665f54;--r:18px;--r-s:11px;
+    --hi:inset 0 1px 0 rgba(255,255,255,.95);--up:var(--hi),-4px -4px 10px rgba(255,255,255,.8),5px 7px 16px rgba(150,134,108,.26);--up-s:var(--hi),0 0 0 1px rgba(150,134,108,.13),1px 2px 5px rgba(150,134,108,.24);
+    --dn:inset 1px 2px 5px rgba(150,134,108,.34),inset -1px -1px 3px rgba(255,255,255,.95);--sh:var(--up);--face:linear-gradient(180deg,#fff,#f5f1e8);--green:linear-gradient(180deg,#3f5786,#283b60);background:transparent}
+  html:has(body.soft){background:#efebe3}
+  body.soft::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#f7f4ee,#ece7dd 55%,#efebe4)}
   body.soft .card,body.soft .svccard,body.soft .npsum{border-color:rgba(255,255,255,.85);box-shadow:var(--up)}
-  body.soft :is(.bl,.my-list,.prows,.wfrows,.wfr,.clist,.ovs-l,.ovs-info,.dash>div,.kp,.pjbar1,.it-tile){background-color:#fafcfd;border-color:rgba(255,255,255,.9);border-radius:15px;box-shadow:var(--up)}
+  body.soft :is(.bl,.my-list,.prows,.wfrows,.wfr,.clist,.ovs-l,.ovs-info,.dash>div,.kp,.pjbar1,.it-tile){background-color:#fffdf9;border-color:rgba(255,255,255,.9);border-radius:15px;box-shadow:var(--up)}
   body.soft .pjbar1{border-left-color:var(--brand)}
-  body.soft .hm-ri{background:transparent;border-bottom-color:#dfe8eb}body.soft .hm-ri:hover{background:rgba(110,136,152,.09)}
-  body.soft .hm-hero{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),5px 8px 18px rgba(50,95,88,.28)}
+  body.soft .hm-ri{background:transparent;border-bottom-color:#e8e2d6}body.soft .hm-ri:hover{background:rgba(150,134,108,.09)}
+  body.soft .hm-hero{border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),5px 8px 18px rgba(40,55,90,.28)}
   /* 버튼 */
   body.soft .btn:not(.primary,.ghost){background:var(--face);border-color:transparent;box-shadow:var(--up-s)}
   body.soft .btn:not(.primary,.ghost):hover{background:#fff}
-  body.soft .btn.primary{background:var(--green);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),1px 3px 8px rgba(28,101,85,.36)}
-  body.soft .btn.primary:hover{background:#1c6555}
+  body.soft .btn.primary{background:var(--green);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),1px 3px 8px rgba(40,59,96,.36)}
+  body.soft .btn.primary:hover{background:#283b60}
   body.soft .btn:not(.ghost):active{box-shadow:var(--dn);transform:none}
   body.soft .btn.primary:active{box-shadow:inset 1px 2px 5px rgba(0,0,0,.35)}
   body.soft :is(.chips,.filters,.kinds,.ib-f,.my-who,.mw-pick,.fq-cats,.grx-ch) button:not(.on),body.soft :is(.wc-nav,.wc-today,.hc-k,.gv-p,.gv-fin,.pd-c,.dp-q,.my-per,.nt-w,.iv-nav,.ps-chip,.ia-btn):not(.on){background:var(--face);border-color:transparent;box-shadow:var(--up-s)}
   body.soft :is(.chips,.filters,.kinds,.ib-f,.my-who,.mw-pick,.fq-cats,.grx-ch) button.on{box-shadow:inset 1px 2px 4px rgba(0,0,0,.28)}
   /* 입력칸: 살짝 파인 모양. 표 안의 칸(장부·재고·초진)은 제외 */
-  body.soft :is(.card,.modal,.my-add) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select):not(td *,.lg-tb *,#tab-inv *,#tab-ledger *,#tab-newpt *){background-color:#eef3f5;border-color:#d3dee2;box-shadow:inset 1px 2px 4px rgba(110,136,152,.22)}
+  body.soft :is(.card,.modal,.my-add) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select):not(td *,.lg-tb *,#tab-inv *,#tab-ledger *,#tab-newpt *){background-color:#f4f0e8;border-color:#ded6c8;box-shadow:inset 1px 2px 4px rgba(150,134,108,.22)}
   body.soft :is(.card,.modal,.my-add) :is(input,textarea,select):not(td *,.lg-tb *,#tab-inv *,#tab-ledger *,#tab-newpt *):focus{background-color:#fff;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
-  body.soft ::placeholder{color:#7d8995}
-  body.soft .my-chk:not(.on){box-shadow:inset 1px 1px 3px rgba(110,136,152,.35)}
+  body.soft ::placeholder{color:#8a8275}
+  body.soft .my-chk:not(.on){box-shadow:inset 1px 1px 3px rgba(150,134,108,.35)}
   /* 전환 단추: 파인 홈 안에 뜬 조각 */
-  body.soft .seg{background:#dfe8eb;box-shadow:var(--dn)}
+  body.soft .seg{background:#e8e2d6;box-shadow:var(--dn)}
   body.soft .seg button.on{background:var(--face);box-shadow:var(--up-s)}
   /* 메뉴 */
-  body.soft #side{background:linear-gradient(180deg,#eaf1f3,#e2eaee);border-right-color:rgba(255,255,255,.85)}
-  body.soft #side .sn.on{background:#dfe8eb;border-color:transparent;color:var(--brand-ink);box-shadow:var(--dn)}
-  body.soft #side .ss.on{background:rgba(110,136,152,.17)}
-  body.soft #app>header{background:#edf3f5;border-bottom-color:#d3dee2}
+  body.soft #side{background:linear-gradient(180deg,#f4f1ea,#ebe6dc);border-right-color:rgba(255,255,255,.85)}
+  body.soft #side .sn.on{background:#e8e2d6;border-color:transparent;color:var(--brand-ink);box-shadow:var(--dn)}
+  body.soft #side .ss.on{background:rgba(150,134,108,.17)}
+  body.soft #app>header{background:#f4f1ea;border-bottom-color:#ded6c8}
   body.soft .badge,body.soft #side .sb:not(.late){box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(192,54,44,.4)}
   body.soft .modal{background:#f6fafb}
-  @media (max-width:899px){body.soft{--up:var(--hi),-2px -2px 6px rgba(255,255,255,.8),3px 4px 11px rgba(110,136,152,.24)}}
+  @media (max-width:899px){body.soft{--up:var(--hi),-2px -2px 6px rgba(255,255,255,.8),3px 4px 11px rgba(150,134,108,.24)}}
   @media print{body.soft{background:#fff}body.soft::before{display:none}}
+  body.soft .hm-slim{background:linear-gradient(110deg,#1c2a47,#2b3f66 55%,#a98a55)}
+  body.soft .hm-hero{background:radial-gradient(circle at 92% 10%,rgba(244,114,182,.38),transparent 38%),radial-gradient(circle at 70% 120%,rgba(230,190,120,.4),transparent 45%),linear-gradient(135deg,#1c2a47,#2b3f66 60%,#3f5786) !important}
+  /* ===== 옆에 띄우기: 오른쪽에 다른 화면 하나를 같이 봄. 안쪽은 이 페이지를 ?pane= 으로 한 번 더 연 것 ===== */
+  html.pane #side,html.pane #app>header,html.pane #ackGate{display:none !important}html.pane #app>main{margin-left:0 !important;padding-top:12px !important}
+  .sn-w{display:none}#pane{display:none}
+  @media (min-width:1100px){
+    body.pn-ok:not(.pn-on) #side .sn:is(:hover,.on,:focus-within) .sn-w{display:inline-flex}
+    #side .sn .sn-w{align-items:center;justify-content:center;width:22px;height:22px;margin-left:-4px;border-radius:6px;color:var(--muted)}#side .sn .sn-w:hover{background:rgba(23,32,46,.1);color:var(--ink)}#side .sn .sn-w svg{width:14px;height:14px;flex-basis:14px;opacity:1}
+    body.pn-on #side .sn:is(:hover,.on) .sn-w{display:inline-flex}
+    body.pn-on #app>main{margin-right:var(--pw,440px)}
+    body.pn-on #pane{display:flex;flex-direction:column;position:fixed;right:0;top:0;bottom:0;width:var(--pw,440px);background:var(--bg);border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(60,50,35,.12);z-index:6}
+    .pn-h{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-bottom:1px solid var(--line)}.pn-h select{width:auto;min-width:0;flex:0 1 190px;padding:5px 8px;font-size:14px;font-weight:650}.pn-h .btn:first-of-type{margin-left:auto}
+    #pane iframe{flex:1;width:100%;border:0;background:transparent}
+    .pn-g{position:absolute;left:-4px;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none}.pn-g:hover,.pn-g.go{background:rgba(43,63,102,.22)}body.pn-drag{user-select:none;cursor:col-resize}body.pn-drag iframe{pointer-events:none}
+  }
+  @media print{#pane{display:none !important}}
 </style>
 </head>
 <body>
@@ -1075,6 +1091,7 @@
   <button class="sn" data-tab="more" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></svg><span class="sn-t">더보기</span></span></button>
   <div class="foot" id="sWho"></div>
 </aside>
+<aside id="pane" aria-label="옆에 띄운 화면"></aside>
 <header>
   <div class="wrap">
     <div class="top">
@@ -1332,6 +1349,7 @@
   const SUPABASE_URL = 'https://vnjugwwtzarfcdgqwnvr.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_VMgpQHoOwanyp8mLrqLErQ_OBN3hWyo';
   // 로그인 유지: 기본은 이 창에서만(창·탭을 닫으면 로그아웃). '이 기기에서 로그인 유지'를 고른 개인 휴대폰만 계속 유지
+  const PANE = (() => { try { return window.self !== window.top && window.parent.location.origin === location.origin ? (/[?&]pane=([a-z]+)/.exec(location.search) || [])[1] || '' : ''; } catch (e) { return ''; } })(); if (PANE) document.documentElement.classList.add('pane');
   const KEEP_K = 'kt_keep', keepOn = () => { try { return localStorage.getItem(KEEP_K) === '1'; } catch (e) { return false; } };
   const authStore = {
     getItem: k => { try { return (keepOn() ? localStorage : sessionStorage).getItem(k); } catch (e) { return null; } },
@@ -1569,13 +1587,16 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; document.body.classList.remove('soft'); MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; paneClose(); document.body.classList.remove('soft', 'pn-ok'); MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
-  setInterval(async () => { if (!me || keepOn()) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
+  if (PANE) { let s = 0; ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (Date.now() - s > 5000) { s = Date.now(); try { window.parent.postMessage({ kt: 'act' }, location.origin); } catch (e) {} } }, { passive: true })); }
+  setInterval(async () => { if (!me || keepOn() || PANE) return; if (Date.now() - lastAct > 30 * 60 * 1000) { try { if (typeof lgSave === 'function') await lgSave(true); } catch (e) {} await logout(); loginMsg('30분 동안 사용하지 않아 로그아웃했어요'); } }, 60 * 1000);
   $('#logoutBtn').addEventListener('click', async () => { await logout(); try { loginAltInit(true); } catch (e) {} });
 
   async function boot() {
+    if (PANE) { const { data: { session } } = await sb.auth.getSession(); if (session) { try { me = await sb.rpc('whoami').then(r => { if (r.error) throw r.error; return r.data; }); if (me && me.role === 'owner') { await loadStaff(); enterApp(); return; } } catch (e) { console.error(e); } }
+      me = null; window.parent.postMessage({ kt: 'out' }, location.origin); return; }  // 옆 화면에서는 로그인 창을 띄우지 않음
     try { loginAltInit(false); qrFromHash(); } catch (e) { console.error(e); }
     const { data: { session } } = await sb.auth.getSession();
     if (session) { try { await afterSignIn(); return; } catch (e) { console.error(e); } }
@@ -1584,11 +1605,49 @@
     if (howGet() === 'pk' && pkSupported() && document.visibilityState === 'visible' && !$('#modal').childElementCount) pkLogin(true); // 앱을 열면 바로 지문·얼굴 창. 브라우저가 막으면 버튼으로
   }
   // 새 디자인: 원장 계정에서만. 로그아웃하면 끔(같은 PC를 직원이 쓸 때 섞이지 않게)
+  // ----- 옆에 띄우기 (원장 12-26: 할일을 보다가 처방 화면에 다녀오면 내용을 잊음) -----
+  // 같은 탭 안의 iframe이라 로그인(세션 저장소)을 같이 쓴다 → 따로 로그인하지 않고, 나가면 같이 닫힌다. 금고·급여명세서는 띄우지 않음
+  const PN_NO = ['vault', 'payslip'], PN_W = 'kt_pane_w', PN = { fr: null, sel: null };
+  const pnItems = () => [...document.querySelectorAll('#side .sn[data-tab]')].filter(b => b.style.display !== 'none' && !b.classList.contains('lim-only') && !PN_NO.includes(b.dataset.tab)).map(b => [b.dataset.tab, b.querySelector('.sn-t').textContent.trim()]);
+  const pnPost = m => { try { PN.fr && PN.fr.contentWindow.postMessage(m, location.origin); } catch (e) {} };
+  // 배치 기준(@media)은 창 전체 폭을 보므로, 옆 화면이 차지한 만큼 기준을 옮겨 왼쪽이 눌리지 않게 함. 왼쪽 메뉴 규칙과 옆 화면 자체 규칙은 그대로
+  let pnRules = null; function pnMedia(pw) {
+    if (!pnRules) { if (!pw) return; pnRules = []; for (const s of document.styleSheets) { let L; try { L = s.ownerNode && s.ownerNode.tagName === 'STYLE' ? s.cssRules : null; } catch (e) {} if (!L) continue;
+      for (const x of L) { if (!x.media || !x.cssRules) continue; const t = x.media.mediaText, m = /^\((min|max)-width:\s*(\d+)px\)$/.exec(t); if (!m || /#pane|#side|#mainNav|body\.soft/.test(x.cssText)) continue; if (m[1] === 'min' && +m[2] < 1000) continue; pnRules.push([x, t, m[1], +m[2]]); } } }
+    pnRules.forEach(([x, t, k, n]) => { x.media.mediaText = pw ? `(${k}-width:${n + pw + (k === 'max' ? 236 : 0)}px)` : t; }); }
+  const pnWidth = w => { const mx = Math.max(360, Math.min(900, innerWidth - 236 - 560)); w = Math.round(Math.max(360, Math.min(mx, w))); document.body.style.setProperty('--pw', w + 'px'); pnMedia(innerWidth >= 1100 ? w : 0); return w; };
+  const pnSaved = () => { let w = 0; try { w = +localStorage.getItem(PN_W) || 0; } catch (e) {} return w || (innerWidth >= 1900 ? 560 : 440); };
+  function paneClose() { pnMedia(0); document.body.classList.remove('pn-on'); $('#pane').replaceChildren(); PN.fr = PN.sel = null; }
+  function paneOpen(tab) {
+    if (PANE || !me || !isOwner() || PN_NO.includes(tab)) return;
+    if (PN.fr) { PN.sel.value = tab; pnPost({ kt: 'show', tab }); return; }
+    pnWidth(pnSaved());
+    const sel = PN.sel = el('select', { 'aria-label': '옆에 띄울 화면', onchange: () => pnPost({ kt: 'show', tab: sel.value }) }, ...pnItems().map(([v, n]) => el('option', { value: v, text: n }))); sel.value = tab;
+    const swap = btn('⇄ 자리 바꾸기', 'sm ghost', () => { const a = NAV.cur, b = sel.value; showTab(b); if (pnItems().some(x => x[0] === a)) { sel.value = a; pnPost({ kt: 'show', tab: a }); } });
+    const grip = el('div', { class: 'pn-g', title: '끌어서 너비 조절' });
+    grip.addEventListener('pointerdown', e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('go'); document.body.classList.add('pn-drag'); let w = 0;
+      const mv = x => { w = pnWidth(innerWidth - x.clientX); }, up = () => { grip.removeEventListener('pointermove', mv); grip.classList.remove('go'); document.body.classList.remove('pn-drag'); if (w) try { localStorage.setItem(PN_W, w); } catch (x) {} };
+      grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up, { once: true }); grip.addEventListener('pointercancel', up, { once: true }); });
+    PN.fr = el('iframe', { title: '옆에 띄운 화면' }); PN.fr.src = location.pathname + '?pane=' + encodeURIComponent(tab);
+    $('#pane').replaceChildren(grip, el('div', { class: 'pn-h' }, sel, swap, btn('✕ 닫기', 'sm ghost', paneClose)), PN.fr); document.body.classList.add('pn-on');
+  }
+  if (!PANE) {
+    document.querySelectorAll('#side .sn[data-tab]').forEach(b => { if (PN_NO.includes(b.dataset.tab) || b.classList.contains('lim-only')) return;
+      const w = document.createElement('span'); w.className = 'sn-w'; w.title = '옆에 띄우기'; w.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M13.5 5v14"/></svg>';
+      w.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); paneOpen(b.dataset.tab); }); b.querySelector('.sn-l').append(w); });
+    window.addEventListener('resize', () => { if (PN.fr) pnWidth(pnSaved()); });
+  }
+  window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; const d = e.data;
+    if (PANE) { if (e.source !== window.parent || !me) return; if (d.kt === 'show' && !PN_NO.includes(d.tab)) { showTab(d.tab); refresh(true, true); } if (d.kt === 'soft') softApply(); return; }
+    if (!PN.fr || e.source !== PN.fr.contentWindow) return;
+    if (d.kt === 'act') lastAct = Date.now(); else if (d.kt === 'tab' && PN.sel && [...PN.sel.options].some(o => o.value === d.tab)) PN.sel.value = d.tab; else if (d.kt === 'out') paneClose(); });
+  // 한쪽에서 고친 것이 다른 쪽에도 보이게: 옮겨 와서 누르면 조용히 새로 받음
+  let pnAt = 0; window.addEventListener('focus', () => { if (me && (PANE || PN.fr) && Date.now() - pnAt > 3000) { pnAt = Date.now(); refresh(true, true); } });
   const SOFT_K = 'kt_soft', softOn = () => { try { return localStorage.getItem(SOFT_K) !== '0'; } catch (e) { return true; } };
   function softApply() { const o = isOwner(), on = o && softOn(); document.body.classList.toggle('soft', on); $('#softCard').style.display = o ? '' : 'none';
     $('#softSeg').querySelectorAll('button').forEach(b => { const x = (b.dataset.v === '1') === on; b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); }); }
-  $('#softSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem(SOFT_K, b.dataset.v); } catch (x) {} softApply(); });
-  function enterApp() { softApply();
+  $('#softSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; try { localStorage.setItem(SOFT_K, b.dataset.v); } catch (x) {} softApply(); pnPost({ kt: 'soft' }); });
+  function enterApp() { softApply(); document.body.classList.toggle('pn-ok', isOwner() && !PANE);
     $('#login').style.display = 'none'; $('#app').style.display = '';
     $('#who').textContent = me.name + (isOwner() ? ' · 원장' : '');
     ['staffCard', 'bkCard', 'mfaCard'].forEach(id => $('#' + id).style.display = isOwner() ? '' : 'none');
@@ -1605,6 +1664,7 @@
     document.querySelectorAll('[data-tab=ovs]').forEach(b => b.style.display = me.ovs ? '' : 'none'); if (me.ovs) loadOvs();
     const npS = $('#side [data-tab=newpt] .sn-t'); if (npS) npS.textContent = isOwner() ? '초진 현황' : '초진 입력';
     if (me.limited) { refresh(); showTab('payslip'); refreshPushUI(); return; }
+    if (PANE) { refresh(); startPolling(); showTab(PN_NO.includes(PANE) ? 'home' : PANE); return; }
     refresh(); startPolling(); showTab('home'); openFromHash(); refreshPushUI(); if (isOwner()) refreshMfa();
   }
 
@@ -1703,7 +1763,7 @@
   const WF_SUB = ['mywf', 'welfare', 'receipt', 'lodging', 'policy', 'payslip'], ADM = ['edu', 'health', 'rad', 'equip'];
   // 뒤로 가기: 메뉴 이동과 창 열기를 브라우저 기록에 남겨, 휴대폰 뒤로 가기·스와이프·백스페이스로 이전 화면/창으로 돌아가게
   const NAV = { cur: null, init: false, depth: 0, pop: false };
-  function showTab(name, o) { _showTab(name); if (o && o.pop) { NAV.cur = name; return; }
+  function showTab(name, o) { if (PANE && PN_NO.includes(name)) return; _showTab(name); if (PANE) { NAV.cur = name; try { window.parent.postMessage({ kt: 'tab', tab: ADM.includes(name) ? 'edu' : BUY.includes(name) ? 'buy' : name }, location.origin); } catch (e) {} return; } if (o && o.pop) { NAV.cur = name; return; }
     try { if (!NAV.init) { NAV.init = true; history.replaceState({ kt: 'tab', tab: name }, ''); } else if (NAV.cur !== name) { history.pushState({ kt: 'tab', tab: name }, ''); NAV.depth++; } } catch (e) {}
     NAV.cur = name; }
   function _showTab(name) {
