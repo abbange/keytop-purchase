@@ -607,6 +607,13 @@
   .lg-i{color:var(--muted);font-size:11.5px;width:24px;text-align:right}.lg-x{border:0;background:none;color:#c0c4ca;cursor:pointer;font-size:15px}.lg-x:hover{color:var(--danger)}
   .lg-ft td{font-weight:700;padding:6px 6px;border-top:2px solid var(--line);font-variant-numeric:tabular-nums}.lg-ft .num{text-align:right}.lg-add{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
   .lg-mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.lg-ml{padding:4px 0 !important}.lg-mr{display:grid;grid-template-columns:90px 54px 1fr 1fr 120px 64px;gap:8px;align-items:center;width:100%;border:0;border-top:1px solid #f1f2f4;background:none;font:inherit;font-size:13px;padding:8px 14px;text-align:left;cursor:pointer}
+  .lt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}.lt-sum{font-size:16px;font-weight:650;line-height:1.55;margin:4px 0 2px}.lt-basis{margin:0 0 12px}
+  .lt-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.lt-t{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.lt-t small{display:block;font-size:12px;color:var(--muted)}.lt-t b{display:block;font-size:20px;font-variant-numeric:proportional-nums;white-space:nowrap}.lt-t span{font-size:12px;color:var(--ink-2)}
+  .lt-h{font-size:15px;font-weight:700;margin:0}.lt-key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:4px 0 6px}.lt-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lt-key i.ln{height:2px;width:14px;vertical-align:3px;border-radius:0}
+  .lt-c{position:relative;min-height:200px}.lt-c svg{display:block;outline-offset:2px}.lt-tip{position:absolute;top:0;z-index:3;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:var(--sh-pop);padding:7px 10px;font-size:12px;line-height:1.5;white-space:nowrap}.lt-tip b{font-size:13.5px}.lt-tip div{color:var(--ink-2)}
+  .lt-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.lt-w{overflow-x:auto}.lt-tb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.lt-tb th{font-size:12px;color:var(--muted);font-weight:600;text-align:right;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}.lt-tb td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line-2);white-space:nowrap}.lt-tb :is(th,td):first-child{text-align:left}
+  .lt-m{display:inline-block;width:64px;height:8px;border-radius:0 4px 4px 0;background:var(--line-2);margin-right:8px;vertical-align:1px}.lt-m i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--brand)}
+  @media (max-width:899px){.lt-two{grid-template-columns:1fr}.lt-tiles{grid-template-columns:1fr 1fr}.lt-t:first-child{grid-column:1/-1}}@media (max-width:599px){.lt-mt :is(th,td):last-child{display:none}}
   #tab-ledger .lg-mr.ns{grid-template-columns:76px 46px 112px 64px !important}
   .lg-mr:hover{background:#fafbfa}.lg-mr.h{cursor:default;font-size:11.5px;color:var(--muted);border-top:0}.lg-mr .num{text-align:right;font-variant-numeric:tabular-nums}.lg-d.ok{color:var(--ok);font-size:12px}.lg-d.bad{color:var(--danger);font-weight:700;font-size:12px}
   #loginForm.quick .li-pwb,#loginForm.quick .li-pwa,#loginForm.quick .li-or,#loginForm.quick #toMigrate{display:none!important}#loginForm.quick #li-topw{display:block!important}#li-alt{display:flex;flex-direction:column;gap:8px}#loginForm.quick[data-how=qr] #li-qr{order:-1}
@@ -1607,7 +1614,7 @@
   async function logout() { lockVault();
     // 로그아웃한 기기로는 알림이 가지 않게 서버 연결만 끊음 (기기 권한은 유지 → 다시 로그인하면 자동으로 다시 연결)
     try { const sub = me && pushSupported() ? await Promise.race([currentSub(), new Promise(r => setTimeout(() => r(null), 2500))]) : null; if (sub) await Promise.race([rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
-    me = null; paneClose(); document.body.classList.remove('pn-ok'); MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
+    me = null; LG.mode = 'day'; $('#lgrBody').replaceChildren(); paneClose(); document.body.classList.remove('pn-ok'); MYADD = null; CHK.rows = []; GATE.nodes.clear(); $('#ackGate')?.remove(); GIVE.keep = ''; GIVE.keepImg = []; GIVE.body = ''; GIVE.imgs = []; psReset(); VB.pk = []; NTR = new Set(); KT_FIGS = null; LGC.list = []; LGC.loaded = false; memos = null; memoQ = ''; memoOpen = null; { const mb = $('#memoBox'); if (mb) mb.replaceChildren(); } CR.rows = []; CR.loaded = false; { const cb = $('#careBody'); if (cb) cb.replaceChildren(); } try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} try { localStorage.removeItem(KEEP_K); } catch (e) {} showLogin('loginForm'); loginMsg(''); }
   // 공용 PC: 30분 동안 아무 조작이 없으면 자동 로그아웃 (로그인 유지를 고른 개인 기기는 제외)
   let lastAct = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   if (PANE) { let s = 0; ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (Date.now() - s > 5000) { s = Date.now(); try { window.parent.postMessage({ kt: 'act' }, location.origin); } catch (e) {} } }, { passive: true })); }
@@ -6534,11 +6541,93 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
         el('small', { text: `${fmtDate(r.published_at).slice(5)} 도착` }), el('span', { class: 'ps-go', text: '열기 ›' }))))
         : el('div', { class: 'empty', text: '아직 받은 명세서가 없어요. 원장님이 공개하면 여기에 나타나고 알림이 와요' }));
   }
+  // ===== 매출 장부 · 흐름 분석 (원장만, 2026-12-26). 서버 ledger_trend_data도 원장만 허용. 창구 수납액 기준 =====
+  const LT = { y: 0, k: 'amt' };
+  const ltWon = v => { const a = Math.abs(v); return a >= 1e8 ? (v / 1e8).toFixed(1) + '억 원' : a >= 1e4 ? Math.round(v / 1e4).toLocaleString() + '만 원' : Math.round(v).toLocaleString() + '원'; };
+  const LT_K = { amt: { t: '수납액', v: s => s.amt, f: ltWon }, vis: { t: '내원', v: s => s.vis, f: v => Math.round(v).toLocaleString() + '건' }, per: { t: '1건당 수납액', v: s => s.vis ? s.amt / s.vis : null, f: v => (v / 1e4).toFixed(1) + '만 원' }, avg: { t: '하루 평균', v: s => s.n ? s.amt / s.n : null, f: ltWon } };
+  const ltSum = l => l.reduce((a, d) => ({ n: a.n + 1, amt: a.amt + d[1], vis: a.vis + d[2], fresh: a.fresh + d[3] }), { n: 0, amt: 0, vis: 0, fresh: 0 });
+  const ltPct = (a, b) => a == null || !(b > 0) ? null : (a / b - 1) * 100;
+  const ltPt = p => p == null ? '–' : Math.abs(p) < .05 ? '0.0%' : (p > 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(1) + '%';
+  // 막대 차트. bands: [{ label, bars: [{ v, on }], tip: [제목, ...줄] }], lines: [{ from, to, v, t }] (칸 번호)
+  function ltChart(name, bands, lines, f) {
+    const box = el('div', { class: 'lt-c' }); let w0 = 0, at = -1;
+    const draw = () => { const W = Math.round(box.clientWidth); if (!W || Math.abs(W - w0) < 2) return; w0 = W; at = -1;
+      const H = 230, L = 52, R = 6, T = 20, B = 24, NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      const add = (tag, a, txt) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); if (txt != null) n.textContent = txt; svg.append(n); return n; };
+      for (const [k, v] of [['width', W], ['height', H], ['role', 'img'], ['tabindex', 0], ['aria-label', `${name} 막대 차트. 좌우 화살표로 값을 볼 수 있고, 숫자는 아래 표에도 있어요`]]) svg.setAttribute(k, v);
+      const mx = Math.max(1, ...bands.flatMap(b => b.bars.map(x => x.v || 0))), p10 = 10 ** Math.floor(Math.log10(mx / 3)), step = [1, 2, 2.5, 5, 10].map(q => q * p10).find(q => q * 4 >= mx) || p10 * 10, top = Math.ceil(mx / step) * step;
+      const y = v => T + (H - T - B) * (1 - Math.max(0, v) / top), bw = (W - L - R) / bands.length;
+      const tk = v => v === 0 ? '0' : LT.k === 'vis' ? Math.round(v).toLocaleString() : top >= 1e8 ? +(v / 1e8).toFixed(2) + '억' : v >= 1e4 ? (+(v / 1e4).toFixed(1)).toLocaleString() + '만' : Math.round(v);
+      for (let g = 0; g <= top + step / 2; g += step) { add('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), style: 'stroke:var(--line)' }); add('text', { x: L - 7, y: y(g) + 4, 'text-anchor': 'end', 'font-size': 11, style: 'fill:var(--muted)' }, tk(g)); }
+      const hl = add('rect', { x: 0, y: T, width: bw, height: H - T - B, style: 'fill:var(--ink);opacity:0' });
+      bands.forEach((b, i) => { const n = b.bars.length, w = Math.min(24, (bw * .78 - (n - 1) * 2) / n), x0 = L + i * bw + (bw - w * n - (n - 1) * 2) / 2;
+        b.bars.forEach((q, j) => { if (!(q.v > 0)) return; const x = x0 + j * (w + 2), yy = y(q.v), h = y(0) - yy, r = Math.min(4, w / 2, h); add('path', { d: `M${x} ${y(0)}V${yy + r}Q${x} ${yy} ${x + r} ${yy}H${x + w - r}Q${x + w} ${yy} ${x + w} ${yy + r}V${y(0)}Z`, style: `fill:${q.on ? 'var(--brand)' : '#bdb9b0'}` }); });
+        if (b.label) add('text', { x: b.at === 'start' ? L + i * bw : L + (i + .5) * bw, y: H - 7, 'text-anchor': b.at || 'middle', 'font-size': 11, style: 'fill:var(--muted)' }, b.label); });
+      lines.forEach(q => { const a = { x1: L + q.from * bw + 1, x2: L + (q.to + 1) * bw - 1, y1: y(q.v), y2: y(q.v) }; add('line', { ...a, style: 'stroke:var(--card);stroke-width:4' }); add('line', { ...a, style: 'stroke:var(--ink);stroke-width:2' }); });
+      lines.forEach(q => add('text', { x: L + (q.from + q.to + 1) / 2 * bw, y: 12, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 650, style: 'fill:var(--ink)' }, W < 520 ? q.t.replace('평균 ', '').replace(' 원', '') : q.t));
+      const tip = el('div', { class: 'lt-tip', style: 'display:none' });
+      const show = i => { at = i; if (i < 0) { tip.style.display = 'none'; hl.style.opacity = 0; return; } const b = bands[i]; hl.setAttribute('x', L + i * bw); hl.style.opacity = .06;
+        tip.replaceChildren(el('div', { text: b.tip[0] }), el('b', { text: b.tip[1] }), ...b.tip.slice(2).map(t => el('div', { text: t }))); tip.style.display = ''; const c = L + (i + .5) * bw, tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, c < W / 2 ? c + bw / 2 + 6 : c - bw / 2 - 6 - tw)) + 'px'; };
+      const pick = e => { const i = Math.floor((e.clientX - svg.getBoundingClientRect().left - L) / bw); show(i >= 0 && i < bands.length ? i : -1); };
+      svg.addEventListener('pointermove', pick); svg.addEventListener('pointerdown', pick); svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(-1); }); svg.addEventListener('blur', () => show(-1));
+      svg.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); show(Math.max(0, Math.min(bands.length - 1, at + d))); });
+      box.replaceChildren(svg, tip); };
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(box); else setTimeout(draw, 0); return box;
+  }
+  async function renderLgTrend(box, head) {
+    box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' })); let r;
+    try { r = await rpc('ledger_trend_data'); } catch (e) { if (LG.mode === 'trend') box.replaceChildren(head, el('div', { class: 'empty', text: errMsg(e) })); return; }
+    if (LG.mode !== 'trend' || !isOwner()) return;
+    const D = r.days || []; if (!D.length) { box.replaceChildren(head, el('div', { class: 'empty', text: '장부 기록이 아직 없어요' })); return; }
+    const first = D[0][0], last = r.last, ly = +last.slice(0, 4), fy = +first.slice(0, 4), years = []; for (let y = ly; y >= fy; y--) years.push(y); if (!years.includes(LT.y)) LT.y = ly;
+    const body = el('div'), pad = n => String(n).padStart(2, '0'), md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+    const mEnd = ym => localISO(new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0)), inR = (a, b) => D.filter(d => d[0] >= a && d[0] <= b);
+    // 개원한 달과 아직 끝나지 않은 달은 한 달 평균에서 뺀다
+    const full = ym => ym > first.slice(0, 7) && mEnd(ym) <= last;
+    const draw = () => { const Y = LT.y, K = LT_K[LT.k], cur = Y === ly, cut = cur ? last.slice(5) : '12-31', from = `${Y}-01-01` < first ? first.slice(5) : '01-01';
+      const S = ltSum(inR(`${Y}-01-01`, `${Y}-${cut}`)), hasP = first <= `${Y - 1}-01-10`, P = hasP ? ltSum(inR(`${Y - 1}-01-01`, `${Y - 1}-${cut}`)) : null;
+      const cmp = k => P && ltPct(LT_K[k].v(S), LT_K[k].v(P)), word = p => Math.abs(p) < .05 ? '그대로예요' : `${Math.abs(p).toFixed(1)}% ${p > 0 ? '늘었어요' : '줄었어요'}`, per = cur ? '작년 같은 기간' : `${Y - 1}년`;
+      const tile = (t, v, p, prev) => el('div', { class: 'lt-t' }, el('small', { text: t }), el('b', { text: v }), el('span', { title: P ? `${per} ${prev}` : '', text: P ? `${ltPt(p)} · ${cur ? '작년' : Y - 1 + '년'} ${prev}` : '비교할 전년 없음' }));
+      const kt = k => tile(LT_K[k].t, LT_K[k].f(LT_K[k].v(S) || 0), cmp(k), P ? LT_K[k].f(LT_K[k].v(P) || 0) : '');
+      // 달별
+      const mon = (y, m, c) => { const ym = `${y}-${pad(m)}`, l = inR(`${ym}-01`, c || `${ym}-31`); return l.length ? ltSum(l) : null; };
+      const part = m => cur && `${Y}-${pad(m)}` === last.slice(0, 7) && !full(last.slice(0, 7));
+      const all = []; for (let y = fy; y <= ly; y++) for (let m = 1; m <= 12; m++) { const ym = `${y}-${pad(m)}`; if (ym >= first.slice(0, 7) && ym <= last.slice(0, 7)) all.push({ y, m, ym, s: mon(y, m) }); }
+      const lines = years.map(y => { const l = all.map((x, i) => [x, i]).filter(([x]) => x.y === y), fl = l.filter(([x]) => x.s && full(x.ym)); if (!fl.length) return null; const t = fl.reduce((a, [x]) => ({ n: a.n + x.s.n, amt: a.amt + x.s.amt, vis: a.vis + x.s.vis }), { n: 0, amt: 0, vis: 0 }), v = LT.k === 'amt' || LT.k === 'vis' ? K.v(t) / fl.length : K.v(t); return { from: l[0][1], to: l[l.length - 1][1], v, t: `평균 ${K.f(v)}` }; }).filter(Boolean);
+      const c1 = ltChart(`개원 이후 월별 ${K.t}`, all.map((x, i) => ({ label: x.m === 1 || !i ? `${x.y}` : '', at: 'start', bars: [{ v: x.s && K.v(x.s), on: x.y === Y }], tip: [`${x.y}년 ${x.m}월${full(x.ym) ? '' : x.ym === last.slice(0, 7) ? ` (${md(last)}까지)` : ` (${md(first)}부터)`}`, x.s ? K.f(K.v(x.s) || 0) : '기록 없음', ...(x.s ? [`진료 ${x.s.n}일 · 내원 ${x.s.vis.toLocaleString()}건`] : [])] })), lines, K.f);
+      const M = []; for (let m = 1; m <= 12; m++) { const a = mon(Y, m), prevOk = `${Y - 1}-${pad(m)}` > first.slice(0, 7), b = prevOk ? mon(Y - 1, m, part(m) ? `${Y - 1}-${last.slice(5)}` : '') : null; M.push({ m, a, b, p: a && b ? ltPct(K.v(a), K.v(b)) : null }); }
+      const anyP = M.some(x => x.b), c2 = ltChart(`${Y}년 월별 ${K.t} 전년 비교`, M.map(x => ({ label: innerWidth < 600 ? x.m : `${x.m}월`, bars: [...(anyP ? [{ v: x.b && K.v(x.b) }] : []), { v: x.a && K.v(x.a), on: true }], tip: [`${x.m}월${part(x.m) ? ` (${md(last)}까지)` : ''}`, x.a ? `${Y}년 ${K.f(K.v(x.a) || 0)}` : `${Y}년 기록 없음`, ...(x.b ? [`${Y - 1}년 ${K.f(K.v(x.b) || 0)}`] : []), ...(x.p != null ? [`전년 대비 ${ltPt(x.p)}`] : [])] })), [], K.f);
+      const table = (h, rows, c = '') => el('div', { class: 'lt-w ' + c }, el('table', { class: 'lt-tb' }, el('thead', {}, el('tr', {}, ...h.map(t => el('th', { text: t })))), el('tbody', {}, ...rows.map(q => el('tr', {}, ...q.map(c => c && c.nodeType ? el('td', {}, c) : el('td', { text: c == null ? '–' : String(c) })))))));
+      const meter = (v, t) => { const i = el('i'); i.style.width = Math.max(0, Math.min(100, v)) + '%'; return el('span', {}, el('span', { class: 'lt-m', 'aria-hidden': 'true' }, i), document.createTextNode(t)); };
+      // 요일별 (장부가 있는 요일만)
+      const dow = (l, i) => ltSum(l.filter(d => new Date(d[0] + 'T00:00:00').getDay() === i)), lc = inR(`${Y}-01-01`, `${Y}-${cut}`), lp = P ? inR(`${Y - 1}-01-01`, `${Y - 1}-${cut}`) : [];
+      const dw = [1, 2, 3, 4, 5, 6, 0].map(i => [i, dow(lc, i), dow(lp, i)]).filter(x => x[1].n), share = (a, t) => t.amt > 0 ? a.amt / t.amt * 100 : 0;
+      const co = {}; (r.cohorts || []).forEach(([ym, n, b]) => { const o = co[ym.slice(0, 4)] = co[ym.slice(0, 4)] || { n: 0, b: 0 }; o.n += n; o.b += b; }); const lastCo = String(ly - 1);
+      const key = (...k) => el('div', { class: 'lt-key' }, ...k.map(([c, t, ln]) => { const i = el('i', { class: ln ? 'ln' : '' }); i.style.background = c; return el('span', {}, i, document.createTextNode(t)); }));
+      const pick = (label, items, on, set) => el('div', { class: 'seg', role: 'group', 'aria-label': label }, ...items.map(([k, t]) => el('button', { type: 'button', class: k === on ? 'on' : '', 'aria-pressed': String(k === on), text: t, onclick: () => { set(k); draw(); } })));
+      const vp = cmp('vis'), pp = cmp('per');
+      body.replaceChildren(
+        el('div', { class: 'lt-bar' }, pick('연도', years.map(y => [y, `${y}년`]), Y, v => { LT.y = v; }), pick('볼 값', Object.entries(LT_K).map(([k, o]) => [k, o.t]), LT.k, v => { LT.k = v; })),
+        el('div', { class: 'lt-sum', text: P ? `${Y}년 수납액은 ${per}보다 ${word(cmp('amt'))}. 내원은 ${word(vp)}, 1건당 수납액은 ${word(pp)}.`.replace(/(늘|줄)었어요, /, (_, a) => a + '었고, ').replace('그대로예요, ', '그대로고, ') : `${Y}년은 비교할 전년 기록이 부족해 금액만 보여 드려요.` }),
+        el('div', { class: 'note lt-basis', text: `${Y}년 ${md('0000-' + from)}~${md('0000-' + (cur ? cut : '12-31'))}${P && cur ? ' · 작년도 같은 날짜까지만 비교' : ''} · 장부에 적힌 창구 수납액(현금+카드+계좌) 기준이라 EMR 총매출과 다르고, 비용을 뺀 이익이 아니에요` }),
+        el('div', { class: 'lt-tiles' }, kt('amt'), kt('vis'), kt('per'), kt('avg'), tile('처음 온 환자', S.fresh.toLocaleString() + '명', P && ltPct(S.fresh, P.fresh), P ? P.fresh.toLocaleString() + '명' : '')),
+        el('div', { class: 'card' }, el('h3', { class: 'lt-h', text: `개원 이후 월별 ${K.t}` }), key(['var(--brand)', `${Y}년`], ['#bdb9b0', '다른 해'], ['var(--ink)', `해마다 ${LT.k === 'amt' || LT.k === 'vis' ? '한 달 평균' : '평균'}(꽉 찬 달만)`, 1]), c1),
+        el('div', { class: 'card' }, el('h3', { class: 'lt-h', text: anyP ? `${Y}년과 ${Y - 1}년 같은 달 비교 · ${K.t}` : `${Y}년 월별 ${K.t}` }), anyP ? key(['#bdb9b0', `${Y - 1}년`], ['var(--brand)', `${Y}년`]) : null, c2,
+          table(['달', K.t, ...(anyP ? [`${Y - 1}년`, '전년 대비'] : []), '진료일'], M.filter(x => x.a).map(x => [`${x.m}월${part(x.m) ? ` (${md(last)}까지)` : ''}`, K.f(K.v(x.a) || 0), ...(anyP ? [x.b ? K.f(K.v(x.b) || 0) : '–', ltPt(x.p)] : []), x.a.n + '일']), 'lt-mt'),
+          cur && part(+last.slice(5, 7)) && anyP ? el('div', { class: 'note', style: 'margin-top:6px', text: `${+last.slice(5, 7)}월은 두 해 모두 ${md(last)}까지만 비교해요` }) : null),
+        el('div', { class: 'lt-two' },
+          el('div', { class: 'card' }, el('h3', { class: 'lt-h', text: `${Y}년 요일별 수납액` }), table(['요일', '비중', ...(P ? [`${Y - 1}년`] : []), '하루 평균', '진료일'], dw.map(([i, a, b]) => ['일월화수목금토'[i], meter(share(a, S), share(a, S).toFixed(0) + '%'), ...(P ? [share(b, P).toFixed(0) + '%'] : []), ltWon(a.amt / a.n), a.n + '일']))),
+          el('div', { class: 'card' }, el('h3', { class: 'lt-h', text: '처음 온 환자가 1년 안에 다시 온 비율' }), Object.keys(co).length ? table(['처음 온 해', '환자', '1년 안 재방문'], Object.keys(co).sort().map(y => [`${y}년${y === lastCo && mEnd(y + '-12') > `${y}-${last.slice(5)}` ? ` (${md(last)}까지)` : ''}`, co[y].n.toLocaleString() + '명', meter(co[y].b / co[y].n * 100, (co[y].b / co[y].n * 100).toFixed(1) + '%')])) : el('div', { class: 'empty', text: '1년이 지난 환자가 아직 없어요' }),
+            el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6', text: `처음 온 지 1년이 지난 환자만 세요. "처음"은 장부에 처음 나온 차트번호라, ${fy}년에는 개원 전부터 다니던 환자가 섞여 높게 나왔을 수 있어요. 이유까지는 장부로 알 수 없어요.` })))); };
+    box.replaceChildren(head, body); draw();
+  }
   async function renderLedger() {
     const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
-    const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기']].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
+    if (LG.mode === 'trend' && !isOwner()) LG.mode = 'day';
+    const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기'], ...(isOwner() ? [['trend', '흐름 분석']] : [])].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
     const oc = lgOpenChecks(), ckBtn = LGC.list.length ? el('button', { type: 'button', class: 'lgc-btn' + (oc.length ? '' : ' clear'), onclick: lgCheckList, text: oc.length ? `📌 확인 요청 ${oc.length}일` : '✓ 확인 요청 모두 완료' }) : null;
-    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '매출 장부' }), el('div', { class: 'note', text: '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), el('div', { class: 'lgc-hd' }, ckBtn, seg));
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '매출 장부' }), el('div', { class: 'note', text: LG.mode === 'trend' ? '🔒 흐름 분석은 원장님만 볼 수 있어요' : '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), el('div', { class: 'lgc-hd' }, ckBtn, seg));
+    if (LG.mode === 'trend') return renderLgTrend(box, head);
     if (LG.mode === 'month') {
       const [y, m] = LG.month.split('-').map(Number), from = `${LG.month}-01`, to = localISO(new Date(y, m, 0));
       box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' }));
