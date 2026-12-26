@@ -1,0 +1,16 @@
+{
+  "id": "/cal/",
+  "name": "예약 달력",
+  "short_name": "예약 달력",
+  "description": "맞은 날부터 4주 간격 날짜",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#2b3f66",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
