@@ -561,6 +561,7 @@
   .sd-past{margin-top:6px}.sd-past summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.sd-bar{display:flex;height:6px;border-radius:99px;background:#e9ece9;overflow:hidden;margin:8px 0 2px}.sd-bar i{background:var(--brand)}.sd-bar i.p{background:#9fd8bd}
   .sd-pr{display:grid;grid-template-columns:max-content 120px 1fr;gap:8px;font-size:12.5px;padding:4px 0;border-top:1px dashed var(--line);color:var(--ink-2)}
   .sd-side{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line);padding-left:16px}.sd-i{display:grid;grid-template-columns:20px 34px 1fr;align-items:center;gap:4px;font-size:13px;padding:3px 0}.sd-i small{color:var(--muted);font-size:11.5px}.sd-ic{font-size:13px}
+  .pay-ok{font-style:normal;font-weight:700;color:var(--ok);margin-left:8px}
   .sd-act{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sd-act button{border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}.sd-act button:hover{border-color:var(--brand);color:var(--brand)}
   .sd-more{margin-top:6px;display:inline-block;margin-right:14px;vertical-align:top}.sd-more[open]{display:block}
   @media (max-width:760px){.sd{padding:12px !important}.sd-grid{grid-template-columns:1fr;gap:10px}.sd-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.sd-pr{grid-template-columns:max-content 1fr;row-gap:0}.sd-pr b{white-space:nowrap}.sd-pr span:last-child{grid-column:2}}
@@ -4221,8 +4222,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       periods(s, t).forEach(p => {
         const left = dayDiff(p.lastDay), rem = Math.max(0, p.entitled + p.adjust - p.used - p.paid);
         if (rem <= 0 || p.pre) return;
-        if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차수당 정산이 필요합니다`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
-        else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: isOwner() ? () => payoutForm(s, p, rem) : null });
+        if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차 수당을 지급하고 표시해 주세요`, go: '수당 지급 표시 ›', act: isOwner() ? () => payoutForm(s, p) : null });
+        else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, go: '수당 지급 표시 ›', act: isOwner() ? () => payoutForm(s, p) : null });
       });
       svcOff(s).forEach(x => out.push({ lv: 'warn', text: `📅 ${s.name} ${x.m}주년: 직접 지정한 날(${fmtDate(x.set)})이 휴직 기간으로 계산한 날(${fmtDate(x.calc)})과 달라요` }));
       svcList(s, t).forEach(x => { const n = dayDiff(x.date), paid = x.aw && x.aw.bonus_paid;
@@ -4271,7 +4272,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const al = welfareAlerts();
       if (al.length) kids.push(el('div', { class: 'tgroup', text: `챙길 것 · ${al.length}` }), el('div', { class: 'clist' },
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
-          a.act ? el('button', { type: 'button', class: 'cl-a', text: '처리 ›', onclick: a.act }) : null))));
+          a.act ? el('button', { type: 'button', class: 'cl-a', text: a.go || '처리 ›', onclick: a.act }) : null))));
     }
     // 1 팀 휴가 달력 → 2 휴가 신청
     if (own) kids.push(wfCalendar()); else kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
@@ -4432,21 +4433,22 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           eq, cur && !cur.pre ? (() => { const tot = Math.max(cur.entitled + Math.max(0, cur.adjust), 0.01), w = x => Math.max(0, Math.min(100, x / tot * 100)) + '%'; return el('div', { class: 'sd-bar', title: '진한 초록 = 남은 연차 · 연한 = 신청 대기' }, el('i', { style: `width:${w(cur.remain - cur.pending)}` }), el('i', { class: 'p', style: `width:${w(cur.pending)}` })); })() : null,
           past.length ? el('details', { class: 'sd-past' }, el('summary', { text: `지난 기간 ${past.length}개` }),
             ...past.map(p => el('div', { class: 'sd-pr' }, el('b', { text: p.label.replace(/ \(.*\)/, '') }), el('span', { text: `${fm(p.start)}~${fm(p.lastDay)}` }),
-              el('span', { text: p.pre ? `발생 ${p.entitled} · 앱 도입 전` : `발생 ${p.entitled} · 사용 ${nf(p.used)}${p.paid ? ' · 수당 ' + nf(p.paid) : ''} · 남음 ${nf(p.remain)}` })))) : null),
+              el('span', {}, p.pre ? `발생 ${p.entitled} · 앱 도입 전` : `발생 ${p.entitled} · 사용 ${nf(p.used)} · 남음 ${nf(p.remain)}`,
+                p.paid && (own || s.id === me.id) ? el('em', { class: 'pay-ok', text: `✓ 수당 지급 ${nf(p.paid)}일` }) : own && !p.pre && p.remain > 0 ? el('button', { type: 'button', class: 'cl-a', text: '수당 지급 표시 ›', onclick: () => payoutForm(s, p) }) : null)))) : null),
         el('div', { class: 'sd-side' },
           info('📅', '입사', `${fmtDate(s.hire_date)} · ${tn.y}년 ${tn.m}개월` + (tn.ex ? ` (${tn.ex}일 제외)` : '')),
           s.birthday ? info('🎂', '생일', `${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일`) : null,
           info('🎖', '근속', (lastSvc ? `${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '✓' : '포상 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : ''}다음 ${nextSvc.m}주년 D-${dayDiff(nextSvc.date)}` : '')),
           info('🏨', '숙박', lod.length ? `${yr} ✓ ${fm(lod[0].ev_date)}` : `${yr} 아직`),
           exN ? info('⏸', '제외', `근속 제외 ${exN}일`) : null)),
-      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')]].filter(Boolean).map(([t0, f]) => el('button', { type: 'button', text: t0, onclick: f }))) : null,
+      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')], own ? ['연차 수당 지급 표시', () => payoutForm(s)] : null].filter(Boolean).map(([t0, f]) => el('button', { type: 'button', text: t0, onclick: f }))) : null,
       myLeaves.length ? el('details', { class: 'sd-more' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
       (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
         if (!evs.length && !adj.length) return null;
         return el('details', { class: 'sd-more' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `복지·조정 기록 ${evs.length + adj.length}건` }),
           ...evs.map(e => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(e.ev_date)} · ${WK[e.kind]}${e.amount ? ' · ' + won(e.amount) : ''}` }), e.note ? el('div', { text: e.note }) : null,
             ed ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('welfare_event_add', { p: { void_id: e.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null)),
-          ...adj.map(a => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(localISO(a.created_at))} · ${a.label} · ${a.kind === 'payout' ? '연차수당 정산' : '연차 조정'} ${a.kind === 'payout' ? '' : (+a.days > 0 ? '+' : '')}${nf(+a.days)}일` }), a.note ? el('div', { text: a.note }) : null,
+          ...adj.map(a => el('div', { class: 'ev' }, el('div', { class: 'who', text: `${fmtDate(localISO(a.created_at))} · ${a.label} · ${a.kind === 'payout' ? '연차 수당 지급' : '연차 조정'} ${a.kind === 'payout' ? '' : (+a.days > 0 ? '+' : '')}${nf(+a.days)}일` }), a.note ? el('div', { text: a.note }) : null,
             (own || (ed && a.kind !== 'payout')) ? el('button', { type: 'button', class: 'btn ghost sm', style: 'padding:2px 6px;font-size:12px', text: '기록 취소', onclick: async () => { try { await rpc('leave_adjust_add', { p: { void_id: a.id } }); await loadWelfare(); renderWelfare(); } catch (x) { toast(errMsg(x)); } } }) : null))); })());
   }
   function profileForm(s) {
@@ -4463,12 +4465,24 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('label', { text: '기간' }), p, el('label', { text: '일수 (+/-)' }), d, el('label', { text: '사유' }), n,
       el('div', { class: 'actions' }, btn('저장', 'primary', async () => { if (!+d.value) { d.focus(); return; } try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.value, kind: 'adjust', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); toast('조정했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
   }
-  function payoutForm(s, p, rem) {
-    const d = el('input', { type: 'number', step: '0.25', value: nf(rem) }), n = el('input', { placeholder: '예: 2027년 3월 급여에 반영' });
-    openModal(el('div', {}, el('h3', { text: `${s.name} · 연차수당 정산` }),
-      el('div', { class: 'note', style: 'line-height:1.6', text: `${p.label}(${fmtDate(p.start)} ~ ${fmtDate(p.lastDay)}) 미사용 ${nf(rem)}일. 사용 기간이 끝난 다음 날 수당 청구권이 생기므로, 만료 후 첫 급여에 "1일 통상임금 × 일수"를 연차수당으로 넣고 여기서 정산 완료로 표시하세요. 정산한 일수는 남은 연차에서 빠집니다.` }),
-      el('label', { text: '정산 일수' }), d, el('label', { text: '메모' }), n,
-      el('div', { class: 'actions' }, btn('정산 완료로 표시', 'primary', async () => { try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.start, kind: 'payout', days: +d.value, note: n.value } }); closeModal(); await loadWelfare(); renderWelfare(); if ($('#tab-lodging').style.display !== 'none') renderLodging(); toast('기록했습니다'); } catch (e) { toast(errMsg(e)); } }), btn('취소', '', closeModal))));
+  // 연차 수당을 지급했다는 표시(원장만). 금액은 적지 않는다: 이 기록은 복지 담당도 받는 자료라서.
+  function payoutForm(s, p0) {
+    const t = today(), ps = periods(s, t).slice().reverse(); if (!ps.length) { toast('입사일을 먼저 입력해 주세요'); return; }
+    const ended = p => p.end <= t, left = p => p.pre ? 0 : Math.max(0, Math.round(p.remain * 100) / 100);
+    const def = (p0 && ps.find(p => p.start === p0.start)) || ps.find(p => ended(p) && left(p) > 0) || ps.find(ended) || ps[0];
+    const sel = el('select', {}, ...ps.map(p => el('option', { value: p.start, text: `${p.label} · ${fmtDate(p.start)} ~ ${fmtDate(p.lastDay)}${ended(p) ? '' : ' (아직 쓰는 중)'}` }))); sel.value = def.start;
+    const d = el('input', { type: 'number', step: '0.25', min: '0.25' }), on = el('input', { type: 'date', value: t }), n = el('input', { placeholder: '메모 (선택) 예: 1월 급여에 포함' }), hint = el('div', { class: 'note', style: 'line-height:1.6;margin-top:6px' });
+    const cur = () => ps.find(p => p.start === sel.value);
+    const upd = () => { const p = cur(); d.value = left(p) || '';
+      hint.textContent = (p.paid ? `이미 ${nf(p.paid)}일을 지급했다고 표시해 두었어요. ` : '') + (p.pre ? '앱을 쓰기 전에 끝난 기간이라 남은 일수를 몰라요. 지급한 일수를 직접 적어 주세요.' : ended(p) ? `못 쓴 연차 ${nf(left(p))}일이 채워져 있어요.` : `아직 ${fmtDate(p.lastDay)}까지 쓸 수 있는 연차예요. 지금 표시하면 그만큼 남은 연차에서 빠져요.`); };
+    sel.addEventListener('change', upd); upd();
+    const go = btn('지급했다고 표시', 'primary', async () => { const p = cur(), v = +d.value; if (!(v > 0)) { d.focus(); toast('일수를 적어 주세요'); return; } if (!on.value) { on.focus(); toast('지급일을 골라 주세요'); return; }
+      if (!p.pre && v > left(p)) { d.focus(); toast(`남은 연차는 ${nf(left(p))}일이에요`); return; }
+      go.disabled = true;
+      try { await rpc('leave_adjust_add', { p: { staff_id: s.id, period_start: p.start, kind: 'payout', days: v, note: `지급일 ${fmtDate(on.value)}` + (n.value.trim() ? ' · ' + n.value.trim() : '') } }); closeModal(); await loadWelfare(); renderWelfare(); if ($('#tab-lodging').style.display !== 'none') renderLodging(); toast('지급했다고 표시했어요'); } catch (e) { toast(errMsg(e)); go.disabled = false; } });
+    openModal(el('div', {}, el('h3', { text: `${s.name} · 연차 수당 지급 표시` }), el('label', { text: '어느 기간의 연차인가요' }), sel, hint,
+      el('div', { class: 'row' }, el('div', {}, el('label', { text: '지급한 일수' }), d), el('div', {}, el('label', { text: '지급일' }), on)), el('label', { text: '메모' }), n,
+      el('div', { class: 'note', style: 'margin-top:8px', text: '잘못 표시했으면 아래 "복지·조정 기록"에서 기록 취소를 누르세요.' }), el('div', { class: 'actions' }, go, btn('취소', '', closeModal))));
   }
 
   // ================= 매출 장부 (원장·양지희·임지영만) =================
