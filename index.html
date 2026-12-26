@@ -698,6 +698,7 @@
   .grx-ch{display:flex;flex-wrap:wrap;gap:4px}.grx-ch button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2)}.grx-ch button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
   .grx-inc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grx-incw{display:inline-flex;align-items:center;gap:3px;font-weight:600}.grx-incw input{width:4.2em;text-align:right;padding:4px 6px}.grx-x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px}
   #ghrxBody header{position:static}
+  #tab-gsch{max-width:980px}.gp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}.gp-i{display:grid;gap:16px}.gp-r{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:14px}.gp-n{width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}.gp .gs{margin-top:0}.modal .gp{grid-template-columns:1fr;gap:14px}@media(max-width:640px){.gp{grid-template-columns:1fr;gap:14px}}
   .grx-dw{display:grid;gap:5px}.gs{margin-top:8px}.gs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}.gs-l{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:5px;background:var(--card)}.gs-r{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 10px;font-size:13.5px;border-bottom:1px solid var(--line-2)}.gs-r:last-child{border-bottom:0}.gs-n{width:18px;color:var(--muted);font-size:12px}.gs-r.past{opacity:.5}.gs-r.nx{background:var(--brand-soft)}.gs-t{font-size:11.5px;font-weight:700;color:var(--brand)}.gs-s{font-size:12px;font-weight:700;border-radius:6px;padding:0 7px;border:1px solid var(--brand);color:var(--brand)}.gs-s.R{background:var(--brand);color:#fff}.gs-x{font-size:12px;color:var(--danger)}.gs-c{display:flex !important;align-items:center;gap:6px;font-size:13px !important;margin:8px 0 0 !important;color:var(--ink-2) !important}
   .grx-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gt-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.gt-r{display:grid;grid-template-columns:120px minmax(0,1fr) 170px 80px;gap:8px}.gt-s+.gt-s{margin-top:4px}.gt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer;color:var(--ink)}.gt:hover{border-color:var(--brand)}.gt b{font-size:15px;overflow-wrap:anywhere}.gt-l,.gt small{font-size:11.5px;color:var(--muted)}.gt.done{border-color:var(--ok);background:var(--ok-soft)}.gt.done .gt-l::after{content:' ✓';color:var(--ok);font-weight:700}.gt:disabled{cursor:default;opacity:.7}.grx-cp.done::after{content:' ✓'}.grx-ch .gt-e{border-color:transparent !important;background:transparent !important;box-shadow:none !important;color:var(--muted);text-decoration:underline}.gn-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.gn-r input:not([type=date]){width:76px !important}.gt-d summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}.gt-d summary small{font-weight:400;color:var(--muted)}.gt-d[open]{display:grid;gap:10px}@media(max-width:640px){.gt-r{grid-template-columns:1fr 1fr}}
   .grx-out{display:grid;gap:8px}.grx-f{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;border-bottom:1px solid #f1f2f4}.grx-f.wide{grid-template-columns:1fr}.grx-fl{display:grid;gap:1px}.grx-fl small{font-size:11.5px;color:var(--muted);line-height:1.4}
@@ -1061,6 +1062,7 @@
   <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <div class="sec-t">원무</div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
+  <button class="sn" data-tab="gsch" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M9 15l2 2 4-4"/></svg><span class="sn-t">GnRHa 일정</span></span></button>
   <button class="sn" data-tab="geo" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="sn-t">신환 지역</span></span></button>
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
@@ -1110,6 +1112,7 @@
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
+      <button data-tab="gsch">GnRHa</button>
       <button data-tab="geo" style="display:none">지역</button>
       <button data-tab="mywf">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
@@ -1276,6 +1279,7 @@
     </div>
   </section>
 
+  <section id="tab-gsch" style="display:none"><div id="gsBody"></div></section>
   <section id="tab-newpt" style="display:none"><div id="npBody"></div></section>
   <section id="tab-geo" style="display:none"><div id="geoBody"></div></section>
   <section id="tab-welfare" style="display:none"><div id="wfBody"></div></section>
@@ -1797,13 +1801,14 @@
     document.querySelectorAll('#mainNav button').forEach(b => { if (ADM.includes(name)) b.classList.toggle('on', b.dataset.tab === 'edu'); });
     const view = ADM.includes(name) ? 'edu' : name; if (ADM.includes(name)) eduKind = name;
     document.querySelectorAll('#side .ss[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name && !b.classList.contains('ss-grp')));
-    ['home', 'inbox', 'ghrx', 'docs', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ovs', 'ghc', 'geo', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
+    ['home', 'inbox', 'ghrx', 'docs', 'notice', 'family', 'todo', 'content', 'newpt', 'gsch', 'welfare', 'mywf', 'edu', 'policy', 'receipt', 'lodging', 'ledger', 'inv', 'care', 'ovs', 'ghc', 'geo', 'payslip', 'vault', 'new', 'list', 'cal', 'month', 'more'].forEach(t => $('#tab-' + t).style.display = t === view ? '' : 'none');
     if (WF_SUB.includes(name)) { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mywf')); $('#side .sn[data-tab=mywf]').classList.add('on'); }
     if (name === 'receipt' && me) renderReceipts();
     if (name === 'inbox' && me && isOwner()) renderInbox();
     if (name === 'ghrx' && me && isOwner()) renderGhrx();
     if (name === 'docs' && me && isOwner()) renderDocs();
     if (typeof grxSideOn === 'function') grxSideOn(name === 'docs');
+    if (name === 'gsch' && me) renderGsch();
     if (name === 'lodging' && me) renderLodging();
     if (name === 'mywf' && me) renderMyWf();
     if (name === 'policy') { document.querySelectorAll('#mainNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === 'mywf')); renderPolicy(); }
@@ -4934,10 +4939,17 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return el('div', { class: 'gs' }, el('div', { class: 'gs-h' }, el('b', { text: `${wk}주 간격 · ${L.length}번` }), cb), el('div', { class: 'gs-l' }, ...L.map(x => el('div', { class: 'gs-r' + (x.d < t0 ? ' past' : x === nx ? ' nx' : '') }, el('span', { class: 'gs-n', text: x.i }), el('b', { text: gnF(x.d) }), side ? el('span', { class: 'gs-s ' + gnSd(side, x.i), text: GN_KO[gnSd(side, x.i)] }) : null, x === nx ? el('span', { class: 'gs-t', text: '다음' }) : null, x.a ? el('span', { class: 'gs-x', text: `휴진 → ${gnF(x.a).slice(5)} · ${gnF(x.b).slice(5)}` }) : null))),
       L.some(x => x.d >= '2028') ? el('div', { class: 'note', text: '2028년 공휴일은 아직 반영하지 않았어요.' }) : null); }
   const gnDate = on => { const x = el('input', { type: 'date', value: GN.last, style: 'width:11em !important', 'aria-label': '마지막 맞은 날' }), f = () => { GN.last = x.value; on(); }; x.style.width = '11em'; x.addEventListener('input', f); x.addEventListener('change', f); return x; };
-  function gnSchedModal() { let wk = 4, side = ''; const out = el('div', {}), seg = el('div', { class: 'seg' }), last = el('input', { type: 'date', value: '', 'aria-label': '마지막 맞은 날' });
-    const draw = () => { seg.replaceChildren(...[4, 12].map(w => el('button', { type: 'button', class: wk === w ? 'on' : '', text: w + '주 간격', onclick: () => { wk = w; draw(); } }))); out.replaceChildren(gnList(last.value, wk, side) || el('div', { class: 'note', text: '마지막으로 맞은 날을 넣으면 12개월 뒤까지 날짜가 나와요. 맞은 쪽을 고르면 좌·우를 번갈아 표시해요' })); };
-    last.style.width = '11em'; ['input', 'change'].forEach(e => last.addEventListener(e, draw)); draw();
-    openModal(el('div', {}, el('h3', { text: 'GnRHa 주사 일정' }), el('div', { class: 'note', text: '계산만 하고 저장하지 않아요' }), el('div', { class: 'gn-r', style: 'margin:10px 0' }, el('span', { class: 'note', text: '마지막 맞은 날' }), last, gnSide('', v => { side = v; draw(); }), seg), out, el('div', { class: 'actions' }, btn('닫기', '', closeModal)))); }
+  // 계산 칸 한 벌: 메뉴 화면(원무·간호 모두)과 치료 신환 창이 같이 씀. 간격은 미리 고르지 않음(잘못된 간격으로 예약하지 않게)
+  function gnSchedBody() { let wk = 0, side = ''; const out = el('div', { class: 'gp-o' }), left = el('div', { class: 'gp-i' });
+    const row = (n, tx, ...k) => el('div', { class: 'gp-r' }, el('span', { class: 'gp-n', text: n }), el('div', {}, el('b', { text: tx }), el('div', { class: 'gn-r' }, ...k)));
+    const build = () => { wk = 0; side = ''; const seg = el('div', { class: 'seg' }), last = el('input', { type: 'date', value: '', 'aria-label': '마지막 맞은 날' });
+      const draw = () => { seg.replaceChildren(...[4, 12].map(w => el('button', { type: 'button', class: wk === w ? 'on' : '', text: w + '주', onclick: () => { wk = w; draw(); } })));
+        out.replaceChildren((wk && gnList(last.value, wk, side)) || el('div', { class: 'empty', text: !last.value ? '마지막 맞은 날을 넣어 주세요' : '4주인지 12주인지 골라 주세요' })); };
+      last.style.width = '11em'; ['input', 'change'].forEach(e => last.addEventListener(e, draw));
+      left.replaceChildren(row('1', '마지막 맞은 날', last, btn('오늘 맞음', 'sm', () => { last.value = today(); draw(); })), row('2', '주사 간격', seg), row('3', '맞은 쪽 (고르면 좌·우 번갈아 표시)', gnSide('', v => { side = v; draw(); })), el('div', {}, btn('↺ 새로 계산', 'sm ghost', build))); draw(); };
+    build(); return el('div', { class: 'gp' }, left, out); }
+  function gnSchedModal() { openModal(el('div', {}, el('h3', { text: 'GnRHa 주사 일정' }), el('div', { class: 'note', style: 'margin-bottom:10px', text: '계산만 하고 저장하지 않아요' }), gnSchedBody(), el('div', { class: 'actions' }, btn('닫기', '', closeModal)))); }
+  function renderGsch() { $('#gsBody').replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: 'GnRHa 주사 일정' }), el('div', { class: 'note', text: '예약 잡을 때 보는 날짜 계산기 · 계산만 하고 저장하지 않아요' }))), el('div', { class: 'card' }, gnSchedBody())); }
   function gnCalc(days) { const D = GNRH.find(x => x.id === GN.id); if (!D) return null; const o = grxNum(GN.dose), k = Math.round(grxNum(GN.n)), dd = days > 0 ? Math.round(days) : 0, auto = dd ? Math.max(1, Math.round(dd / D.iv)) : 0, cap = k > 0 ? k : auto;
     return { D, dose: o > 0 ? o : D.mg, over: o > D.mg, auto, set: k > 0, cap, days: dd || cap * D.iv }; }
   const gnParts = g => [`■ Medication: ${g.D.name} (leuprorelin acetate, GnRH agonist)`, `■ Dose: ${g.dose} mg per injection`, `■ Use: Subcutaneous injection, ${g.D.use}`, '■ Storage: Room temperature (1-30°C), do not freeze', ...(GN.inNote && GN.last && g.cap ? [`■ Scheduled injection dates: ${gnDates(GN.last, g.D.iv / 7).slice(0, g.cap).map(x => x.d + (GN.side ? ` (${GN_EN[gnSd(GN.side, x.i)]} side)` : '')).join(', ')}`] : [])];
@@ -7415,7 +7427,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     openModal(el('div', {}, el('h3', { text: r ? `#${r.chart} 해외 환자` : '해외 환자 추가' }), body, msg, acts));
     setTimeout(() => f.chart.focus(), 30);
   }
-  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'welfare', 'mywf', 'docs', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'ovs' && me.ovs) || (t === 'geo' && me.geo) || (t === 'vault' && isOwner())) showTab(t); }
+  function openFromHash() { if (qrFromHash()) return; const t = (location.hash || '').slice(1); if (me && me.limited) { if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} showTab(t === 'more' ? 'more' : 'payslip'); return; } if (t) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} if (['home', 'inbox', 'ghrx', 'notice', 'family', 'todo', 'content', 'newpt', 'gsch', 'welfare', 'mywf', 'docs', 'buy', 'new', 'list', 'cal', 'more', 'receipt', 'edu', 'health', 'rad', 'lodging', 'policy', 'ledger', 'inv', 'equip', 'payslip'].includes(t) || (t === 'ghc' && me.gh) || (t === 'ovs' && me.ovs) || (t === 'geo' && me.geo) || (t === 'vault' && isOwner())) showTab(t); }
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', e => { if (!me) return; const st = e.state; NAV.depth = Math.max(0, NAV.depth - 1);
     if ($('#modalBg').classList.contains('show')) { closeModal({ pop: true }); return; }
