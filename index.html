@@ -213,6 +213,13 @@
   @keyframes ktJump{0%,100%{transform:translateY(0)}45%{transform:translateY(-40px)}60%{transform:translateY(-36px)}}@keyframes ktSh{0%,100%{transform:scale(1);opacity:.08}45%{transform:scale(.6);opacity:.04}}
   @keyframes ktSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}@keyframes ktRope{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @media (prefers-reduced-motion:reduce){.kt-jump,.kt-sh,.kt-hold,.kt-rope{animation:none}}
+  /* 함께 노는 장면(영상): 도시락 나눠 먹기 → 손 모아 으쌰으쌰. 이름은 그림 속 순서대로 아래에 */
+  .kts-v{position:relative;display:block;width:100%;aspect-ratio:21/9;padding:0;border:0;border-radius:14px;overflow:hidden;background:#f6e6cc center/cover;margin-top:6px;cursor:pointer}.kts-v:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .kts-v :is(video,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}.kts-v .on{opacity:1}
+  .kts-n{display:grid;grid-template-columns:repeat(6,1fr);padding:8px 12% 0;text-align:center;transition:padding .7s}.kts-n.cheer{padding:8px 20% 0}.kts-n>span{min-width:0;white-space:nowrap;font-size:11.5px;color:var(--muted);line-height:1.35}.kts-n b{display:block;font-size:13.5px;color:var(--ink)}
+  .kts-h{position:absolute;bottom:18%;font-size:22px;pointer-events:none;animation:ktsUp 1.6s ease-out forwards}@keyframes ktsUp{from{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}to{transform:translateY(-150px) scale(1.15);opacity:0}}
+  @media(max-width:640px){.kts-v{aspect-ratio:1.9}.kts-n{padding:7px 4% 0}.kts-n.cheer{padding:7px 8% 0}.kts-n b{font-size:12px}.kts-n>span{font-size:11px}}
+  @media(prefers-reduced-motion:reduce){.kts-v :is(video,img),.kts-n{transition:none}}
   .kt-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kt-chip{font-size:12px;color:var(--muted);background:#f6f7f8;border-radius:99px;padding:4px 10px}.kt-chip b{color:var(--ink);font-weight:600}.kt-chip.near{background:#fff1f2;color:#be123c}
   .hm-journey{background-image:radial-gradient(circle at 100% 0,#fdf2f8 0,transparent 28%),radial-gradient(circle at 0 100%,#ecfdf5 0,transparent 28%)}
   @media (prefers-reduced-motion:reduce){.hm-spark{display:none}}
@@ -3860,9 +3867,33 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // 피규어 그림(Runway로 만든 저학년 모습, 배경 제거 webp)은 DB kt_figs에 두고 로그인 뒤 한 번만 받아 둔다
   let KT_FIGS = null, ktFigsP = null;
   function ktLoadFigs() { if (KT_FIGS || ktFigsP || !me) return ktFigsP; ktFigsP = rpc('kt_figs_get').then(r => { KT_FIGS = r || {}; }).catch(() => { KT_FIGS = {}; }).finally(() => { ktFigsP = null; }); return ktFigsP; }
+  // 함께 노는 장면: 그림 속 여섯 명의 왼쪽부터 순서. 식구가 한 명이라도 바뀌면 영상과 맞지 않으므로 예전 운동장(피규어)으로 돌아간다
+  const KT_SCENE = ['c6ded301-cc7d-424e-9aa5-f74f0930528a', '7717b253-e039-41c8-b2c5-88cdede743c4', '37017dce-a190-4450-8de6-69aa3dd5749f', '3fe258ba-f0b0-45aa-bea9-df1cb3c11f5c', '6967c262-0be6-45b3-8182-a03aaacc6de8', 'ea6fecc9-dee7-4999-9f64-d2935f178256'];
+  const ktSceneOk = team => { const l = team.filter(s => s.hire_date); return l.length === KT_SCENE.length && l.every(s => KT_SCENE.includes(s.id)); };
+  function ktScene(list) {
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const box = el('button', { class: 'kts-v', type: 'button', 'aria-label': '키탑 식구들이 함께 노는 장면. 누르면 다 같이 으쌰으쌰' });
+    const names = el('div', { class: 'kts-n' }, ...KT_SCENE.map(id => { const d = list.find(x => x.s.id === id); return el('span', { title: `함께한 지 ${d.a.y ? d.a.y + '년 ' : ''}${d.a.m}개월` }, el('b', { text: d.s.name }), document.createTextNode(ktAgeTx(d.a))); }));
+    box.style.backgroundImage = 'url(kt/picnic.webp)';
+    const mk = k => { if (still) { const i = document.createElement('img'); i.src = `kt/${k}.webp`; i.alt = ''; return i; }
+      const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.poster = `kt/${k}.webp`; v.src = `kt/${k}.mp4`; return v; };
+    const M = { picnic: mk('picnic'), cheer: mk('cheer') }; box.append(M.picnic, M.cheer);
+    let cur = null, round = 0, seen = true;
+    const play = v => { if (!still && seen) { const p = v.play(); if (p) p.catch(() => {}); } };
+    const show = k => { const v = M[k], old = cur && M[cur]; cur = k; if (!still) { try { v.currentTime = 0; } catch (e) {} } v.classList.add('on'); if (old && old !== v) { old.classList.remove('on'); if (!still) setTimeout(() => { if (cur !== k) return; old.pause(); }, 750); } names.classList.toggle('cheer', k === 'cheer'); play(v); };
+    const hearts = () => { if (still) return; for (let i = 0; i < 9; i++) setTimeout(() => { const h = el('span', { class: 'kts-h', text: ['💛', '🧡', '✨', '💪'][i % 4] }); h.style.left = 18 + Math.random() * 62 + '%'; h.addEventListener('animationend', () => h.remove()); box.append(h); }, i * 110); };
+    // 도시락 두 번 → 으쌰으쌰 한 번을 되풀이
+    if (!still) { M.picnic.addEventListener('ended', () => { if (cur !== 'picnic') return; if (++round % 2) { M.picnic.currentTime = 0; play(M.picnic); } else show('cheer'); }); M.cheer.addEventListener('ended', () => { if (cur === 'cheer') show('picnic'); }); }
+    box.addEventListener('click', () => { round = 0; if (still) show(cur === 'cheer' ? 'picnic' : 'cheer'); else { show('cheer'); hearts(); } });
+    // 화면에 보일 때만 재생
+    if (!still && window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) play(M[cur]); else M[cur].pause(); }).observe(box);
+    show('picnic');
+    return [box, names];
+  }
   function ktPlayground(team, t) {
     const NS = 'http://www.w3.org/2000/svg', list = team.filter(s => s.hire_date).map((s, i) => ({ s, a: ktAge(s, t), look: KT_LOOK[s.id] || KT_DEF[i % 2] }));
     if (!list.length) return null;
+    if (ktSceneOk(team)) return ktCard(list, t, ktScene(list), '누르면 다 같이 으쌰으쌰');
     const byAge = list.slice().sort((a, b) => b.a.months - a.a.months), holders = list.length > 2 ? byAge.slice(0, 2) : [], jumpers = list.filter(x => !holders.includes(x)).sort((a, b) => b.a.months - a.a.months);
     const W = 900, H = 272, G = 214, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'kt-pg'); svg.setAttribute('role', 'img');
     const add = (tag, at, txt, p) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; (p || svg).append(n); return n; };
@@ -3944,16 +3975,19 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now();
     draw(0, true);
     if (!reduce) { const loop = () => { if (!svg.isConnected) return; draw((performance.now() - t0) / 1000, false); requestAnimationFrame(loop); }; requestAnimationFrame(() => requestAnimationFrame(loop)); }
+    return ktCard(list, t, [el('div', { class: 'kt-wrap' }, svg)], '줄이 발밑을 지날 때 다 같이 폴짝');
+  }
+  function ktCard(list, t, body, tip) {
     const kOpen = tenure(KT_OPEN, t), nb = list.slice().sort((a, b) => a.a.dn - b.a.dn)[0];
-    return el('div', { class: 'card kt-card' }, el('div', { class: 'hm-jh' }, el('b', { text: '키탑 운동장' }), el('span', { class: 'note', text: `함께한 해만큼 학년이 올라가요 · 키탑은 지금 ${kOpen.y + 1}학년 · 줄이 발밑을 지날 때 다 같이 폴짝` })),
-      el('div', { class: 'kt-wrap' }, svg),
+    return el('div', { class: 'card kt-card' }, el('div', { class: 'hm-jh' }, el('b', { text: '키탑 운동장' }), el('span', { class: 'note', text: `함께한 해만큼 학년이 올라가요 · 키탑은 지금 ${kOpen.y + 1}학년 · ${tip}` })),
+      ...body,
       el('div', { class: 'kt-foot' }, ...list.slice().sort((a, b) => a.a.dn - b.a.dn).map(d => el('span', { class: 'kt-chip' + (d === nb ? ' near' : ''), title: `${d.a.y + 2}학년 진급일 ${fmtDate(d.a.next)} · 이번 근무 시작부터 ${d.a.y ? d.a.y + '년 ' : ''}${d.a.m}개월` }, el('b', { text: d.s.name }), document.createTextNode(` ${ktAgeTx(d.a)} · 🎒 ${d.a.y + 2}학년까지 D-${d.a.dn}`)))));
   }
   function renderFamily(hero, team, t) {
     const box = $('#famBody'); if (!box || !me) return;
     if (!hero) { renderHome(); if (!box.childElementCount) { const tt = today(), tm = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); } return; }
     let pg = null; try { pg = ktPlayground(team, t); } catch (e) { console.error(e); }
-    if (!KT_FIGS) { const p = ktLoadFigs(); if (p) p.then(() => { if (KT_FIGS && Object.keys(KT_FIGS).length && $('#tab-family') && $('#tab-family').style.display !== 'none' && box.contains(pg)) { try { const n = ktPlayground(team, t); if (n) pg.replaceWith(n); } catch (e) {} } }); }
+    if (!KT_FIGS && !ktSceneOk(team)) { const p = ktLoadFigs(); if (p) p.then(() => { if (KT_FIGS && Object.keys(KT_FIGS).length && $('#tab-family') && $('#tab-family').style.display !== 'none' && box.contains(pg)) { try { const n = ktPlayground(team, t); if (n) pg.replaceWith(n); } catch (e) {} } }); }
     box.replaceChildren(hero, ...(pg ? [pg] : []), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))));
     const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
   }
