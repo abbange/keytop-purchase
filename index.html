@@ -1062,13 +1062,14 @@
   <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <div class="sec-t">원무</div>
   <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
-  <button class="sn" data-tab="gsch" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M9 15l2 2 4-4"/></svg><span class="sn-t">GnRHa 일정</span></span></button>
+  <button class="sn" id="sCalWin" type="button" title="새 탭으로 열려요. 작업줄 아이콘으로 만들 수 있어요"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8 13.500h2M14 13.500h2M8 16.800h2"/></svg><span class="sn-t">예약 달력 ↗</span></span></button>
   <button class="sn" data-tab="geo" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="sn-t">신환 지역</span></span></button>
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
   <button class="sn" data-tab="ovs" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg><span class="sn-t">해외 환자</span></span><span class="sb" id="sOvs" style="display:none"></span></button>
   <button class="sn" data-tab="ledger" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 9h6M9 12.5h6M9 16h4"/></svg><span class="sn-t">매출 장부</span></span><span class="sb" id="sLedger" style="display:none"></span></button>
   <div class="sec-t">간호</div>
+  <button class="sn" data-tab="gsch" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M9 15l2 2 4-4"/></svg><span class="sn-t">GnRHa 일정</span></span></button>
   <button class="sn" data-tab="inv" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-38 12 12)"/><path d="m9.3 6.6 5.4 6.9"/></svg><span class="sn-t">의약품</span></span><span class="sb" id="sInv" style="display:none"></span></button>
   <div class="sub" id="sInvSub" style="display:none"><button class="ss" data-invview="stock" type="button">재고 관리</button><button class="ss iv-s2" data-invcat="gh" type="button">Growth hormone<span class="sb" id="sInvgh" style="display:none;margin-left:auto"></span></button><button class="ss iv-s2" data-invcat="gnrh" type="button">GnRH agonist<span class="sb" id="sInvgnrh" style="display:none;margin-left:auto"></span></button><button class="ss" data-invview="temp" type="button">온도 관리</button></div>
   <button class="sn" data-tab="ghc" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h2M13.5 12h2M8.5 15.5h2M13.5 15.5h2"/></svg><span class="sn-t">약값 상담</span></span></button>
@@ -1112,12 +1113,12 @@
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
       <button data-tab="buy">구매<span class="badge" id="buyCnt" style="display:none"></span></button>
       <button data-tab="newpt">초진</button>
-      <button data-tab="gsch">GnRHa</button>
       <button data-tab="geo" style="display:none">지역</button>
       <button data-tab="mywf">복지<span class="badge" id="wfCnt" style="display:none"></span><span class="badge" id="rcCnt" style="display:none"></span></button>
       <button data-tab="edu">행정</button>
       <button data-tab="content">콘텐츠<span class="badge" id="postCnt" style="display:none"></span></button>
       <button data-tab="ledger" style="display:none">매출</button>
+      <button data-tab="gsch">GnRHa</button>
       <button data-tab="inv" style="display:none">의약품</button>
       <button data-tab="care" style="display:none">신환<span class="badge" id="careCnt" style="display:none"></span></button>
       <button data-tab="ovs" style="display:none">해외<span class="badge" id="ovsCnt" style="display:none"></span></button>
@@ -4958,42 +4959,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       last.style.width = '11em'; ['input', 'change'].forEach(e => last.addEventListener(e, draw));
       left.replaceChildren(row('1', '마지막 맞은 날', last, btn('오늘 맞음', 'sm', () => { last.value = today(); draw(); })), row('2', '주사 간격', seg), row('3', '맞은 쪽 (고르면 좌·우 번갈아 표시)', gnSide('', v => { side = v; draw(); })), el('div', {}, btn('↺ 새로 계산', 'sm ghost', build))); draw(); };
     build(); return el('div', { class: 'gp' }, left, out); }
-  // [작은 달력] EMR 위에 떠 있는 4주·12주 달력(원장 12-26): 크롬·엣지의 Document Picture-in-Picture. 기준일(처음엔 오늘)만 넣고 저장하지 않음. 이 탭을 닫거나 새로고침하면 같이 닫힘
-  const GM_CSS = `:root{--bg:#f7f4ee;--card:#fffdf9;--ink:#17202e;--mut:#665f54;--line:#e6dfd3;--brand:#2b3f66;--w12:#8a6a35;--off:#c0362c}
-    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13px/1.35 "Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-    body{padding:8px}button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-    .t{display:flex;align-items:center;gap:6px}.t label{font-weight:700;white-space:nowrap}.t input{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 6px}.t input::-webkit-calendar-picker-indicator{display:none}
-    .t button{height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 10px;font-weight:700}.t button.on{background:#e8ebf1;border-color:var(--brand);color:var(--brand)}
-    .r{display:grid;grid-auto-flow:column;gap:3px 5px;margin:7px 0}.r button{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:0 6px;text-align:left;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:2px 4px;white-space:nowrap}
-    .r i{font-style:normal;font-weight:700;font-size:12px;color:#fff;border-radius:5px;text-align:center;padding:1px 0;background:var(--brand)}.r .w12 i{background:var(--w12)}.r b{font-size:14px;letter-spacing:-.02em}.r .off b{color:var(--off)}.r small{grid-column:1/-1;font-size:11px;letter-spacing:-.03em;color:var(--mut)}.nt{color:var(--mut);font-size:12px}
-    .h{display:flex;align-items:center;justify-content:space-between}.h button{width:30px;height:26px;border:0;background:none;font-size:17px;color:var(--mut)}.h span{color:var(--mut);font-size:12px}
-    .ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.m{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 6px}.m>b{display:block;text-align:center;margin-bottom:2px}
-    .g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.g span{font-size:11px;color:var(--mut)}.g button{border:0;background:none;height:25px;padding:0;border-radius:6px}.g button:hover{background:#ece7dd}.g .x{color:var(--off)}
-    .g .now{box-shadow:inset 0 0 0 1px #b9b0a0}.g .base{background:#e8ebf1;box-shadow:inset 0 0 0 2px var(--brand);font-weight:700}.g .w4,.g .w12{background:var(--brand);color:#fff;font-weight:700}.g .w12{background:var(--w12)}`;
-  function gnMini(W) { const D = W.document, st = D.createElement('style'); st.textContent = GM_CSS; D.head.append(st); D.title = '4주 간격 달력'; D.documentElement.lang = 'ko';
-    let base = today(), auto = true, t0 = base, ym = base.slice(0, 7), n = 0;
-    const sh = (m, k) => { const [y, o] = m.split('-').map(Number); return localISO(new Date(y, o - 1 + k, 1)).slice(0, 7); }, cols = () => Math.min(4, Math.max(1, Math.floor((W.innerWidth - 8) / 218)));
-    const near = (d, s) => { for (let k = 1; k <= 7; k++) { const x = addDays(d, s * k); if (!gnOff(x)) return gnF(x).slice(5); } return ''; };
-    const inp = el('input', { type: 'date', id: 'gmD', min: '2020-01-01', max: '2099-12-31' }), tb = el('button', { type: 'button', text: '오늘' }), res = el('div', { class: 'r' }), rng = el('span'), ms = el('div', { class: 'ms' }), nt = el('div', { class: 'nt', text: '2028년 공휴일은 아직 반영하지 않았어요' });
-    const setBase = (d, a) => { base = d; auto = !!a; draw(); }, move = k => { ym = sh(ym, k); draw(); };
-    // 4주부터 52주까지 4주 간격(원장 12-26). 12주 제형에 해당하는 12·24·36·48주는 황동색
-    const WK = Array.from({ length: 13 }, (_, i) => (i + 1) * 4), kc = w => w % 12 ? 'w4' : 'w12';
-    const row = (wk, d) => { const off = gnOff(d); return el('button', { type: 'button', class: kc(wk) + (off ? ' off' : ''), title: `${gnF(d)}${off ? ' 휴진 — 아래는 앞뒤로 가까운 진료일' : ''} · 누르면 그 달을 보여 줘요`, onclick: () => { ym = d.slice(0, 7); draw(); } }, el('i', { text: wk + '주' }), el('b', { text: gnF(d).slice(2) }), off ? el('small', { text: `진료 ${[near(d, -1), near(d, 1)].filter(Boolean).join('·')}` }) : null); };
-    const month = (m, T) => { const f = m + '-01', lead = new Date(f + 'T00:00:00').getDay(), len = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
-      return el('div', { class: 'm' }, el('b', { text: `${+m.slice(0, 4)}년 ${+m.slice(5)}월` }), el('div', { class: 'g' }, ...[...'일월화수목금토'].map(x => el('span', { text: x })), ...Array.from({ length: lead }, () => el('span')),
-        ...Array.from({ length: len }, (_, i) => { const d = addDays(f, i), wk = T.get(d), k = wk ? kc(wk) : d === base ? 'base' : ''; return el('button', { type: 'button', class: [k, gnOff(d) && !/^w/.test(k) ? 'x' : '', d === t0 ? 'now' : ''].filter(Boolean).join(' '), title: `${gnF(d)}${wk ? ` · ${wk}주` : ''} — 누르면 이날부터 셈`, text: i + 1, onclick: () => setBase(d) }); }))); };
-    const draw = () => { const L = WK.map(w => [addDays(base, w * 7), w]), T = new Map(L); if (inp.value !== base) inp.value = base; tb.className = base === t0 ? 'on' : ''; n = cols(); res.style.gridTemplateRows = `repeat(${Math.ceil(13 / Math.max(2, n))},auto)`; res.replaceChildren(...L.map(([d, w]) => row(w, d))); nt.hidden = !L.some(x => x[0] >= '2028'); rng.textContent = '빨강은 휴진 · 날짜 누르면 그날부터 셈'; ms.replaceChildren(...Array.from({ length: n }, (_, i) => month(sh(ym, i), T))); };
-    inp.addEventListener('input', () => { if (/^20[2-9]\d-\d\d-\d\d$/.test(inp.value)) { ym = inp.value.slice(0, 7); setBase(inp.value); } });
-    tb.onclick = () => { ym = t0.slice(0, 7); setBase(t0, true); };
-    D.body.replaceChildren(el('div', { class: 't' }, el('label', { for: 'gmD', text: '맞은 날' }), inp, tb), res, nt, el('div', { class: 'h' }, el('button', { type: 'button', 'aria-label': '이전 달', text: '‹', onclick: () => move(-1) }), rng, el('button', { type: 'button', 'aria-label': '다음 달', text: '›', onclick: () => move(1) })), ms);
-    W.addEventListener('resize', () => { if (cols() !== n) draw(); });
-    // 창을 밤새 켜 두어도 '오늘'이 따라 바뀜 (직접 고른 날짜는 그대로)
-    W.setInterval(() => { const t = today(); if (t === t0) return; t0 = t; if (auto) { base = t; ym = t.slice(0, 7); } draw(); }, 30000); draw(); }
-  const gmOK = () => 'documentPictureInPicture' in window && window.self === window.top;
-  async function gnMiniOpen() { const P = window.documentPictureInPicture; if (P.window) { P.window.focus(); return; } try { gnMini(await P.requestWindow({ width: 300, height: 485 })); } catch (e) { toast('작은 달력을 열지 못했어요. 다시 눌러 주세요'); } }
-  // [/작은 달력]
+  // 원무과용 예약 달력(cal/): 부위·옮기기 없이 4주 간격 날짜만. 작업줄에 고정해 따로 쓰는 작은 앱(원장 12-26)
+  $('#sCalWin').onclick = () => window.open('cal/', '_blank');
   function gnSchedModal() { openModal(el('div', {}, el('h3', { text: 'GnRHa 주사 일정' }), el('div', { class: 'note', style: 'margin-bottom:10px', text: '계산만 하고 저장하지 않아요' }), gnSchedBody(), el('div', { class: 'actions' }, btn('닫기', '', closeModal)))); }
-  function renderGsch() { $('#gsBody').replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: 'GnRHa 주사 일정' }), el('div', { class: 'note', text: '예약 잡을 때 보는 날짜 계산기 · 계산만 하고 저장하지 않아요' })), gmOK() ? btn('작은 달력 띄우기', '', gnMiniOpen) : null), el('div', { class: 'card' }, gnSchedBody())); }
+  function renderGsch() { $('#gsBody').replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: 'GnRHa 주사 일정' }), el('div', { class: 'note', text: '예약 잡을 때 보는 날짜 계산기 · 계산만 하고 저장하지 않아요' }))), el('div', { class: 'card' }, gnSchedBody())); }
   function gnCalc(days) { const D = GNRH.find(x => x.id === GN.id); if (!D) return null; const o = grxNum(GN.dose), k = Math.round(grxNum(GN.n)), dd = days > 0 ? Math.round(days) : 0, auto = dd ? Math.max(1, Math.round(dd / D.iv)) : 0, cap = k > 0 ? k : auto;
     return { D, dose: o > 0 ? o : D.mg, over: o > D.mg, auto, set: k > 0, cap, days: dd || cap * D.iv }; }
   const gnParts = g => [`■ Medication: ${g.D.name} (leuprorelin acetate, GnRH agonist)`, `■ Dose: ${g.dose} mg per injection`, `■ Use: Subcutaneous injection, ${g.D.use}`, '■ Storage: Room temperature (1-30°C), do not freeze', ...(GN.inNote && GN.last && g.cap ? [`■ Scheduled injection dates: ${gnDates(GN.last, g.D.iv / 7, GN.mv).slice(0, g.cap).map(x => x.d + (GN.side ? ` (${GN_EN[gnSd(GN.side, x.i)]} side)` : '')).join(', ')}`] : [])];
