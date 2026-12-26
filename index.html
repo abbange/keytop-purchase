@@ -975,6 +975,15 @@
     #chkBox .ck-two{columns:2;column-gap:18px}#chkBox .ck-two>div{break-inside:avoid}#chkBox .ck-two .my-h{margin-top:0;padding-top:12px}#ibBody:has(>.bl~.bl)>.ib-g{margin-top:0;padding-top:12px}
   }
   .pg-pic svg{display:block;width:100%;height:auto;margin:12px 0 4px}.pg-ol{margin:8px 0 10px;padding-left:20px;line-height:1.7;font-size:14px}
+  /* ===== 원장만 보이는 곳 표시: .own-t 자물쇠+글자, .own-i 자물쇠만(메뉴·버튼), .own-bar 화면 전체가 원장만일 때 맨 위 띠 ===== */
+  .own-t,.own-i{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;white-space:nowrap;color:#2b3f66;font-family:var(--font);letter-spacing:0}
+  .own-t{font-size:11px;font-weight:650;line-height:1;padding:3px 7px 3px 5px;border-radius:999px;background:#e8ebf1}
+  .own-t::before,.own-i::before,.own-bar::before{content:"";flex:0 0 auto;width:11px;height:11px;background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat;
+    --lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 5V3.8a3 3 0 0 1 6 0V5h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.4 0h3.2V3.8a1.6 1.6 0 0 0-3.2 0z'/%3E%3C/svg%3E")}
+  .own-i{margin-left:4px;opacity:.75}.geo .own-i{color:inherit;opacity:.9}
+  h2 .own-t,h3 .own-t,b .own-t,.tgroup .own-t,.my-tag .own-t{margin-left:6px}
+  .own-bar{display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:#e8ebf1;color:#2b3f66;font-size:13px}.own-bar::before{width:13px;height:13px}.own-bar b{font-weight:700}
+  #side .sec-t .own-t{margin-left:4px}#side .sn-t .own-i{margin-left:6px}
   /* ===== 새 디자인(모두 적용 2026-12-26): 도자기처럼 살짝 뜬 카드·버튼, 눌린 메뉴. body.soft 일 때만 적용 =====
      표 안의 입력칸(장부·재고)과 목록 안쪽은 일부러 평평하게 둔다. 색은 네이비+아이보리(홈페이지 계열, 원장 12-26 결정). 초록은 완료·승인 뜻으로만 남는다. 간격·글자 크기는 기존과 같다 */
   body.soft{--bg:#efebe3;--card:#fffdf9;--line:#e6dfd3;--line-2:#efeae0;--brand:#2b3f66;--brand-ink:#1f2f4f;--brand-soft:#e8ebf1;--warn-soft:#fbe5a6;--muted:#665f54;--r:18px;--r-s:11px;
@@ -1074,7 +1083,7 @@
 <aside id="side">
   <div class="brand"><img src="logo.png" alt="키탑소아청소년과의원" class="side-logo"><small>워크스페이스</small></div>
   <button class="sn" data-tab="home" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="sn-t">홈</span></span></button>
-  <button class="sn ib-only" data-tab="inbox" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11L20 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg><span class="sn-t">받은 요청</span></span><span class="sb" id="sInbox" style="display:none"></span></button>
+  <button class="sn ib-only" data-tab="inbox" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11L20 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg><span class="sn-t">받은 요청<span class="own-i" title="원장만 보여요"></span></span></span><span class="sb" id="sInbox" style="display:none"></span></button>
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
   <div class="sec-t">원무</div>
@@ -1105,7 +1114,7 @@
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
   <div class="sub"><button class="ss" id="sUpload" type="button">업로드 일정</button></div>
   <div class="sub" id="sProj"></div>
-  <div class="sec-t">원장 <small>· 원장님만</small></div>
+  <div class="sec-t">원장 <span class="own-t">원장만</span></div>
   <button class="sn ib-only" data-tab="ghrx" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 4 6 6"/><path d="m17 7-9.5 9.5"/><path d="M15.5 5.5 7 14l3 3 8.5-8.5"/><path d="M7 14l-3 6 6-3"/></svg><span class="sn-t">성장호르몬 처방</span></span></button>
   <button class="sn ib-only" data-tab="docs" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 16h6"/></svg><span class="sn-t">서류 작성</span></span></button>
   <div class="sub ib-only" style="display:none"><button class="ss" data-doc="dx" type="button">성조숙증 진단서</button><button class="ss" data-doc="ref" type="button">진료의뢰서</button><button class="ss" data-doc="cert" type="button">영문 처방전</button><button class="ss" data-doc="phr" type="button">차트 약속문구</button></div>
@@ -1124,7 +1133,7 @@
     </div>
     <nav id="mainNav">
       <button data-tab="home" class="on">홈</button>
-      <button data-tab="inbox" class="ib-only" style="display:none">받은 요청<span class="badge" id="ibCnt" style="display:none"></span></button>
+      <button data-tab="inbox" class="ib-only" style="display:none">받은 요청<span class="own-i" title="원장만 보여요"></span><span class="badge" id="ibCnt" style="display:none"></span></button>
       <button data-tab="family">식구들</button>
       <button data-tab="notice">공지<span class="badge" id="ntCnt" style="display:none"></span></button>
       <button data-tab="todo">할일<span class="badge" id="todoCnt" style="display:none"></span></button>
@@ -1139,10 +1148,10 @@
       <button data-tab="inv" style="display:none">의약품</button>
       <button data-tab="care" style="display:none">신환<span class="badge" id="careCnt" style="display:none"></span></button>
       <button data-tab="ovs" style="display:none">해외<span class="badge" id="ovsCnt" style="display:none"></span></button>
-      <button data-tab="ghrx" class="ib-only" style="display:none">GH 처방</button>
-      <button data-tab="docs" class="ib-only" style="display:none">서류</button>
+      <button data-tab="ghrx" class="ib-only" style="display:none">GH 처방<span class="own-i" title="원장만 보여요"></span></button>
+      <button data-tab="docs" class="ib-only" style="display:none">서류<span class="own-i" title="원장만 보여요"></span></button>
       <button data-tab="ghc" style="display:none">약값</button>
-      <button data-tab="vault" style="display:none">금고</button>
+      <button data-tab="vault" style="display:none">금고<span class="own-i" title="원장만 보여요"></span></button>
       <button data-tab="payslip" class="lim-only">급여명세서</button>
       <button data-tab="more">더보기</button>
     </nav>
@@ -1171,7 +1180,7 @@
   <div id="banner"></div>
 
   <section id="tab-home"><div id="homeBody"></div></section>
-  <section id="tab-inbox" style="display:none"><div id="ibBody"></div></section>
+  <section id="tab-inbox" style="display:none"><div class="own-bar"><b>원장만 보는 화면</b></div><div id="ibBody"></div></section>
   <section id="tab-notice" style="display:none"><div id="ntBody"></div></section>
   <section id="tab-family" style="display:none"><div id="famBody"></div></section>
 
@@ -1312,10 +1321,10 @@
   <section id="tab-care" style="display:none"><div id="careBody"></div></section>
   <section id="tab-ovs" style="display:none"><div id="ovsBody"></div></section>
   <section id="tab-ghc" style="display:none"><div id="ghcBody"></div></section>
-  <section id="tab-ghrx" style="display:none"><div id="ghrxBody"></div></section>
-  <section id="tab-docs" style="display:none"><div id="docsBody"></div></section>
+  <section id="tab-ghrx" style="display:none"><div class="own-bar"><b>원장만 보는 화면</b></div><div id="ghrxBody"></div></section>
+  <section id="tab-docs" style="display:none"><div class="own-bar"><b>원장만 보는 화면</b></div><div id="docsBody"></div></section>
   <section id="tab-payslip" style="display:none"><div id="payBody"></div></section>
-  <section id="tab-vault" style="display:none"><div id="vaultBody"></div></section>
+  <section id="tab-vault" style="display:none"><div class="own-bar"><b>원장만 보는 화면</b></div><div id="vaultBody"></div></section>
 
   <section id="tab-more" style="display:none">
     <div class="card" id="softCard">
@@ -1335,23 +1344,23 @@
       <div class="actions" id="pushActions"></div>
     </div>
     <div class="card" id="payCard" style="display:none" data-off="1">
-      <h3 style="margin:0 0 6px;font-size:16px">쿠팡 결제내역 <span class="note" id="payCnt"></span></h3>
-      <div class="note">abbange1026@gmail.com 의 쿠팡 주문 메일에서 자동으로 가져옵니다. 원장님에게만 보입니다.</div>
+      <h3 style="margin:0 0 6px;font-size:16px">쿠팡 결제내역 <span class="note" id="payCnt"></span><span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3>
+      <div class="note">abbange1026@gmail.com 의 쿠팡 주문 메일에서 자동으로 가져옵니다.</div>
       <div id="payList" style="margin-top:8px"></div>
     </div>
     <div class="card" id="bkCard" style="display:none">
-      <h3 style="margin:0 0 6px;font-size:16px">백업</h3>
+      <h3 style="margin:0 0 6px;font-size:16px">백업<span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3>
       <div id="bkStatus" class="note">확인 중…</div>
       <div class="actions"><button class="btn" id="bkBtn" type="button">⬇ 지금 백업 파일 받기</button></div>
       <div id="bkList" style="margin-top:8px"></div>
     </div>
     <div class="card" id="staffCard" style="display:none">
-      <h3 style="margin:0 0 6px;font-size:16px">직원 관리</h3>
+      <h3 style="margin:0 0 6px;font-size:16px">직원 관리<span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3>
       <div id="staffList"></div>
       <div class="actions"><button class="btn" id="addStaffBtn" type="button">+ 직원 추가</button></div>
     </div>
     <div class="card" id="mfaCard" style="display:none">
-      <h3 style="margin:0 0 6px;font-size:16px">2단계 인증 (원장 OTP)</h3>
+      <h3 style="margin:0 0 6px;font-size:16px">2단계 인증 (원장 OTP)<span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3>
       <div class="note" id="mfaStatus">확인 중…</div>
       <div class="actions" id="mfaActions"></div>
     </div>
@@ -1412,6 +1421,10 @@
   let items = [];           // requests (incl. trashed)
   let filter = 'open';
   const isOwner = () => me && me.role === 'owner';
+  // 원장만 보이는 곳 표시. 직원·실장에게도 보이는 곳에는 붙이지 않는다. ownT: 자물쇠+"원장만", ownI: 자물쇠만(버튼·메뉴 안)
+  const ownT = () => isOwner() ? el('span', { class: 'own-t', title: '직원 화면에는 나오지 않아요', text: '원장만' }) : null;
+  const ownI = () => isOwner() ? el('span', { class: 'own-i', role: 'img', 'aria-label': '원장만 보여요', title: '원장만 보여요' }) : null;
+  const ownBtn = b => { b.append(ownI()); return b; };
   const staffName = id => (staff.find(s => s.id === id) || (typeof wf !== 'undefined' && (wf.staffAll || []).find(s => s.id === id)) || {}).name || '직원';
   const live = () => items.filter(i => !i.deleted_at);
 
@@ -2254,7 +2267,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     $('#myCnt').textContent = open.length ? open.length : '';
     document.querySelectorAll('#todoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     $('#askWrap').style.display = v === 'ask' ? '' : 'none'; $('#myTodo').style.display = v === 'mine' ? '' : 'none'; $('#teamTodo').style.display = v === 'team' ? '' : 'none'; $('#memoBox').style.display = v === 'memo' ? '' : 'none';
-    { const n = isOwner() ? GIVE.rows.filter(tkNew).length : 0; $('#giveSegBtn').replaceChildren('📌 맡긴 일', n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
+    { const n = isOwner() ? GIVE.rows.filter(tkNew).length : 0; $('#giveSegBtn').replaceChildren('📌 맡긴 일', ownI(), n ? el('span', { class: 'tsc red', text: ' ' + n }) : ''); }
     $('#giveSegBtn').style.display = isOwner() ? '' : 'none'; if (isOwner() && !GIVE.loaded) { GIVE.loaded = true; loadGive(); } $('#giveBox').style.display = v === 'give' && isOwner() ? '' : 'none';
     { const has = isOwner() || CHK.rows.length > 0, n = CHK.rows.reduce((a, c) => a + c.items.filter(x => !x.done).length, 0); $('#chkSegBtn').style.display = has ? '' : 'none'; $('#chkSegBtn').replaceChildren('☑️ 체크리스트', n ? el('span', { class: 'tsc', text: ' ' + n }) : ''); $('#chkBox').style.display = v === 'chk' && has ? '' : 'none'; if (v === 'chk') return has ? renderChk() : setTodoView('mine'); }
     if (v === 'give') return isOwner() ? renderGive() : setTodoView('mine');
@@ -2465,7 +2478,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   function giveStrip() {
     const ppl = givePeople(); if (!ppl.length) return null;
-    return el('div', { class: 'gv-strip', id: 'gvStrip' }, el('span', { class: 'gv-sk', text: '📌 직원에게 맡기기' }),
+    return el('div', { class: 'gv-strip', id: 'gvStrip' }, el('span', { class: 'gv-sk' }, '📌 직원에게 맡기기', ownI()),
       ...GIVE.groups.filter(g => groupIds(g).length).map(g => el('button', { type: 'button', class: 'gv-p gv-gp', title: groupIds(g).map(staffName).join(', '), onclick: () => giveModal(groupIds(g)) }, el('span', { class: 'my-av', style: '--c:#475569', text: `${groupIds(g).length}명` }), el('span', { text: g.name }))),
       el('button', { type: 'button', class: 'gv-p gv-add', text: '＋ 묶음', title: '자주 같이 맡기는 직원을 묶어 두기', onclick: () => groupModal(null, []) }),
       ...ppl.map(x => el('button', { type: 'button', class: 'gv-p', title: `${x.name}에게 할 일 맡기기`, onclick: () => giveModal([x.id]) },
@@ -3250,10 +3263,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function remindItems() {
     const own = isOwner(), t = today(), out = [], ago = d => d ? Math.floor((Date.now() - new Date(d)) / 86400000) : 0;
     const staffName = id => (wf.staff.find(x => x.id === id) || {}).name || '';
-    const add = (lv, ic, title, sub, tab, n, go) => out.push({ lv, ic, title, sub, tab, n, go });
+    const add = (lv, ic, title, sub, tab, n, go, only) => out.push({ lv, ic, title, sub, tab, n, go, only }); // only: 원장만 아는 내용(자물쇠)
     { const sn = (typeof freqGroups === 'function' ? freqGroups() : []).filter(g => !freqHidden.includes(g.k) && !g.open && g.left != null && g.left <= 3).sort((a, b) => a.left - b.left);
       if (sn.length) add(sn.some(g => g.left < 0) ? 'warn' : 'info', '🛒', `곧 떨어질 물품 ${sn.length}개`, sn.slice(0, 3).map(g => g.k).join(', '), 'list', sn.length, () => { fqCat = 'soon'; showTab('list'); renderRecent(); }); }
-    if (own && wf.staff) bdayBonusDue(t).forEach(x => add(x.n === 0 ? 'warn' : 'danger', '🎂', x.n === 0 ? `오늘 ${x.s.name} 생일 · 생일 상여금 챙기셨나요?` : `${x.s.name} 생일(${+x.d.slice(5, 7)}/${+x.d.slice(8)}) 상여금 지급 기록이 없어요`, '누르면 지급했는지 기록해요 · 원장님에게만 보여요', 'home', 1, () => bdayBonusForm(x.s, x.d)));
+    if (own && wf.staff) bdayBonusDue(t).forEach(x => add(x.n === 0 ? 'warn' : 'danger', '🎂', x.n === 0 ? `오늘 ${x.s.name} 생일 · 생일 상여금 챙기셨나요?` : `${x.s.name} 생일(${+x.d.slice(5, 7)}/${+x.d.slice(8)}) 상여금 지급 기록이 없어요`, '누르면 지급했는지 기록해요', 'home', 1, () => bdayBonusForm(x.s, x.d), true));
     if (me.ledger && LGC.loaded) { const oc = lgOpenChecks(); if (oc.length) add('warn', '📌', `매출 장부 확인 요청 ${oc.length}일`, oc.slice(0, 3).map(x => lgDayTx(x.day)).join(', ') + (oc.length > 3 ? ' …' : ''), 'ledger', oc.length, () => { showTab('ledger'); setTimeout(lgCheckList, 60); }); }
     if (me.care && CR.loaded) { const t = today(), late = CR.rows.filter(r => r.status === 'todo' && r.due < t), td = CR.rows.filter(r => r.status === 'todo' && r.due === t), go = () => { CR.sel = t; CR.month = t.slice(0, 7); if (CR.view === 'stat') CR.view = 'all'; showTab('care'); };
       const sm = g => [g.filter(r => r.cat !== 'gnrh').length ? `해피콜 ${g.filter(r => r.cat !== 'gnrh').length}` : '', g.filter(r => r.cat === 'gnrh').length ? `알림톡 ${g.filter(r => r.cat === 'gnrh').length}` : ''].filter(Boolean).join(' · ');
@@ -3272,7 +3285,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const hd = live().filter(i => i.status === 'hold' && ago(i.updated_at || i.created_at) >= 7);
       if (hd.length) add('info', '⏸', `보류 ${hd.length}건이 일주일 넘게 그대로`, hd.map(i => i.name).slice(0, 3).join(', '), 'list', hd.length);
       const used = new Set(live().map(x => x.payment_id).filter(Boolean)), um = payments.filter(p => !p.matched_request_id && !used.has(p.id) && !p.hidden);
-      if (um.length) add('info', '🧾', `쿠팡 결제내역 ${um.length}건 정리 전`, '요청에 연결하거나 개인 구매로 숨기기', 'more', um.length);
+      if (um.length) add('info', '🧾', `쿠팡 결제내역 ${um.length}건 정리 전`, '요청에 연결하거나 개인 구매로 숨기기', 'more', um.length, null, true);
       const rv = posts.filter(p => p.review === 'requested'), over = rv.filter(p => (dueInfo(p) || {}).over);
       const lt = posts.filter(p => isLate(p) && (isOwner() || p.created_by === me.id));
       if (lt.length) add('danger', '⏰', `콘텐츠 마감 지남 ${lt.length}건`, lt.map(p => `${p.title || '(제목 없음)'} · ${upLate(p) ? upLate(p).text : (dueInfo(p) || {}).text || ''}`).slice(0, 3).join(', '), 'content', lt.length, () => openPostsFor(lt));
@@ -3283,7 +3296,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       wf.staff.filter(s => s.role !== 'owner').forEach(s => svcOff(s).forEach(x => add('warn', '📅', `${s.name} ${x.m}주년 날짜 확인`, `지정한 날 ${fmtDate(x.set)} · 계산한 날 ${fmtDate(x.calc)}`, 'policy', 1)));
       wfAll().filter(s => s.role !== 'owner' && s.hire_date).forEach(s => periods(s, t).forEach(p => { const rem = p.entitled + p.adjust - p.used - p.paid; if (rem > 0 && !p.pre && p.end <= t) add('danger', '💰', `${s.name} 미사용 연차 ${nf(rem)}일 수당 정산 필요`, `${p.label} · ${fmtDate(p.lastDay)} 만료`, 'welfare', 1); }));
       if (typeof bkLog !== 'undefined') { const la = (bkLog || []).filter(b => b.source === 'auto')[0], hrs = la ? (Date.now() - new Date(la.created_at)) / 3600000 : Infinity;
-        if (hrs > 48) add(la ? 'warn' : 'info', '💾', la ? `자동 백업이 ${Math.round(hrs / 24)}일째 없어요` : '자동 백업이 아직 한 번도 안 됐어요', '더보기 → 백업', 'more', 1); }
+        if (hrs > 48) add(la ? 'warn' : 'info', '💾', la ? `자동 백업이 ${Math.round(hrs / 24)}일째 없어요` : '자동 백업이 아직 한 번도 안 됐어요', '더보기 → 백업', 'more', 1, null, true); }
     } else {
       { const np = PS.mine.filter(x => !x.seen).length; if (np) add('info', '📄', '급여명세서가 도착했어요', '복지 → 급여명세서에서 본인만 볼 수 있어요', 'payslip', np); }
       const rq = tasks.filter(x => x.status === 'reply' && x.from_id === me.id);
@@ -3300,7 +3313,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
       if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
-    if (isOwner()) { const na = GIVE.rows.filter(x => !x.ack_at && x.nag_n >= 3); if (na.length) add('danger', '⏰', `맡긴 일 미확인 ${na.length}건`, na.map(x => `${x.name}: ${x.body}`).slice(0, 2).join(', '), 'todo', na.length, () => { showTab('todo'); setTodoView('give'); }); }
+    if (isOwner()) { const na = GIVE.rows.filter(x => !x.ack_at && x.nag_n >= 3); if (na.length) add('danger', '⏰', `맡긴 일 미확인 ${na.length}건`, na.map(x => `${x.name}: ${x.body}`).slice(0, 2).join(', '), 'todo', na.length, () => { showTab('todo'); setTodoView('give'); }, true); }
     CHK.rows.forEach(c => { const n = c.items.filter(x => !x.done).length; if (n && c.due && dayDiff(c.due) <= 14) add(dayDiff(c.due) <= 7 ? 'danger' : 'warn', '☑️', `${c.title} · ${c.items.length - n}/${c.items.length}`, chkD(c.due).text, 'todo', n, () => { showTab('todo'); setTodoView('chk'); }); });
     { const nw = (isOwner() ? GIVE.rows : mytodos).filter(tkNew); if (nw.length) add('warn', '💬', `맡긴 일 새 답변 ${nw.length}건`, nw.map(x => `${isOwner() ? x.name + ': ' : ''}${x.thread.slice(-1)[0].text}`).slice(0, 2).join(', '), 'todo', nw.length, () => { showTab('todo'); setTodoView(isOwner() ? 'give' : 'mine'); }); }
     { const mo = (typeof mytodos !== 'undefined' ? mytodos : []).filter(x => !x.done && x.due && x.due <= t);
@@ -3328,7 +3341,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const head = el('div', { class: 'hm-jh' }, el('b', { text: isOwner() ? '챙길 것' : '나에게 온 알림' }), el('span', { class: 'note', text: items.length ? `${items.length}가지 · 누르면 바로 이동` : '' }));
     if (!items.length) return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-allclear' }, el('span', { text: '🌸' }), el('div', {}, el('b', { text: '놓친 일이 없어요' }), el('div', { class: 'note', text: '할일·구매·검토·휴가 모두 정리돼 있어요' }))));
     return el('div', { class: 'card hm-remind' }, head, el('div', { class: 'hm-rgrid' }, ...items.map(it => el('button', { type: 'button', class: 'hm-ri ' + it.lv, onclick: () => { if (it.go) return it.go(); if (it.ic === '📝') try { localStorage.setItem('kt_todoview', 'mine'); todoView = 'mine'; } catch (e) {} showTab(it.tab); renderMyTodo(); } },
-      el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', { text: it.title }), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
+      el('span', { class: 'hm-ric', text: it.ic }), el('div', { class: 'hm-rtx' }, el('b', {}, it.title, it.only ? ownI() : null), el('div', { class: 'note', text: it.sub || '' })), el('span', { class: 'hm-rgo', text: '›' })))));
   }
   // ----- 📚 의무교육 · 검진 · 면허신고 -----
   let edu = { items: [], done: [], exempt: [], licenses: [], editor: false }, eduYear = +today().slice(0, 4), eduKind = 'edu';
@@ -3601,7 +3614,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     months.forEach(m => { const g = list.filter(r => r.status === 'signed' && r.issued_on.startsWith(m)); if (!g.length) return;
       kids.push(el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: `${m.replace('-', '년 ')}월 · ${g.length}건 · ${won(g.reduce((a, r) => a + r.amount, 0))}` }),
         own ? el('span', { class: 'rc-mact' }, g.every(r => r.sent_tax_at) ? el('span', { class: 'rc-sent', text: `✓ 세무사 전송 ${fmtDate(g.map(r => r.sent_tax_at).sort().pop()).slice(5)}` }) : g.some(r => r.sent_tax_at) ? el('span', { class: 'rc-sent part', text: `${g.filter(r => !r.sent_tax_at).length}건 미전송` }) : null,
-          el('button', { type: 'button', class: 'cl-a', text: '📤 세무사에게 보내기', onclick: () => rcSend(g.filter(r => !r.sent_tax_at).length ? g.filter(r => !r.sent_tax_at) : g, `${m.replace('-', '년 ')}월 수령증`) }), el('button', { type: 'button', class: 'cl-a ghost', text: '인쇄·PDF', onclick: () => rcPrint(g, `수령증 ${m}`) })) : null), el('div', { class: 'bl' }, ...g.map(row))); });
+          el('button', { type: 'button', class: 'cl-a', onclick: () => rcSend(g.filter(r => !r.sent_tax_at).length ? g.filter(r => !r.sent_tax_at) : g, `${m.replace('-', '년 ')}월 수령증`) }, '📤 세무사에게 보내기', ownI()), el('button', { type: 'button', class: 'cl-a ghost', text: '인쇄·PDF', onclick: () => rcPrint(g, `수령증 ${m}`) })) : null), el('div', { class: 'bl' }, ...g.map(row))); });
     if (kids.length === 1 + (own ? 1 : 0)) kids.push(el('div', { class: 'empty', text: own ? '아직 수령증이 없어요. "수령증 보내기"로 직원에게 서명을 요청하세요' : '아직 수령증이 없어요. 받은 것이 있으면 "수령증 작성"으로 내 주세요' }));
     $('#rcBody').replaceChildren(...kids);
   }
@@ -3730,7 +3743,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('span', { class: 'ib-age' + (x.age >= 2 || x.urgent ? ' old' : ''), text: !x.at ? '' : x.age < 0 ? '내일' : x.age === 0 ? '오늘' : `${x.age}일째` }),
       el('div', { class: 'ib-a' }, ...(x.acts || []).map(([t, c, f]) => btn(t, c + ' sm', ev => { ev.stopPropagation(); f(); }))));
     const kids = [el('div', { class: 'ib-top' }, el('div', {}, el('h2', { text: '📥 받은 요청' }), el('div', { class: 'note', text: n ? `처리를 기다리는 ${n}건${old ? ` · 오래됐거나 급한 것 ${old}건` : ''} · 오래된 순` : '모두 처리했어요' })),
-      el('div', { class: 'note', text: '직원이 보낸 요청과 원장님이 챙길 것을 모두 모았어요 · 원장님만 보여요' })), chips];
+      el('div', { class: 'note', text: '직원이 보낸 요청과 원장님이 챙길 것을 모두 모았어요' })), chips];
     const EMPTY = { buy: '승인 기다리는 구매 없음', pay: '결제 기다리는 것 없음', task: '처리할 할일 없음', leave: '승인 기다리는 휴가 없음', content: '검토 요청 없음', receipt: '미수령 알림 없음 (직원이 수령증에서 "💸 미수령 알리기"를 누르면 여기 와요)', etc: '챙길 것 없음' };
     const zeros = Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && !cnt(c));
     Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && cnt(c)).forEach(c => {
@@ -4280,14 +4293,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const al = welfareAlerts();
       if (al.length) kids.push(el('div', { class: 'tgroup', text: `챙길 것 · ${al.length}` }), el('div', { class: 'clist' },
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
-          a.act ? el('button', { type: 'button', class: 'cl-a', text: a.go || '처리 ›', onclick: a.act }) : null))));
+          a.act ? el('button', { type: 'button', class: 'cl-a', onclick: a.act }, a.go || '처리 ›', a.go ? ownI() : null) : null))));
     }
     // 1 팀 휴가 달력 → 2 휴가 신청
     if (own) kids.push(wfCalendar()); else kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
     // 3 직원별 현황 + 남은 연차
     const people = wfAll().filter(s => s.role !== 'owner');
     kids.push(el('div', { class: 'tgroup', text: '직원별 현황 · 남은 연차' }), el('div', { class: 'wfrows' }, ...people.slice().sort((a, b) => (a.hire_date || '9').localeCompare(b.hire_date || '9')).map(staffRow)));
-    if (own && people.length) { const d = el('details', { class: 'wf-reg', id: 'wfReg' }, el('summary', { text: '휴가 직접 등록 (원장)' }), leaveForm()); if (wfFor || wfKind) d.open = true; kids.push(d); }
+    if (own && people.length) { const d = el('details', { class: 'wf-reg', id: 'wfReg' }, el('summary', {}, '휴가 직접 등록', ownI()), leaveForm()); if (wfFor || wfKind) d.open = true; kids.push(d); }
     if (own && !people.length) kids.push(el('div', { class: 'note', text: '더보기 → 직원 관리에서 직원을 추가하면 여기에 표시됩니다.' }));
     kids.push(el('div', { class: 'note', style: 'margin:14px 2px;line-height:1.6', text:
       (isWfEditor() ? '앱 도입(2026.12) 전에 이미 쓴 연차는 기록이 없으니, 지금 기간에서 쓴 만큼 "연차 조정"에 마이너스로 넣어 주세요. ' : '앱 도입(2026.12) 전에 쓴 연차는 실장님이 "사용"에 반영해 두었어요. ') + '연차는 근로기준법 제60조 기준으로 입사일부터 자동 계산합니다: 입사 1년 차는 한 달 개근마다 1일(최대 11일, 입사 1년이 되는 날까지 사용), 만 1년부터 15일, 이후 2년마다 1일씩 늘어 최대 25일. 결근으로 개근이 안 된 달이나 출근율 80% 미만은 원장님이 "조정"으로 반영합니다. 반차 0.5일, 반반차 0.25일(2시간)로 계산합니다.' }));
@@ -4307,7 +4320,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         el('span', { class: 'pd-m' }, p ? `승인 후 연차 ${nf(p.remain - p.pending)}일` : '', others.length ? el('em', { text: ` · 같은 날 ${others.join(', ')}` }) : null, l.note ? ` · ${l.note}` : ''),
         el('span', { class: 'pd-b' }, btn('승인', 'ok sm', () => decideLeave(l, 'approved')), btn('반려', 'ghost sm', reject)));
     });
-    const box = el('div', { class: 'pd-box' }, el('div', { class: 'pd-h' }, el('b', { text: `승인 기다리는 휴가 ${pend.length}건` }), el('span', { class: 'note', text: '메뉴의 숫자 = 이 목록' })), ...rows);
+    const box = el('div', { class: 'pd-box' }, el('div', { class: 'pd-h' }, el('b', {}, `승인 기다리는 휴가 ${pend.length}건`, ownT()), el('span', { class: 'note', text: '메뉴의 숫자 = 이 목록' })), ...rows);
     return box;
   }
   function leaveRow(l, decide) {
@@ -4442,14 +4455,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           past.length ? el('details', { class: 'sd-past' }, el('summary', { text: `지난 기간 ${past.length}개` }),
             ...past.map(p => el('div', { class: 'sd-pr' }, el('b', { text: p.label.replace(/ \(.*\)/, '') }), el('span', { text: `${fm(p.start)}~${fm(p.lastDay)}` }),
               el('span', {}, p.pre ? `발생 ${p.entitled} · 앱 도입 전` : `발생 ${p.entitled} · 사용 ${nf(p.used)} · 남음 ${nf(p.remain)}`,
-                p.paid && (own || s.id === me.id) ? el('em', { class: 'pay-ok', text: `✓ 수당 지급 ${nf(p.paid)}일` }) : own && !p.pre && p.remain > 0 ? el('button', { type: 'button', class: 'cl-a', text: '수당 지급 표시 ›', onclick: () => payoutForm(s, p) }) : null)))) : null),
+                p.paid && (own || s.id === me.id) ? el('em', { class: 'pay-ok', text: `✓ 수당 지급 ${nf(p.paid)}일` }) : own && !p.pre && p.remain > 0 ? el('button', { type: 'button', class: 'cl-a', onclick: () => payoutForm(s, p) }, '수당 지급 표시 ›', ownI()) : null)))) : null),
         el('div', { class: 'sd-side' },
           info('📅', '입사', `${fmtDate(s.hire_date)} · ${tn.y}년 ${tn.m}개월` + (tn.ex ? ` (${tn.ex}일 제외)` : '')),
           s.birthday ? info('🎂', '생일', `${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일`) : null,
           info('🎖', '근속', (lastSvc ? `${lastSvc.m}주년 ${lastSvc.aw && lastSvc.aw.bonus_paid ? '✓' : '포상 전'}` : '') + (nextSvc ? `${lastSvc ? ' · ' : ''}다음 ${nextSvc.m}주년 D-${dayDiff(nextSvc.date)}` : '')),
           info('🏨', '숙박', lod.length ? `${yr} ✓ ${fm(lod[0].ev_date)}` : `${yr} 아직`),
           exN ? info('⏸', '제외', `근속 제외 ${exN}일`) : null)),
-      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')], own ? ['연차 수당 지급 표시', () => payoutForm(s)] : null].filter(Boolean).map(([t0, f]) => el('button', { type: 'button', text: t0, onclick: f }))) : null,
+      ed ? el('div', { class: 'sd-act' }, ...[['입사일·생일', () => profileForm(s)], ['근속 제외', () => exclForm(s)], ['연차 조정', () => adjustForm(s)], ['복지 기록', () => eventForm(s, 'lodging')], own ? ['연차 수당 지급 표시', () => payoutForm(s), true] : null].filter(Boolean).map(([t0, f, o]) => el('button', { type: 'button', onclick: f }, t0, o ? ownI() : null))) : null,
       myLeaves.length ? el('details', { class: 'sd-more' }, el('summary', { class: 'note', style: 'cursor:pointer', text: `최근 휴가 ${myLeaves.length}건` }), ...myLeaves.map(l => leaveRow(l, own))) : null,
       (() => { const evs = wf.events.filter(e => e.staff_id === s.id).sort((a, b) => b.ev_date.localeCompare(a.ev_date)); const adj = ps.flatMap(p => p.adjList.map(a => ({ ...a, label: p.label })));
         if (!evs.length && !adj.length) return null;
@@ -4922,7 +4935,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   document.querySelectorAll('#side .ss[data-doc]').forEach(b => b.addEventListener('click', () => docSetView(b.dataset.doc)));
   function renderGhrx() {
     const box = $('#ghrxBody'); if (!box || !isOwner()) return;
-    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '성장호르몬 처방 · 용량 계산' }), el('div', { class: 'note', text: '원장님만 보여요 · 계산만 하고 환자 정보는 어디에도 저장하지 않아요' })));
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '성장호르몬 처방 · 용량 계산' }), el('div', { class: 'note', text: '계산만 하고 환자 정보는 어디에도 저장하지 않아요' })));
     if (!GRX.doseEl) { GRX.doseEl = el('div', {}); GRX.dose = ghDoseInit(GRX.doseEl); } box.replaceChildren(head, GRX.doseEl);
     if (!GRX.drugs) rpc('ghrx_drugs_get').then(d => { GRX.drugs = d || []; GRX.dose.draw(); }).catch(e => { GRX.dose.drugErr(errMsg(e)); });
   }
@@ -4930,7 +4943,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   async function renderDocs() {
     const box = $('#docsBody'); if (!box || !isOwner()) return;
     const seg = el('div', { class: 'seg' }, ...DOC_T.map(([k, t]) => el('button', { type: 'button', class: DOC.view === k ? 'on' : '', text: t, onclick: () => docSetView(k) })));
-    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '서류 작성' }), el('div', { class: 'note', text: '원장님만 보여요 · 칸에 넣은 환자 값은 어디에도 저장하지 않아요' })), seg);
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '서류 작성' }), el('div', { class: 'note', text: '칸에 넣은 환자 값은 어디에도 저장하지 않아요' })), seg);
     if (DOC.view === 'dx' || DOC.view === 'ref') { box.replaceChildren(head, grxDx(DOC.view)); return; }
     if (DOC.view === 'phr') { box.replaceChildren(head, await docPhrases()); return; }
     if (!GRX.drugs) { box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' })); try { GRX.drugs = await rpc('ghrx_drugs_get') || []; } catch (e) { box.replaceChildren(head, el('div', { class: 'empty', text: '약 목록을 불러오지 못했어요: ' + errMsg(e) })); return; } }
@@ -5569,8 +5582,8 @@ const sets=[{short:'GH',title:'성장호르몬',code:D.code||'',name:D.name,cap:
     const sg = v => v == null ? '–' : (v >= 0 ? '+' : '') + v.toFixed(0) + '%';
     const keys = GEO_GROUPS.map(([g, c]) => `<span style="--c:${c}">${g}</span>`).join('');
     box.innerHTML = `<div class="geo">
-      <div class="geo-top"><div><h2>신환은 어디서 오나 · <em>${geoEsc(geoLbl(G.months[0]))}–${geoEsc(geoLbl(G.months[last]))}</em></h2><p>재생하거나 아래 막대를 끌어 달을 옮기세요.${isOwner() ? ' 분홍·금색 표시는 바깥에서 일어난 일입니다.' : ''}</p></div>
-        <div class="geo-act"><button type="button" class="pri" id="geoUp">📥 이번 달 자료 넣기</button><button type="button" id="geoHist">넣은 기록</button>${isOwner() ? '<button type="button" id="geoVk">🛰 사진 화질</button>' : ''}</div></div>
+      <div class="geo-top"><div><h2>신환은 어디서 오나 · <em>${geoEsc(geoLbl(G.months[0]))}–${geoEsc(geoLbl(G.months[last]))}</em></h2><p>재생하거나 아래 막대를 끌어 달을 옮기세요.${isOwner() ? ' 분홍·금색 표시는 바깥에서 일어난 일입니다.<span class="own-i" title="원장만 보여요"></span>' : ''}</p></div>
+        <div class="geo-act"><button type="button" class="pri" id="geoUp">📥 이번 달 자료 넣기</button><button type="button" id="geoHist">넣은 기록</button>${isOwner() ? '<button type="button" id="geoVk">🛰 사진 화질<span class="own-i" title="원장만 보여요"></span></button>' : ''}</div></div>
       <div class="geo-kpi"><div><b>${cum.toLocaleString()}명</b><span>누적 신환 (${M}개월)</span></div>
         <div><b>${G.total[last]}명 <i>${sg(lyoy)}</i></b><span>${geoEsc(geoLbl(G.months[last]))} · 전년 같은 달 대비</span></div>
         <div><b>${pct(y0, GEO_NEAR).toFixed(1)}% → <i>${pct(y1, GEO_NEAR).toFixed(1)}%</i></b><span>인접 4곳 비중 ${y0} → ${y1}</span></div>
@@ -5596,9 +5609,9 @@ const sets=[{short:'GH',title:'성장호르몬',code:D.code||'',name:D.name,cap:
       <div class="geo-low">
         <div class="gcard geo-pan"><h3>같은 달 전년 대비 증감</h3><p>계절 효과를 뺀 비교입니다. 하늘색 증가, 분홍 감소. 개원 첫 넉 달(2023.05–08)과 비교한 달은 흐리게 표시했습니다. 막대를 누르면 지도가 그 달로 갑니다.</p>
           <div class="geo-yoy" id="geoYoy"></div><div class="geo-yax" id="geoYax"></div></div>
-        ${isOwner() ? `        <div class="gcard geo-pan"><div class="geo-ph"><h3>경기와 같이 보기</h3><button type="button" id="geoMxE">지표 넣기</button></div><p>신환·예약 접수(병원 기록)와 소비자심리·코스피·반도체 수출(1차 통계)을 같은 달 축에 놓았습니다. 왼쪽 숫자는 지금 보는 달 값, 분홍 선은 바깥 사건, 보라 선은 주변 개원입니다. 예약 접수는 기록이 14일 이상인 달만 그립니다.</p><div id="geoMacro" class="geo-mac"></div></div>
-        <div class="gcard geo-pan"><div class="geo-ph"><h3>주변 성장클리닉 개원</h3><button type="button" id="geoRvA">＋ 개원 추가</button></div><p>개원 전 6개월과 후 6개월, 그 동네(서울은 동, 경기는 시) 신환이 우리 병원 전체 신환에서 차지한 비중을 비교합니다. 줄을 누르면 고칠 수 있어요.</p><div id="geoRiv"></div></div>
-        <div class="gcard geo-pan"><div class="geo-ph"><h3>아이 수 대비 신환</h3><button type="button" id="geoPpE">인구 넣기</button></div><p>그 지역 만 7~12세 아이 1,000명당 한 해 신환 수입니다. 아이 수가 줄어도 이 값이 오르면 그 지역에서 우리 병원을 찾는 비율이 커진 것입니다. 올해는 지금까지 달 수로 1년 환산했습니다.</p><div id="geoPop"></div></div>` : ''}
+        ${isOwner() ? `        <div class="gcard geo-pan"><div class="geo-ph"><h3>경기와 같이 보기<span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3><button type="button" id="geoMxE">지표 넣기</button></div><p>신환·예약 접수(병원 기록)와 소비자심리·코스피·반도체 수출(1차 통계)을 같은 달 축에 놓았습니다. 왼쪽 숫자는 지금 보는 달 값, 분홍 선은 바깥 사건, 보라 선은 주변 개원입니다. 예약 접수는 기록이 14일 이상인 달만 그립니다.</p><div id="geoMacro" class="geo-mac"></div></div>
+        <div class="gcard geo-pan"><div class="geo-ph"><h3>주변 성장클리닉 개원<span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3><button type="button" id="geoRvA">＋ 개원 추가</button></div><p>개원 전 6개월과 후 6개월, 그 동네(서울은 동, 경기는 시) 신환이 우리 병원 전체 신환에서 차지한 비중을 비교합니다. 줄을 누르면 고칠 수 있어요.</p><div id="geoRiv"></div></div>
+        <div class="gcard geo-pan"><div class="geo-ph"><h3>아이 수 대비 신환<span class="own-t" title="직원 화면에는 나오지 않아요">원장만</span></h3><button type="button" id="geoPpE">인구 넣기</button></div><p>그 지역 만 7~12세 아이 1,000명당 한 해 신환 수입니다. 아이 수가 줄어도 이 값이 오르면 그 지역에서 우리 병원을 찾는 비율이 커진 것입니다. 올해는 지금까지 달 수로 1년 환산했습니다.</p><div id="geoPop"></div></div>` : ''}
         <div class="geo-two">
           <div class="gcard geo-pan"><h3>분기별 거주지 구성</h3><p>오른쪽 숫자는 송파·강동·하남·성남 합산 비중입니다.</p><div class="geo-keys" style="margin-bottom:6px">${keys}</div><div class="geo-sh" id="geoSh"></div></div>
           <div class="gcard geo-pan"><h3>달력 월별 신환 지수</h3><p>1.0이 평균입니다. 개원 직후(2023.05–08)는 빼고 계산했습니다.</p><div class="geo-season" id="geoSeason"></div></div></div></div>
@@ -6642,9 +6655,9 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   async function renderLedger() {
     const box = $('#lgrBody'); if (!box || !me || !me.ledger) return;
     if (LG.mode === 'trend' && !isOwner()) LG.mode = 'day';
-    const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기'], ...(isOwner() ? [['trend', '흐름 분석']] : [])].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', text: t, onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } })));
+    const seg = el('div', { class: 'seg lg-seg' }, ...[['day', '일별 입력'], ['month', '월별 보기'], ...(isOwner() ? [['trend', '흐름 분석']] : [])].map(([k, t]) => el('button', { type: 'button', class: LG.mode === k ? 'on' : '', onclick: async () => { await lgSave(true); LG.mode = k; renderLedger(); } }, t, k === 'trend' ? ownI() : null)));
     const oc = lgOpenChecks(), ckBtn = LGC.list.length ? el('button', { type: 'button', class: 'lgc-btn' + (oc.length ? '' : ' clear'), onclick: lgCheckList, text: oc.length ? `📌 확인 요청 ${oc.length}일` : '✓ 확인 요청 모두 완료' }) : null;
-    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '매출 장부' }), el('div', { class: 'note', text: LG.mode === 'trend' ? '🔒 흐름 분석은 원장님만 볼 수 있어요' : '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), el('div', { class: 'lgc-hd' }, ckBtn, seg));
+    const head = el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t' }, '매출 장부', LG.mode === 'trend' ? ownT() : null), el('div', { class: 'note', text: LG.mode === 'trend' ? '창구 수납액으로 본 흐름이에요' : '원장님 · 양지희 · 임지영만 볼 수 있어요 · 환자 이름 없이 차트번호로만 기록' })), el('div', { class: 'lgc-hd' }, ckBtn, seg));
     if (LG.mode === 'trend') return renderLgTrend(box, head);
     if (LG.mode === 'month') {
       const [y, m] = LG.month.split('-').map(Number), from = `${LG.month}-01`, to = localISO(new Date(y, m, 0));
@@ -6659,7 +6672,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
           el('span', { class: 'lg-d ' + (diff === 0 ? 'ok' : 'bad'), title: x.check === 'open' ? '원장님 확인 요청이 있어요' : x.check === 'done' ? '확인 완료' : '', text: (x.check === 'open' ? '📌 ' : x.check === 'done' ? '✓ ' : '') + (diff === 0 ? '차액 0' : `차액 ${diff.toLocaleString()}`) }), el('span', { class: 'pill ' + (x.status === 'closed' ? 'purchased' : 'requested'), text: x.status === 'closed' ? '마감' : '작성 중' })); });
       box.replaceChildren(head,
         el('div', { class: 'lg-mbar' }, el('button', { type: 'button', class: 'cl-a', text: '◀', onclick: () => mv(-1) }), el('b', { text: `${y}년 ${m}월` }), el('button', { type: 'button', class: 'cl-a', text: '▶', onclick: () => mv(1) }),
-          el('span', { class: 'note', text: `${LG.list.length}일 · ${tot.n}건` + (own ? ` · 카드 ${won(tot.card)} · 현금 ${won(tot.cash)}${tot.bank ? ' · 계좌 ' + won(tot.bank) : ''}` : '') }),
+          el('span', { class: 'note', text: `${LG.list.length}일 · ${tot.n}건` + (own ? ` · 카드 ${won(tot.card)} · 현금 ${won(tot.cash)}${tot.bank ? ' · 계좌 ' + won(tot.bank) : ''}` : '') }), own ? el('span', { class: 'own-t', title: '양지희·임지영에게는 건수·차액·상태만 보여요', text: '금액·엑셀은 원장만' }) : null,
           el('span', { style: 'margin-left:auto;display:flex;gap:6px;flex-wrap:wrap' }, ...(own ? [btn('이 달 엑셀', 'sm', lgExport), btn(`${y}년 전체 엑셀`, 'sm', () => lgExportYear(y))] : []), btn('📦 여러 파일 불러오기', 'primary sm', async () => { const i = el('input', { type: 'file', accept: '.xlsx,.xls,.csv', multiple: '' }); i.addEventListener('change', () => lgBulk(i.files)); i.click(); }))),
         el('div', { class: 'note', style: 'margin:-2px 0 8px', text: '과거 자료는 이 화면에 월별 비트 파일과 매출세부내역 파일을 한꺼번에 끌어다 놓으세요(여러 개 가능)' }),
         el('div', { class: 'card lg-ml' }, el('div', { class: 'lg-mr h' + (own ? '' : ' ns') }, ...['날짜', '건수', ...(own ? ['카드', '현금'] : []), '대조', '상태'].map(t => el('span', { class: ['카드', '현금'].includes(t) ? 'num' : '', text: t }))), ...(rows.length ? rows : [el('div', { class: 'empty', text: '이 달 기록이 없어요' })])));
@@ -6932,14 +6945,14 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       el('div', { class: 'calhead' }, (isOwner() || ym > minYm()) ? btn('‹', '', () => { if (--NP.m < 0) { NP.m = 11; NP.y--; } renderNewpt(); }) : el('span', { style: 'width:42px' }), el('b', { text: `${y}년 ${m + 1}월 초진` + (isOwner() ? '' : ' 입력') }), btn('›', '', () => { if (++NP.m > 11) { NP.m = 0; NP.y++; } renderNewpt(); })),
       el('div', { style: 'overflow-x:auto' }, cal),
       el('div', { class: 'note', style: 'margin-top:8px;line-height:1.6', text: '예약 접수: 그날 새로 받은 초진 예약 건수(방문일과 상관없이 받은 날에 적기). 신환: 그날 실제로 진료한 신환 수. 숫자를 넣으면 바로 저장돼요.' }),
-      el('div', { class: 'actions' }, isOwner() ? btn('월 합계 직접 입력', 'ghost', () => monthDialog(ym)) : null, btn('오늘로', 'ghost', () => { const n = new Date(); NP.y = n.getFullYear(); NP.m = n.getMonth(); renderNewpt(); }))));
+      el('div', { class: 'actions' }, isOwner() ? ownBtn(btn('월 합계 직접 입력', 'ghost', () => monthDialog(ym))) : null, btn('오늘로', 'ghost', () => { const n = new Date(); NP.y = n.getFullYear(); NP.m = n.getMonth(); renderNewpt(); }))));
     if (!isOwner()) { box.replaceChildren(wrap); return; }
     // 연도별 비교
     const years = [...new Set([...Object.keys(NP.months), ...Object.keys(NP.daily)].map(s => +s.slice(0, 4)))].filter(v => v).sort();
     const seg = el('div', { class: 'seg', style: 'margin:0' }, ...[['seen', '신환'], ['booked', '예약 접수']].map(([k, tx]) => el('button', { type: 'button', class: NP.metric === k ? 'on' : '', text: tx, onclick: () => { NP.metric = k; renderNewpt(); } })));
     const nowYm = today().slice(0, 7), grid = years.map(yy => Array.from({ length: 12 }, (_, i) => monthVal(ymOf(yy, i))[NP.metric]));
     const chartGrid = grid.map((row, yi) => row.map((v, i) => ymOf(years[yi], i) >= nowYm ? null : v));
-    wrap.append(el('div', { class: 'card np-cmp-area' }, el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px' }, el('div', { class: 'tgroup', style: 'margin:0', text: '연도별 같은 달 비교' }), seg),
+    wrap.append(el('div', { class: 'card np-cmp-area' }, el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px' }, el('div', { class: 'tgroup', style: 'margin:0' }, '연도별 같은 달 비교', ownT()), seg),
       npChart(years, chartGrid),
       el('div', { style: 'overflow-x:auto;margin-top:8px' }, el('table', { class: 'nptable' },
         el('thead', {}, el('tr', {}, el('th', { text: '연도' }), ...Array.from({ length: 12 }, (_, i) => el('th', { class: 'num', text: `${i + 1}월` })), el('th', { class: 'num', text: '합계' }))),
