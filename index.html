@@ -697,6 +697,8 @@
   .grx-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grx-big{font-size:20px !important;font-weight:700}.grx-sm{font-size:13px !important;margin-top:4px}
   .grx-ch{display:flex;flex-wrap:wrap;gap:4px}.grx-ch button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2)}.grx-ch button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
   .grx-inc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grx-incw{display:inline-flex;align-items:center;gap:3px;font-weight:600}.grx-incw input{width:4.2em;text-align:right;padding:4px 6px}.grx-x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px}
+  #ghrxBody header{position:static}
+  .grx-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gt-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.gt-r{display:grid;grid-template-columns:120px minmax(0,1fr) 170px 80px;gap:8px}.gt-s+.gt-s{margin-top:4px}.gt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer;color:var(--ink)}.gt:hover{border-color:var(--brand)}.gt b{font-size:15px;overflow-wrap:anywhere}.gt-l,.gt small{font-size:11.5px;color:var(--muted)}.gt.done{border-color:var(--ok);background:var(--ok-soft)}.gt.done .gt-l::after{content:' ✓';color:var(--ok);font-weight:700}.gt:disabled{cursor:default;opacity:.7}.grx-cp.done::after{content:' ✓'}.grx-ch .gt-e{border-color:transparent !important;background:transparent !important;box-shadow:none !important;color:var(--muted);text-decoration:underline}.gn-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.gn-r input{width:76px !important}.gt-d summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}.gt-d summary small{font-weight:400;color:var(--muted)}.gt-d[open]{display:grid;gap:10px}@media(max-width:640px){.gt-r{grid-template-columns:1fr 1fr}}
   .grx-out{display:grid;gap:8px}.grx-f{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;border-bottom:1px solid #f1f2f4}.grx-f.wide{grid-template-columns:1fr}.grx-fl{display:grid;gap:1px}.grx-fl small{font-size:11.5px;color:var(--muted);line-height:1.4}
   .grx-fv{display:flex;gap:8px;align-items:flex-start}.grx-v{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fafbfb;min-height:20px;overflow-wrap:anywhere}.grx-v.area{width:100%;font-size:13px;line-height:1.5;resize:vertical;white-space:pre}
   .grx-cp{flex:none}.grx-cp.ok{background:var(--ok)!important;border-color:var(--ok)!important}
@@ -1767,6 +1769,7 @@
     try { if (!NAV.init) { NAV.init = true; history.replaceState({ kt: 'tab', tab: name }, ''); } else if (NAV.cur !== name) { history.pushState({ kt: 'tab', tab: name }, ''); NAV.depth++; } } catch (e) {}
     NAV.cur = name; }
   function _showTab(name) {
+    if (name !== NAV.cur) { GN.id = GN.dose = GN.n = ''; if (GRX.f.di < 0) GRX.f.di = 0; }
     if ((name === 'inbox' || name === 'ghrx' || name === 'docs') && !isOwner()) name = 'home';
     if (name === 'buy') { name = lastBuy; if (isOwner() && me && live().some(i => i.status === 'requested') && typeof setFilter === 'function' && !showTab._f) { showTab._f = 1; setFilter('requested'); showTab._f = 0; return; } }
     let qaFocus = false; if (name === 'new') { name = 'list'; qaFocus = true; }
@@ -4897,15 +4900,49 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const per = +D.per_pack > 0 ? +D.per_pack : 0, need = per && N ? Math.ceil(tot / per - 1e-9) : 0;
     return { D, w0, fac, steps: use.filter(s => !s.out), all: steps, gain, rate, days, N, tot, per, need, cap: need ? need + F.spare : 0, dec, unit: D.unit };
   }
-  function grxNote(c) { // 공항 직원용 — 꼭 필요한 것만 (원장 12-17). 환자·개수·일수·의사 서명은 확인서 양식의 다른 칸에 있음
+  // GnRHa(원장 12-26): 이름·코드는 원장이 알려 준 것. 보관(실온 1~30°C, 냉동 금지)·피하주사·간격은 식약처 허가사항(루프린DPS 11.25mg 90일, 로렐린데포·루프원 3.75mg 4주)
+  const GNRH = [
+    { id: 'leuplin', label: '루프린 DPS 11.25', code: '696300401', name: 'Leuplin DPS Inj. 11.25mg', mg: 11.25, iv: 90, use: 'once every 3 months (90 days)', ko: '90일' },
+    { id: 'lorelin', label: '로렐린 3.75', code: '653400451', name: 'Lorelin Depot Inj.', mg: 3.75, iv: 28, use: 'once every 4 weeks', ko: '4주' },
+    { id: 'leupone', label: '루프원 3.75', code: '080500011', name: 'Leupone Inj. 3.75mg', mg: 3.75, iv: 28, use: 'once every 4 weeks', ko: '4주' }];
+  const GN = { id: '', dose: '', n: '' };
+  function gnCalc(days) { const D = GNRH.find(x => x.id === GN.id); if (!D) return null; const o = grxNum(GN.dose), k = Math.round(grxNum(GN.n)), dd = days > 0 ? Math.round(days) : 0, auto = dd ? Math.max(1, Math.round(dd / D.iv)) : 0, cap = k > 0 ? k : auto;
+    return { D, dose: o > 0 ? o : D.mg, over: o > D.mg, auto, set: k > 0, cap, days: dd || cap * D.iv }; }
+  const gnParts = g => [`■ Medication: ${g.D.name} (leuprorelin acetate, GnRH agonist)`, `■ Dose: ${g.dose} mg per injection`, `■ Use: Subcutaneous injection, ${g.D.use}`, '■ Storage: Room temperature (1-30°C), do not freeze'];
+  function grxParts(c) { // 공항 직원용 — 꼭 필요한 것만 (원장 12-17). 환자·개수·일수·의사 서명은 확인서 양식의 다른 칸에 있음
     const D = c.D, gh = /growth hormone|somatropin/i.test((D.note_name || '') + ' ' + (D.name || '')) || D.unit === 'IU';
     const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec), wf = w => (Math.round(w * 10) / 10).toString();
     // 항목마다 ■ 표시와 빈 줄 (원장 12-23 "한눈에 안 들어와"). 전자차트는 굵은 글씨가 안 되므로 글자로만 구분
     const dose = c.direct ? `■ Dose: ${fmt(c.dose)} ${c.unit} per injection`
       : '■ Dose (by body weight)\n' + c.steps.map(x => `    - ${wf(x.w)} kg: ${x.tx || fmt(x.dose)} ${c.unit} per injection`).join('\n');
     return [`■ Medication: ${D.name}${gh ? ' (somatropin, growth hormone)' : ''}`, dose, `■ Use: Subcutaneous injection, ${c.wd || GRX.f.d} days per week`,
-      '■ Storage: Refrigerated (2-8°C), in a cooler bag with pen needles',
-      "■ Request: This medication is essential for the patient's treatment. Please allow the patient to carry the medication, needles and cooler bag in their baggage."].join('\n\n');
+      '■ Storage: Refrigerated (2-8°C), in a cooler bag with pen needles'];
+  }
+  function grxNote(c, g) {
+    if (c && g) return ['[1] Growth hormone', ...grxParts(c), '[2] GnRH agonist', ...gnParts(g), "■ Request: These medications are essential for the patient's treatment. Please allow the patient to carry the medications, needles and cooler bag in their baggage."].join('\n\n');
+    if (g) return [...gnParts(g), "■ Request: This medication is essential for the patient's treatment. Please allow the patient to carry the medication, syringe and needle in their baggage."].join('\n\n');
+    return [...grxParts(c), "■ Request: This medication is essential for the patient's treatment. Please allow the patient to carry the medication, needles and cooler bag in their baggage."].join('\n\n');
+  }
+  // 결과: 값을 누르면 바로 복사. "차례로 복사"는 누를 때마다 다음 칸 (원장 12-26 "클릭할게 생각보다 많네")
+  function grxOut(sets, note, mid) {
+    const cells = [], mk = (lab, val, sub) => { const s = el('small', { text: sub || '' }), b = el('button', { type: 'button', class: 'gt', title: '누르면 복사', onclick: () => cp(b) }, el('span', { class: 'gt-l', text: lab }), el('b', { text: val || '—' }), s); b._v = val; b._l = lab; if (!val) b.disabled = true; else cells.push(b); return b; };
+    const ta = el('textarea', { class: 'grx-v area', style: 'white-space:pre-wrap', rows: note.split('\n').length + 2, spellcheck: 'false', 'data-nodraft': '', 'aria-label': 'Note' }); ta.value = note;
+    const nb = el('button', { type: 'button', class: 'btn sm grx-cp', text: '복사', onclick: () => cp(nb) }); nb._l = 'Note'; nb._ta = ta;
+    const next = el('button', { type: 'button', class: 'btn primary', onclick: () => { let n = cells.findIndex(x => !x._d); if (n < 0) { cells.forEach(x => { x._d = false; x.classList.remove('done'); }); n = 0; } cp(cells[n]); } });
+    const label = () => { const n = cells.find(x => !x._d); next.textContent = n ? `차례로 복사 — ${n._set || ''}${n._l}` : '모두 복사함 ✓ 처음부터'; };
+    const cp = async b => { const v = b._ta ? b._ta.value : b._v; let ok = true; try { await navigator.clipboard.writeText(v); } catch (e) { ok = false; const x = el('textarea'); x.value = v; document.body.append(x); x.select(); try { ok = document.execCommand('copy'); } catch (er) {} x.remove(); }
+      if (!ok) { toast('복사하지 못했어요'); return; } b._d = true; b.classList.add('done'); label(); toast(`${b._l} 복사됨`); };
+    const rows = sets.map(s => { const bs = [mk('Code', s.code), mk('Name', s.name), mk('Capacity', s.cap ? String(s.cap) : '', s.capSub), mk('Day', s.day ? String(s.day) : '')]; if (sets.length > 1) bs.forEach(b => { b._set = s.short + ' '; }); return el('div', { class: 'gt-s' }, sets.length > 1 ? el('div', { class: 'note', text: s.title }) : null, el('div', { class: 'gt-r' }, ...bs)); });
+    cells.push(nb); label();
+    return [el('div', { class: 'gt-h' }, next, el('span', { class: 'note', text: '칸을 눌러도 그 값만 복사돼요' })), ...rows, ...(mid || []),
+      el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: 'Note' }), el('small', { text: '고쳐서 복사해도 돼요 · 위 값을 바꾸면 다시 만들어져요' })), el('div', { class: 'grx-fv' }, ta, nb))];
+  }
+  const gnSet = g => ({ short: 'GnRHa', title: 'GnRHa', code: g.D.code, name: g.D.name, cap: g.cap, capSub: g.set ? '직접 넣은 값' : g.auto ? `${g.days}일 ÷ ${g.D.ko} 간격` : '개수를 넣어 주세요', day: g.days });
+  function gnBox(redraw, live) { // GnRHa 고르기 + 개수·용량
+    const D = GNRH.find(x => x.id === GN.id), ch = (on, tx, f) => el('button', { type: 'button', class: on ? 'on' : '', text: tx, onclick: f });
+    const inp = (k, ph) => { const x = el('input', { value: GN[k], placeholder: ph, inputmode: 'decimal', autocomplete: 'off', class: 'grx-sm', 'aria-label': k === 'n' ? 'GnRHa 개수' : 'GnRHa 1회 용량' }); x.addEventListener('input', () => { GN[k] = x.value; live(); }); return x; };
+    return el('div', { class: 'grx-l' }, el('span', { text: 'GnRHa' }), el('div', { class: 'grx-ch' }, ...GNRH.map(d => ch(GN.id === d.id, d.label, () => { GN.id = GN.id === d.id ? '' : d.id; GN.dose = GN.n = ''; redraw(); }))),
+      D ? el('div', { class: 'gn-r' }, el('span', { class: 'note', text: '개수' }), inp('n', '자동'), el('span', { class: 'note', text: '1회' }), inp('dose', String(D.mg)), el('span', { class: 'note', text: `mg · ${D.ko}마다 · 1개를 다 쓰지 않으면 1회 용량을 고쳐 주세요` })) : null);
   }
   async function grxCopy(text, b) { if (!text) return; let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { try { const t = el('textarea'); t.value = text; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (er) {} }
     const o = b.textContent; b.textContent = ok ? '복사됨 ✓' : '복사 실패'; b.classList.toggle('ok', ok); setTimeout(() => { b.textContent = o; b.classList.remove('ok'); }, 1400); }
@@ -5000,62 +5037,59 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const grxField = (lab, val, opts) => { const o = opts || {}, v = el(o.area ? 'textarea' : 'output', { class: 'grx-v' + (o.area ? ' area' : '') }); if (o.area) { v.value = val; v.rows = o.rows || 18; v.spellcheck = false; } else v.textContent = val;
     const b = el('button', { type: 'button', class: 'btn sm primary grx-cp', text: '복사', onclick: () => grxCopy(o.area ? v.value : v.textContent, b) }); if (!val) b.disabled = true;
     return el('div', { class: 'grx-f' + (o.area ? ' wide' : '') }, el('div', { class: 'grx-fl' }, el('b', { text: lab }), o.sub ? el('small', { text: o.sub }) : null), el('div', { class: 'grx-fv' }, v, b)); };
+  // 고른 약과 설정(환자 값 아님)만 이 기기에 기억 — 몸무게·일수·용량·개수는 저장하지 않음. GnRHa는 기억하지 않고 화면을 옮기면 풀림(다음 환자에게 딸려 가지 않게)
+  const GRX_K = 'kt_grx_set', GRX_KEEP = ['mode', 'd', 'fac', 'rate', 'inc', 'rnd', 'how', 'spare'];
+  function grxLoad() { if (GRX.loaded) return; GRX.loaded = true; try { const o = JSON.parse(localStorage.getItem(GRX_K) || '{}') || {}; GRX_KEEP.forEach(k => { if (o[k] != null) GRX.f[k] = o[k]; }); const n = (GRX.drugs || []).findIndex(d => d.label === o.drug); if (n >= 0) GRX.f.di = n; } catch (e) {} }
+  function grxSave() { const F = GRX.f, D = (GRX.drugs || [])[F.di], o = {}; if (D) o.drug = D.label; else try { o.drug = (JSON.parse(localStorage.getItem(GRX_K) || '{}') || {}).drug; } catch (e) {} GRX_KEEP.forEach(k => { o[k] = F[k]; }); try { localStorage.setItem(GRX_K, JSON.stringify(o)); } catch (e) {} }
   function grxCert() {
+    grxLoad();
     const F = GRX.f, L = GRX.drugs || [], wrap = el('div', { class: 'grx' });
-    if (F.di >= L.length) F.di = 0;
+    if (F.di >= L.length) F.di = L.length ? 0 : -1;
     const chips = (vals, cur, set, lab) => el('div', { class: 'grx-ch' }, ...vals.map(v => el('button', { type: 'button', class: String(v) === String(cur) ? 'on' : '', text: lab ? lab(v) : String(v), onclick: () => { set(v); draw(); } })));
     const inp = (val, ph, on, attrs) => { const x = el('input', Object.assign({ value: val, placeholder: ph || '', inputmode: 'decimal', autocomplete: 'off' }, attrs || {})); x.addEventListener('input', () => { on(x.value); out(); }); return x; };
+    const lab = (tx, ...k) => el('div', { class: 'grx-l' }, el('span', { text: tx }), ...k);
     const left = el('div', { class: 'card grx-in' }), right = el('div', { class: 'card grx-out' });
-    const draw = () => {
-      const drug = el('select', { 'aria-label': '약' }, ...(L.length ? L.map((d, i) => el('option', { value: String(i), text: d.label })) : [el('option', { value: '', text: '약을 먼저 등록해 주세요' })]));
-      drug.value = String(F.di); drug.addEventListener('change', () => { F.di = +drug.value; F.ov = {}; draw(); });
-      const incs = el('div', { class: 'grx-inc' }, ...F.inc.map((v, i) => el('span', { class: 'grx-incw' }, '+', inp(v, 'kg', x => { F.inc[i] = x; }, { 'aria-label': `예상 증가 ${i + 1}` }), 'kg', el('button', { type: 'button', class: 'grx-x', title: '빼기', text: '×', onclick: () => { F.inc.splice(i, 1); draw(); } }))),
-        F.inc.length < 6 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 단계', onclick: () => { F.inc.push(''); draw(); } }) : null);
-      const modeSeg = el('div', { class: 'grx-l' }, el('span', { text: '계산 방식' }), chips(['w', 'k'], F.mode, v => { F.mode = v; }, v => v === 'w' ? '몸무게로 계산' : '용량·개수 이미 정함'));
-      if (F.mode === 'k') { left.replaceChildren(
-        el('label', { class: 'grx-l' }, el('span', { text: '약' }), el('div', { class: 'grx-row' }, drug, btn('약 목록', '', grxDrugs))), modeSeg,
-        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: `1회 용량 (${(L[F.di] || {}).unit || 'IU'})` }), inp(F.kd, '예: 3.5', x => { F.kd = x; }, { class: 'grx-big' })),
-          el('label', { class: 'grx-l' }, el('span', { text: '처방 일수 (Day)' }), inp(F.days, '예: 240', x => { F.days = x; }, { inputmode: 'numeric', class: 'grx-big' }))),
-        chips(GRX_DAYS, F.days, v => { F.days = String(v); }, v => v + '일'),
-        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '개수 (Capacity)' }), inp(F.kc, '비우면 자동 계산', x => { F.kc = x; }, { inputmode: 'numeric', class: 'grx-big' })),
-          el('div', { class: 'grx-l' }, el('span', { text: '주 투여일' }), chips([6, 7], F.d, v => { F.d = v; }, v => `주${v}일`))));
-        out(); return; }
-      left.replaceChildren(
-        el('label', { class: 'grx-l' }, el('span', { text: '약' }), el('div', { class: 'grx-row' }, drug, btn('약 목록', '', grxDrugs))), modeSeg,
-        el('div', { class: 'grx-2' }, el('label', { class: 'grx-l' }, el('span', { text: '지금 몸무게 (kg)' }), inp(F.w, '예: 20', x => { F.w = x; F.ov = {}; }, { class: 'grx-big' })),
-          el('label', { class: 'grx-l' }, el('span', { text: '처방 일수 (Day)' }), inp(F.days, '예: 240', x => { F.days = x; }, { inputmode: 'numeric', class: 'grx-big' }))),
-        chips(GRX_DAYS, F.days, v => { F.days = String(v); }, v => v + '일'),
-        el('div', { class: 'grx-l' }, el('span', { text: '예상 몸무게 증가 (지금 몸무게에 더해 단계로)' }), incs),
-        el('div', { class: 'grx-l' }, el('span', { text: '1년 몸무게 증가 — 처방 기간 안에 안 닿는 단계는 뺌' }), chips([5, 7, 10, 0], F.rate, v => { F.rate = v; }, v => v ? `${v} kg/년` : '거르지 않음')),
-        el('div', { class: 'grx-l' }, el('span', { text: '주당 용량 (IU/kg/주)' }), chips(GRX_FAC, grxNum(F.fx) > 0 ? '' : F.fac, v => { F.fac = v; F.fx = ''; F.ov = {}; }, v => v.toFixed(2).replace(/0$/, '')),
-          inp(F.fx, '직접 입력 (예: 0.78)', x => { F.fx = x; F.ov = {}; }, { class: 'grx-sm' })),
-        el('div', { class: 'grx-2' }, el('div', { class: 'grx-l' }, el('span', { text: '주 투여일' }), chips([6, 7], F.d, v => { F.d = v; F.ov = {}; }, v => `주${v}일`)),
-          el('div', { class: 'grx-l' }, el('span', { text: '눈금 맞추기' }), chips(['near', 'down', 'up'], F.rnd, v => { F.rnd = v; F.ov = {}; }, v => ({ near: '가까운 값', down: '내림', up: '올림' })[v]))),
-        el('div', { class: 'grx-2' }, el('div', { class: 'grx-l' }, el('span', { text: 'Capacity 계산' }), chips(['even', 'max'], F.how, v => { F.how = v; }, v => v === 'even' ? '몸무게 늘 때 맞춰' : '큰 용량으로 넉넉히')),
-          el('div', { class: 'grx-l' }, el('span', { text: '여유' }), chips([0, 1, 2], F.spare, v => { F.spare = v; }, v => '+' + v))));
-      out();
+    const draw = () => { grxSave();
+      const gh = L[F.di], kids = [];
+      kids.push(lab('성장호르몬', el('div', { class: 'grx-ch' }, ...L.map((d, i) => el('button', { type: 'button', class: F.di === i ? 'on' : '', text: d.label, onclick: () => { F.di = F.di === i ? -1 : i; F.ov = {}; draw(); } })), el('button', { type: 'button', class: 'gt-e', text: '약 목록', onclick: grxDrugs }))), gnBox(draw, out));
+      const day = lab('처방 일수 (Day)', inp(F.days, '예: 240', x => { F.days = x; }, { inputmode: 'numeric', class: 'grx-big', 'aria-label': '처방 일수' })), dch = chips(GRX_DAYS, F.days, v => { F.days = String(v); }, v => v + '일');
+      if (gh) {
+        kids.push(chips(['k', 'w'], F.mode, v => { F.mode = v; }, v => v === 'w' ? '몸무게로 계산' : '용량을 이미 앎'));
+        if (F.mode === 'k') kids.push(el('div', { class: 'grx-3' }, lab(`1회 용량 (${gh.unit || 'IU'})`, inp(F.kd, '예: 3.5', x => { F.kd = x; }, { class: 'grx-big', 'aria-label': '1회 용량' })), day, lab('개수 (Capacity)', inp(F.kc, '자동', x => { F.kc = x; }, { inputmode: 'numeric', class: 'grx-big', 'aria-label': '개수' }))), dch, lab('주 투여일', chips([6, 7], F.d, v => { F.d = v; }, v => `주${v}일`)));
+        else {
+          kids.push(el('div', { class: 'grx-2' }, lab('지금 몸무게 (kg)', inp(F.w, '예: 20', x => { F.w = x; F.ov = {}; }, { class: 'grx-big', 'aria-label': '지금 몸무게' })), day), dch,
+            lab('주당 용량 (IU/kg/주)', chips(GRX_FAC, grxNum(F.fx) > 0 ? '' : F.fac, v => { F.fac = v; F.fx = ''; F.ov = {}; }, v => v.toFixed(2).replace(/0$/, ''))),
+            lab('주 투여일', chips([6, 7], F.d, v => { F.d = v; F.ov = {}; }, v => `주${v}일`)));
+          const incs = el('div', { class: 'grx-inc' }, ...F.inc.map((v, i) => el('span', { class: 'grx-incw' }, '+', inp(v, 'kg', x => { F.inc[i] = x; grxSave(); }, { 'aria-label': `예상 증가 ${i + 1}` }), 'kg', el('button', { type: 'button', class: 'grx-x', title: '빼기', text: '×', onclick: () => { F.inc.splice(i, 1); draw(); } }))),
+            F.inc.length < 6 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 단계', onclick: () => { F.inc.push(''); draw(); } }) : null);
+          const RN = { near: '가까운 값', down: '내림', up: '올림' }, HW = { even: '몸무게 늘 때 맞춰', max: '큰 용량으로 넉넉히' };
+          const dt = el('details', { class: 'gt-d' }, el('summary', {}, '세부 설정 ', el('small', { text: `${F.inc.filter(Boolean).map(x => '+' + x).join('·') || '단계 없음'} kg · ${F.rate ? '1년 ' + F.rate + ' kg' : '거르지 않음'} · ${RN[F.rnd]} · ${HW[F.how]} · 여유 ${F.spare}` })),
+            lab('몸무게 단계 (지금 몸무게에 더해)', incs), lab('1년 몸무게 증가 — 기간 안에 안 닿는 단계는 뺌', chips([5, 7, 10, 0], F.rate, v => { F.rate = v; }, v => v ? `${v} kg/년` : '거르지 않음')),
+            lab('주당 용량 직접 입력', inp(F.fx, '예: 0.78', x => { F.fx = x; F.ov = {}; }, { class: 'grx-sm' })), lab('눈금 맞추기', chips(['near', 'down', 'up'], F.rnd, v => { F.rnd = v; F.ov = {}; }, v => RN[v])),
+            lab('Capacity 계산', chips(['even', 'max'], F.how, v => { F.how = v; }, v => HW[v])), lab('여유', chips([0, 1, 2], F.spare, v => { F.spare = v; }, v => '+' + v)));
+          dt.open = !!GRX.adv; dt.addEventListener('toggle', () => { GRX.adv = dt.open; }); kids.push(dt); }
+      } else if (GN.id) kids.push(day, dch);
+      left.replaceChildren(...kids); out();
     };
-    const field = grxField;
     const out = () => {
-      const c = grxCalc();
-      if (!c) { right.replaceChildren(el('div', { class: 'empty', text: '약을 먼저 등록해 주세요 ("약 목록")' })); return; }
-      const D = c.D, kids = [field('Code', D.code || '', { sub: D.code ? '' : '약 목록에 코드가 없어요' }), field('Name', D.name)];
-      if (c.err) { kids.push(el('div', { class: 'note', style: 'margin-top:8px', text: c.err })); right.replaceChildren(...kids); return; }
-      const fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec);
-      if (c.direct) {
-        const sub = c.capSet ? (c.sug && c.sug !== c.cap ? `직접 넣은 값 · 계산하면 ${c.sug}개 (주사 ${c.N}번)` : '직접 넣은 값') : !c.days ? '처방 일수나 개수를 넣어 주세요' : !c.per ? '개수를 직접 넣어 주세요 (약 목록에 1개 용량이 없어요)' : `주사 ${c.N}번 × ${fmt(c.dose)} ${c.unit} · 1개 ${c.per} ${c.unit} → ${c.sug}개`;
-        kids.push(field('Capacity', c.cap ? String(c.cap) : '', { sub }), field('Day', c.days ? String(c.days) : ''), field('Note', grxNote(c), { area: true, sub: '고쳐서 복사해도 돼요 · 위 값을 바꾸면 다시 만들어져요' }));
-        right.replaceChildren(...kids); return; }
-      const capSub = !c.days ? '처방 일수를 넣으면 계산돼요' : !c.per ? '약 목록에 "1개 용량"을 넣으면 계산돼요' : `주사 ${c.N}번 · 1개 ${c.per} ${c.unit} → ${c.need}개${GRX.f.spare ? ` + 여유 ${GRX.f.spare}` : ''}`;
-      kids.push(field('Capacity', c.cap ? String(c.cap) : '', { sub: capSub }), field('Day', c.days ? String(c.days) : ''));
+      const c = L[F.di] ? grxCalc() : null, g = gnCalc(grxNum(F.days)), mid = [];
+      if (!c && !g) { right.replaceChildren(el('div', { class: 'empty', text: '약을 골라 주세요. 둘 다 고르면 한 장으로 만들어져요' })); return; }
+      if (c && c.err) { right.replaceChildren(el('div', { class: 'empty', text: c.err })); return; }
+      const sets = [];
+      if (c) { const D = c.D, fmt = x => (Math.round(x * 1000) / 1000).toFixed(c.dec); let sub;
+        if (c.direct) sub = c.capSet ? (c.sug && c.sug !== c.cap ? `직접 넣은 값 · 계산하면 ${c.sug}개` : '직접 넣은 값') : !c.days ? '일수나 개수를 넣어 주세요' : !c.per ? '개수를 직접 넣어 주세요' : `주사 ${c.N}번 × ${fmt(c.dose)} ÷ ${c.per}`;
+        else { sub = !c.days ? '일수를 넣으면 계산돼요' : !c.per ? '약 목록에 "1개 용량"이 없어요' : `주사 ${c.N}번 · 1개 ${c.per} ${c.unit}${GRX.f.spare ? ` · 여유 ${GRX.f.spare}` : ''}`;
       const gTxt = isFinite(c.gain) ? `${c.days}일 동안 약 +${(Math.round(c.gain * 10) / 10)} kg 예상 (1년 ${c.rate} kg)` : '';
       const tb = el('div', { class: 'grx-steps' }, el('div', { class: 'grx-sh' }, el('span', { text: '몸무게' }), el('span', { text: `1회 (${c.unit})` }), el('span', { text: '계산값' }), el('span', { text: 'IU/kg/주' })),
         ...c.all.map(s => { if (s.out) return el('div', { class: 'grx-sr', style: 'opacity:.45' }, el('b', { text: `${s.w} kg` }), el('span', { class: 'note', text: '—' }), el('span', { class: 'note', text: '기간 안에 안 닿음 · 뺌' }), el('span')); const x = el('input', { value: s.ov ? String(GRX.f.ov[s.w]) : fmt(s.auto), inputmode: 'decimal', class: s.ov ? 'ov' : '', 'aria-label': `${s.w}kg 1회 용량` });
           x.addEventListener('change', () => { const n = grxNum(x.value); if (n > 0 && Math.abs(n - s.auto) > 1e-9) GRX.f.ov[s.w] = x.value; else delete GRX.f.ov[s.w]; out(); });
           return el('div', { class: 'grx-sr' }, el('b', { text: `${s.w} kg` }), x, el('span', { class: 'note', text: `${fmt(s.raw)}${s.ov ? ' · 직접 고침' : ''}${c.N && s.cnt != null ? ` · 주사 ${s.cnt}번` : ''}` }), el('span', { class: 'note', text: (s.dose * (c.unit === 'mg' ? 3 : 1) * GRX.f.d / s.w).toFixed(2) })); }));
-      kids.push(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: '단계별 1회 용량' }), el('small', { text: '칸을 고치면 Note와 Capacity에 반영돼요' + (gTxt ? ' · ' + gTxt : '') })), tb));
-      kids.push(field('Note', grxNote(c), { area: true, sub: '고쳐서 복사해도 돼요 · 위 값을 바꾸면 다시 만들어져요' }));
-      right.replaceChildren(...kids);
+      mid.push(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: '단계별 1회 용량' }), el('small', { text: '칸을 고치면 Note와 Capacity에 반영돼요' + (gTxt ? ' · ' + gTxt : '') })), tb));
+        }
+        sets.push({ short: 'GH', title: '성장호르몬', code: D.code || '', name: D.name, cap: c.cap, capSub: sub, day: c.days }); }
+      if (g) sets.push(gnSet(g));
+      if (g && g.over) mid.push(el('div', { class: 'note', style: 'color:var(--danger)', text: `GnRHa 1회 용량이 1개(${g.D.mg} mg)보다 커요. 맞는지 확인해 주세요.` }));
+      right.replaceChildren(...grxOut(sets, grxNote(c, g), mid));
     };
     draw(); wrap.append(left, right); return wrap;
   }
@@ -5308,8 +5342,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const row=el('div',{class:'grx-row'},sel,list);
       if(!D) return box.replaceChildren(row,el('div',{class:'warn',text:'약 목록에 1개 용량이 비어 있어 자동으로 맞추지 않았어요. 한 번 고르면 이 기기에서 기억해요.'}));
       const days=P.days, c={D,wd:S.d,dec:1,unit:p.u,steps:r.steps.map(x=>({w:x.sw,dose:x.v/10,tx:lab(p,x.v).replace('~','-')}))};
-      box.replaceChildren(row,el('div',{class:'en2'},grxField('Code',D.code||''),grxField('Name',D.name),grxField('Capacity',String(tp)),grxField('Day',String(days))),
-        grxField('Note',grxNote(c),{area:true,rows:13+c.steps.length,sub:'고쳐서 복사해도 돼요 · 위 값을 바꾸면 다시 만들어져요'})); }
+const sets=[{short:'GH',title:'성장호르몬',code:D.code||'',name:D.name,cap:tp,day:days}];
+      const o=el('div',{}), fill=()=>{ const g2=gnCalc(days), s2=[sets[0]]; if(g2) s2.push(gnSet(g2)); o.replaceChildren(...grxOut(s2,grxNote(c,g2))); };
+      box.replaceChildren(row,gnBox(draw,fill),o); fill(); }
     function drawLong(w0){
       const P=period(); const bad=$('ghcDep').value&&$('ghcRet').value&&!tripDays(); $('ghcWk').textContent=bad?'귀국일이 출국일보다 뒤여야 합니다 — 지금은 단추의 기간으로 계산':P.hint;
       const pf=w0>0?pctPath(w0):null, rr=recentRate(), g=f=>f?Math.round(f(12)-w0):'';
