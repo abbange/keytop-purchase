@@ -561,8 +561,7 @@
   .sd-past{margin-top:6px}.sd-past summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.sd-bar{display:flex;height:6px;border-radius:99px;background:#e9ece9;overflow:hidden;margin:8px 0 2px}.sd-bar i{background:var(--brand)}.sd-bar i.p{background:#9fd8bd}
   .sd-pr{display:grid;grid-template-columns:max-content 120px 1fr;gap:8px;font-size:12.5px;padding:4px 0;border-top:1px dashed var(--line);color:var(--ink-2)}
   .sd-side{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line);padding-left:16px}.sd-i{display:grid;grid-template-columns:20px 34px 1fr;align-items:center;gap:4px;font-size:13px;padding:3px 0}.sd-i small{color:var(--muted);font-size:11.5px}.sd-ic{font-size:13px}
-  .pay-ok{font-style:normal;font-weight:700;color:var(--ok);margin-left:8px}.lvn{padding:12px 16px;margin-bottom:10px}.lvn-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;margin-bottom:4px}.lvn-h b{font-size:15px}
-  .lvn-d{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lvn-d button{display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;color:inherit;cursor:pointer}.lvn-d button:hover{border-color:var(--brand)}.lvn-d b{font-size:14px}.lvn-d span{font-size:12px;color:var(--muted)}
+  .pay-ok{font-style:normal;font-weight:700;color:var(--ok);margin-left:8px}
   .sd-act{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sd-act button{border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}.sd-act button:hover{border-color:var(--brand);color:var(--brand)}
   .sd-more{margin-top:6px;display:inline-block;margin-right:14px;vertical-align:top}.sd-more[open]{display:block}
   @media (max-width:760px){.sd{padding:12px !important}.sd-grid{grid-template-columns:1fr;gap:10px}.sd-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px}.sd-pr{grid-template-columns:max-content 1fr;row-gap:0}.sd-pr b{white-space:nowrap}.sd-pr span:last-child{grid-column:2}}
@@ -3291,10 +3290,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const s = wf.staff.find(x => x.id === me.id);
       if (s) svcList(s, t).forEach(x => { if ((x.reached || x.soon) && x.cfg.unpaid && !(x.aw && x.aw.choice_confirmed)) add('warn', '🎖', `${x.m}주년 휴가 종류를 골라 주세요`, `유급 ${x.cfg.days}일 또는 무급 28일 · 복지 탭`, 'welfare', 1);
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
-      const sg = LV_OPEN && s ? leaveSignal(s) : null;
-      // 홈에는 매달 첫 주에만 한 줄. 끝나기 45일 전부터는 계속.
-      if (sg) { if (['danger', 'warn'].includes(sg.lv) && (+t.slice(8) <= 7 || sg.left <= 45)) add('info', '🌿', '쉬어 갈 날을 골라 보세요', `연차 ${nf(sg.free)}일 · ${fmtDate(sg.p.lastDay)}까지`, 'mywf', 1); }
-      else if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
+      if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
     if (isOwner()) { const na = GIVE.rows.filter(x => !x.ack_at && x.nag_n >= 3); if (na.length) add('danger', '⏰', `맡긴 일 미확인 ${na.length}건`, na.map(x => `${x.name}: ${x.body}`).slice(0, 2).join(', '), 'todo', na.length, () => { showTab('todo'); setTodoView('give'); }); }
     CHK.rows.forEach(c => { const n = c.items.filter(x => !x.done).length; if (n && c.due && dayDiff(c.due) <= 14) add(dayDiff(c.due) <= 7 ? 'danger' : 'warn', '☑️', `${c.title} · ${c.items.length - n}/${c.items.length}`, chkD(c.due).text, 'todo', n, () => { showTab('todo'); setTodoView('chk'); }); });
@@ -4074,57 +4070,6 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     });
     return out;
   }
-  // ----- 연차 신호(원장 12-26: 연차는 웬만하면 다 쓰게) -----
-  // 끝나기 직전이 아니라 몇 달 전부터 "이 속도면 남아요"를 알려 주고, 이어 쉬기 좋은 날을 권한다.
-  // 직원에게 여는 것은 원장 확인 뒤 LV_OPEN = true. 그 전에는 원장 화면에만 보인다.
-  const LV_OPEN = false;
-  const lvOff = d => [0, 1].includes(new Date(d + 'T00:00:00').getDay()) || CLOSED.has(d); // 휴진: 일·월·공휴일
-  function leaveSignal(s, t = today()) {
-    const p = s.hire_date ? curPeriod(s, t) : null; if (!p || p.pre) return null;
-    const free = Math.round((p.remain - p.pending) * 100) / 100, left = dayDiff(p.lastDay) - dayDiff(t);
-    const mine = new Set(wf.leaves.filter(l => l.staff_id === s.id && ['approved', 'requested'].includes(l.status)).map(l => l.leave_date));
-    let work = 0; for (let d = addDays(t, 1); d <= p.lastDay; d = addDays(d, 1)) if (!lvOff(d) && !mine.has(d)) work++;
-    const booked = [...mine].filter(d => d > t && d <= p.lastDay).length;
-    const o = { p, free, left, work, booked, lv: 'ok' };
-    if (free <= 0) return Object.assign(o, { lv: 'done', text: booked ? '남은 연차까지 날짜를 다 잡았어요' : '이번 기간 연차를 다 썼어요' });
-    if (free > work) return Object.assign(o, { lv: 'danger', text: `남은 진료일이 ${work}일이라 ${nf(free - work)}일은 다 쓰기 어려워요` });
-    const gap = (left + 1) / free, total = Math.max(1, p.entitled + Math.max(0, p.adjust));
-    const pace = gap >= 45 ? `두 달에 하루쯤` : gap >= 25 ? '한 달에 하루쯤' : gap >= 18 ? '3주에 하루쯤' : gap >= 11 ? '2주에 하루쯤' : gap >= 9 ? '열흘에 하루쯤' : gap >= 6 ? '일주일에 하루쯤' : '거의 이어서';
-    // 고르게 썼을 때 남아 있을 일수보다 이틀 넘게 많으면 '밀림'. 1년 차는 매달 생기므로 4일 이상 쌓이면 밀림.
-    const behind = p.n === 0 ? free >= 4 : free > total * (left + 1) / 365 + 2;
-    o.lv = left <= 45 || gap < 11 ? 'danger' : behind || left <= 90 ? 'warn' : 'ok';
-    o.pace = pace; o.text = `${pace} 쓰면 다 쓸 수 있어요`;
-    return o;
-  }
-  // 이어 쉬기 좋은 날: 하루만 내면 휴진일과 붙어 3일 이상 쉬는 날. 같은 날 다른 사람이 쉬면 뺀다.
-  function leaveDays(s, sg, n = 3) {
-    const t = today(), taken = new Set(wf.leaves.filter(l => ['approved', 'requested'].includes(l.status)).map(l => l.leave_date)), c = [];
-    const from = addDays(t, sg.left <= 21 ? 1 : 7), to = [sg.p.lastDay, addDays(t, 75)].sort()[0];
-    for (let d = from; d <= to; d = addDays(d, 1)) { if (lvOff(d) || taken.has(d)) continue;
-      let a = d, b = d; while (lvOff(addDays(a, -1))) a = addDays(a, -1); while (lvOff(addDays(b, 1))) b = addDays(b, 1);
-      const run = dayDiff(b) - dayDiff(a) + 1; if (run >= 3) c.push({ d, a, b, run }); }
-    const out = []; c.sort((x, y) => y.run - x.run || x.d.localeCompare(y.d)).forEach(x => { if (out.length < n && !out.some(o => x.a <= o.b && o.a <= x.b)) out.push(x); });
-    return out.sort((x, y) => x.d.localeCompare(y.d));
-  }
-  // 직원에게 하는 말(원장 12-26: 가족 같은 사이라 밀어붙이지 않게, 그래도 쓸 건 쓰게). 빨간색·재촉·휴대폰 알림 없음.
-  const leaveSay = g => g.lv === 'done' ? (g.booked ? '남은 연차까지 날짜를 다 잡아 두셨어요' : '이번 연차를 알차게 다 쓰셨어요') : g.pace ? `연차가 ${nf(g.free)}일 있어요. ${g.pace} 쉬어 가면 딱 맞아요` : `연차가 ${nf(g.free)}일 있어요. 쉬고 싶은 날을 원장님과 편하게 정해 보세요`;
-  const lvMd = d => `${+d.slice(5, 7)}/${+d.slice(8)}(${'일월화수목금토'[new Date(d + 'T00:00:00').getDay()]})`;
-  function leaveNudge(s) {
-    const g = leaveSignal(s); if (!g) return null;
-    const ds = g.free >= 1 ? leaveDays(s, g) : [], can = s.id === me.id || isOwner();
-    return el('div', { class: 'card lvn ' + g.lv }, el('div', { class: 'lvn-h' }, el('b', { text: leaveSay(g) }), el('span', { class: 'note', text: `${fmtDate(g.p.lastDay)}까지` })),
-      ds.length ? el('div', { class: 'note', text: '하루만 내면 이어서 쉬는 날이에요' + (can ? ' · 누르면 신청 칸에 날짜가 들어가요' : '') }) : null,
-      ds.length ? el('div', { class: 'lvn-d' }, ...ds.map(x => el('button', { type: 'button', ...(can ? {} : { disabled: '' }), onclick: () => { wfFor = s.id; wfSel = x.d; wfY = +x.d.slice(0, 4); wfM = +x.d.slice(5, 7) - 1; showTab('welfare'); renderWelfare(); setTimeout(() => (document.querySelector('#wfReg') || document.querySelector('.wfpair'))?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } },
-        el('b', { text: lvMd(x.d) }), el('span', { text: `${x.run}일 연휴 · ${lvMd(x.a)}~${lvMd(x.b)}` })))) : null);
-  }
-  // 원장: 누구에게 먼저 권할지 한눈에
-  function leaveSignals() {
-    const R = { danger: 0, warn: 1, ok: 2, done: 3 }, L = wfAll().filter(s => s.role !== 'owner').map(s => ({ s, g: leaveSignal(s) })).filter(x => x.g).sort((a, b) => R[a.g.lv] - R[b.g.lv] || a.g.left - b.g.left);
-    if (!L.length) return [];
-    return [el('div', { class: 'tgroup', text: '연차 신호 · 급한 순' }), el('div', { class: 'clist' }, ...L.map(({ s, g }) => el('div', { class: 'cl-r ' + g.lv }, el('i', { class: 'cl-dot' }),
-      el('span', { class: 'cl-t' }, el('b', { text: s.name }), g.free > 0 ? ` ${nf(g.free)}일 남음 · ${fmtDate(g.p.lastDay).slice(2)}까지 · ${g.text}` : ` ${g.text}`),
-      g.free > 0 && !s.hidden ? el('button', { type: 'button', class: 'cl-a', text: '권할 날 ›', onclick: () => { mwWho = s.id; showTab('mywf'); renderMyWf(); } }) : null)))];
-  }
   const curPeriod = (st, d) => periods(st, d || today()).find(p => (d || today()) >= p.start && (d || today()) < p.end);
 
 
@@ -4278,7 +4223,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         const left = dayDiff(p.lastDay), rem = Math.max(0, p.entitled + p.adjust - p.used - p.paid);
         if (rem <= 0 || p.pre) return;
         if (p.end <= t) out.push({ lv: 'danger', text: `${s.name} · ${p.label} 미사용 ${nf(rem)}일 — ${fmtDate(p.lastDay)} 만료. 연차 수당을 지급하고 표시해 주세요`, go: '수당 지급 표시 ›', act: isOwner() ? () => payoutForm(s, p) : null });
-        else if (left <= 45 && !isOwner()) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, act: null });
+        else if (left <= 45) out.push({ lv: 'warn', text: `${s.name} · ${p.label} 남은 ${nf(rem)}일 (만료 ${fmtDate(p.lastDay)}, D-${left}). 못 쓰면 만료 후 첫 급여에 연차수당 ${nf(rem)}일분 반영`, go: '수당 지급 표시 ›', act: isOwner() ? () => payoutForm(s, p) : null });
       });
       svcOff(s).forEach(x => out.push({ lv: 'warn', text: `📅 ${s.name} ${x.m}주년: 직접 지정한 날(${fmtDate(x.set)})이 휴직 기간으로 계산한 날(${fmtDate(x.calc)})과 달라요` }));
       svcList(s, t).forEach(x => { const n = dayDiff(x.date), paid = x.aw && x.aw.bonus_paid;
@@ -4329,8 +4274,6 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         ...al.map(a => el('div', { class: 'cl-r ' + a.lv }, el('i', { class: 'cl-dot' }), el('span', { class: 'cl-t', text: a.text }),
           a.act ? el('button', { type: 'button', class: 'cl-a', text: a.go || '처리 ›', onclick: a.act }) : null))));
     }
-    if (own) kids.push(...leaveSignals());
-    else if (LV_OPEN) { const s = wf.staff.find(x => x.id === me.id), n = s && leaveNudge(s); if (n) kids.push(n); }
     // 1 팀 휴가 달력 → 2 휴가 신청
     if (own) kids.push(wfCalendar()); else kids.push(el('div', { class: 'wfpair' }, wfCalendar(), leaveForm()));
     // 3 직원별 현황 + 남은 연차
@@ -6766,7 +6709,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     if (s.birthday) { const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
       row('🎂', '생일', n === 0 ? '오늘!' : `D-${n}`, `${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일`, null, '', null, null); }
     box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '내 복지' }), el('div', { class: 'note', text: ed ? '직원을 골라 보세요 · 다른 직원에게는 보이지 않아요' : '나만 보여요 · 줄을 누르면 자세한 화면으로' }))),
-      ...(pick ? [pick] : []), ...[isOwner() || (LV_OPEN && s.id === me.id) ? leaveNudge(s) : null].filter(Boolean), el('div', { class: 'card mw' }, head, ...rows));
+      ...(pick ? [pick] : []), el('div', { class: 'card mw' }, head, ...rows));
   }
   function renderLodging() {
     const box = $('#lgBody'); if (!box) return;
