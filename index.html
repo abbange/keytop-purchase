@@ -559,7 +559,7 @@
   .sd-past{margin-top:6px}.sd-past summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.sd-bar{display:flex;height:6px;border-radius:99px;background:#e9ece9;overflow:hidden;margin:8px 0 2px}.sd-bar i{background:var(--brand)}.sd-bar i.p{background:#9fd8bd}
   .sd-pr{display:grid;grid-template-columns:max-content 120px 1fr;gap:8px;font-size:12.5px;padding:4px 0;border-top:1px dashed var(--line);color:var(--ink-2)}
   .sd-side{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line);padding-left:16px}.sd-i{display:grid;grid-template-columns:20px 34px 1fr;align-items:center;gap:4px;font-size:13px;padding:3px 0}.sd-i small{color:var(--muted);font-size:11.5px}.sd-ic{font-size:13px}
-  .pay-ok{font-style:normal;font-weight:700;color:var(--ok);margin-left:8px}.lvn{padding:12px 16px;margin-bottom:10px}.lvn-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;margin-bottom:4px}.lvn-h b{font-size:15px}.lvn.danger .lvn-h .note{color:var(--danger);font-weight:700}
+  .pay-ok{font-style:normal;font-weight:700;color:var(--ok);margin-left:8px}.lvn{padding:12px 16px;margin-bottom:10px}.lvn-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;margin-bottom:4px}.lvn-h b{font-size:15px}
   .lvn-d{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lvn-d button{display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;color:inherit;cursor:pointer}.lvn-d button:hover{border-color:var(--brand)}.lvn-d b{font-size:14px}.lvn-d span{font-size:12px;color:var(--muted)}
   .sd-act{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sd-act button{border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}.sd-act button:hover{border-color:var(--brand);color:var(--brand)}
   .sd-more{margin-top:6px;display:inline-block;margin-right:14px;vertical-align:top}.sd-more[open]{display:block}
@@ -3289,7 +3289,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       if (s) svcList(s, t).forEach(x => { if ((x.reached || x.soon) && x.cfg.unpaid && !(x.aw && x.aw.choice_confirmed)) add('warn', '🎖', `${x.m}주년 휴가 종류를 골라 주세요`, `유급 ${x.cfg.days}일 또는 무급 28일 · 복지 탭`, 'welfare', 1);
         if (x.active && x.remain > 0 && dayDiff(x.until) <= 90) add('info', '🎖', `${x.m}주년 휴가 ${nf(x.remain)}일 남음`, `${fmtDate(x.until)}까지 · 미사용분 소멸`, 'welfare', 1); });
       const sg = LV_OPEN && s ? leaveSignal(s) : null;
-      if (sg) { if (['danger', 'warn'].includes(sg.lv)) add(sg.lv === 'danger' ? 'warn' : 'info', '🌿', `연차 ${nf(sg.free)}일 남음`, `${fmtDate(sg.p.lastDay)}까지 · ${sg.text}`, 'mywf', 1); }
+      // 홈에는 매달 첫 주에만 한 줄. 끝나기 45일 전부터는 계속.
+      if (sg) { if (['danger', 'warn'].includes(sg.lv) && (+t.slice(8) <= 7 || sg.left <= 45)) add('info', '🌿', '쉬어 갈 날을 골라 보세요', `연차 ${nf(sg.free)}일 · ${fmtDate(sg.p.lastDay)}까지`, 'mywf', 1); }
       else if (s && s.hire_date) { const p = curPeriod(s); if (p && p.remain - p.pending > 0 && dayDiff(p.lastDay) <= 60) add('info', '🌿', `연차 ${nf(p.remain - p.pending)}일 남음`, `${fmtDate(p.lastDay)}에 이번 기간이 끝나요`, 'welfare', 1); }
     }
     if (isOwner()) { const na = GIVE.rows.filter(x => !x.ack_at && x.nag_n >= 3); if (na.length) add('danger', '⏰', `맡긴 일 미확인 ${na.length}건`, na.map(x => `${x.name}: ${x.body}`).slice(0, 2).join(', '), 'todo', na.length, () => { showTab('todo'); setTodoView('give'); }); }
@@ -4091,7 +4092,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     // 고르게 썼을 때 남아 있을 일수보다 이틀 넘게 많으면 '밀림'. 1년 차는 매달 생기므로 4일 이상 쌓이면 밀림.
     const behind = p.n === 0 ? free >= 4 : free > total * (left + 1) / 365 + 2;
     o.lv = left <= 45 || gap < 11 ? 'danger' : behind || left <= 90 ? 'warn' : 'ok';
-    o.text = `${pace} 쓰면 다 쓸 수 있어요`;
+    o.pace = pace; o.text = `${pace} 쓰면 다 쓸 수 있어요`;
     return o;
   }
   // 이어 쉬기 좋은 날: 하루만 내면 휴진일과 붙어 3일 이상 쉬는 날. 같은 날 다른 사람이 쉬면 뺀다.
@@ -4104,12 +4105,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const out = []; c.sort((x, y) => y.run - x.run || x.d.localeCompare(y.d)).forEach(x => { if (out.length < n && !out.some(o => x.a <= o.b && o.a <= x.b)) out.push(x); });
     return out.sort((x, y) => x.d.localeCompare(y.d));
   }
+  // 직원에게 하는 말(원장 12-26: 가족 같은 사이라 밀어붙이지 않게, 그래도 쓸 건 쓰게). 빨간색·재촉·휴대폰 알림 없음.
+  const leaveSay = g => g.lv === 'done' ? (g.booked ? '남은 연차까지 날짜를 다 잡아 두셨어요' : '이번 연차를 알차게 다 쓰셨어요') : g.pace ? `연차가 ${nf(g.free)}일 있어요. ${g.pace} 쉬어 가면 딱 맞아요` : `연차가 ${nf(g.free)}일 있어요. 쉬고 싶은 날을 원장님과 편하게 정해 보세요`;
   const lvMd = d => `${+d.slice(5, 7)}/${+d.slice(8)}(${'일월화수목금토'[new Date(d + 'T00:00:00').getDay()]})`;
   function leaveNudge(s) {
     const g = leaveSignal(s); if (!g) return null;
     const ds = g.free >= 1 ? leaveDays(s, g) : [], can = s.id === me.id || isOwner();
-    return el('div', { class: 'card lvn ' + g.lv }, el('div', { class: 'lvn-h' }, el('b', { text: g.free > 0 ? `연차 ${nf(g.free)}일, ${g.text}` : g.text }), el('span', { class: 'note', text: `${fmtDate(g.p.lastDay)}까지` })),
-      ds.length ? el('div', { class: 'note', text: '하루만 쓰면 이어서 쉬는 날' + (can ? ' · 누르면 신청 칸에 날짜가 들어가요' : '') }) : null,
+    return el('div', { class: 'card lvn ' + g.lv }, el('div', { class: 'lvn-h' }, el('b', { text: leaveSay(g) }), el('span', { class: 'note', text: `${fmtDate(g.p.lastDay)}까지` })),
+      ds.length ? el('div', { class: 'note', text: '하루만 내면 이어서 쉬는 날이에요' + (can ? ' · 누르면 신청 칸에 날짜가 들어가요' : '') }) : null,
       ds.length ? el('div', { class: 'lvn-d' }, ...ds.map(x => el('button', { type: 'button', ...(can ? {} : { disabled: '' }), onclick: () => { wfFor = s.id; wfSel = x.d; wfY = +x.d.slice(0, 4); wfM = +x.d.slice(5, 7) - 1; showTab('welfare'); renderWelfare(); setTimeout(() => (document.querySelector('#wfReg') || document.querySelector('.wfpair'))?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } },
         el('b', { text: lvMd(x.d) }), el('span', { text: `${x.run}일 연휴 · ${lvMd(x.a)}~${lvMd(x.b)}` })))) : null);
   }
