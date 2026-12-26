@@ -221,7 +221,7 @@
   @media(max-width:640px){.kts-v{aspect-ratio:1.9}.kts-n{padding:7px 4% 0}.kts-n.cheer{padding:7px 8% 0}.kts-n b{font-size:12px}.kts-n>span{font-size:11px}}
   @media(prefers-reduced-motion:reduce){.kts-v :is(video,img),.kts-n{transition:none}}
   .kt-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kt-chip{font-size:12px;color:var(--muted);background:#f6f7f8;border-radius:99px;padding:4px 10px}.kt-chip b{color:var(--ink);font-weight:600}.kt-chip.near{background:#fff1f2;color:#be123c}
-  .hm-journey{background-image:radial-gradient(circle at 100% 0,#fdf2f8 0,transparent 28%),radial-gradient(circle at 0 100%,#ecfdf5 0,transparent 28%)}
+  .hm-svg.hj{min-width:0}.hj.still *{animation-duration:.01ms !important;animation-delay:0s !important}
   @media (prefers-reduced-motion:reduce){.hm-spark{display:none}}
   .hm-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));border-top:1px solid #f1f2f4}
   .hm-ri{display:flex;align-items:center;gap:8px;text-align:left;border:0;border-bottom:1px solid #f1f2f4;background:#fff;padding:6px 6px;font:inherit;font-size:13px;cursor:pointer}
@@ -3792,58 +3792,49 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     add('circle', { cx: 170, cy: 253, r: 7, fill: '#ec4899' });
     return svg;
   }
-  function journeySvg(team, t) {
-    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-    const start = addMonths(team.length && firstJoin(team[0]) < OPEN_DATE ? firstJoin(team[0]) : OPEN_DATE, -2), end = addMonths(t, 5);
-    const L = 150, R = 40, T = 56, gap = 54, W = 1200, H = T + 40 + (team.length + 1) * gap;
+  // 함께 걸어온 길: 실제 칸 너비(W)에 맞춰 그림. 좁으면(휴대폰) 이름을 선 위에 올림
+  function journeySvg(team, t, W = 1100, look = 'flower') {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), nar = W < 600;
+    const NV = '#2b3f66', NV2 = '#a9b4c8', INK = '#1f2f4f', MU = '#665f54', LN = '#e6dfd3', GD = '#b08a45', GDT = '#80602a', BG = '#fffdf9';
+    const start = addMonths(team.length && firstJoin(team[0]) < OPEN_DATE ? firstJoin(team[0]) : OPEN_DATE, nar ? -1 : -2), end = addMonths(t, 5);
+    const L = nar ? 8 : 138, R = nar ? 14 : 56, T = nar ? 30 : 34, gap = nar ? 80 : 60, FR = nar ? 9 : 11, H = T + team.length * gap + 34, yB = H - 28;
     const x = d => L + (W - L - R) * (dayDiff(d) - dayDiff(start)) / (dayDiff(end) - dayDiff(start));
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'hm-svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'hm-svg hj'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '함께 걸어온 길');
     const add = (tag, at, txt, parent) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; (parent || svg).append(n); return n; };
-    const defs = add('defs', {});
-    const g0 = add('linearGradient', { id: 'hmTrunk', x1: '0', x2: '1' }, null, defs); add('stop', { offset: '0', 'stop-color': '#0f3d33' }, null, g0); add('stop', { offset: '1', 'stop-color': '#34d399' }, null, g0);
-    // 연도 띠
-    for (let y = +start.slice(0, 4); y <= +end.slice(0, 4); y++) {
-      const a = `${y}-01-01` < start ? start : `${y}-01-01`, b = `${y + 1}-01-01` > end ? end : `${y + 1}-01-01`;
-      if (a >= b) continue;
-      if (y % 2) add('rect', { x: x(a), y: T - 30, width: x(b) - x(a), height: H - T + 14, fill: '#f8faf9' });
-      add('text', { x: x(a) + 8, y: T - 12, 'font-size': 13, 'font-weight': 700, fill: '#9ca3af' }, String(y));
-    }
-    // 키탑 줄기 (개원)
-    const yT = T + 14;
-    add('text', { x: 16, y: yT + 5, 'font-size': 14, 'font-weight': 800, fill: '#0f3d33' }, '키탑 · 원장');
-    add('path', { d: `M${x(OPEN_DATE)} ${yT} L${x(t)} ${yT}`, stroke: 'url(#hmTrunk)', 'stroke-width': 8, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:2000' });
-    blossom(add, svg, x(OPEN_DATE), yT, 20, '#f472b6', '🏥', { petals: 8, title: '2023.05.16 키탑 개원' });
-    add('text', { x: x(OPEN_DATE) + 16, y: yT - 14, 'font-size': 12, 'font-weight': 700, fill: '#0f3d33' }, '2023.05.16 개원');
-    // 직원 물줄기
+    const tx = (xx, y, s, size, fill, o, g) => add('text', { x: xx, y, 'font-size': size, fill, ...(o || {}) }, s, g);
+    // 꽃(또는 점) 표시: full=채움, 아니면 테두리만
+    const mark = (g, cx, cy, r, c, full, title) => { const m = add('g', { transform: `translate(${cx} ${cy})` }, null, g); if (title) add('title', {}, title, m);
+      if (look === 'flower') { add('circle', { r: r + 3, fill: BG }, null, m);
+        for (let k = 0; k < 5; k++) add('ellipse', { cy: -r * .58, rx: r * .4, ry: r * .5, fill: full ? c : BG, stroke: full ? BG : c, 'stroke-width': full ? .8 : 1.3, transform: `rotate(${k * 72})` }, null, m);
+        add('circle', { r: r * .26, fill: full ? BG : c }, null, m); }
+      else add('circle', { r: r * .55, fill: full ? c : BG, stroke: full ? BG : c, 'stroke-width': 2 }, null, m); };
+    // 해가 바뀌는 자리
+    for (let y = +start.slice(0, 4); y <= +end.slice(0, 4); y++) { const a = `${y}-01-01`, first = a < start; if (!first) add('line', { x1: x(a), x2: x(a), y1: 8, y2: nar ? 22 : yB, stroke: LN }); tx(first ? L : x(a) + 7, 18, String(y), 12, MU); }
+    // 개원·오늘
+    [[OPEN_DATE, '2023.05.16 개원', GD, GDT], [t, '오늘', NV, INK]].forEach(([d, s, c, ct], k) => { add('line', { x1: x(d), x2: x(d), y1: T - 4, y2: yB, stroke: c, 'stroke-opacity': nar ? .4 : k ? .55 : .7 }); tx(x(d), yB + 17, s, 12, ct, { 'font-weight': 600, 'text-anchor': k || !nar ? 'middle' : 'start' }); });
     team.forEach((s, i) => {
-      const y = T + 14 + (i + 1) * gap, c = staffColor(s), x0 = x(firstJoin(s)), xh = x(s.hire_date), xt = x(t), back = (s.prior_stints || []).length > 0;
-      const join = Math.max(x0, x(OPEN_DATE));
-      const g = add('g', { class: 'hm-lane', style: `animation-delay:${0.15 * i + 0.3}s` });
-      add('path', { d: `M${join} ${yT} C ${join + 26} ${yT}, ${x0 - 4} ${y}, ${x0 + 30} ${y}`, stroke: c, 'stroke-width': 2, 'stroke-opacity': .35, fill: 'none', 'stroke-dasharray': '3 4' }, null, g);
-      (s.prior_stints || []).forEach(p => { if (!p.start || !p.end) return;
-        add('path', { d: `M${x(p.start)} ${y} L${x(p.end)} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-opacity': .55, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:800' }, null, g);
-        add('path', { d: `M${x(p.end) + 6} ${y} L${xh - 6} ${y}`, stroke: c, 'stroke-width': 2, 'stroke-opacity': .35, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round', fill: 'none' }, null, g); });
-      add('path', { d: `M${xh} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 14, 'stroke-opacity': .14, 'stroke-linecap': 'round', fill: 'none' }, null, g);
-      add('path', { d: `M${xh} ${y} L${xt} ${y}`, stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none', class: 'hm-draw', style: '--len:1500' }, null, g);
-      { const sp = add('circle', { r: 3, fill: '#fff', class: 'hm-spark' }, null, g); add('animateMotion', { dur: `${10 + (i % 3) * 2}s`, begin: `${2.5 + i * 0.8}s`, repeatCount: 'indefinite', path: `M${xh} ${y} L${xt} ${y}` }, null, sp); }
-      if (back) { blossom(add, g, xh, y, 16, c, '', { petals: 6, rot: 15, cls: 'hm-bloom', title: `${s.name} · ${fmtDate(s.hire_date)} 다시 함께` }).style.animationDelay = `${1.4 + i * 0.12}s`;
-        add('text', { x: xh + 20, y: y - 14, 'font-size': 11, 'font-weight': 700, fill: c }, `${fmtDate(s.hire_date).slice(2)} 다시 함께 🌱`, g); }
-      blossom(add, g, xt, y, 9, c, '', { petals: 5, rot: i * 31, cls: 'hm-bloom hm-bud' }).style.animationDelay = `${1.6 + i * 0.12}s`;
-      add('text', { x: 16, y: y - 1, 'font-size': 14, 'font-weight': 700, fill: '#111827' }, s.name);
-      { const dd = Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), yy = Math.floor(dd / 365), mm = Math.floor((dd % 365) / 30.4); add('text', { x: 16, y: y + 16, 'font-size': 11, 'font-weight': 600, fill: c }, yy ? `함께한 지 ${yy}년 ${mm}개월` : `함께한 지 ${mm}개월`); }
-      blossom(add, g, x0, y, 22, c, s.name.slice(-1), { petals: i % 2 ? 5 : 6, rot: i * 23, title: `${s.name} · ${fmtDate(firstJoin(s))} 합류` });
-      add('text', { x: x0 + 26, y: y - 14, 'font-size': 11, fill: '#6b7280' }, `${fmtDate(firstJoin(s)).slice(2)} 합류${firstJoin(s) <= OPEN_DATE ? ' · 개원 준비 멤버' : ''}`, g);
-      svcList(s, t).forEach(m => { if (m.date > end) return; const mx = x(m.date);
-        if (m.reached) blossom(add, g, mx, y, 15, '#fbbf24', '', { petals: 6, cls: 'hm-bloom' }).style.animationDelay = `${1.2 + i * 0.12}s`;
-        add('circle', { cx: mx, cy: y, r: m.reached ? 9 : 8, fill: m.reached ? '#f59e0b' : '#fff', stroke: '#f59e0b', 'stroke-width': 2.5, 'stroke-dasharray': m.reached ? '' : '3 2' }, null, g);
-        add('text', { x: mx, y: y + 3.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: m.reached ? '#fff' : '#b45309' }, String(m.m), g);
-        add('text', { x: mx, y: y + 24, 'text-anchor': 'middle', 'font-size': 10, fill: '#b45309' }, m.reached ? `${m.m}주년` : `${m.m}주년 D-${dayDiff(m.date)}`, g); });
+      const y = T + i * gap + (nar ? 40 : 38), j = firstJoin(s), x0 = x(j), xh = x(s.hire_date), xt = x(t), back = (s.prior_stints || []).length > 0;
+      const g = add('g', { class: 'hm-lane', style: `animation-delay:${0.08 * i}s` }), ly = nar ? y + 26 : y - 19;
+      const dd = Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), yy = Math.floor(dd / 365), mm = Math.floor((dd % 365) / 30.4), dur = yy ? `${yy}년 ${mm}개월` : `${mm}개월`;
+      if (nar) { if (i) add('line', { x1: 0, x2: W, y1: y - 42, y2: y - 42, stroke: LN, 'stroke-opacity': .7 }, null, g);
+        const n = tx(L, y - 20, s.name, 15, INK, { 'font-weight': 700, 'paint-order': 'stroke', stroke: BG, 'stroke-width': 4 }, g); const p = add('tspan', { dx: 8, 'font-size': 12.5, 'font-weight': 400, fill: MU }, dur, n); }
+      else { tx(4, y - 2, s.name, 15, INK, { 'font-weight': 700 }, g); tx(4, y + 16, dur, 12.5, MU, {}, g); }
+      const line = (a, b, c, o) => add('path', { d: `M${a} ${y} L${b} ${y}`, stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none', ...(o || {}) }, null, g);
+      const lab = (xx, str, c, o) => tx(xx, ly, str, 12, c, { 'paint-order': 'stroke', stroke: BG, 'stroke-width': 4, ...(o || {}) }, g);
+      (s.prior_stints || []).forEach(p => { if (!p.start || !p.end) return; line(x(p.start), x(p.end), NV2); line(x(p.end) + 8, xh - 12, NV2, { 'stroke-width': 1.5, 'stroke-dasharray': '1 6' }); });
+      line(xh, xt, NV, { class: 'hm-draw', style: '--len:1500' });
+      add('circle', { cx: xt, cy: y, r: 4, fill: NV }, null, g);
+      mark(g, x0, y, FR, back ? NV2 : NV, true, `${s.name} · ${fmtDate(j)} 합류`); lab(nar ? Math.max(L, x0 - 8) : x0 + 12, `${fmtDate(j).slice(2)} 합류`, MU);
+      if (back) { mark(g, xh, y, FR, NV, true, `${s.name} · ${fmtDate(s.hire_date)} 다시 함께`); lab(nar ? xh - 8 : xh + 12, `${fmtDate(s.hire_date).slice(2)} 다시 함께`, INK, { 'font-weight': 600 }); }
+      svcList(s, t).forEach(m => { if (m.date > end) return; const mx = x(m.date); mark(g, mx, y, FR + 1, GD, m.reached, `${s.name} · ${m.m}주년 ${fmtDate(m.date)}`);
+        lab(nar && !m.reached ? W - 4 : m.reached ? mx : mx - 8, m.reached ? `${m.m}주년` : `${m.m}주년 D-${dayDiff(m.date)}`, GDT, { 'font-weight': 600, 'text-anchor': m.reached ? 'middle' : nar ? 'end' : 'start' }); });
     });
-    // 오늘
-    add('line', { x1: x(t), x2: x(t), y1: T - 26, y2: H - 10, stroke: '#ec4899', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
-    add('rect', { x: x(t) - 40, y: T - 44, width: 80, height: 20, rx: 10, fill: '#ec4899' });
-    add('text', { x: x(t), y: T - 30, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#fff' }, '🌸 함께, 오늘');
     return svg;
+  }
+  // 칸 너비에 맞춰 그리고, 창 크기가 바뀌면 다시 그림
+  function journeyFit(wrap, team, t, look) {
+    let w0 = 0; const draw = () => { const w = Math.round(wrap.clientWidth); if (!w || Math.abs(w - w0) < 2) return; const re = w0 > 0; w0 = w; const v = journeySvg(team, t, w, look); if (re) v.classList.add('still'); wrap.replaceChildren(v); };
+    draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(wrap);
   }
   // ===== 키탑 운동장: 근속을 "키탑 나이"로. 오래 함께한 두 사람이 고무줄을 잡고, 나머지는 폴짝 =====
   const KT_OPEN = '2023-05-16';
@@ -3988,8 +3979,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (!hero) { renderHome(); if (!box.childElementCount) { const tt = today(), tm = wf.staff.filter(s => s.role !== 'owner' && s.hire_date).sort((a, b) => firstJoin(a).localeCompare(firstJoin(b)) || a.name.localeCompare(b.name)); } return; }
     let pg = null; try { pg = ktPlayground(team, t); } catch (e) { console.error(e); }
     if (!KT_FIGS && !ktSceneOk(team)) { const p = ktLoadFigs(); if (p) p.then(() => { if (KT_FIGS && Object.keys(KT_FIGS).length && $('#tab-family') && $('#tab-family').style.display !== 'none' && box.contains(pg)) { try { const n = ktPlayground(team, t); if (n) pg.replaceWith(n); } catch (e) {} } }); }
-    box.replaceChildren(hero, ...(pg ? [pg] : []), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' }, journeySvg(team, t))));
-    const sw = box.querySelector('.hm-svgwrap'); if (sw) requestAnimationFrame(() => { sw.scrollLeft = sw.scrollWidth; });
+    box.replaceChildren(hero, ...(pg ? [pg] : []), el('div', { class: 'card hm-journey' }, el('div', { class: 'hm-jh' }, el('b', { text: '함께 걸어온 길' }), el('span', { class: 'note', text: '한 송이씩 모여 지금의 키탑이 되었어요' })), el('div', { class: 'hm-svgwrap' })));
+    const sw = box.querySelector('.hm-svgwrap'); if (sw) journeyFit(sw, team, t);
   }
   // ===== 홈 통합 달력: 해결할 것(할 일·직원 요청·구매·콘텐츠·의무교육) + 연차·생일·근속 =====
   const HCST = {}; let hcOff = {}; try { hcOff = JSON.parse(localStorage.getItem('kt_hcoff') || '{}'); } catch (e) {}
