@@ -199,7 +199,6 @@
   @keyframes hmfall{0%{transform:translate(0,-10px) rotate(0)}50%{transform:translate(30px,170px) rotate(160deg)}100%{transform:translate(-10px,360px) rotate(320deg);opacity:0}}
   @media (max-width:760px){.hm-hero-in{grid-template-columns:1fr}.hm-bq-wrap{order:-1}.hm-bq{max-width:210px}}
   @media (prefers-reduced-motion:reduce){.hm-sway,.hm-bloom,.hm-petals i{animation:none}}
-  .hm-spark{opacity:.8;filter:drop-shadow(0 0 3px #fff)}.hm-bud{opacity:.95}
   .lgc-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lgc-btn{border:1px solid #fcd34d;background:#fffbeb;color:#92400e;font-weight:700;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.lgc-btn.clear{border-color:#bbf7d0;background:#f0fdf4;color:#166534;font-weight:600}
   .lgc-box{margin:10px 0 4px;border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.lgc-box.done{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;border-color:#bbf7d0;background:#f0fdf4}.lgc-box.done b{color:#166534}
   .lgc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lgc-h b{color:#92400e}.lgc-req{font-size:14px;line-height:1.55;color:#451a03}.lgc-now{margin-left:auto;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px}.lgc-now.ok{background:#dcfce7;color:#166534}.lgc-now.bad{background:#fee2e2;color:#b91c1c}
@@ -222,7 +221,6 @@
   @media(prefers-reduced-motion:reduce){.kts-v :is(video,img),.kts-n{transition:none}}
   .kt-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.kt-chip{font-size:12px;color:var(--muted);background:#f6f7f8;border-radius:99px;padding:4px 10px}.kt-chip b{color:var(--ink);font-weight:600}.kt-chip.near{background:#fff1f2;color:#be123c}
   .hm-svg.hj{min-width:0}.hj.still *{animation-duration:.01ms !important;animation-delay:0s !important}
-  @media (prefers-reduced-motion:reduce){.hm-spark{display:none}}
   .hm-rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));border-top:1px solid #f1f2f4}
   .hm-ri{display:flex;align-items:center;gap:8px;text-align:left;border:0;border-bottom:1px solid #f1f2f4;background:#fff;padding:6px 6px;font:inherit;font-size:13px;cursor:pointer}
   .hm-ri:hover{background:#f9fafb}
@@ -3793,7 +3791,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return svg;
   }
   // 함께 걸어온 길: 실제 칸 너비(W)에 맞춰 그림. 좁으면(휴대폰) 이름을 선 위에 올림
-  function journeySvg(team, t, W = 1100, look = 'flower') {
+  function journeySvg(team, t, W) {
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), nar = W < 600;
     const NV = '#2b3f66', NV2 = '#a9b4c8', INK = '#1f2f4f', MU = '#665f54', LN = '#e6dfd3', GD = '#b08a45', GDT = '#80602a', BG = '#fffdf9';
     const start = addMonths(team.length && firstJoin(team[0]) < OPEN_DATE ? firstJoin(team[0]) : OPEN_DATE, nar ? -1 : -2), end = addMonths(t, 5);
@@ -3802,12 +3800,11 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'hm-svg hj'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '함께 걸어온 길');
     const add = (tag, at, txt, parent) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; (parent || svg).append(n); return n; };
     const tx = (xx, y, s, size, fill, o, g) => add('text', { x: xx, y, 'font-size': size, fill, ...(o || {}) }, s, g);
-    // 꽃(또는 점) 표시: full=채움, 아니면 테두리만
+    // 꽃 표시: full=채움, 아니면 테두리만
     const mark = (g, cx, cy, r, c, full, title) => { const m = add('g', { transform: `translate(${cx} ${cy})` }, null, g); if (title) add('title', {}, title, m);
-      if (look === 'flower') { add('circle', { r: r + 3, fill: BG }, null, m);
-        for (let k = 0; k < 5; k++) add('ellipse', { cy: -r * .58, rx: r * .4, ry: r * .5, fill: full ? c : BG, stroke: full ? BG : c, 'stroke-width': full ? .8 : 1.3, transform: `rotate(${k * 72})` }, null, m);
-        add('circle', { r: r * .26, fill: full ? BG : c }, null, m); }
-      else add('circle', { r: r * .55, fill: full ? c : BG, stroke: full ? BG : c, 'stroke-width': 2 }, null, m); };
+      add('circle', { r: r + 3, fill: BG }, null, m);
+      for (let k = 0; k < 5; k++) add('ellipse', { cy: -r * .58, rx: r * .4, ry: r * .5, fill: full ? c : BG, stroke: full ? BG : c, 'stroke-width': full ? .8 : 1.3, transform: `rotate(${k * 72})` }, null, m);
+      add('circle', { r: r * .26, fill: full ? BG : c }, null, m); };
     // 해가 바뀌는 자리
     for (let y = +start.slice(0, 4); y <= +end.slice(0, 4); y++) { const a = `${y}-01-01`, first = a < start; if (!first) add('line', { x1: x(a), x2: x(a), y1: 8, y2: nar ? 22 : yB, stroke: LN }); tx(first ? L : x(a) + 7, 18, String(y), 12, MU); }
     // 개원·오늘
@@ -3817,7 +3814,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const g = add('g', { class: 'hm-lane', style: `animation-delay:${0.08 * i}s` }), ly = nar ? y + 26 : y - 19;
       const dd = Math.max(0, dayDiff(t) - dayDiff(s.hire_date)) + stintDays(s), yy = Math.floor(dd / 365), mm = Math.floor((dd % 365) / 30.4), dur = yy ? `${yy}년 ${mm}개월` : `${mm}개월`;
       if (nar) { if (i) add('line', { x1: 0, x2: W, y1: y - 42, y2: y - 42, stroke: LN, 'stroke-opacity': .7 }, null, g);
-        const n = tx(L, y - 20, s.name, 15, INK, { 'font-weight': 700, 'paint-order': 'stroke', stroke: BG, 'stroke-width': 4 }, g); const p = add('tspan', { dx: 8, 'font-size': 12.5, 'font-weight': 400, fill: MU }, dur, n); }
+        const n = tx(L, y - 20, s.name, 15, INK, { 'font-weight': 700, 'paint-order': 'stroke', stroke: BG, 'stroke-width': 4 }, g); add('tspan', { dx: 8, 'font-size': 12.5, 'font-weight': 400, fill: MU }, dur, n); }
       else { tx(4, y - 2, s.name, 15, INK, { 'font-weight': 700 }, g); tx(4, y + 16, dur, 12.5, MU, {}, g); }
       const line = (a, b, c, o) => add('path', { d: `M${a} ${y} L${b} ${y}`, stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none', ...(o || {}) }, null, g);
       const lab = (xx, str, c, o) => tx(xx, ly, str, 12, c, { 'paint-order': 'stroke', stroke: BG, 'stroke-width': 4, ...(o || {}) }, g);
@@ -3832,8 +3829,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     return svg;
   }
   // 칸 너비에 맞춰 그리고, 창 크기가 바뀌면 다시 그림
-  function journeyFit(wrap, team, t, look) {
-    let w0 = 0; const draw = () => { const w = Math.round(wrap.clientWidth); if (!w || Math.abs(w - w0) < 2) return; const re = w0 > 0; w0 = w; const v = journeySvg(team, t, w, look); if (re) v.classList.add('still'); wrap.replaceChildren(v); };
+  function journeyFit(wrap, team, t) {
+    let w0 = 0; const draw = () => { const w = Math.round(wrap.clientWidth); if (!w || Math.abs(w - w0) < 2) return; const re = w0 > 0; w0 = w; const v = journeySvg(team, t, w); if (re) v.classList.add('still'); wrap.replaceChildren(v); };
     draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(wrap);
   }
   // ===== 키탑 운동장: 근속을 "키탑 나이"로. 오래 함께한 두 사람이 고무줄을 잡고, 나머지는 폴짝 =====
