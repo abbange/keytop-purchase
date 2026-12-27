@@ -6403,7 +6403,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     document.addEventListener('visibilitychange', onHide); modalCleanup = () => { document.removeEventListener('visibilitychange', onHide); URL.revokeObjectURL(url); };
   }
   // ----- 원장: 금고 안 -----
-  // 급여 자료(엑셀): 금고 열쇠로 이 기기에서 암호화해 vault_items에 둔다(t:'file'). 서버에는 암호문만 가고 직원 화면에는 없다
+  // 급여 자료(엑셀): 금고 → 급여 추세·자료 화면 맨 위(2026-12-27 월급명세서에서 옮김). 금고 열쇠로 이 기기에서 암호화해 vault_items에 둔다(t:'file'). 서버에는 암호문만 가고 직원 화면에는 없다
   const VF_MAX = 2 * 1024 * 1024, XL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   async function xlUnzip(u8) { // xlsx(zip)에서 필요한 파일만 꺼낸다
     const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder(); let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('엑셀 파일이 아니에요');
@@ -6428,7 +6428,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       out.push({ name: sh.getAttribute('name'), rows }); }
     return out; }
   async function vfOpen(f) { const u8 = ub64(f.b64), url = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), body = el('div', { class: 'vf-b' }, el('div', { class: 'note', text: '읽는 중…' })), tabs = el('div', { class: 'seg vf-t' });
-    openModal(el('div', { class: 'ps-view vf' }, el('h3', { text: f.name }), tabs, body, el('div', { class: 'actions' }, el('a', { class: 'btn sm primary', href: url, download: f.name, text: '엑셀 내려받기' }), btn('닫기', '', closeModal), el('span', { class: 'note', text: '그래프와 계산식은 내려받은 엑셀에서 볼 수 있어요' }))));
+    openModal(el('div', { class: 'ps-view vf' }, el('h3', { text: f.name }), tabs, body, el('div', { class: 'actions' }, btn('엑셀 내려받기', 'primary', () => { if (!confirm('내려받은 파일은 암호가 풀린 채로 이 기기에 남아요.\n병원 공용 PC에서는 받지 마세요. 원장님만 쓰는 기기에서 받을까요?')) return; const a = el('a', { href: url, download: f.name }); document.body.append(a); a.click(); a.remove(); }), btn('닫기', '', closeModal), el('span', { class: 'note', text: '그래프와 계산식은 내려받은 엑셀에서 볼 수 있어요' }))));
     modalCleanup = () => URL.revokeObjectURL(url);
     try { const sh = await xlRead(u8); const show = i => { [...tabs.children].forEach((b, k) => b.classList.toggle('on', k === i)); const R = sh[i].rows, w = R.reduce((a, r) => Math.max(a, r ? r.length : 0), 0);
         body.replaceChildren(el('table', {}, el('tbody', {}, ...Array.from(R, r => { const tr = el('tr', {}); if (!r) { tr.className = 'vf-gap'; tr.append(el('td', { colspan: w })); return tr; }
@@ -6441,7 +6441,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       try { const u8 = new Uint8Array(await f.arrayBuffer()); await xlRead(u8); await vaultSave({ t: 'file', name, at: new Date().toISOString(), size: f.size, b64: b64(u8) }, old && old.id); toast('금고에 넣었어요'); } catch (e) { toast(errMsg(e)); } redraw(); };
     pick.addEventListener('change', () => take(pick.files)); const drop = el('button', { type: 'button', class: 'ps-drop', text: '엑셀 파일을 끌어다 놓거나 눌러서 고르세요', onclick: () => pick.click() });
     drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over')); drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); });
-    return el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '급여 자료' }), ownT(), el('span', { class: 'note', text: '이 기기에서 암호화한 뒤 저장해요' })),
+    return el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '급여 자료' }), el('span', { class: 'note', text: '이 기기에서 암호화한 뒤 저장해요 · 직원 화면에는 없어요' })),
       ...L.map(f => el('div', { class: 'ps-m' }, el('b', { class: 'vf-n', text: f.name }), el('span', { class: 'note', text: `${fmtDate(localISO(f.at))} 저장` }), el('span', { class: 'ps-ma' }, btn('열기', 'primary', () => vfOpen(f)),
         btn('삭제', '', ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말 삭제?'; b.classList.add('danger'); return; } vaultDel(f.id).then(redraw).catch(e => toast(errMsg(e))); })))), drop, pick); }
   function payView() {
@@ -6497,7 +6497,6 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       kids.push(el('div', { class: 'card ps-card ps-send' }, el('div', { class: 'ps-h' }, el('b', { text: `${psYm(ym)} 초안 ${ds.length}건` }), el('span', { class: 'note', text: '아직 직원에게 보이지 않아요 · 열어서 확인하고 그 자리에서 전송하세요' })),
         ...ds.map((r, i) => el('div', { class: 'ps-m ps-dr' }, ds.length > 1 ? boxes[i] : null, el('b', { text: toName(r) }), el('span', { class: 'pill ' + (PS.chk.has(r.id) ? 'purchased' : 'hold'), text: PS.chk.has(r.id) ? '내가 확인함' : '확인 전' }), acct(r) ? null : el('span', { class: 'note', text: '계정 없음 · 인쇄 전달' }), acts(r))),
         ds.length > 1 ? el('div', { class: 'actions', style: 'margin-top:10px' }, bSend, allBtn) : null)); paint(); });
-    kids.push(vfCard(() => payDraw(wrap)));
     // 직원별 폴더: 전송한 명세서만. 사람 → 연도 → 달(원장 12-26: 쌓여도 지저분하지 않게). 초안은 위 카드에만 나온다
     const cell = r => el('button', { type: 'button', class: 'ps-mo' + (r.views ? '' : ' un'), title: `공개 ${fmtDate(r.published_at)} · ` + (r.views ? `직원 열람 ${r.views}회 · 마지막 ${fmtDT(r.last_view)}` : '직원이 아직 안 열어 봄'), onclick: () => open(r) }, el('b', { text: `${+r.ym.slice(5)}월` }), el('small', { text: r.views ? `직원 열람 ${r.views}회` : '직원 안 열어 봄' }));
     kids.push(el('div', { class: 'tgroup', text: '직원별 폴더 · 전송한 명세서' }), el('div', { class: 'ps-folders' }, ...PS.staff.map(st => { const all = PS.rows.filter(r => r.staff_id === st.id), ys = psYears(all.filter(r => r.status === 'published')), last = ys.length ? ys[0][1][0] : null, n = ys.reduce((a, y) => a + y[1].length, 0);
@@ -7167,7 +7166,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       return;
     }
     touchVault();
-    const tabs = el('div', { class: 'seg', style: 'margin-bottom:10px' }, ...[['salary', '💰 급여 추세'], ['pay', '📄 월급명세서'], ['map', '🗺 통근 지도']].map(([k, t]) => el('button', { type: 'button', class: VB.view === k ? 'on' : '', text: t, onclick: () => { VB.view = k; renderVault(); } })));
+    const tabs = el('div', { class: 'seg', style: 'margin-bottom:10px' }, ...[['salary', '💰 급여 추세·자료'], ['pay', '📄 월급명세서'], ['map', '🗺 통근 지도']].map(([k, t]) => el('button', { type: 'button', class: VB.view === k ? 'on' : '', text: t, onclick: () => { VB.view = k; renderVault(); } })));
     const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, tabs,
       el('div', { style: 'display:flex;gap:6px' }, btn('🔐 지문·얼굴 등록', 'ghost', vaultPkManage), btn('금고 비밀번호 변경', 'ghost', changeVaultPw), btn('🔒 잠그기', '', lockVault)));
     box.replaceChildren(head, VB.view === 'salary' ? salaryView() : VB.view === 'pay' ? payView() : mapView());
@@ -7180,7 +7179,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   const salStaff = () => staff.filter(s => s.role !== 'owner');
   function salaryView() {
     const rows = VB.items.filter(x => x.t === 'salary'), months = [...new Set(rows.map(r => r.month))].sort();
-    const wrap = el('div', {});
+    const wrap = el('div', {}, vfCard(renderVault));
     const last = months[months.length - 1], prev = months[months.length - 2], ly = last ? `${+last.slice(0, 4) - 1}${last.slice(4)}` : null;
     const sumM = m => rows.filter(r => r.month === m).reduce((s, r) => s + salTotal(r), 0);
     const pct = (a, b) => b ? ((a - b) / b * 100).toFixed(1) + '%' : '—';
