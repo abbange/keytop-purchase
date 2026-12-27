@@ -845,6 +845,7 @@
   #tab-payslip{max-width:640px}.ps-list{padding:4px 0 !important}.ps-r{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line-2);background:none;font:inherit;font-size:14px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--ink)}
   .ps-r:last-child{border-bottom:0}.ps-r:hover{background:#fafbfa}.ps-r small{color:var(--muted);font-size:12px;margin-left:auto}.ps-go{color:var(--brand);font-weight:700;font-size:13px}.ps-new{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--danger);border-radius:99px;padding:1px 8px}
   .modal:has(.ps-view){max-width:min(860px,96vw);width:min(860px,96vw)}.ps-pg{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.ps-cv{display:block;width:100%;height:auto}.ps-f{width:100%;height:70vh;border:0;display:block}
+  .vf-b{overflow:auto;max-height:62vh;margin-top:8px}.vf-b table{border-collapse:collapse;font-size:13px}.vf-b td{padding:5px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap}.vf-b td.num{text-align:right;font-variant-numeric:tabular-nums}.vf-b td.b{font-weight:700}.vf-b td.b:not(:first-child){text-align:right}.ps-m+.ps-drop{margin-top:10px}.vf-b td.wide{white-space:normal}.vf-gap td{border:0;height:10px}.vf-n{overflow-wrap:anywhere}
   .ps-card{padding:12px 14px !important;margin-bottom:10px}.ps-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.ps-h b{font-size:15px}
   .ps-drop{width:100%;border:1.5px dashed #c3cad1;background:#fafbfa;border-radius:12px;padding:18px 12px;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer}.ps-drop:hover,.ps-drop.over{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
   .ps-tb{display:flex;flex-direction:column}.ps-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line-2);font-size:13px;flex-wrap:wrap}.ps-row:last-child{border-bottom:0}
@@ -6402,6 +6403,47 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     document.addEventListener('visibilitychange', onHide); modalCleanup = () => { document.removeEventListener('visibilitychange', onHide); URL.revokeObjectURL(url); };
   }
   // ----- 원장: 금고 안 -----
+  // 급여 자료(엑셀): 금고 열쇠로 이 기기에서 암호화해 vault_items에 둔다(t:'file'). 서버에는 암호문만 가고 직원 화면에는 없다
+  const VF_MAX = 2 * 1024 * 1024, XL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  async function xlUnzip(u8) { // xlsx(zip)에서 필요한 파일만 꺼낸다
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), td = new TextDecoder(); let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('엑셀 파일이 아니에요');
+    const m = new Map(); let p = dv.getUint32(e + 16, true);
+    for (let i = dv.getUint16(e + 10, true); i > 0; i--) { const nl = dv.getUint16(p + 28, true), lo = dv.getUint32(p + 42, true); m.set(td.decode(u8.subarray(p + 46, p + 46 + nl)), { mt: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), at: lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true) }); p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true); }
+    return async n => { const f = m.get(n); if (!f) return null; const c = u8.slice(f.at, f.at + f.cs); return new DOMParser().parseFromString(f.mt ? await new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : td.decode(c), 'application/xml'); };
+  }
+  function xlFmt(v, f) { const n = +v; if (v === '' || !isFinite(n)) return v; f = f || '';
+    if (/y/i.test(f)) return new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, /d/i.test(f) ? 10 : 7);
+    const dec = ((f.split(';')[0].match(/\.(0+)/) || [])[1] || '').length, opt = { minimumFractionDigits: dec, maximumFractionDigits: f && f !== 'General' ? dec : 2 };
+    if (/%/.test(f)) return (n * 100).toLocaleString('ko-KR', opt) + '%'; if (!n && /;"-"$/.test(f)) return '-';
+    return n.toLocaleString('ko-KR', { ...opt, useGrouping: /,/.test(f) }) + ((f.split(';')[0].match(/"([^"]+)"$/) || [])[1] || ''); }
+  async function xlRead(u8) { // [{ name, rows: [[글자, 숫자인지, 굵은지]…] }]
+    const get = await xlUnzip(u8), T = (n, t) => [...n.getElementsByTagNameNS('*', t)], wb = await get('xl/workbook.xml'), rel = await get('xl/_rels/workbook.xml.rels'); if (!wb || !rel) throw new Error('엑셀 파일이 아니에요');
+    const ss = await get('xl/sharedStrings.xml'), st = await get('xl/styles.xml'), S = ss ? T(ss, 'si').map(x => T(x, 't').map(t => t.textContent).join('')) : [];
+    const nf = { 9: '0%', 10: '0.00%', 1: '0', 2: '0.00', 3: '#,##0', 4: '#,##0.00', 14: 'yyyy-mm-dd' }; let xf = [], bold = [];
+    if (st) { T(st, 'numFmt').forEach(x => { nf[x.getAttribute('numFmtId')] = x.getAttribute('formatCode'); }); const fo = T(st, 'fonts')[0]; bold = fo ? T(fo, 'font').map(x => T(x, 'b').some(b => b.getAttribute('val') !== '0')) : []; const cx = T(st, 'cellXfs')[0]; xf = cx ? T(cx, 'xf').map(x => [nf[x.getAttribute('numFmtId')], bold[+x.getAttribute('fontId')]]) : []; }
+    const to = Object.fromEntries(T(rel, 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/')])), out = [];
+    for (const sh of T(wb, 'sheet')) { const x = await get(to[sh.getAttributeNS(XL_NS, 'id')]); if (!x) continue; const rows = [];
+      for (const c of T(x, 'c')) { const [, L, R] = c.getAttribute('r').match(/^([A-Z]+)(\d+)$/), k = [...L].reduce((a, h) => a * 26 + h.charCodeAt(0) - 64, 0) - 1, ty = c.getAttribute('t'), v = (T(c, 'v')[0] || {}).textContent, [f, b] = xf[+c.getAttribute('s')] || [];
+        const tx = ty === 's' ? S[+v] : ty === 'inlineStr' ? T(c, 't').map(t => t.textContent).join('') : v; if (tx == null || tx === '') continue; const num = !ty || ty === 'n'; (rows[+R - 1] = rows[+R - 1] || [])[k] = [num ? xlFmt(tx, f) : tx, num, !!b]; }
+      out.push({ name: sh.getAttribute('name'), rows }); }
+    return out; }
+  async function vfOpen(f) { const u8 = ub64(f.b64), url = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), body = el('div', { class: 'vf-b' }, el('div', { class: 'note', text: '읽는 중…' })), tabs = el('div', { class: 'seg vf-t' });
+    openModal(el('div', { class: 'ps-view vf' }, el('h3', { text: f.name }), tabs, body, el('div', { class: 'actions' }, el('a', { class: 'btn sm primary', href: url, download: f.name, text: '엑셀 내려받기' }), btn('닫기', '', closeModal), el('span', { class: 'note', text: '그래프와 계산식은 내려받은 엑셀에서 볼 수 있어요' }))));
+    modalCleanup = () => URL.revokeObjectURL(url);
+    try { const sh = await xlRead(u8); const show = i => { [...tabs.children].forEach((b, k) => b.classList.toggle('on', k === i)); const R = sh[i].rows, w = R.reduce((a, r) => Math.max(a, r ? r.length : 0), 0);
+        body.replaceChildren(el('table', {}, el('tbody', {}, ...Array.from(R, r => { const tr = el('tr', {}); if (!r) { tr.className = 'vf-gap'; tr.append(el('td', { colspan: w })); return tr; }
+          for (let k = 0; k < r.length; k++) { const c = r[k]; let sp = 1; if (c && !c[1]) while (k + sp < w && !r[k + sp]) sp++; const one = c && sp > 1 && sp === w - k; tr.append(el('td', { class: (c && c[1] ? 'num' : '') + (c && c[2] ? ' b' : '') + (one && !k ? ' wide' : ''), ...(sp > 1 ? { colspan: sp } : {}), text: c ? c[0] : '' })); k += sp - 1; } return tr; })))); body.scrollTop = 0; };
+      tabs.replaceChildren(...sh.map((x, i) => el('button', { type: 'button', text: x.name, onclick: () => show(i) }))); show(0);
+    } catch (e) { body.replaceChildren(el('div', { class: 'note', text: '여기서는 미리 볼 수 없는 파일이에요. 내려받아서 열어 주세요.' })); } }
+  function vfCard(redraw) { const L = VB.items.filter(x => x.t === 'file').sort((a, b) => b.at.localeCompare(a.at)), pick = el('input', { type: 'file', accept: '.xlsx', style: 'display:none' });
+    const take = async fl => { const f = fl[0]; if (!f) return; if (!/\.xlsx$/i.test(f.name)) { toast('엑셀(.xlsx) 파일만 넣을 수 있어요'); return; } if (f.size > VF_MAX) { toast('2MB까지 넣을 수 있어요'); return; }
+      const name = f.name.normalize('NFC'), old = L.find(x => x.name === name); if (old && !confirm(`"${name}"이(가) 이미 있어요. 새 파일로 바꿀까요?`)) return; drop.disabled = true; drop.textContent = '암호화해서 저장하는 중…';
+      try { const u8 = new Uint8Array(await f.arrayBuffer()); await xlRead(u8); await vaultSave({ t: 'file', name, at: new Date().toISOString(), size: f.size, b64: b64(u8) }, old && old.id); toast('금고에 넣었어요'); } catch (e) { toast(errMsg(e)); } redraw(); };
+    pick.addEventListener('change', () => take(pick.files)); const drop = el('button', { type: 'button', class: 'ps-drop', text: '엑셀 파일을 끌어다 놓거나 눌러서 고르세요', onclick: () => pick.click() });
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); }); drop.addEventListener('dragleave', () => drop.classList.remove('over')); drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); });
+    return el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '급여 자료' }), ownT(), el('span', { class: 'note', text: '이 기기에서 암호화한 뒤 저장해요' })),
+      ...L.map(f => el('div', { class: 'ps-m' }, el('b', { class: 'vf-n', text: f.name }), el('span', { class: 'note', text: `${fmtDate(localISO(f.at))} 저장` }), el('span', { class: 'ps-ma' }, btn('열기', 'primary', () => vfOpen(f)),
+        btn('삭제', '', ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말 삭제?'; b.classList.add('danger'); return; } vaultDel(f.id).then(redraw).catch(e => toast(errMsg(e))); })))), drop, pick); }
   function payView() {
     const wrap = el('div', { class: 'ps-adm' }, el('div', { class: 'note', text: '불러오는 중…' }));
     (async () => { try { const [r, k] = await Promise.all([rpc('payslip_admin'), rpc('pk_admin').catch(() => [])]); PS.rows = r.rows || []; PS.staff = r.staff || []; PS.age = r.session_age; PS.pkAdm = k || []; } catch (e) { wrap.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; } payDraw(wrap); })();
@@ -6455,6 +6497,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       kids.push(el('div', { class: 'card ps-card ps-send' }, el('div', { class: 'ps-h' }, el('b', { text: `${psYm(ym)} 초안 ${ds.length}건` }), el('span', { class: 'note', text: '아직 직원에게 보이지 않아요 · 열어서 확인하고 그 자리에서 전송하세요' })),
         ...ds.map((r, i) => el('div', { class: 'ps-m ps-dr' }, ds.length > 1 ? boxes[i] : null, el('b', { text: toName(r) }), el('span', { class: 'pill ' + (PS.chk.has(r.id) ? 'purchased' : 'hold'), text: PS.chk.has(r.id) ? '내가 확인함' : '확인 전' }), acct(r) ? null : el('span', { class: 'note', text: '계정 없음 · 인쇄 전달' }), acts(r))),
         ds.length > 1 ? el('div', { class: 'actions', style: 'margin-top:10px' }, bSend, allBtn) : null)); paint(); });
+    kids.push(vfCard(() => payDraw(wrap)));
     // 직원별 폴더: 전송한 명세서만. 사람 → 연도 → 달(원장 12-26: 쌓여도 지저분하지 않게). 초안은 위 카드에만 나온다
     const cell = r => el('button', { type: 'button', class: 'ps-mo' + (r.views ? '' : ' un'), title: `공개 ${fmtDate(r.published_at)} · ` + (r.views ? `직원 열람 ${r.views}회 · 마지막 ${fmtDT(r.last_view)}` : '직원이 아직 안 열어 봄'), onclick: () => open(r) }, el('b', { text: `${+r.ym.slice(5)}월` }), el('small', { text: r.views ? `직원 열람 ${r.views}회` : '직원 안 열어 봄' }));
     kids.push(el('div', { class: 'tgroup', text: '직원별 폴더 · 전송한 명세서' }), el('div', { class: 'ps-folders' }, ...PS.staff.map(st => { const all = PS.rows.filter(r => r.staff_id === st.id), ys = psYears(all.filter(r => r.status === 'published')), last = ys.length ? ys[0][1][0] : null, n = ys.reduce((a, y) => a + y[1].length, 0);
@@ -7018,7 +7061,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
 
   // ---------- 🔒 원장 금고: 급여 추세 · 통근 지도 (원장 기기에서 암호화 → 서버에는 암호문만) ----------
   const VB = { key: null, meta: null, items: [], timer: null, view: 'salary', sal: null, mapReady: false, map: null, layer: null, pk: [] };
-  const b64 = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
+  const b64 = u8 => { const a = new Uint8Array(u8); let o = ''; for (let i = 0; i < a.length; i += 8192) o += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(o); };
   const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   async function vDerive(pass, saltB64, iters) {
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
