@@ -3459,7 +3459,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ----- 🧾 수령증 (원장 ↔ 본인만) -----
   let receipts = [], rcFilter = 'all', rcMonth = today().slice(0, 7);
   const RK = { cash: '현금', gift: '상품권', other: '기타' };
-  async function loadReceipts() { try { receipts = await rpc('receipt_list') || []; } catch (e) { console.error(e); } }
+  async function loadReceipts() { try { receipts = await rpc('receipt_list') || []; rcBadges(); } catch (e) { console.error(e); } }
   // 돈을 받았는지: 기본은 미수령. 직원이 "받았어요"(또는 원장이 "입금했어요")을 눌러 paid_at이 생겨야 수령
   const rcOwe = r => r.status !== 'void' && !r.paid_at && (r.status === 'signed' || !!r.unpaid_at);
   const rcName = r => (wf.staff.find(s => s.id === r.staff_id) || {}).name || staffName(r.staff_id) || '';
@@ -3604,12 +3604,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const tag = el('span', { class: 'rc-pay no' + (r.unpaid_at ? ' on' : ''), title: r.unpaid_note || '', text: r.unpaid_at ? '💸 미수령 · 확인 요청' : '미수령' });
     return mine && r.status === 'signed' ? el('span', { class: 'rc-two' }, tag, el('button', { type: 'button', class: 'btn primary sm', title: '돈이나 상품권을 받았으면 눌러 주세요', text: '받았어요', onclick: stop(() => rcUnpaid(r, false)) })) : tag;
   }
+  // 빨간 숫자: 원장은 금고 메뉴와 금고 안 수령증 탭(미수령), 직원은 복지·수령증 메뉴(서명할 것 + 미수령).
+  // 수령증 화면을 열지 않아도 보이게, 자료를 받자마자(loadReceipts)와 금고를 그릴 때마다(renderVault) 부른다
+  function rcBadges() { if (!me) return; const own = isOwner(), oweN = receipts.filter(rcOwe).length, mine = receipts.filter(r => r.staff_id === me.id && (r.status === 'requested' || rcOwe(r))).length;
+    [['#sRc', own ? 0 : mine], ['#rcCnt', own ? 0 : mine], ['#rcNavCnt', own ? 0 : mine], ['#sVault', own ? oweN : 0], ['#vaultCnt', own ? oweN : 0], ['#vRcCnt', own ? oweN : 0]].forEach(([s, n]) => { const b = $(s); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } });
+    if (!own) { const b = $('#sWf'); b.textContent = mine; b.style.display = mine ? '' : 'none'; } }
   function renderReceipts() {
     const own = isOwner(), pend = receipts.filter(r => r.status === 'requested' && (own || r.staff_id === me.id));
-    // 빨간 숫자: 원장은 금고 메뉴와 금고 안 수령증 탭(미수령), 직원은 복지·수령증 메뉴(서명할 것 + 미수령)
-    const oweN = receipts.filter(r => rcOwe(r) && (own || r.staff_id === me.id)).length, myPend = own ? 0 : pend.length + receipts.filter(r => r.staff_id === me.id && r.status === 'signed' && rcOwe(r)).length;
-    [['#sRc', myPend], ['#rcCnt', myPend], ['#rcNavCnt', myPend], ['#sVault', own ? oweN : 0], ['#vaultCnt', own ? oweN : 0], ['#vRcCnt', own ? oweN : 0]].forEach(([s, n]) => { const b = $(s); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } });
-    if (!own) { const b = $('#sWf'); b.textContent = myPend; b.style.display = myPend ? '' : 'none'; }
+    rcBadges();
     // 원장: 금고를 연 동안에만 있는 칸(#vaultRc). 30초마다 다시 그리므로 여기서 touchVault를 부르지 않는다(저절로 잠기지 않게 됨)
     const box = own ? $('#vaultRc') : $('#rcBody'); if (!box || (own ? !VB.key : $('#tab-receipt').style.display === 'none')) return;
     let list = receipts.filter(r => r.status !== 'void');
@@ -7255,7 +7257,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, tabs,
       el('div', { style: 'display:flex;gap:6px' }, btn('🔐 지문·얼굴 등록', 'ghost', vaultPkManage), btn('금고 비밀번호 변경', 'ghost', changeVaultPw), btn('🔒 잠그기', '', lockVault)));
     box.replaceChildren(head, VB.view === 'salary' ? salaryView() : VB.view === 'pay' ? payView() : VB.view === 'rc' ? el('div', { id: 'vaultRc', onclick: touchVault }) : mapView());
-    if (VB.view === 'rc') { renderReceipts(); loadReceipts().then(renderReceipts); }
+    rcBadges(); if (VB.view === 'rc') { renderReceipts(); loadReceipts().then(renderReceipts); }
     if (VB.view === 'map') initMap();
   }
 
