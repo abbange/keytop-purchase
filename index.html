@@ -845,6 +845,9 @@
   #tab-payslip{max-width:640px}.ps-list{padding:4px 0 !important}.ps-r{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line-2);background:none;font:inherit;font-size:14px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--ink)}
   .ps-r:last-child{border-bottom:0}.ps-r:hover{background:#fafbfa}.ps-r small{color:var(--muted);font-size:12px;margin-left:auto}.ps-go{color:var(--brand);font-weight:700;font-size:13px}.ps-new{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--danger);border-radius:99px;padding:1px 8px}
   .modal:has(.ps-view){max-width:min(860px,96vw);width:min(860px,96vw)}.ps-pg{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.ps-cv{display:block;width:100%;height:auto}.ps-f{width:100%;height:70vh;border:0;display:block}
+  .sb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:10px}.sb-p{padding:12px 14px !important;margin:0 !important}.sb-p b{font-size:15px}.sb-p .sb-n{font-size:13px;color:var(--ink-2);margin-top:2px;font-variant-numeric:tabular-nums}.sb-p .sb-k{font-size:12.5px;color:var(--muted);margin-top:2px}.sb-p svg{width:100%;display:block;margin-top:8px}
+  .sb-r{display:grid;grid-template-columns:minmax(96px,170px) 1fr 62px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.sb-r i{display:block;height:14px;border-radius:4px;background:var(--brand,#2b3f66)}.sb-r.ref{color:var(--muted)}.sb-r.ref i{background:#c9ced6}.sb-r span:last-child{text-align:right;font-variant-numeric:tabular-nums}.sb-r.me b{font-weight:700}
+  .sb-s{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
   .vf-b{overflow:auto;max-height:62vh;margin-top:8px}.vf-b table{border-collapse:collapse;font-size:13px}.vf-b td{padding:5px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap}.vf-b td.num{text-align:right;font-variant-numeric:tabular-nums}.vf-b td.b{font-weight:700}.vf-b td.b:not(:first-child){text-align:right}.ps-m+.ps-drop{margin-top:10px}.vf-b td.wide{white-space:normal}.vf-gap td{border:0;height:10px}.vf-n{overflow-wrap:anywhere}
   .ps-card{padding:12px 14px !important;margin-bottom:10px}.ps-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.ps-h b{font-size:15px}
   .ps-drop{width:100%;border:1.5px dashed #c3cad1;background:#fafbfa;border-radius:12px;padding:18px 12px;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer}.ps-drop:hover,.ps-drop.over{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
@@ -6424,7 +6427,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const to = Object.fromEntries(T(rel, 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/')])), out = [];
     for (const sh of T(wb, 'sheet')) { const x = await get(to[sh.getAttributeNS(XL_NS, 'id')]); if (!x) continue; const rows = [];
       for (const c of T(x, 'c')) { const [, L, R] = c.getAttribute('r').match(/^([A-Z]+)(\d+)$/), k = [...L].reduce((a, h) => a * 26 + h.charCodeAt(0) - 64, 0) - 1, ty = c.getAttribute('t'), v = (T(c, 'v')[0] || {}).textContent, [f, b] = xf[+c.getAttribute('s')] || [];
-        const tx = ty === 's' ? S[+v] : ty === 'inlineStr' ? T(c, 't').map(t => t.textContent).join('') : v; if (tx == null || tx === '') continue; const num = !ty || ty === 'n'; (rows[+R - 1] = rows[+R - 1] || [])[k] = [num ? xlFmt(tx, f) : tx, num, !!b]; }
+        const tx = ty === 's' ? S[+v] : ty === 'inlineStr' ? T(c, 't').map(t => t.textContent).join('') : v; if (tx == null || tx === '') continue; const num = !ty || ty === 'n'; (rows[+R - 1] = rows[+R - 1] || [])[k] = [num ? xlFmt(tx, f) : tx, num, !!b, tx]; }
       out.push({ name: sh.getAttribute('name'), rows }); }
     return out; }
   async function vfOpen(f) { const u8 = ub64(f.b64), url = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), body = el('div', { class: 'vf-b' }, el('div', { class: 'note', text: '읽는 중…' })), tabs = el('div', { class: 'seg vf-t' });
@@ -6444,6 +6447,49 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     return el('div', { class: 'card ps-card' }, el('div', { class: 'ps-h' }, el('b', { text: '급여 자료' }), el('span', { class: 'note', text: '이 기기에서 암호화한 뒤 저장해요 · 직원 화면에는 없어요' })),
       ...L.map(f => el('div', { class: 'ps-m' }, el('b', { class: 'vf-n', text: f.name }), el('span', { class: 'note', text: `${fmtDate(localISO(f.at))} 저장` }), el('span', { class: 'ps-ma' }, btn('열기', 'primary', () => vfOpen(f)),
         btn('삭제', '', ev => { const b = ev.currentTarget; if (!b._s) { b._s = 1; b.textContent = '정말 삭제?'; b.classList.add('danger'); return; } vaultDel(f.id).then(redraw).catch(e => toast(errMsg(e))); })))), drop, pick); }
+  // ----- 급여 통계: 급여 자료(엑셀)의 "급여이력" 표(이름·적용 시작월·적용 끝월·세후·세전)를 읽어 사람별 추세와 바깥 임금 통계 비교를 그린다 -----
+  // 급여 숫자는 금고 안(암호화된 엑셀)에만 있고 이 파일에는 없다. SB_REF는 공개 통계라 여기에 둔다. 해마다 새 발표로 바꾼다(README "급여 통계")
+  const SB_REF = [ // [이름, 연 세전(만 원), 출처]
+    ['전일제 상용근로자 중위', 4223, '고용노동부 고용형태별근로실태조사 2025년 6월, 월 351만 9천 원 × 12'],
+    ['연말정산 근로자 평균', 4331, '국세청 국세통계연보 2023년 귀속, 총급여 903조 원 ÷ 2,085만 명'],
+    ['300인 미만 사업체 상용', 4538, '한국경영자총협회 「2025년 사업체 임금인상 특징 분석」, 초과급여 제외'],
+    ['전체 근로자 평균', 4830, '고용노동부 사업체노동력조사 2025년 연간, 월 402만 5천 원 × 12'],
+    ['300인 이상 사업체 상용', 7396, '한국경영자총협회 「2025년 사업체 임금인상 특징 분석」, 초과급여 제외']];
+  const SB_UP = 3.1, SB_C = new WeakMap(), sbMan = v => Math.round(v / 10000).toLocaleString('ko-KR') + '만', sbYm = n => `${Math.floor(n / 12)}.${String(n % 12 + 1).padStart(2, '0')}`;
+  function sbParse(sheets) {
+    for (const sh of sheets) { const R = sh.rows, hi = R.findIndex(r => r && r.some(c => c && c[0] === '이름') && r.some(c => c && /적용\s*시작/.test(c[0]))); if (hi < 0) continue;
+      const col = re => R[hi].findIndex(c => c && re.test(String(c[0]).replace(/\s/g, ''))), cN = col(/^이름$/), cS = col(/적용시작/), cE = col(/적용끝/), cNet = col(/^세후$/), cG = col(/계산에쓴세전/) >= 0 ? col(/계산에쓴세전/) : col(/세전/); if (cNet < 0) continue;
+      const ym = c => { if (!c) return null; const n = +c[3]; if (c[1] && isFinite(n) && n > 20000) { const d = new Date(Math.round((n - 25569) * 864e5)); return d.getUTCFullYear() * 12 + d.getUTCMonth(); } const m = /(\d{4})\D+(\d{1,2})/.exec(c[0]); return m ? +m[1] * 12 + +m[2] - 1 : null; };
+      const by = new Map();
+      for (const r of R.slice(hi + 1)) { if (!r || !r[cN]) continue; const a = ym(r[cS]), net = r[cNet] ? +r[cNet][3] : NaN, g = cG >= 0 && r[cG] ? +r[cG][3] : NaN; if (a == null || !(net > 0)) continue; let b = cE >= 0 ? ym(r[cE]) : null; if (b == null || b < a) b = a;
+        const k = String(r[cN][0]).trim(); if (!by.has(k)) by.set(k, []); by.get(k).push({ a, b, net, g: g > 0 ? g : null }); }
+      if (by.size) return [...by].map(([name, L]) => ({ name, L: L.sort((x, y) => x.a - y.a) })); }
+    return null; }
+  function sbView(P, f) {
+    const all = P.flatMap(p => p.L), x0 = Math.min(...all.map(r => r.a)), x1 = Math.max(...all.map(r => r.b)) + 1, top = Math.max(1.1, ...P.map(p => Math.max(...p.L.map(r => r.net)) / p.L[0].net)) + .03, bot = Math.min(.97, ...P.map(p => Math.min(...p.L.map(r => r.net)) / p.L[0].net) ) - .02, NS = 'http://www.w3.org/2000/svg';
+    const pct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+    const mini = p => { const W = 300, H = 96, L = 2, R = 2, T = 6, B = 16, X = m => L + (m - x0) / Math.max(1, x1 - x0) * (W - L - R), f0 = p.L[0].net, Y = v => T + (H - T - B) * (1 - (v / f0 - bot) / (top - bot)), YB = H - B, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${p.name} 세후 월급 추세`);
+      const add = (tag, at, txt) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; svg.append(n); return n; };
+      add('line', { x1: L, x2: W - R, y1: YB, y2: YB, stroke: '#d9dde3' }); add('line', { x1: L, x2: W - R, y1: Y(f0), y2: Y(f0), stroke: '#c3c9d2', 'stroke-dasharray': '2 3' });
+      for (let y = Math.ceil(x0 / 12); y * 12 <= x1; y++) { add('line', { x1: X(y * 12), x2: X(y * 12), y1: YB, y2: YB + 3, stroke: '#b9bfc8' }); add('text', { x: X(y * 12) + 2, y: H - 3, 'font-size': 10, fill: '#7b8490' }, String(y).slice(2)); }
+      let d = '', prev = null; for (const r of p.L) { d += (prev && r.a - prev.b <= 1 ? `L${X(r.a)} ${Y(r.net)}` : `M${X(r.a)} ${Y(r.net)}`) + `L${X(r.b + 1)} ${Y(r.net)}`; prev = r; }
+      add('path', { d, fill: 'none', stroke: '#2b3f66', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+      p.L.forEach(r => { const h = add('rect', { x: X(r.a), y: T, width: Math.max(2, X(r.b + 1) - X(r.a)), height: H - T - B, fill: 'transparent' }), t = document.createElementNS(NS, 'title'); t.textContent = `${sbYm(r.a)}~${sbYm(r.b)} 세후 ${won(r.net)}`; h.append(t); });
+      const z = p.L[p.L.length - 1]; add('circle', { cx: X(z.b + 1), cy: Y(z.net), r: 3, fill: '#2b3f66' }); return svg; };
+    const cards = P.map(p => { const a = p.L[0], z = p.L[p.L.length - 1], yrs = (z.b + 1 - a.a) / 12, ups = p.L.filter((r, i) => i && r.net > p.L[i - 1].net).length, cum = z.net / a.net - 1;
+      return el('div', { class: 'card sb-p' }, el('b', { text: p.name }), el('div', { class: 'sb-n', text: `세후 ${sbMan(a.net)} → ${sbMan(z.net)} 원` + (ups ? ` (${pct(cum)})` : '') }),
+        el('div', { class: 'sb-k', text: `${sbYm(a.a)}부터 ${yrs >= 1 ? Math.floor(yrs) + '년 ' : ''}${Math.round(yrs % 1 * 12)}개월 · ` + (ups ? `인상 ${ups}번 · 연평균 ${yrs >= 1 ? pct(Math.pow(z.net / a.net, 1 / yrs) - 1) : '—'}` : '아직 변동 없음') }), mini(p)); });
+    const rows = [...P.filter(p => p.L[p.L.length - 1].g).map(p => ({ n: p.name, v: p.L[p.L.length - 1].g * 12 / 10000, me: 1 })), ...SB_REF.map(r => ({ n: r[0], v: r[1] }))].sort((a, b) => b.v - a.v), mx = Math.max(...rows.map(r => r.v));
+    return [el('div', { class: 'tgroup', style: 'margin-top:6px', text: `직원별 월급 추세 · 세후 · ${f.name} 기준` }), el('div', { class: 'sb-g' }, ...cards),
+      el('div', { class: 'note', style: 'margin:-2px 2px 12px', text: `선은 첫 월급에서 몇 % 올랐는지예요(점선이 첫 월급). 눈금은 모두 같아서 기울기를 서로 견줄 수 있어요. 가로는 ${sbYm(x0)}~${sbYm(x1 - 1)}. 참고: 2025년 전국 명목임금은 한 해 ${SB_UP}% 올랐어요(고용노동부 사업체노동력조사).` }),
+      el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '바깥 임금과 비교 · 연 세전' }),
+        ...rows.map(r => el('div', { class: 'sb-r ' + (r.me ? 'me' : 'ref') }, r.me ? el('b', { text: r.n }) : el('span', { text: r.n }), el('span', {}, el('i', { style: `width:${Math.max(1, r.v / mx * 100).toFixed(1)}%` })), el('span', { text: Math.round(r.v).toLocaleString('ko-KR') + '만' }))),
+        el('div', { class: 'sb-s' }, el('div', { text: '직원은 지금 세전 월급 × 12이고 상여·연차수당·복지비는 빠져 있어요. 회색 통계에는 상여(특별급여)가 들어 있어 직원 쪽이 조금 낮게 보입니다. 세전이 비어 있던 달은 어림값이에요.' }),
+          ...SB_REF.map(r => el('div', { text: `· ${r[0]} ${r[1].toLocaleString('ko-KR')}만 원: ${r[2]}` })),
+          el('div', { text: '· 대기업 직급별(대리·과장) 연봉은 정부 통계에 지금 없어서 넣지 않았어요.' })))]; }
+  function sbHolder() { const box = el('div', {}), fs = VB.items.filter(x => x.t === 'file').sort((a, b) => b.at.localeCompare(a.at)); if (!fs.length) return box;
+    (async () => { for (const f of fs) { let p = SB_C.get(f); if (p === undefined) { try { p = sbParse(await xlRead(ub64(f.b64))); } catch (e) { p = null; } SB_C.set(f, p); } if (p) { box.replaceChildren(...sbView(p, f)); return; } }
+      box.replaceChildren(el('div', { class: 'note', style: 'margin:0 2px 10px', text: '엑셀에 "이름 · 적용 시작월 · 적용 끝월 · 세후 · 세전" 표가 있으면 여기에 통계가 그려져요.' })); })(); return box; }
   function payView() {
     const wrap = el('div', { class: 'ps-adm' }, el('div', { class: 'note', text: '불러오는 중…' }));
     (async () => { try { const [r, k] = await Promise.all([rpc('payslip_admin'), rpc('pk_admin').catch(() => [])]); PS.rows = r.rows || []; PS.staff = r.staff || []; PS.age = r.session_age; PS.pkAdm = k || []; } catch (e) { wrap.replaceChildren(el('div', { class: 'banner', text: errMsg(e) })); return; } payDraw(wrap); })();
@@ -7179,10 +7225,11 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   const salStaff = () => staff.filter(s => s.role !== 'owner');
   function salaryView() {
     const rows = VB.items.filter(x => x.t === 'salary'), months = [...new Set(rows.map(r => r.month))].sort();
-    const wrap = el('div', {}, vfCard(renderVault));
+    const wrap = el('div', {}, vfCard(renderVault), sbHolder());
     const last = months[months.length - 1], prev = months[months.length - 2], ly = last ? `${+last.slice(0, 4) - 1}${last.slice(4)}` : null;
     const sumM = m => rows.filter(r => r.month === m).reduce((s, r) => s + salTotal(r), 0);
     const pct = (a, b) => b ? ((a - b) / b * 100).toFixed(1) + '%' : '—';
+    if (!rows.length) { wrap.append(el('div', { class: 'actions', style: 'margin:0 0 10px' }, btn('＋ 달마다 직접 입력', 'ghost', () => salaryForm()), el('span', { class: 'note', text: '엑셀 없이 달마다 숫자를 직접 넣어 추세를 그릴 수도 있어요' }))); return wrap; }
     wrap.append(el('div', { class: 'dash', style: 'grid-template-columns:repeat(3,1fr)' },
       el('div', {}, el('b', { text: last ? won(sumM(last)) : '—' }), el('span', { text: last ? `${last} 총 인건비(세전)` : '아직 기록 없음' })),
       el('div', {}, el('b', { text: prev ? pct(sumM(last), sumM(prev)) : '—' }), el('span', { text: '전월 대비' })),
