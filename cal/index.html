@@ -4,7 +4,8 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <style>#x{margin-top:8px;font-size:13px}#x>button{width:100%;height:30px;border:1px solid #e6dfd3;border-radius:8px;background:#fff;font-weight:700}#x>button.p{background:#2b3f66;border-color:#2b3f66;color:#fff;margin-bottom:6px}#x ol{margin:6px 0;padding-left:20px;line-height:1.6}#x details{margin-top:8px;color:#665f54}#x summary{cursor:pointer;font-weight:700}body.tab{max-width:420px;margin:0 auto!important;padding-top:20px!important}</style>
 </head><body><script>
-// 원무과용 예약 달력(원장 12-26): 맞은 날부터 4주 간격 날짜만. 로그인·저장·서버 통신 없음, 환자 정보 넣는 칸 없음.
+// 원무과용 예약 달력(원장 12-26): 맞은 날부터 4주 간격 날짜만. 로그인·서버 통신 없음.
+// 만나이(원장 12-27): 성조숙증은 여아 만 8세 전, 남아 만 9세 전에 와야 해서 예약일이 그 안인지 셈. 넣은 생일은 저장하지도 보내지도 않음(마지막에 본 화면이 달력인지 만나이인지만 기억).
 // 작업줄 아이콘으로 쓰려고 따로 설치하는 작은 앱(manifest.webmanifest). 공휴일 목록은 ../index.html 의 CLOSED 와 같게 해마다 갱신.
 (() => {
   const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag);
@@ -28,9 +29,28 @@
     .h{display:flex;align-items:center;justify-content:space-between}.h button{width:30px;height:26px;border:0;background:none;font-size:17px;color:var(--mut)}.h span{color:var(--mut);font-size:12px}
     .ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.m{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 6px}.m>b{display:block;text-align:center;margin-bottom:2px}
     .g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.g span{font-size:11px;color:var(--mut)}.g button{border:0;background:none;height:25px;padding:0;border-radius:6px}.g button:hover{background:#ece7dd}.g .x{color:var(--off)}
-    .g .now{box-shadow:inset 0 0 0 1px #b9b0a0}.g .base{background:#e8ebf1;box-shadow:inset 0 0 0 2px var(--brand);font-weight:700}.g .w4,.g .w12{background:var(--brand);color:#fff;font-weight:700}.g .w12{background:var(--w12)}.g .wf{box-shadow:inset 0 0 0 2px var(--fu);color:var(--fu);font-weight:700}`;
+    .g .now{box-shadow:inset 0 0 0 1px #b9b0a0}.g .base{background:#e8ebf1;box-shadow:inset 0 0 0 2px var(--brand);font-weight:700}.g .w4,.g .w12{background:var(--brand);color:#fff;font-weight:700}.g .w12{background:var(--w12)}.g .wf{box-shadow:inset 0 0 0 2px var(--fu);color:var(--fu);font-weight:700}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}.tabs button{height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:700;color:var(--mut)}.tabs button[aria-pressed=true]{background:#e8ebf1;border-color:var(--brand);color:var(--brand)}
+    .age{display:none}body.age-on>*{display:none}body.age-on>.tabs{display:grid}body.age-on>.age,body.age-on>#x,body.age-on>.mo.pp{display:block}body.mini.age-on>.tabs,body.mini.age-on>.mo.pp,body.mini.age-on>.band{display:none}
+    .ai{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center}.ai label{font-weight:700;white-space:nowrap}.ai input{width:100%;min-width:0;height:32px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 7px;font-size:15px}.ai input.bad{border-color:var(--off);color:var(--off)}.ai .bt{grid-column:1/-1;height:26px;font-weight:700;color:var(--mut)}
+    .ar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1px 8px;margin-top:6px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:6px 7px;white-space:nowrap}.ar i{font-style:normal;font-weight:700;color:#fff;background:var(--brand);border-radius:5px;padding:2px 6px}.ar b{font-size:17px;letter-spacing:-.02em}.ar em{font-style:normal;font-weight:700;color:var(--mut)}.ar small{grid-column:2/-1;font-size:12px;color:var(--mut)}.ar.ok em{color:#fff;background:var(--fu);border-radius:5px;padding:2px 7px}.ar.no em{color:#fff;background:var(--off);border-radius:5px;padding:2px 7px}.ar.hol em{color:var(--off)}.ar.no b,.ar.past b,.ar.past em{color:var(--off)}
+    .af{display:flex;align-items:center;gap:4px;margin-top:6px;font-weight:700}.af span{flex:1}.af span.off{color:var(--off)}.af .bt{display:none}.an{margin-top:8px;font-size:12px;line-height:1.55;color:var(--mut)}
+    body.mini .ai{grid-template-columns:auto 78px auto 1fr auto;gap:3px}body.mini .ai label{font-size:11px}body.mini .ai input{height:22px;font-size:12px;padding:0 3px;letter-spacing:-.03em}body.mini .ai .bt{grid-column:auto;height:22px;font-size:11px}
+    body.mini .ar{grid-template-columns:auto auto 1fr auto;gap:5px;height:24px;margin-top:3px;padding:0 4px}body.mini .ar i{font-size:12px;padding:0 5px}body.mini .ar b{font-size:14px}body.mini .ar em{font-size:12px;order:4;justify-self:end;padding-top:1px;padding-bottom:1px}body.mini .ar small{grid-column:3;font-size:11px;letter-spacing:-.05em;overflow:hidden}body.mini .af{margin-top:2px;height:19px;font-size:11px}body.mini .af .bt{display:block}body.mini .an{display:none}`;
+  // 만나이 셈. 그 달에 같은 날이 없으면(2월 29일생 등) 다음 달 1일에 나이가 참(민법 제160조 제3항: 말일로 기간 만료)
+  const addM = (d, k) => { const [y, m, a] = d.split('-').map(Number), t = y * 12 + m - 1 + k, Y = Math.floor(t / 12), M = t - Y * 12, over = a > new Date(Y, M + 1, 0).getDate(); return localISO(over ? new Date(Y, M + 1, 1) : new Date(Y, M, a)); };
+  const lastDay = (b, y) => addDays(addM(b, y * 12), -1); // 만 y세 생일 전날
+  const bornFrom = (d, k) => { let b = addDays(addM(d, -k), -3); while (addM(b, k) <= d) b = addDays(b, 1); return b; }; // d에 아직 k개월이 안 된 가장 이른 생일
+  const ageAt = (b, d) => { let k = 0; while (addM(b, k + 1) <= d) k++; return `만 ${Math.floor(k / 12)}세 ${k % 12}개월 ${Math.round((Date.parse(d) - Date.parse(addM(b, k))) / 864e5)}일`; };
+  // 190305 · 20190305 · 2019.3.5 · 19-3-5. 예약일은 0305 · 3/5 처럼 해를 빼면 다가오는 날
+  const readDay = (v, t) => { const p = v.replace(/\(.*$/, '').trim().split(/\D+/).filter(Boolean); let a = p;
+    if (p.length === 1) { const x = p[0]; a = x.length === 8 ? [x.slice(0, 4), x.slice(4, 6), x.slice(6)] : x.length === 6 ? [x.slice(0, 2), x.slice(2, 4), x.slice(4)] : x.length === 4 && t ? [x.slice(0, 2), x.slice(2)] : []; }
+    const mk = (y, m, d) => { const x = new Date(y, m - 1, d); return y >= 2000 && y < 2100 && x.getMonth() === m - 1 && x.getDate() === d ? localISO(x) : ''; }, N = a.map(Number);
+    if (N.length === 3 && [2, 4].includes(a[0].length)) return mk(N[0] < 100 ? 2000 + N[0] : N[0], N[1], N[2]);
+    if (N.length === 2 && t) { const y = +t.slice(0, 4); for (let k = 0; k < 5; k++) { const d = mk(y + k, N[0], N[1]); if (d && d >= t) return d; } } return ''; };
+  const KEY = 'kt-cal-view', view = { get: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: v => { try { localStorage.setItem(KEY, v); } catch (e) {} } };
   // extra: 아래에 붙일 단추(설치 창). pip: 떠 있는 창 — 창이 낮으면 날짜 하나만 보이는 띠, 키우면 달력(원장 12-26)
-  const MINI = [272, 62], FULL = [300, 548];
+  const MINI = [300, 62], AMINI = [300, 104], FULL = [300, 612];
   function gnMini(W, extra, pip) { const D = W.document, st = D.createElement('style'); st.textContent = GM_CSS; D.head.append(st); D.title = '예약 달력'; D.documentElement.lang = 'ko';
     let at = 4, more = false, base = today(), auto = true, t0 = base, ym = base.slice(0, 7), n = 0;
     const sh = (m, k) => { const [y, o] = m.split('-').map(Number); return localISO(new Date(y, o - 1 + k, 1)).slice(0, 7); }, cols = () => Math.min(4, Math.max(1, Math.floor((D.body.clientWidth - 8) / 218)));
@@ -53,28 +73,54 @@
     const bP = el('button', { type: 'button', 'aria-label': '앞 날짜', text: '‹', onclick: () => step(-1) }), bX = el('button', { type: 'button', 'aria-label': '다음 날짜', text: '›', onclick: () => step(1) });
     const bar = () => { const d = addDays(base, at * 7), off = gnOff(d); if (b1.value !== base) b1.value = base; bT.classList.toggle('on', base === t0); bP.disabled = at === WK[0]; bX.disabled = at === WK[WK.length - 1];
       bM.className = `bm ${kc(at)}${off ? ' off' : ''}`; bM.replaceChildren(el('i', { text: at + '주' }), el('b', { text: gnF(d).slice(2) })); bN.className = off ? 'off' : ''; bL.hidden = off; bN.textContent = off ? `휴진→${[near(d, -1), near(d, 1)].filter(Boolean).map(x => x.slice(0, 5)).join('·')}` : FU.includes(at) ? '팔로업' : d >= '2028' ? '공휴일 미반영' : ''; };
-    const band = pip ? el('div', { class: 'band' }, el('div', { class: 'b1' }, bP, bM, bX), el('div', { class: 'b2' }, bL, b1, bT, bN, el('button', { type: 'button', class: 'bt', title: '달력으로 크게', 'aria-label': '달력으로 크게', text: '⤢', onclick: () => size(FULL) }))) : null;
+    const band = pip ? el('div', { class: 'band' }, el('div', { class: 'b1' }, bP, bM, bX), el('div', { class: 'b2' }, bL, b1, bT, bN, el('button', { type: 'button', class: 'bt', title: '만나이 계산으로 바꾸기', text: '만나이', onclick: () => show(true) }), el('button', { type: 'button', class: 'bt', title: '달력으로 크게', 'aria-label': '달력으로 크게', text: '⤢', onclick: () => size(FULL) }))) : null;
+    // 만나이: 여·남을 고르지 않고 늘 두 줄로 보여 줌(앞 아이의 성별이 남아 잘못 보는 일을 막으려고)
+    let ageOn = pip ? pip === 'age' : location.search === '?age' || view.get() === 'age', born = '', book = '';
+    const fld = (id, ph, name) => el('input', { type: 'text', id, inputmode: 'numeric', autocomplete: 'off', placeholder: ph, 'aria-label': name });
+    const iB = fld('agB', '190305', '아이 생일'), iR = fld('agR', '0305', '예약일'), aR = el('div', { role: 'status' }), aF = el('span'), aN = el('div', { class: 'an' });
+    const clear = () => { iB.value = iR.value = ''; readAge(); iB.focus(); };
+    const lastOpen = d => { for (let k = 0; k < 14; k++) { const x = addDays(d, -k); if (!gnOff(x)) return x; } return d; };
+    const ageRow = (who, y) => { const on = book || t0;
+      if (!born) return el('div', { class: 'ar' }, el('i', { text: who }), el('b', { text: `${bornFrom(on, y * 12).replace(/-/g, '.')}생부터` }), el('em', { text: `만 ${y}세 전` }));
+      const e = lastDay(born, y), o = lastOpen(e), past = e < t0, late = book > e, hol = book && !late && (book < t0 ? '지난 날' : gnOff(book) ? '휴진' : '');
+      return el('div', { class: `ar ${book ? late ? 'no' : hol ? 'hol' : 'ok' : past ? 'past' : ''}` }, el('i', { text: who }), el('b', { text: `${gnF(e)}까지` }), el('em', { text: book ? late ? '늦음' : hol || '가능' : past ? '지남' : e === t0 ? '오늘까지' : `${Math.round((Date.parse(e) - Date.parse(t0)) / 864e5)}일 남음` }),
+        !past && o !== e ? el('small', { title: '그날이 휴진이라, 그 전 마지막 진료일', text: o < t0 ? '남은 진료일 없음' : `진료 ${gnF(o).slice(5)}` }) : null); };
+    const drawAge = () => { const badB = iB.value.trim() && !born, badR = iR.value.trim() && !book; iB.classList.toggle('bad', !!badB); iR.classList.toggle('bad', !!badR);
+      aR.replaceChildren(...(badB || badR ? [] : [ageRow('여', 8), ageRow('남', 9)]));
+      const warn = badB ? '생일을 확인해 주세요 (예: 190305)' : badR ? '예약일을 확인해 주세요 (예: 0305)' : book && book < t0 ? '예약일이 지난 날짜예요' : book && gnOff(book) ? `예약일은 휴진${born ? ' · ' + ageAt(born, book) : ''}` : '';
+      aF.className = warn ? 'off' : ''; aF.textContent = warn || (born ? `${book ? '예약일' : '오늘'} ${ageAt(born, book || t0)}` : `${book ? '예약일' : '오늘'} ${gnF(book || t0).slice(2)}에 오는 아이 기준`);
+      const on = book || t0, rg = y => `${bornFrom(on, y * 12).replace(/-/g, '.')} ~ ${addDays(bornFrom(on, y * 12 - 1), -1).replace(/-/g, '.')}생`;
+      aN.replaceChildren(el('div', { text: '여아는 만 8세, 남아는 만 9세 생일 전날까지로 셈해요.' }), ...(born ? [] : [el('div', { text: `${book ? '그날' : '오늘'} 7년 11개월인 여아: ${rg(8)}` }), el('div', { text: `${book ? '그날' : '오늘'} 8년 11개월인 남아: ${rg(9)}` })]), ...(born && lastDay(born, 9) >= '2028' ? [el('div', { text: '2028년 공휴일은 아직 반영하지 않았어요.' })] : [])); };
+    // 생일을 다른 아이로 고치면 앞 아이의 예약일은 지움
+    const readAge = () => { const b = readDay(iB.value), nb = b && b <= t0 ? b : ''; if (born && nb !== born) iR.value = ''; born = nb; book = readDay(iR.value, t0); drawAge(); };
+    const tidy = () => { if (born) iB.value = born.replace(/-/g, '.'); if (book) iR.value = gnF(book).slice(2); };
+    for (const i of [iB, iR]) { i.addEventListener('input', readAge); i.addEventListener('blur', tidy); i.addEventListener('focus', () => i.select()); i.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); if (e.key === 'Enter') { if (i === iB) iR.focus(); else { tidy(); i.select(); } } }); }
+    const tC = el('button', { type: 'button', text: '예약 달력', onclick: () => show(false) }), tA = el('button', { type: 'button', text: '만나이', onclick: () => show(true) });
+    const show = a => { const mini = D.body.classList.contains('mini'); ageOn = a; view.set(a ? 'age' : 'cal'); mark(); if (mini) size(a ? AMINI : MINI); if (a) iB.focus(); };
+    const mark = () => { D.body.classList.toggle('age-on', ageOn); tC.setAttribute('aria-pressed', String(!ageOn)); tA.setAttribute('aria-pressed', String(ageOn)); if (!pip) gnMini.age = ageOn; };
+    const ageBox = el('div', { class: 'age' }, el('div', { class: 'ai' }, el('label', { for: 'agB', text: '생일' }), iB, el('label', { for: 'agR', text: '예약' }), iR, el('button', { type: 'button', class: 'bt', title: '지우고 다음 아이 (Esc)', text: '지움', onclick: clear })), aR,
+      el('div', { class: 'af' }, aF, el('button', { type: 'button', class: 'bt', title: '4주 달력으로 바꾸기', text: '달력', onclick: () => show(false) }), el('button', { type: 'button', class: 'bt', title: '크게', 'aria-label': '크게', text: '⤢', onclick: () => size(FULL) })), aN);
     b1.addEventListener('input', () => { if (/^20[2-9]\d-\d\d-\d\d$/.test(b1.value)) { ym = b1.value.slice(0, 7); setBase(b1.value); } });
     const fit = () => { if (pip) D.body.classList.toggle('mini', W.innerHeight < 150); };
-    if (pip) { D.addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT' && D.body.classList.contains('mini')) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); } }); extra = el('button', { type: 'button', class: 'mo', text: '작은 띠로 줄이기', onclick: () => size(MINI) }); fit(); }
+    if (pip) { D.addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT' && !ageOn && D.body.classList.contains('mini')) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); } }); extra = el('button', { type: 'button', class: 'mo pp', text: '작은 띠로 줄이기', onclick: () => size(ageOn ? AMINI : MINI) }); fit(); }
     // 펼치면 창도 그만큼 길어지고 접으면 돌아옴(작은 창·설치한 창에서만 먹힘)
     mo.onclick = () => { const h = D.body.offsetHeight; more = !more; draw(); try { W.resizeBy(0, D.body.offsetHeight - h); } catch (e) {} };
     tb.onclick = () => { ym = t0.slice(0, 7); setBase(t0, true); };
-    D.body.replaceChildren(...(band ? [band] : []), el('div', { class: 't' }, el('label', { for: 'gmD', text: '맞은 날' }), inp, tb), res, mo, ex, nt, el('div', { class: 'h' }, el('button', { type: 'button', 'aria-label': '이전 달', text: '‹', onclick: () => move(-1) }), rng, el('button', { type: 'button', 'aria-label': '다음 달', text: '›', onclick: () => move(1) })), ms, ...(extra ? [extra] : []));
+    D.body.replaceChildren(el('div', { class: 'tabs' }, tC, tA), ageBox, ...(band ? [band] : []), el('div', { class: 't' }, el('label', { for: 'gmD', text: '맞은 날' }), inp, tb), res, mo, ex, nt, el('div', { class: 'h' }, el('button', { type: 'button', 'aria-label': '이전 달', text: '‹', onclick: () => move(-1) }), rng, el('button', { type: 'button', 'aria-label': '다음 달', text: '›', onclick: () => move(1) })), ms, ...(extra ? [extra] : []));
     W.addEventListener('resize', () => { fit(); if (cols() !== n) draw(); });
     // 창을 밤새 켜 두어도 '오늘'이 따라 바뀜 (직접 고른 날짜는 그대로)
-    W.setInterval(() => { const t = today(); if (t === t0) return; t0 = t; if (auto) { base = t; ym = t.slice(0, 7); } draw(); }, 30000); draw(); }
+    W.setInterval(() => { const t = today(); if (t === t0) return; t0 = t; if (auto) { base = t; ym = t.slice(0, 7); } draw(); readAge(); }, 30000); draw(); mark(); readAge(); }
 
   const APP = matchMedia('(display-mode: standalone)').matches, PIP = window.documentPictureInPicture;
   const box = el('div', { id: 'x' }), msg = el('div', { role: 'status' });
   // 항상 위: 크롬·엣지의 Document Picture-in-Picture. 이 창을 닫으면 같이 닫힘
-  if (PIP) box.append(el('button', { type: 'button', text: '📌 EMR 위에 항상 띄우기', onclick: async () => { try { if (PIP.window) { PIP.window.focus(); return; } gnMini(await PIP.requestWindow({ width: MINI[0], height: MINI[1] }), null, true); msg.textContent = '위에 떠 있어요. 이 창은 닫지 말고 최소화해 두세요.'; PIP.window.addEventListener('pagehide', () => { msg.textContent = ''; }); } catch (e) { msg.textContent = '띄우지 못했어요. 다시 눌러 주세요.'; } } }), msg);
+  if (PIP) box.append(el('button', { type: 'button', text: '📌 EMR 위에 항상 띄우기', onclick: async () => { try { if (PIP.window) { PIP.window.focus(); return; } const z = gnMini.age ? AMINI : MINI; gnMini(await PIP.requestWindow({ width: z[0], height: z[1] }), null, gnMini.age ? 'age' : 'cal'); msg.textContent = '위에 떠 있어요. 이 창은 닫지 말고 최소화해 두세요.'; PIP.window.addEventListener('pagehide', () => { msg.textContent = ''; }); } catch (e) { msg.textContent = '띄우지 못했어요. 다시 눌러 주세요.'; } } }), msg);
   if (!APP) { let ev = null; document.body.className = 'tab';
     const ins = el('button', { type: 'button', class: 'p', text: '작업줄 아이콘으로 설치', onclick: async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; ins.hidden = true; } }); ins.hidden = true; box.prepend(ins);
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; ins.hidden = false; });
     box.append(el('details', { open: '' }, el('summary', { text: '작업줄에 아이콘 만드는 법 (크롬)' }), el('ol', {}, ...['위의 "작업줄 아이콘으로 설치" 누르기. 버튼이 없으면 오른쪽 위 ⋮ → 전송, 저장 및 공유 → "페이지를 앱으로 설치"', '예약 달력이 열리면 작업줄에 생긴 아이콘을 오른쪽 클릭 → "작업 표시줄에 고정"', 'PC를 켤 때 저절로 뜨게 하려면 주소창에 chrome://apps → 예약 달력 오른쪽 클릭 → "시작할 때 실행"'].map(t => el('li', { text: t }))), el('div', { text: '메뉴 이름은 크롬 버전에 따라 조금 다를 수 있어요.' }))); }
   gnMini(window, box);
   // 설치한 창이 크게 열리면 작은 달력 크기로 줄임(직원이 줄이거나 옮긴 크기는 브라우저가 기억)
-  if (APP && window.innerWidth > 700) { try { window.resizeTo(320, 570); } catch (e) {} }
+  if (APP && window.innerWidth > 700) { try { window.resizeTo(320, 640); } catch (e) {} }
 })();
 </script></body></html>
