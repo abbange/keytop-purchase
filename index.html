@@ -847,6 +847,8 @@
   .modal:has(.ps-view){max-width:min(860px,96vw);width:min(860px,96vw)}.ps-pg{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.ps-cv{display:block;width:100%;height:auto}.ps-f{width:100%;height:70vh;border:0;display:block}
   .sb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:10px}.sb-p{padding:12px 14px !important;margin:0 !important}.sb-p b{font-size:15px}.sb-p .sb-n{font-size:13px;color:var(--ink-2);margin-top:2px;font-variant-numeric:tabular-nums}.sb-p .sb-k{font-size:12.5px;color:var(--muted);margin-top:2px}.sb-p svg{width:100%;display:block;margin-top:8px}
   .sb-r{display:grid;grid-template-columns:minmax(96px,170px) 1fr 62px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.sb-r i{display:block;height:14px;border-radius:4px;background:var(--brand,#2b3f66)}.sb-r.ref{color:var(--muted)}.sb-r.ref i{background:#c9ced6}.sb-r span:last-child{text-align:right;font-variant-numeric:tabular-nums}.sb-r.me b{font-weight:700}
+  .sb-u{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.sb-u span{font-size:12px;font-weight:700;color:#8a5a12;background:#fbf1dc;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}.sb-u small{font-weight:500;color:#9a8463;margin-right:5px}
+  .sb-c{grid-template-columns:minmax(96px,190px) 1fr 62px;row-gap:0;padding:5px 0}.sb-c small{grid-column:1/-1;font-size:12px;color:var(--muted)}.sb-c span small{font-size:12px}
   .sb-s{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
   .vf-b{overflow:auto;max-height:62vh;margin-top:8px}.vf-b table{border-collapse:collapse;font-size:13px}.vf-b td{padding:5px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap}.vf-b td.num{text-align:right;font-variant-numeric:tabular-nums}.vf-b td.b{font-weight:700}.vf-b td.b:not(:first-child){text-align:right}.ps-m+.ps-drop{margin-top:10px}.vf-b td.wide{white-space:normal}.vf-gap td{border:0;height:10px}.vf-n{overflow-wrap:anywhere}
   .ps-card{padding:12px 14px !important;margin-bottom:10px}.ps-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.ps-h b{font-size:15px}
@@ -6463,25 +6465,38 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       const by = new Map();
       for (const r of R.slice(hi + 1)) { if (!r || !r[cN]) continue; const a = ym(r[cS]), net = r[cNet] ? +r[cNet][3] : NaN, g = cG >= 0 && r[cG] ? +r[cG][3] : NaN; if (a == null || !(net > 0)) continue; let b = cE >= 0 ? ym(r[cE]) : null; if (b == null || b < a) b = a;
         const k = String(r[cN][0]).trim(); if (!by.has(k)) by.set(k, []); by.get(k).push({ a, b, net, g: g > 0 ? g : null }); }
-      if (by.size) return [...by].map(([name, L]) => ({ name, L: L.sort((x, y) => x.a - y.a) })); }
+      if (by.size) return { P: [...by].map(([name, L]) => ({ name, L: L.sort((x, y) => x.a - y.a) })), cost: sbCost(sheets) }; }
     return null; }
-  function sbView(P, f) {
+  function sbCost(sheets) { // "기간 · 총 인건비 · (EMR) 총진료비 · 인건비 비율" 표
+    for (const sh of sheets) { const R = sh.rows, T = c => c ? String(c[0]).replace(/\s/g, '') : '', hi = R.findIndex(r => r && r.some(c => T(c) === '기간') && r.some(c => /인건비비율/.test(T(c)))); if (hi < 0) continue;
+      const col = re => R[hi].findIndex(c => re.test(T(c))), cP = col(/^기간$/), cG = col(/^세전합계$/), cI = col(/사업주보험료/), cS = col(/퇴직금/), cT = col(/^총인건비$/), cR = col(/진료비|매출/), out = [], num = c => c && c[1] ? +c[3] : NaN; if (cT < 0 || cR < 0) continue;
+      for (const r of R.slice(hi + 1)) { if (!r || !r[cP] || !(num(r[cT]) > 0)) break; const t = num(r[cT]), v = num(r[cR]); out.push({ p: String(r[cP][0]), t, v: v > 0 ? v : null, g: num(r[cG]), i: num(r[cI]), s: num(r[cS]) }); }
+      if (out.length) return out; }
+    return null; }
+  function sbView({ P, cost }, f) {
     const all = P.flatMap(p => p.L), x0 = Math.min(...all.map(r => r.a)), x1 = Math.max(...all.map(r => r.b)) + 1, top = Math.max(1.1, ...P.map(p => Math.max(...p.L.map(r => r.net)) / p.L[0].net)) + .03, bot = Math.min(.97, ...P.map(p => Math.min(...p.L.map(r => r.net)) / p.L[0].net) ) - .02, NS = 'http://www.w3.org/2000/svg';
     const pct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
-    const mini = p => { const W = 300, H = 96, L = 2, R = 2, T = 6, B = 16, X = m => L + (m - x0) / Math.max(1, x1 - x0) * (W - L - R), f0 = p.L[0].net, Y = v => T + (H - T - B) * (1 - (v / f0 - bot) / (top - bot)), YB = H - B, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${p.name} 세후 월급 추세`);
+    const mini = p => { const W = 300, H = 96, L = 2, R = 2, T = 14, B = 16, X = m => L + (m - x0) / Math.max(1, x1 - x0) * (W - L - R), f0 = p.L[0].net, Y = v => T + (H - T - B) * (1 - (v / f0 - bot) / (top - bot)), YB = H - B, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${p.name} 세후 월급 추세`);
       const add = (tag, at, txt) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; svg.append(n); return n; };
       add('line', { x1: L, x2: W - R, y1: YB, y2: YB, stroke: '#d9dde3' }); add('line', { x1: L, x2: W - R, y1: Y(f0), y2: Y(f0), stroke: '#c3c9d2', 'stroke-dasharray': '2 3' });
       for (let y = Math.ceil(x0 / 12); y * 12 <= x1; y++) { add('line', { x1: X(y * 12), x2: X(y * 12), y1: YB, y2: YB + 3, stroke: '#b9bfc8' }); add('text', { x: X(y * 12) + 2, y: H - 3, 'font-size': 10, fill: '#7b8490' }, String(y).slice(2)); }
       let d = '', prev = null; for (const r of p.L) { d += (prev && r.a - prev.b <= 1 ? `L${X(r.a)} ${Y(r.net)}` : `M${X(r.a)} ${Y(r.net)}`) + `L${X(r.b + 1)} ${Y(r.net)}`; prev = r; }
       add('path', { d, fill: 'none', stroke: '#2b3f66', 'stroke-width': 2, 'stroke-linejoin': 'round' });
       p.L.forEach(r => { const h = add('rect', { x: X(r.a), y: T, width: Math.max(2, X(r.b + 1) - X(r.a)), height: H - T - B, fill: 'transparent' }), t = document.createElementNS(NS, 'title'); t.textContent = `${sbYm(r.a)}~${sbYm(r.b)} 세후 ${won(r.net)}`; h.append(t); });
+      p.L.forEach((r, i) => { if (!i || !(r.net > p.L[i - 1].net)) return; const x = X(r.a), y = Y(r.net) - 4; add('path', { d: `M${x - 4} ${y}L${x + 4} ${y}L${x} ${y - 7}Z`, fill: '#b7791f' }); });
       const z = p.L[p.L.length - 1]; add('circle', { cx: X(z.b + 1), cy: Y(z.net), r: 3, fill: '#2b3f66' }); return svg; };
     const cards = P.map(p => { const a = p.L[0], z = p.L[p.L.length - 1], yrs = (z.b + 1 - a.a) / 12, ups = p.L.filter((r, i) => i && r.net > p.L[i - 1].net).length, cum = z.net / a.net - 1;
       return el('div', { class: 'card sb-p' }, el('b', { text: p.name }), el('div', { class: 'sb-n', text: `세후 ${sbMan(a.net)} → ${sbMan(z.net)} 원` + (ups ? ` (${pct(cum)})` : '') }),
-        el('div', { class: 'sb-k', text: `${sbYm(a.a)}부터 ${yrs >= 1 ? Math.floor(yrs) + '년 ' : ''}${Math.round(yrs % 1 * 12)}개월 · ` + (ups ? `인상 ${ups}번 · 연평균 ${yrs >= 1 ? pct(Math.pow(z.net / a.net, 1 / yrs) - 1) : '—'}` : '아직 변동 없음') }), mini(p)); });
+        el('div', { class: 'sb-k', text: `${sbYm(a.a)}부터 ${yrs >= 1 ? Math.floor(yrs) + '년 ' : ''}${Math.round(yrs % 1 * 12)}개월 · ` + (ups ? `인상 ${ups}번 · 연평균 ${yrs >= 1 ? pct(Math.pow(z.net / a.net, 1 / yrs) - 1) : '—'}` : '아직 변동 없음') }), mini(p),
+        ups ? el('div', { class: 'sb-u' }, ...p.L.map((r, i) => i && r.net > p.L[i - 1].net ? el('span', { title: `${sbMan(p.L[i - 1].net)} → ${sbMan(r.net)} 원` }, el('small', { text: sbYm(r.a).slice(2) }), `▲ ${((r.net / p.L[i - 1].net - 1) * 100).toFixed(1)}%`) : null)) : null); });
     const rows = [...P.filter(p => p.L[p.L.length - 1].g).map(p => ({ n: p.name, v: p.L[p.L.length - 1].g * 12 / 10000, me: 1 })), ...SB_REF.map(r => ({ n: r[0], v: r[1] }))].sort((a, b) => b.v - a.v), mx = Math.max(...rows.map(r => r.v));
-    return [el('div', { class: 'tgroup', style: 'margin-top:6px', text: `직원별 월급 추세 · 세후 · ${f.name} 기준` }), el('div', { class: 'sb-g' }, ...cards),
-      el('div', { class: 'note', style: 'margin:-2px 2px 12px', text: `선은 첫 월급에서 몇 % 올랐는지예요(점선이 첫 월급). 눈금은 모두 같아서 기울기를 서로 견줄 수 있어요. 가로는 ${sbYm(x0)}~${sbYm(x1 - 1)}. 참고: 2025년 전국 명목임금은 한 해 ${SB_UP}% 올랐어요(고용노동부 사업체노동력조사).` }),
+    const cmax = cost ? Math.max(...cost.map(c => c.v ? c.t / c.v : 0)) : 0;
+    const costCard = cost ? el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '전체 수익에서 인건비가 차지하는 몫' }),
+      ...cost.map(c => el('div', { class: 'sb-r sb-c' + (c.v ? ' me' : ' ref') }, el('b', { text: c.p }), el('span', {}, c.v ? el('i', { style: `width:${(c.t / c.v / cmax * 100).toFixed(1)}%` }) : el('small', { text: '수익 자료가 아직 없어요' })), el('span', { text: c.v ? (c.t / c.v * 100).toFixed(1) + '%' : '—' }),
+        el('small', { text: `인건비 ${sbMan(c.t)} 원` + (c.v ? ` ÷ 총진료비 ${(c.v / 1e8).toFixed(1)}억 원` : '') + (c.g > 0 ? ` · 세전 ${sbMan(c.g)} + 보험료 ${sbMan(c.i)} + 퇴직금 ${sbMan(c.s)}` : '') }))),
+      el('div', { class: 'sb-s' }, el('div', { text: '인건비는 직원 세전 급여에 사업주 보험료와 퇴직금 적립을 더한 병원 부담이에요. 수익은 엑셀에 적힌 EMR 총진료비(공단 청구액 포함)이고, 약값·임대료를 뺀 이익이 아니에요. 원장님 몫, 상여·연차수당, 엑셀에 없는 퇴사 직원은 빠져 있어요.' }))) : null;
+    return [costCard, el('div', { class: 'tgroup', style: 'margin-top:6px', text: `직원별 월급 추세 · 세후 · ${f.name} 기준` }), el('div', { class: 'sb-g' }, ...cards),
+      el('div', { class: 'note', style: 'margin:-2px 2px 12px', text: `선은 첫 월급에서 몇 % 올랐는지예요(점선이 첫 월급). 세모와 아래 알약이 오른 때와 그때 인상률이에요. 눈금은 모두 같아서 기울기를 서로 견줄 수 있어요. 가로는 ${sbYm(x0)}~${sbYm(x1 - 1)}. 참고: 2025년 전국 명목임금은 한 해 ${SB_UP}% 올랐어요(고용노동부 사업체노동력조사).` }),
       el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '바깥 임금과 비교 · 연 세전' }),
         ...rows.map(r => el('div', { class: 'sb-r ' + (r.me ? 'me' : 'ref') }, r.me ? el('b', { text: r.n }) : el('span', { text: r.n }), el('span', {}, el('i', { style: `width:${Math.max(1, r.v / mx * 100).toFixed(1)}%` })), el('span', { text: Math.round(r.v).toLocaleString('ko-KR') + '만' }))),
         el('div', { class: 'sb-s' }, el('div', { text: '직원은 지금 세전 월급 × 12이고 상여·연차수당·복지비는 빠져 있어요. 회색 통계에는 상여(특별급여)가 들어 있어 직원 쪽이 조금 낮게 보입니다. 세전이 비어 있던 달은 어림값이에요.' }),
