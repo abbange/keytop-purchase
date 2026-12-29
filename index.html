@@ -650,6 +650,7 @@
   .nt-r{padding:10px 6px}.nt-d{width:84px;color:#9aa0a6}.nt-board{padding:8px 14px 12px !important}.nt-bar{display:flex;align-items:center;gap:8px;padding:4px 0 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
   .nt-sbox{margin-left:auto;display:flex;gap:6px}.nt-q{width:200px !important;margin:0 !important;padding:5px 10px !important}.nt-pages{display:flex;justify-content:center;gap:4px;margin-top:10px}
   .nt-pages button{border:0;background:none;font:inherit;font-size:14px;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--muted)}.nt-pages button.on{color:var(--ink);font-weight:800}.nt-pages button:hover{background:#f1f2f1}
+  .nt-past{margin-top:18px}.nt-past details{margin-top:8px}.nt-past summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:4px 0}.nt-past summary::-webkit-details-marker{display:none}.nt-past summary::after{content:"▾";margin-left:auto;color:var(--muted)}.nt-past details[open] summary::after{content:"▴"}.nt-past .nt-t{color:var(--muted)}
   #tab-notice{max-width:920px}@media (max-width:640px){.nt-a{display:none}.nt-d{width:74px}.nt-q{width:130px !important}}
   .my-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start;margin-top:12px}.my-split .my-h{margin-top:0}.my-split .my-h .my-sort{margin-left:auto}.my-listcol{min-width:0}.my-listcol .my-list{max-height:640px;overflow:auto}
   .my-calcol .my-cal .day{min-height:68px}@media (max-width:980px){.my-split{grid-template-columns:1fr}}
@@ -3673,39 +3674,46 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function ntMark(ids) { ids = ids.filter(id => !NTR.has(id)); if (!ids.length) return; ids.forEach(id => NTR.add(id)); rpc('notice_mark_read', { p_ids: ids }).catch(() => {}); }
   const ntAdmin = () => isOwner() || !!(wf.staff.find(x => x.id === me.id) || {}).manager;
   const ntRead = () => NTR;
-  const ntIsNew = (n, rd) => n.author !== me.id && !rd.has(n.id) && dayDiff(localISO(n.created_at)) >= -14;
-  const ntRow = (n, rd) => el('button', { type: 'button', class: 'nt-r' + (n.pinned ? ' pin' : '') + (ntIsNew(n, rd) ? ' new' : ''), onclick: () => noticeView(n) },
-    n.pinned ? el('span', { class: 'nt-pin', text: '📌' }) : null, el('span', { class: 'nt-t', text: n.title }), n.imgs && n.imgs.length ? el('span', { class: 'nt-im', text: '📷' }) : null,
+  const ntLive = () => notices.filter(n => !n.ended_at); // 종료한 공지는 홈·목록에서 빠지고 게시판 아래 '지난 공지'에만
+  const ntIsNew = (n, rd) => !n.ended_at && n.author !== me.id && !rd.has(n.id) && dayDiff(localISO(n.created_at)) >= -14;
+  const ntRow = (n, rd) => el('button', { type: 'button', class: 'nt-r' + (n.pinned && !n.ended_at ? ' pin' : '') + (ntIsNew(n, rd) ? ' new' : ''), onclick: () => noticeView(n) },
+    n.pinned && !n.ended_at ? el('span', { class: 'nt-pin', text: '📌' }) : null, el('span', { class: 'nt-t', text: n.title }), n.imgs && n.imgs.length ? el('span', { class: 'nt-im', text: '📷' }) : null,
     ntIsNew(n, rd) ? el('span', { class: 'nt-new', text: 'N' }) : null, el('span', { class: 'nt-a', text: staffName(n.author) }), el('span', { class: 'nt-d', text: localISO(n.created_at) }), el('span', { class: 'nt-go', text: '›' }));
   function noticeBadge() { if (!me) return; const rd = ntRead(), nw = notices.filter(n => ntIsNew(n, rd)).length;
     [['#sNotice', ''], ['#ntCnt', '']].forEach(([id]) => { const b = $(id); if (b) { b.textContent = nw || ''; b.style.display = nw ? '' : 'none'; } }); }
   function noticeCard() {
-    const rd = ntRead(), list = notices.slice(0, 5), nw = notices.filter(n => ntIsNew(n, rd)).length; noticeBadge();
+    const rd = ntRead(), live = ntLive(), list = live.slice(0, 5), nw = notices.filter(n => ntIsNew(n, rd)).length; noticeBadge();
     return el('div', { class: 'card nt-card' },
       el('div', { class: 'nt-h' }, el('b', { text: '📢 공지사항' }), nw ? el('span', { class: 'nt-cnt', text: `새 글 ${nw}` }) : null,
         el('button', { type: 'button', class: 'nt-w', text: '＋ 글쓰기', onclick: () => noticeForm(null) }), el('button', { type: 'button', class: 'nt-all', text: '전체 보기 ›', onclick: () => showTab('notice') })),
-      notices.length ? el('div', { class: 'nt-list' }, ...list.map(n => ntRow(n, rd))) : el('div', { class: 'empty', style: 'padding:14px', text: '아직 공지가 없어요. 누구나 "글쓰기"로 올릴 수 있어요' }));
+      live.length ? el('div', { class: 'nt-list' }, ...list.map(n => ntRow(n, rd))) : el('div', { class: 'empty', style: 'padding:14px', text: notices.length ? '지금 올라 있는 공지가 없어요' : '아직 공지가 없어요. 누구나 "글쓰기"로 올릴 수 있어요' }));
   }
   let ntQ = '', ntPage = 1;
   function renderNoticeBoard() {
     const box = $('#ntBody'); if (!box || !me) return; noticeBadge();
-    const rd = ntRead(), q = ntQ.trim().toLowerCase(), all = q ? notices.filter(n => (n.title + ' ' + (n.body || '') + ' ' + staffName(n.author)).toLowerCase().includes(q)) : notices;
+    const rd = ntRead(), q = ntQ.trim().toLowerCase(), found = q ? notices.filter(n => (n.title + ' ' + (n.body || '') + ' ' + staffName(n.author)).toLowerCase().includes(q)) : notices, all = found.filter(n => !n.ended_at), past = found.filter(n => n.ended_at);
     const PER = 15, pages = Math.max(1, Math.ceil(all.length / PER)); if (ntPage > pages) ntPage = pages;
     const qi = el('input', { type: 'search', class: 'nt-q', placeholder: '검색어 입력', value: ntQ }); const go = () => { ntQ = qi.value; ntPage = 1; renderNoticeBoard(); };
     qi.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
-    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '공지사항' }), el('div', { class: 'note', text: '누구나 쓸 수 있어요 · 삭제와 📌 고정은 원장·실장' })), btn('＋ 글쓰기', 'primary sm', () => noticeForm(null))),
+    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '공지사항' }), el('div', { class: 'note', text: '누구나 쓸 수 있어요 · 지난 공지는 열어서 "종료"를 누르면 내려가요 · 삭제와 📌 고정은 원장·실장' })), btn('＋ 글쓰기', 'primary sm', () => noticeForm(null))),
       el('div', { class: 'card nt-board' }, el('div', { class: 'nt-bar' }, el('span', { class: 'note', text: q ? `"${ntQ}" ${all.length}건` : `전체 ${all.length}건` }), (() => { const nw = notices.filter(n => ntIsNew(n, rd)); return nw.length ? btn(`새 글 ${nw.length}개 모두 읽음`, 'sm', () => { ntMark(nw.map(n => n.id)); renderNoticeBoard(); renderHome(); }) : null; })(), el('span', { class: 'nt-sbox' }, qi, btn('검색', 'sm', go))),
-        all.length ? el('div', { class: 'nt-list' }, ...all.slice((ntPage - 1) * PER, ntPage * PER).map(n => ntRow(n, rd))) : el('div', { class: 'empty', text: q ? '찾는 공지가 없어요' : '아직 공지가 없어요' }),
-        pages > 1 ? el('div', { class: 'nt-pages' }, ...Array.from({ length: pages }, (_, i) => el('button', { type: 'button', class: i + 1 === ntPage ? 'on' : '', text: String(i + 1), onclick: () => { ntPage = i + 1; renderNoticeBoard(); } }))) : null));
+        all.length ? el('div', { class: 'nt-list' }, ...all.slice((ntPage - 1) * PER, ntPage * PER).map(n => ntRow(n, rd))) : el('div', { class: 'empty', text: q ? (past.length ? '올라 있는 공지에는 없어요. 아래 지난 공지에 있어요' : '찾는 공지가 없어요') : notices.length ? '지금 올라 있는 공지가 없어요' : '아직 공지가 없어요' }),
+        pages > 1 ? el('div', { class: 'nt-pages' }, ...Array.from({ length: pages }, (_, i) => el('button', { type: 'button', class: i + 1 === ntPage ? 'on' : '', text: String(i + 1), onclick: () => { ntPage = i + 1; renderNoticeBoard(); } }))) : null),
+      past.length ? el('div', { class: 'nt-past' }, el('div', { class: 'tgroup', text: `지난 공지 ${past.length}` }), ...ntYears(past).map(([y, L]) => { const d = el('details', { class: 'card nt-board', ...(q || ntOpen.has(y) ? { open: '' } : {}) }, el('summary', {}, el('b', { text: `${y}년` }), el('span', { class: 'note', text: `${L.length}건` })), el('div', { class: 'nt-list' }, ...L.map(n => ntRow(n, rd))));
+        d.addEventListener('toggle', () => { if (!ntQ.trim()) d.open ? ntOpen.add(y) : ntOpen.delete(y); }); return d; })) : null);
   }
+  const ntOpen = new Set(); // 펼쳐 둔 지난 공지 연도
+  function ntYears(list) { const m = new Map(); [...list].sort((a, b) => b.created_at.localeCompare(a.created_at)).forEach(n => { const y = localISO(n.created_at).slice(0, 4); if (!m.has(y)) m.set(y, []); m.get(y).push(n); }); return [...m]; }
   function noticeView(n) {
     ntMark([n.id]);
     const canEdit = n.author === me.id || ntAdmin(), adm = ntAdmin();
-    openModal(el('div', { class: 'nt-view' }, el('div', { class: 'nt-vh' }, n.pinned ? el('span', { class: 'pill week', text: '📌 고정' }) : null, el('h3', { text: n.title })),
-      el('div', { class: 'note', style: 'margin:-2px 0 10px', text: `${staffName(n.author)} · ${fmtDT(n.created_at)}${n.updated_at ? ' · 수정됨' : ''}` }),
+    openModal(el('div', { class: 'nt-view' }, el('div', { class: 'nt-vh' }, n.ended_at ? el('span', { class: 'pill', text: '종료' }) : n.pinned ? el('span', { class: 'pill week', text: '📌 고정' }) : null, el('h3', { text: n.title })),
+      el('div', { class: 'note', style: 'margin:-2px 0 10px', text: `${staffName(n.author)} · ${fmtDT(n.created_at)}${n.updated_at ? ' · 수정됨' : ''}${n.ended_at ? ` · ${localISO(n.ended_at)} 종료` : ''}` }),
       n.body ? el('div', { class: 'nt-body', text: n.body }) : null, imgThumbs(n.imgs),
       el('div', { class: 'actions' }, canEdit ? btn('수정', '', () => noticeForm(n)) : null,
-        adm ? btn(n.pinned ? '고정 풀기' : '📌 맨 위 고정', '', async () => { try { await rpc('notice_pin', { p_id: n.id, p_on: !n.pinned }); await loadNotices(); renderHome(); renderNoticeBoard(); closeModal(); } catch (e) { toast(errMsg(e)); } }) : null,
+        canEdit ? btn(n.ended_at ? '다시 올리기' : '종료', '', async ev => { const b0 = ev.currentTarget; b0.disabled = true;
+          try { await rpc('notice_end', { p_id: n.id, p_on: !n.ended_at }); closeModal(); await loadNotices(); renderHome(); renderNoticeBoard(); toast(n.ended_at ? '다시 올렸어요' : '공지를 내렸어요. 지난 공지에 남아 있어요'); } catch (e) { b0.disabled = false; toast(errMsg(e)); } }) : null,
+        adm && !n.ended_at ? btn(n.pinned ? '고정 풀기' : '📌 맨 위 고정', '', async () => { try { await rpc('notice_pin', { p_id: n.id, p_on: !n.pinned }); await loadNotices(); renderHome(); renderNoticeBoard(); closeModal(); } catch (e) { toast(errMsg(e)); } }) : null,
         adm ? btn('삭제', 'danger', async ev => { const b0 = ev.currentTarget; if (!b0._sure) { b0._sure = 1; b0.textContent = '정말 삭제?'; setTimeout(() => { b0._sure = 0; b0.textContent = '삭제'; }, 3000); return; }
           try { await rpc('notice_delete', { p_id: n.id }); closeModal(); await loadNotices(); renderHome(); renderNoticeBoard(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); } }) : null,
         btn('닫기', 'ghost', closeModal))));
