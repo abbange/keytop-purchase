@@ -100,8 +100,13 @@ function backupWorkspace() {
   const it = DriveApp.getFoldersByName(BACKUP_FOLDER);
   const folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
   const stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd_HHmm');
-  const name = 'keytop-backup-' + stamp + '.json';
-  folder.createFile(name, text, 'application/json');
+  // createFile(이름, 내용, 종류)은 10MB를 넘으면 실패하므로 압축해서 저장
+  const name = 'keytop-backup-' + stamp + '.json.gz';
+  const gz = Utilities.gzip(Utilities.newBlob(text, 'application/json', 'backup.json'), name);
+  const saved = folder.createFile(gz);
+  // 저장한 파일을 다시 열어 온전한지 확인한 뒤에만 성공으로 적는다
+  const back = JSON.parse(Utilities.ungzip(saved.getBlob().setContentType('application/x-gzip')).getDataAsString('UTF-8'));
+  if (JSON.stringify(back.counts) !== JSON.stringify(data.counts)) throw new Error('저장한 백업을 다시 읽어 보니 내용이 다릅니다: ' + name);
 
   // 보관 정리: 30일 지난 것 삭제(휴지통), 단 매월 1일 백업은 1년 보관
   const now = Date.now(), files = folder.getFiles();
@@ -112,6 +117,6 @@ function backupWorkspace() {
     const monthly = m[3] === '01';
     if ((!monthly && age > 30) || (monthly && age > 366)) f.setTrashed(true);
   }
-  call('backup_mark', { p_secret: secret, p_file: name, p_bytes: text.length, p_counts: data.counts });
-  Logger.log('백업 완료: %s (%s bytes) %s', name, text.length, JSON.stringify(data.counts));
+  call('backup_mark', { p_secret: secret, p_file: name, p_bytes: gz.getBytes().length, p_counts: data.counts });
+  Logger.log('백업 완료: %s (%s bytes) %s', name, gz.getBytes().length, JSON.stringify(data.counts));
 }
