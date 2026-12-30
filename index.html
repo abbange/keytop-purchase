@@ -5076,12 +5076,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         L.some(x => x.d >= '2028') ? el('div', { class: 'note', text: '2028년 공휴일은 아직 반영하지 않았어요.' }) : null); };
     draw(); return root; }
   const gnDate = on => { const x = el('input', { type: 'date', value: GN.last, style: 'width:11em !important', 'aria-label': '마지막 맞은 날' }), f = () => { if (GN.last !== x.value) GN.mv = {}; GN.last = x.value; on(); }; x.style.width = '11em'; x.addEventListener('input', f); x.addEventListener('change', f); return x; };
+  // 간격은 4·12·13주(13주는 원장 12-30)
   // 계산 칸 한 벌: 메뉴 화면(원무·간호 모두)과 치료 신환 창이 같이 씀. 간격은 미리 고르지 않음(잘못된 간격으로 예약하지 않게)
   function gnSchedBody() { let wk = 0, side = '', mv = {}, key = ''; const out = el('div', { class: 'gp-o' }), left = el('div', { class: 'gp-i' });
     const row = (n, tx, ...k) => el('div', { class: 'gp-r' }, el('span', { class: 'gp-n', text: n }), el('div', {}, el('b', { text: tx }), el('div', { class: 'gn-r' }, ...k)));
     const build = () => { wk = 0; side = ''; mv = {}; const seg = el('div', { class: 'seg' }), last = el('input', { type: 'date', value: '', 'aria-label': '마지막 맞은 날' });
-      const draw = () => { if (key !== last.value + wk) { key = last.value + wk; mv = {}; } seg.replaceChildren(...[4, 12].map(w => el('button', { type: 'button', class: wk === w ? 'on' : '', text: w + '주', onclick: () => { wk = w; draw(); } })));
-        out.replaceChildren((wk && gnList(last.value, wk, side, mv)) || el('div', { class: 'empty', text: !last.value ? '마지막 맞은 날을 넣어 주세요' : '4주인지 12주인지 골라 주세요' })); };
+      const draw = () => { if (key !== last.value + wk) { key = last.value + wk; mv = {}; } seg.replaceChildren(...[4, 12, 13].map(w => el('button', { type: 'button', class: wk === w ? 'on' : '', text: w + '주', onclick: () => { wk = w; draw(); } })));
+        out.replaceChildren((wk && gnList(last.value, wk, side, mv)) || el('div', { class: 'empty', text: !last.value ? '마지막 맞은 날을 넣어 주세요' : '주사 간격을 골라 주세요 (4주·12주·13주)' })); };
       last.style.width = '11em'; ['input', 'change'].forEach(e => last.addEventListener(e, draw));
       left.replaceChildren(row('1', '마지막 맞은 날', last, btn('오늘 맞음', 'sm', () => { last.value = today(); draw(); })), row('2', '주사 간격', seg), row('3', '맞은 쪽 (고르면 좌·우 번갈아 표시)', gnSide('', v => { side = v; draw(); })), el('div', {}, btn('↺ 새로 계산', 'sm ghost', build))); draw(); };
     build(); return el('div', { class: 'gp' }, left, out); }
