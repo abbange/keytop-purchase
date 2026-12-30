@@ -50,21 +50,21 @@
     if (N.length === 2 && t) { const y = +t.slice(0, 4); for (let k = 0; k < 5; k++) { const d = mk(y + k, N[0], N[1]); if (d && d >= t) return d; } } return ''; };
   const KEY = 'kt-cal-view', view = { get: () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, set: v => { try { localStorage.setItem(KEY, v); } catch (e) {} } };
   // extra: 아래에 붙일 단추(설치 창). pip: 떠 있는 창 — 창이 낮으면 날짜 하나만 보이는 띠, 키우면 달력(원장 12-26)
-  const MINI = [300, 62], AMINI = [300, 104], FULL = [300, 612];
+  const MINI = [300, 62], AMINI = [300, 104], FULL = [300, 650];
   function gnMini(W, extra, pip) { const D = W.document, st = D.createElement('style'); st.textContent = GM_CSS; D.head.append(st); D.title = '예약 달력'; D.documentElement.lang = 'ko';
     let at = 4, more = false, base = today(), auto = true, t0 = base, ym = base.slice(0, 7), n = 0;
     const sh = (m, k) => { const [y, o] = m.split('-').map(Number); return localISO(new Date(y, o - 1 + k, 1)).slice(0, 7); }, cols = () => Math.min(4, Math.max(1, Math.floor((D.body.clientWidth - 8) / 218)));
     const near = (d, s) => { for (let k = 1; k <= 7; k++) { const x = addDays(d, s * k); if (!gnOff(x)) return gnF(x).slice(5); } return ''; };
     const inp = el('input', { type: 'date', id: 'gmD', min: '2020-01-01', max: '2099-12-31' }), tb = el('button', { type: 'button', text: '오늘' }), res = el('div', { class: 'r big' }), ex = el('div', { class: 'r' }), mo = el('button', { type: 'button', class: 'mo' }), rng = el('span'), ms = el('div', { class: 'ms' }), nt = el('div', { class: 'nt', text: '2028년 공휴일은 아직 반영하지 않았어요' });
     const setBase = (d, a) => { base = d; auto = !!a; at = 4; draw(); }, move = k => { ym = sh(ym, k); draw(); };
-    // 처음에는 4·8·12주만, 나머지(16~52주)는 '더 보기'를 눌렀을 때만(원장 12-26). 12주 제형에 해당하는 12·24·36·48주는 황동색
+    // 처음에는 4·8·12·13주만(13주는 원장 12-30), 나머지(16~52주)는 '더 보기'를 눌렀을 때만(원장 12-26). 12주 제형에 해당하는 12·13·24·36·48주는 황동색
     // 3주·11주는 주사가 아니라 팔로업 날(원장 12-26) — 초록 테두리로 구분
-    const FU = [3, 11], WK = [3, 4, 8, 11, 12, ...Array.from({ length: 10 }, (_, i) => 16 + i * 4)], kc = w => FU.includes(w) ? 'wf' : w % 12 ? 'w4' : 'w12';
-    const row = (wk, d) => { const off = gnOff(d); return el('button', { type: 'button', class: kc(wk) + (off ? ' off' : ''), title: `${gnF(d)}${off ? ' 휴진 — 아래는 앞뒤로 가까운 진료일' : ''} · 누르면 그 달을 보여 줘요`, onclick: () => { ym = d.slice(0, 7); draw(); } }, el('i', { text: wk + '주' }), el('span', {}, el('b', { text: wk > 12 ? gnF(d).slice(2) : gnF(d) }), FU.includes(wk) ? el('em', { text: '팔로업' }) : null), off ? el('small', { text: `진료 ${[near(d, -1), near(d, 1)].filter(Boolean).join('·')}` }) : null); };
+    const FU = [3, 11], WK = [3, 4, 8, 11, 12, 13, ...Array.from({ length: 10 }, (_, i) => 16 + i * 4)], kc = w => FU.includes(w) ? 'wf' : w === 13 || w % 12 === 0 ? 'w12' : 'w4';
+    const row = (wk, d) => { const off = gnOff(d); return el('button', { type: 'button', class: kc(wk) + (off ? ' off' : ''), title: `${gnF(d)}${off ? ' 휴진 — 아래는 앞뒤로 가까운 진료일' : ''} · 누르면 그 달을 보여 줘요`, onclick: () => { ym = d.slice(0, 7); draw(); } }, el('i', { text: wk + '주' }), el('span', {}, el('b', { text: wk > 13 ? gnF(d).slice(2) : gnF(d) }), FU.includes(wk) ? el('em', { text: '팔로업' }) : null), off ? el('small', { text: `진료 ${[near(d, -1), near(d, 1)].filter(Boolean).join('·')}` }) : null); };
     const month = (m, T) => { const f = m + '-01', lead = new Date(f + 'T00:00:00').getDay(), len = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
       return el('div', { class: 'm' }, el('b', { text: `${+m.slice(0, 4)}년 ${+m.slice(5)}월` }), el('div', { class: 'g' }, ...[...'일월화수목금토'].map(x => el('span', { text: x })), ...Array.from({ length: lead }, () => el('span')),
         ...Array.from({ length: len }, (_, i) => { const d = addDays(f, i), wk = T.get(d), k = wk ? kc(wk) : d === base ? 'base' : ''; return el('button', { type: 'button', class: [k, gnOff(d) && !/^w/.test(k) ? 'x' : '', d === t0 ? 'now' : ''].filter(Boolean).join(' '), title: `${gnF(d)}${wk ? ` · ${wk}주${FU.includes(wk) ? ' 팔로업' : ''}` : ''} — 누르면 이날부터 셈`, text: i + 1, onclick: () => setBase(d) }); }))); };
-    const draw = () => { const L = WK.filter(w => more || w <= 12).map(w => [addDays(base, w * 7), w]), T = new Map(L); if (inp.value !== base) inp.value = base; tb.className = base === t0 ? 'on' : ''; n = cols(); const R = L.map(([d, w]) => row(w, d)); res.replaceChildren(...R.slice(0, 5)); ex.hidden = !more; ex.style.gridTemplateRows = `repeat(${Math.ceil(10 / Math.max(2, n))},auto)`; ex.replaceChildren(...R.slice(5)); mo.textContent = more ? '접기 ▴' : '16주~52주 더 보기 ▾'; mo.setAttribute('aria-expanded', String(more)); nt.hidden = !L.some(x => x[0] >= '2028'); bar(); rng.textContent = '빨강은 휴진 · 날짜 누르면 그날부터 셈'; ms.replaceChildren(...Array.from({ length: n }, (_, i) => month(sh(ym, i), T))); };
+    const draw = () => { const L = WK.filter(w => more || w <= 13).map(w => [addDays(base, w * 7), w]), T = new Map(L); if (inp.value !== base) inp.value = base; tb.className = base === t0 ? 'on' : ''; n = cols(); const R = L.map(([d, w]) => row(w, d)); res.replaceChildren(...R.slice(0, 6)); ex.hidden = !more; ex.style.gridTemplateRows = `repeat(${Math.ceil(10 / Math.max(2, n))},auto)`; ex.replaceChildren(...R.slice(6)); mo.textContent = more ? '접기 ▴' : '16주~52주 더 보기 ▾'; mo.setAttribute('aria-expanded', String(more)); nt.hidden = !L.some(x => x[0] >= '2028'); bar(); rng.textContent = '빨강은 휴진 · 날짜 누르면 그날부터 셈'; ms.replaceChildren(...Array.from({ length: n }, (_, i) => month(sh(ym, i), T))); };
     inp.addEventListener('input', () => { if (/^20[2-9]\d-\d\d-\d\d$/.test(inp.value)) { ym = inp.value.slice(0, 7); setBase(inp.value); } });
     // 띠: 처음엔 4주, 화살표로 3·8·11·12·16…52주. 맞은 날을 바꾸면 4주로 돌아옴
     const size = z => { try { W.resizeBy(z[0] - W.innerWidth, z[1] - W.innerHeight); } catch (e) {} };
@@ -121,6 +121,6 @@
     box.append(el('details', { open: '' }, el('summary', { text: '작업줄에 아이콘 만드는 법 (크롬)' }), el('ol', {}, ...['위의 "작업줄 아이콘으로 설치" 누르기. 버튼이 없으면 오른쪽 위 ⋮ → 전송, 저장 및 공유 → "페이지를 앱으로 설치"', '예약 달력이 열리면 작업줄에 생긴 아이콘을 오른쪽 클릭 → "작업 표시줄에 고정"', 'PC를 켤 때 저절로 뜨게 하려면 주소창에 chrome://apps → 예약 달력 오른쪽 클릭 → "시작할 때 실행"'].map(t => el('li', { text: t }))), el('div', { text: '메뉴 이름은 크롬 버전에 따라 조금 다를 수 있어요.' }))); }
   gnMini(window, box);
   // 설치한 창이 크게 열리면 작은 달력 크기로 줄임(직원이 줄이거나 옮긴 크기는 브라우저가 기억)
-  if (APP && window.innerWidth > 700) { try { window.resizeTo(320, 640); } catch (e) {} }
+  if (APP && window.innerWidth > 700) { try { window.resizeTo(320, 680); } catch (e) {} }
 })();
 </script></body></html>
