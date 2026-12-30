@@ -422,7 +422,7 @@
 .ib-f button.zero{color:#9ca3af}.ib-r.zero{grid-template-columns:24px 120px minmax(0,1fr);cursor:default;opacity:.75}.ib-r.zero:hover{background:none}.ib-z{font-size:12px;color:var(--muted);white-space:nowrap}
 @media (max-width:700px){.ib-r{grid-template-columns:22px 44px minmax(0,1fr) auto}.ib-r.zero{grid-template-columns:22px 104px minmax(0,1fr)}.ib-a{grid-column:3/5;justify-content:flex-start}.ib-age{grid-column:4;grid-row:1}}
 .rc-up{font-size:11.5px;font-weight:700;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px;white-space:nowrap}.rc-up.ok{color:var(--ok);background:#e7f4ee}.rc-unote{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4f4;border:1px solid #fecaca;font-size:13.5px;line-height:1.6}
-.rc-pay{border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.rc-pay:hover{background:#fff4f4}.rc-pay.on{background:#b91c1c;border-color:#b91c1c;color:#fff}.rc-pay.ok{border-color:#cfe7dc;color:var(--ok);background:#f3faf6;cursor:default}.rc-n{display:inline-block;margin-left:5px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;min-width:17px;padding:0 5px;border-radius:999px;text-align:center;box-sizing:border-box}.rc-pay.no{cursor:default}.rc-pay.no:not(.on):hover{background:#fff}.rc-two{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.rc-pay.none{border-color:transparent;color:#c0c4cc;cursor:default;background:none;font-weight:500}
+.rc-pay{border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.rc-pay:hover{background:#fff4f4}.rc-pay.on{background:#b91c1c;border-color:#b91c1c;color:#fff}.rc-pay.ok{border-color:#cfe7dc;color:var(--ok);background:#f3faf6;cursor:default}.rc-ask{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.rc-ask b,.rc-ask small{display:block}.rc-ask small{color:var(--muted,#6b7280);margin-top:2px}.rc-n{display:inline-block;margin-left:5px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;min-width:17px;padding:0 5px;border-radius:999px;text-align:center;box-sizing:border-box}.rc-pay.no{cursor:default}.rc-pay.no:not(.on):hover{background:#fff}.rc-two{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.rc-pay.none{border-color:transparent;color:#c0c4cc;cursor:default;background:none;font-weight:500}
 .rc-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-2);cursor:pointer}.rc-r:first-child{border-top:0}.rc-r:hover{background:#fafbfb}
 @media (max-width:700px){.rc-r{grid-template-columns:52px minmax(0,1fr) auto}.rc-r>.rc-pay,.rc-r>.rc-two{grid-column:2/3;justify-self:start}.rc-r>.rc-pay+*,.rc-r>.rc-two+*{justify-self:end}}
   .rc-k{font-size:12px;font-weight:700;color:var(--ink-2);background:#f1f3f4;border-radius:6px;padding:2px 0;text-align:center}.rc-m b{display:block;font-size:14px}.rc-m small{color:var(--muted);font-size:12px}.rc-a{font-size:14px}
@@ -3338,9 +3338,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       (edu.licenses || []).forEach(l => { if (!l.next_due || (!ed && l.staff_id !== me.id)) return; const n = dayDiff(l.next_due); if (n <= 90) add(n < 0 ? 'danger' : 'warn', '🪪', `${staffName(l.staff_id)} 면허 신고 ${n < 0 ? '기한 지남' : 'D-' + n}`, fmtDate(l.next_due) + '까지', 'edu', 1); }); }
     { const rp = (typeof receipts !== 'undefined' ? receipts : []).filter(r => r.status === 'requested' && r.staff_id === me.id);
       if (rp.length) add('warn', '🧾', `수령증 ${rp.length}건 서명해 주세요`, rp.map(r => r.content).slice(0, 2).join(', '), 'receipt', rp.length);
-      const up = (typeof receipts !== 'undefined' ? receipts : []).filter(rcOwe), ask = up.some(r => r.unpaid_at);
+      const up = (typeof receipts !== 'undefined' ? receipts : []).filter(rcOwe), ask = up.some(r => r.unpaid_at), cf = isOwner() ? receipts.filter(rcConf) : [];
+      if (cf.length) add('warn', '💸', `입금 확인할 수령증 ${cf.length}건`, '직원이 받았다고 했어요 · 받은 요청에서 "입금했어요"를 눌러 주세요', 'inbox', cf.length);
       if (up.length && isOwner()) add('danger', '💸', `미수령 수령증 ${up.length}건`, ask ? '직원이 입금 확인을 요청했어요 · 받은 요청에서 확인' : '받은 요청에서 확인해 주세요', 'inbox', up.length);
-      else if (up.length) add('danger', '💸', `미수령 수령증 ${up.length}건`, '받았으면 수령증에서 "받았어요"를 눌러 주세요', 'receipt', up.length); }
+      else if (up.length) add('danger', '💸', `미수령 수령증 ${up.length}건`, up.some(r => r.asked_at) ? '원장님이 확인을 부탁하셨어요 · 수령하셨다면 "받았어요"를 눌러 주세요' : '받았으면 수령증에서 "받았어요"를 눌러 주세요', 'receipt', up.length); }
     const rank = { danger: 0, warn: 1, info: 2 };
     return out.sort((a, b) => rank[a.lv] - rank[b.lv]);
   }
@@ -3460,9 +3461,10 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   // ----- 🧾 수령증 (원장 ↔ 본인만) -----
   let receipts = [], rcFilter = 'all', rcMonth = today().slice(0, 7);
   const RK = { cash: '현금', gift: '상품권', other: '기타' };
-  async function loadReceipts() { try { receipts = await rpc('receipt_list') || []; rcBadges(); } catch (e) { console.error(e); } }
-  // 돈을 받았는지: 기본은 미수령. 직원이 "받았어요"(또는 원장이 "입금했어요")을 눌러 paid_at이 생겨야 수령
-  const rcOwe = r => r.status !== 'void' && !r.paid_at && (r.status === 'signed' || !!r.unpaid_at);
+  async function loadReceipts() { try { receipts = await rpc('receipt_list') || []; rcBadges(); rcAskPop(); } catch (e) { console.error(e); } }
+  // 돈을 받았는지: 기본은 미수령 → 직원이 "받았어요"(received_at) → 원장이 "입금했어요"(paid_at)로 마무리. 원장이 먼저 눌러도 끝난다
+  const rcGot = r => !!(r.received_at || r.paid_at), rcConf = r => r.status !== 'void' && !!r.received_at && !r.paid_at;
+  const rcOwe = r => r.status !== 'void' && !rcGot(r) && (r.status === 'signed' || !!r.unpaid_at);
   const rcName = r => (wf.staff.find(s => s.id === r.staff_id) || {}).name || staffName(r.staff_id) || '';
   function rcDoc(r, forPrint) {  // 수령증 양식
     const d = new Date(r.issued_on + 'T00:00:00');
@@ -3596,18 +3598,38 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         try { await rpc('receipt_create', { p: { staff_id: who.value, kind, content: content.value, amount: +amount.value, issued_on: date.value, note: note.value } }); closeModal(); toast('서명 요청을 보냈어요'); await loadReceipts(); renderReceipts(); } catch (e) { toast(errMsg(e)); } }),
         btn('취소', '', closeModal))));
   }
-  // 수령 칸: 기본 미수령, 직원이 받으면 "받았어요"를 누름. 원장은 상태만 봄
+  // 수령 칸: 기본 미수령, 직원이 받으면 "받았어요"를 누름. 원장은 미수령이면 "확인 부탁", 직원이 받았다고 하면 "입금했어요"
   function rcPayCell(r) {
     const mine = r.staff_id === me.id && !isOwner(), stop = f => ev => { ev.stopPropagation(); f(); };
     if (r.status === 'void') return el('span');
-    if (r.paid_at) return el('span', { class: 'rc-pay ok', text: '수령 ✓' });
+    if (isOwner() && rcConf(r)) return el('span', { class: 'rc-two' }, el('span', { class: 'rc-pay ok', text: '직원 수령 ✓' }), btn('입금했어요', 'primary sm', stop(() => rcPaid(r))));
+    if (rcGot(r)) return el('span', { class: 'rc-pay ok', text: '수령 ✓' });
     if (!rcOwe(r)) return el('span', { class: 'rc-pay none', text: '' });
     const tag = el('span', { class: 'rc-pay no' + (r.unpaid_at ? ' on' : ''), title: r.unpaid_note || '', text: r.unpaid_at ? '💸 미수령 · 확인 요청' : '미수령' });
-    return mine && r.status === 'signed' ? el('span', { class: 'rc-two' }, tag, el('button', { type: 'button', class: 'btn primary sm', title: '돈이나 상품권을 받았으면 눌러 주세요', text: '받았어요', onclick: stop(() => rcUnpaid(r, false)) })) : tag;
+    return mine && r.status === 'signed' ? el('span', { class: 'rc-two' }, tag, el('button', { type: 'button', class: 'btn primary sm', title: '돈이나 상품권을 받았으면 눌러 주세요', text: '받았어요', onclick: stop(() => rcUnpaid(r, false)) }))
+      : isOwner() && rcCanAsk(r) ? el('span', { class: 'rc-two' }, tag, rcAskBtn(r, stop)) : tag;
   }
-  // 빨간 숫자: 원장은 금고 메뉴와 금고 안 수령증 탭(미수령), 직원은 복지·수령증 메뉴(서명할 것 + 미수령).
+  // 원장 → 직원 "확인 부탁": 누를 때만 한 번 감(자동 반복 없음). 같은 날에는 다시 못 누름
+  const rcCanAsk = r => rcOwe(r) && r.status === 'signed' && !r.unpaid_at, rcAsked = r => !!r.asked_at && localISO(r.asked_at) === today();
+  const rcAskBtn = (r, stop) => { const b = btn(rcAsked(r) ? '오늘 부탁함 ✓' : '확인 부탁', 'sm', stop ? stop(() => rcAsk(r)) : () => rcAsk(r)); b.disabled = rcAsked(r); b.title = '직원에게 "수령하셨다면 받았어요를 눌러 주세요"가 떠요'; return b; };
+  const rcSync = async () => { await loadReceipts(); renderReceipts(); renderInbox(); renderHome(); };
+  async function rcAsk(r) { try { await rpc('receipt_ask', { p_id: r.id }); closeModal(); toast(`${rcName(r)} 님께만 확인을 부탁했어요`); } catch (e) { toast(/ALREADY/.test((e && e.message) || '') ? '그 사이에 직원이 "받았어요"를 눌렀어요' : errMsg(e)); } await rcSync(); }
+  async function rcPaid(r) { try { await rpc('receipt_paid', { p_id: r.id }); closeModal(); toast(r.unpaid_at ? `${rcName(r)} 님께만 알렸어요` : '입금까지 확인했어요'); await rcSync(); } catch (e) { toast(errMsg(e)); } }
+  // 직원: 부탁을 받으면 앱에 창이 한 번 뜬다(휴대폰 알림을 안 켠 사람도 보게). 글을 쓰는 중이거나 다른 창이 있으면 다음 새로고침(30초) 때
+  function rcAskPop() {
+    if (!me || isOwner() || me.limited || PANE) return;
+    const L = receipts.filter(r => r.staff_id === me.id && rcCanAsk(r) && r.asked_at); if (!L.length) return;
+    const k = 'kt_rcask_' + me.id, last = L.map(r => new Date(r.asked_at).getTime()).sort((a, b) => b - a)[0]; try { if (+localStorage.getItem(k) >= last) return; } catch (e) {}
+    if ($('#modalBg').classList.contains('show') || $('#ackGate') || typing()) return;
+    try { localStorage.setItem(k, last); } catch (e) {}
+    let left = L.length; const row = r => { const cell = el('div', { class: 'rc-two', style: 'justify-content:flex-end' });
+      cell.append(btn('아직이요', 'sm', () => rcUnpaidAsk(r)), btn('받았어요', 'primary sm', async ev => { ev.currentTarget.disabled = true; try { await rpc('receipt_unpaid', { p_id: r.id, p_on: false, p_note: null }); cell.replaceChildren(el('span', { class: 'rc-pay ok', text: '수령 ✓' })); if (!--left) { closeModal(); toast('확인해 주셔서 고마워요'); } await rcSync(); } catch (e) { toast(errMsg(e)); cell.querySelectorAll('button').forEach(b => b.disabled = false); } }));
+      return el('div', { class: 'rc-ask' }, el('div', {}, el('b', { text: r.content }), el('small', { text: `${won(r.amount)} · ${fmtDate(r.issued_on)}` })), cell); };
+    openModal(el('div', {}, el('h3', { text: '수령 확인을 부탁드려요' }), el('div', { class: 'note', style: 'line-height:1.6', text: '수령하셨다면 "받았어요"를 눌러 주세요. 아직 못 받으셨으면 "아직이요"를 누르면 원장님께만 전해져요.' }), ...L.map(row), el('div', { class: 'actions' }, btn('나중에', '', closeModal))));
+  }
+  // 빨간 숫자: 원장은 금고 메뉴와 금고 안 수령증 탭(미수령 + 입금 확인할 것), 직원은 복지·수령증 메뉴(서명할 것 + 미수령).
   // 수령증 화면을 열지 않아도 보이게, 자료를 받자마자(loadReceipts)와 금고를 그릴 때마다(renderVault) 부른다
-  function rcBadges() { if (!me) return; const own = isOwner(), oweN = receipts.filter(rcOwe).length, mine = receipts.filter(r => r.staff_id === me.id && (r.status === 'requested' || rcOwe(r))).length;
+  function rcBadges() { if (!me) return; const own = isOwner(), oweN = receipts.filter(r => rcOwe(r) || rcConf(r)).length, mine = receipts.filter(r => r.staff_id === me.id && (r.status === 'requested' || rcOwe(r))).length;
     [['#sRc', own ? 0 : mine], ['#rcCnt', own ? 0 : mine], ['#rcNavCnt', own ? 0 : mine], ['#sVault', own ? oweN : 0], ['#vaultCnt', own ? oweN : 0], ['#vRcCnt', own ? oweN : 0]].forEach(([s, n]) => { const b = $(s); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } });
     if (!own) { const b = $('#sWf'); b.textContent = mine; b.style.display = mine ? '' : 'none'; } }
   function renderReceipts() {
@@ -3628,7 +3650,9 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { style: 'display:flex;gap:6px' }, own ? btn('＋ 수령증 보내기', 'primary sm', rcForm) : btn('＋ 수령증 작성', 'primary sm', rcStaffForm)))];
     if (own) kids.push(el('div', { class: 'kinds', style: 'margin-bottom:10px' }, ...[['all', '전체'], ...wf.staff.filter(s => s.role !== 'owner' && s.active !== false).map(s => [s.id, s.name])].map(([id, n]) => el('button', { type: 'button', class: rcFilter === id ? 'on' : '', text: n, onclick: () => { rcFilter = id; renderReceipts(); } }))));
     const unp = list.filter(rcOwe), owe = won(unp.reduce((a, r) => a + r.amount, 0));
-    if (unp.length) kids.push(el('div', { class: 'tgroup', style: 'color:#b91c1c', text: own ? `미수령 · ${unp.length}건 · ${owe}  (드렸으면 눌러서 "입금했어요")` : `미수령 · ${unp.length}건 · ${owe}  (받았으면 "받았어요"를 눌러 주세요)` }));
+    if (unp.length) kids.push(el('div', { class: 'tgroup', style: 'color:#b91c1c', text: own ? `미수령 · ${unp.length}건 · ${owe}  (기억이 안 나면 "확인 부탁")` : `미수령 · ${unp.length}건 · ${owe}  (받았으면 "받았어요"를 눌러 주세요)` }));
+    const cf = own ? list.filter(rcConf) : [];
+    if (cf.length) kids.push(el('div', { class: 'tgroup', style: 'color:var(--ok)', text: `직원이 받았다고 한 것 · ${cf.length}건 · ${won(cf.reduce((a, r) => a + r.amount, 0))}  ("입금했어요"를 누르면 끝나요)` }));
     if (pend.length) kids.push(el('div', { class: 'tgroup', style: 'color:var(--warn)', text: own ? `서명 기다리는 중 · ${pend.length}` : `서명해 주세요 · ${pend.length}` }), el('div', { class: 'bl' }, ...pend.map(row)));
     months.forEach(m => { const g = list.filter(r => r.status === 'signed' && r.issued_on.startsWith(m)); if (!g.length) return;
       kids.push(el('div', { class: 'tgroup', style: 'display:flex;justify-content:space-between;align-items:center' }, el('span', { text: `${m.replace('-', '년 ')}월 · ${g.length}건 · ${won(g.reduce((a, r) => a + r.amount, 0))}` }),
@@ -3642,7 +3666,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'note', style: 'line-height:1.7', text: `${rcName(r)} · ${r.content} · ${won(r.amount)} · ${fmtDate(r.issued_on)}` + (r.status === 'signed' ? '\n서명까지 끝난 수령증이에요. 삭제하면 서명과 함께 완전히 지워지고 되돌릴 수 없어요.' + (r.sent_tax_at ? '\n세무사에게 이미 보낸 것으로 표시돼 있어요.' : '') : '\n삭제하면 되돌릴 수 없어요.'), style: 'white-space:pre-line;line-height:1.7' }),
       el('div', { class: 'actions' }, btn('삭제', 'danger', async ev => { ev.currentTarget.disabled = true; try { await rpc('receipt_delete', { p_id: r.id }); closeModal(); await loadReceipts(); renderReceipts(); toast('삭제했어요'); } catch (e) { toast(errMsg(e)); closeModal(); } }), btn('취소', '', closeModal))));
   }
-  async function rcUnpaid(r, on, note) { try { await rpc('receipt_unpaid', { p_id: r.id, p_on: on, p_note: note || null }); closeModal(); toast(on ? '원장님께만 입금 확인을 요청했어요' : '수령으로 표시했어요'); await loadReceipts(); renderReceipts(); renderHome(); } catch (e) { toast(errMsg(e)); } }
+  async function rcUnpaid(r, on, note) { try { await rpc('receipt_unpaid', { p_id: r.id, p_on: on, p_note: note || null }); closeModal(); toast(on ? '원장님께만 입금 확인을 요청했어요' : '원장님께 받았다고 전했어요'); await loadReceipts(); renderReceipts(); renderHome(); } catch (e) { toast(errMsg(e)); } }
   function rcUnpaidAsk(r) {
     const ta = el('textarea', { rows: 2, placeholder: '메모 (선택) 예: 12/10 제출했는데 아직 안 들어왔어요' });
     openModal(el('div', {}, el('h3', { text: '💸 입금 확인 요청' }), el('div', { class: 'note', text: `${r.content} · ${won(r.amount)} · ${fmtDate(r.issued_on)}` }),
@@ -3653,11 +3677,14 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   function rcView(r) {
     const mine = r.staff_id === me.id && !isOwner(), live = r.status !== 'void';
     const up = r.unpaid_at ? el('div', { class: 'rc-unote' }, el('b', { text: `💸 ${isOwner() ? rcName(r) + ' 님이' : '내가'} 입금 확인을 요청했어요 · ${fmtDT(r.unpaid_at)}` }), r.unpaid_note ? el('div', { text: r.unpaid_note }) : null)
-      : r.paid_at ? el('div', { class: 'note', style: 'margin:8px 0', text: `✓ 수령 · ${fmtDT(r.paid_at)}` }) : null;
+      : rcGot(r) ? el('div', { class: 'note', style: 'margin:8px 0', text: (r.received_at ? `✓ ${isOwner() ? '직원 수령' : '수령'} · ${fmtDT(r.received_at)}` : '') + (r.paid_at && r.paid_at !== r.received_at ? `${r.received_at ? '\n' : ''}✓ 원장님 입금 확인 · ${fmtDT(r.paid_at)}` : '') })
+      : isOwner() && r.asked_at ? el('div', { class: 'note', style: 'margin:8px 0', text: `확인을 부탁했어요 · ${fmtDT(r.asked_at)}` }) : null;
+    if (up) up.style.whiteSpace = 'pre-line';
     openModal(el('div', {}, rcDoc(r), up, el('div', { class: 'actions' },
       mine && rcOwe(r) ? btn('받았어요', 'primary', () => rcUnpaid(r, false)) : null,
-      mine && live && !r.unpaid_at ? btn(r.paid_at ? '잘못 눌렀어요 · 아직 못 받음' : '💸 원장님께 입금 확인 요청', '', () => rcUnpaidAsk(r)) : null,
-      isOwner() && rcOwe(r) ? btn('입금했어요', 'primary', async () => { try { await rpc('receipt_paid', { p_id: r.id }); closeModal(); toast(r.unpaid_at ? `${rcName(r)} 님께만 알렸어요` : '수령으로 표시했어요'); await loadReceipts(); renderReceipts(); renderHome(); } catch (e) { toast(errMsg(e)); } }) : null,
+      mine && live && !r.unpaid_at ? btn(rcGot(r) ? '잘못 눌렀어요 · 아직 못 받음' : '💸 원장님께 입금 확인 요청', '', () => rcUnpaidAsk(r)) : null,
+      isOwner() && rcCanAsk(r) ? rcAskBtn(r) : null,
+      isOwner() && (rcOwe(r) || rcConf(r)) ? btn('입금했어요', 'primary', () => rcPaid(r)) : null,
       r.status === 'signed' && isOwner() ? btn('📤 사진으로 보내기', 'primary', () => rcSend([r], `수령증 · ${rcName(r)}`)) : null,
       r.status === 'signed' ? btn('인쇄·PDF', '', () => rcPrint([r], `수령증 ${rcName(r)} ${r.issued_on}`)) : null,
       isOwner() || (r.staff_id === me.id && r.origin === 'staff') ? btn('삭제', 'danger', () => rcDelete(r)) : null,
@@ -3746,15 +3773,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       acts: [['승인', 'ok', () => decideLeave(l, 'approved')], ['반려', 'danger', () => { const ta = el('textarea', { placeholder: '사유 (선택)' }); openModal(el('div', {}, el('h3', { text: '휴가 반려' }), ta, el('div', { class: 'actions' }, btn('반려', 'danger', () => { closeModal(); decideLeave(l, 'rejected', ta.value.trim()); }), btn('취소', '', closeModal)))); }]], go: () => showTab('welfare') }));
     posts.filter(p => p.review === 'requested').forEach(p => add('content', { ic: '🎬', who: p.created_by, title: p.title || p.body || '(제목 없음)', sub: (p.channel || '') + ((dueInfo(p) || {}).over ? ' · 검토 마감 지남' : p.review_due ? ` · ${fmtDate(p.review_due).slice(5)}까지` : ''), at: p.created_at, urgent: !!(dueInfo(p) || {}).over,
       acts: [['열기', 'primary', () => openPostsFor([p])]], go: () => openPostsFor([p]) }));
-    (receipts || []).filter(rcOwe).forEach(r => add('receipt', { ic: '💸', who: r.staff_id, title: `${r.content} ${won(r.amount)}`, sub: r.unpaid_at ? '입금 확인 요청' + (r.unpaid_note ? ' · ' + r.unpaid_note : '') : '미수령 · 직원이 아직 "받았어요"를 누르지 않음', at: r.unpaid_at || r.signed_at || r.created_at, urgent: !!r.unpaid_at,
-      acts: [['입금했어요', 'primary', async () => { try { await rpc('receipt_paid', { p_id: r.id }); toast(r.unpaid_at ? `${rcName(r)} 님께만 알렸어요` : '수령으로 표시했어요'); await loadReceipts(); renderReceipts(); renderInbox(); renderHome(); } catch (e) { toast(errMsg(e)); } }]], go: () => rcView(r) }));
+    (receipts || []).filter(r => rcOwe(r) || rcConf(r)).forEach(r => { const cf = rcConf(r), ask = rcCanAsk(r); add('receipt', { ic: cf ? '✅' : '💸', who: r.staff_id, title: `${r.content} ${won(r.amount)}`,
+      sub: cf ? '직원이 받았다고 했어요 · "입금했어요"를 누르면 끝나요' : r.unpaid_at ? '입금 확인 요청' + (r.unpaid_note ? ' · ' + r.unpaid_note : '') : r.asked_at ? `${fmtDate(localISO(r.asked_at)).slice(5)} 확인을 부탁함 · 아직 답이 없어요` : '미수령 · 직원이 아직 "받았어요"를 누르지 않음', at: cf ? r.received_at : r.unpaid_at || r.signed_at || r.created_at, urgent: !!r.unpaid_at,
+      acts: [ask ? (rcAsked(r) ? null : ['확인 부탁', '', () => rcAsk(r)]) : ['입금했어요', 'primary', () => rcPaid(r)]].filter(Boolean), go: () => rcView(r) }); });
     // 원장님이 챙길 것(직원이 기다리는 돈·처리): 생일 상여금, 근속 포상금, 미사용 연차 수당, 쿠팡 결제내역, 오래 보류된 구매
     try { remindItems().filter(r => ['🎂', '🎖', '💰', '🧾', '⏸'].includes(r.ic)).forEach(r => add('etc', { ic: r.ic, who: null, title: r.title, sub: r.sub || '', at: null, urgent: r.lv === 'danger',
       acts: [['열기', '', () => r.go ? r.go() : showTab(r.tab)]], go: () => r.go ? r.go() : showTab(r.tab) })); } catch (e) { console.error(e); }
     out.forEach(x => { x.age = days(x.at); x.name = nm(x.who); });
     return out;
   }
-  const IBC = { buy: ['🛒', '구매 승인'], pay: ['💳', '결제 대기'], task: ['✅', '할일 요청'], leave: ['🌿', '휴가 신청'], content: ['🎬', '콘텐츠 검토'], receipt: ['💸', '수령증 미수령'], etc: ['📌', '원장님이 챙길 것'] };
+  const IBC = { buy: ['🛒', '구매 승인'], pay: ['💳', '결제 대기'], task: ['✅', '할일 요청'], leave: ['🌿', '휴가 신청'], content: ['🎬', '콘텐츠 검토'], receipt: ['💸', '수령증 확인'], etc: ['📌', '원장님이 챙길 것'] };
   function renderInbox() {
     const L = inboxItems(), n = L.length;
     [['#ibCnt', n], ['#sInbox', n]].forEach(([q, v]) => { const b = $(q); if (b) { b.textContent = v; b.style.display = v ? '' : 'none'; } });
@@ -3770,7 +3798,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       el('div', { class: 'ib-a' }, ...(x.acts || []).map(([t, c, f]) => btn(t, c + ' sm', ev => { ev.stopPropagation(); f(); }))));
     const kids = [el('div', { class: 'ib-top' }, el('div', {}, el('h2', { text: '📥 받은 요청' }), el('div', { class: 'note', text: n ? `처리를 기다리는 ${n}건${old ? ` · 오래됐거나 급한 것 ${old}건` : ''} · 오래된 순` : '모두 처리했어요' })),
       el('div', { class: 'note', text: '직원이 보낸 요청과 원장님이 챙길 것을 모두 모았어요' })), chips];
-    const EMPTY = { buy: '승인 기다리는 구매 없음', pay: '결제 기다리는 것 없음', task: '처리할 할일 없음', leave: '승인 기다리는 휴가 없음', content: '검토 요청 없음', receipt: '미수령 없음 (직원이 수령증에서 "받았어요"를 누르면 여기서 빠져요)', etc: '챙길 것 없음' };
+    const EMPTY = { buy: '승인 기다리는 구매 없음', pay: '결제 기다리는 것 없음', task: '처리할 할일 없음', leave: '승인 기다리는 휴가 없음', content: '검토 요청 없음', receipt: '미수령·입금 확인할 것 없음', etc: '챙길 것 없음' };
     const zeros = Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && !cnt(c));
     Object.keys(IBC).filter(c => (ibCat === 'all' || ibCat === c) && cnt(c)).forEach(c => {
       const g = L.filter(x => x.cat === c).sort((a, b) => (b.urgent - a.urgent) || String(a.at).localeCompare(String(b.at)));
@@ -6497,7 +6525,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   // 수령증(월급 밖에 준 돈)을 사람·종류별로 묶는다. 종류는 내용 글자로 어림: 상여 / 복지 / 수당·업무 / 기타
   const SB_RK = [['상여', /상여|보너스|인센|성과|격려/], ['복지', /복지|여행|숙박|파크|휴가|선물|호텔|리조트|힐링/], ['수당·업무', /수당|교통|교육|마케팅|미화|당직|야간|연장|출장|식대/]];
   function sbRc(rc) { const by = new Map(), y1 = (() => { const d = new Date(today() + 'T00:00:00'); d.setFullYear(d.getFullYear() - 1); return localISO(d); })(); let lo = null, hi = null, oweN = 0, oweW = 0;
-    for (const r of rc || []) { if (r.status === 'void' || !(+r.amount > 0)) continue; if (!r.paid_at) { oweN++; oweW += +r.amount; continue; } const n = rcName(r); if (!n) continue; if (!by.has(n)) by.set(n, { n, sum: 0, y: 0, cnt: 0, k: {} }); const o = by.get(n), k = (SB_RK.find(x => x[1].test(r.content || '')) || ['기타'])[0];
+    for (const r of rc || []) { if (r.status === 'void' || !(+r.amount > 0)) continue; if (!rcGot(r)) { oweN++; oweW += +r.amount; continue; } const n = rcName(r); if (!n) continue; if (!by.has(n)) by.set(n, { n, sum: 0, y: 0, cnt: 0, k: {} }); const o = by.get(n), k = (SB_RK.find(x => x[1].test(r.content || '')) || ['기타'])[0];
       o.sum += +r.amount; o.cnt++; o.k[k] = (o.k[k] || 0) + +r.amount; if (r.issued_on > y1) o.y += +r.amount; if (!lo || r.issued_on < lo) lo = r.issued_on; if (!hi || r.issued_on > hi) hi = r.issued_on; }
     return { L: [...by.values()].sort((a, b) => b.sum - a.sum), lo, hi, by, oweN, oweW }; }
   function sbView({ P, cost }, f, rc) {
