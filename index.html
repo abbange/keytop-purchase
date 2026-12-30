@@ -1106,10 +1106,11 @@
   <button class="sn ib-only" data-tab="inbox" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11L20 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg><span class="sn-t">받은 요청<span class="own-i" title="원장만 보여요"></span></span></span><span class="sb" id="sInbox" style="display:none"></span></button>
   <button class="sn" data-tab="todo" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.8-5.4"/></svg><span class="sn-t">할일</span></span><span class="sb" id="sTodo" style="display:none"></span></button>
   <button class="sn" data-tab="notice" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="sn-t">공지사항</span></span><span class="sb" id="sNotice" style="display:none"></span></button>
-  <div class="sec-t">원무</div>
-  <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
+  <div class="sec-t">키탑예약시스템</div>
   <button class="sn" data-tab="fv" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M12 12.300v5M9.500 14.800h5"/></svg><span class="sn-t">초진 빈자리</span></span></button>
   <button class="sn" id="sCalWin" type="button" title="새 탭으로 열려요. 작업줄 아이콘으로 만들 수 있어요"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8 13.500h2M14 13.500h2M8 16.800h2"/></svg><span class="sn-t">예약 달력·만나이 ↗</span></span></button>
+  <div class="sec-t">원무</div>
+  <button class="sn" data-tab="newpt" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="m6 15 4-4.5 3 3L18.5 7"/><path d="M15 7h3.5v3.5"/></svg><span class="sn-t">초진 현황</span></span></button>
   <button class="sn" data-tab="geo" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="sn-t">신환 지역</span></span></button>
   <button class="sn" data-tab="care" type="button" style="display:none"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h7M10 4.5v3.2a6 6 0 1 0 4 0V4.5"/><path d="M9.5 14.5h5M12 12v5"/></svg><span class="sn-t">치료 신환</span></span><span class="sb" id="sCare" style="display:none"></span></button>
   <div class="sub" id="sCareSub" style="display:none"><button class="ss" data-crview="all" type="button">전체 달력</button><button class="ss iv-s2" data-crview="gh" type="button">Growth hormone</button><button class="ss iv-s2" data-crview="gnrh" type="button">GnRH agonist</button><button class="ss" data-crview="stat" type="button">통계</button></div>
@@ -1800,7 +1801,7 @@
     try { items = await rpc('req_list') || []; await Promise.all([loadPayments(), loadTasks(), loadMyTodos(), loadFreqHidden(), loadNotices(), loadEdu(), loadReceipts(), loadPosts(), loadWelfare(), loadBackup(), loadInv(), loadCare(), loadLgChecks(), loadPayMine()]); $('#banner').replaceChildren(); if (bg) bgDraw(); else { renderAll(); renderBackup(); } }
     catch (e) { if (!silent) $('#banner').replaceChildren(el('div', { class: 'banner', text: '불러오기 실패: ' + errMsg(e) })); }
   }
-  // 사이드바 구역 제목(원무·간호·행정·마케팅·원장, 원장 12-16): 그 구역에 보이는 메뉴가 없으면 제목도 숨김
+  // 사이드바 구역 제목(키탑예약시스템·원무·간호·행정·마케팅·원장, 원장 12-16): 그 구역에 보이는 메뉴가 없으면 제목도 숨김
   function secSync() { document.querySelectorAll('#side .sec-t:not(.sec-end)').forEach(h => { let n = h.nextElementSibling, vis = false;
     while (n && !n.classList.contains('sec-t')) { if (n.classList.contains('sn') && n.style.display !== 'none' && getComputedStyle(n).display !== 'none') { vis = true; break; } n = n.nextElementSibling; }
     const d = vis ? '' : 'none'; if (h.style.display !== d) h.style.display = d; }); }
