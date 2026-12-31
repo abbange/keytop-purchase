@@ -4992,7 +4992,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   const crMD = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, crWd = d => '일월화수목금토'[new Date(d + 'T00:00:00').getDay()];
   // ===== 💉 성장호르몬 처방 (원장만): 용량 계산(직원 웹 계산기 옮김) · 영문 처방전 =====
   // 환자 정보는 저장하지 않는다. 저장되는 것은 약 목록(코드·이름·1개 용량·눈금)뿐.
-  const GRX = { view: 'dose', drugs: null, doseEl: null, f: { di: 0, w: '', inc: ['5', '7'], fac: 0.8, fx: '', d: 6, days: '', rnd: 'near', how: 'even', spare: 0, ov: {}, mode: 'w', kd: '', kc: '', rate: 7 } };
+  const GRX = { view: 'dose', drugs: null, doseEl: null, f: { di: 0, w: '', inc: ['5', '7'], st: 0, fac: 0.8, fx: '', d: 6, days: '', rnd: 'near', how: 'even', spare: 0, ov: {}, mode: 'w', kd: '', kc: '', rate: 7 } };
   // 서류 작성(원장 12-16): 성조숙증 진단서 · 진료의뢰서 · 영문 처방전 · 차트 약속문구. 성장호르몬 처방 메뉴는 용량 계산만.
   const DOC = { view: 'dx', phr: null };
   try { const v = localStorage.getItem('kt_doc'); if (['dx', 'ref', 'cert', 'phr'].includes(v)) DOC.view = v; } catch (e) {}
@@ -5019,6 +5019,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   }
   const grxNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; };
   const grxDec = s => { const t = String(s || 0.1); return t.includes('.') ? t.split('.')[1].length : 0; };
+  // 3단계(원장 12-31): 기간 안에 늘 것으로 보는 몸무게를 셋으로 나눠 1 kg 단위로 내림 — 36 kg, 1년 +7 kg이면 36 · 38 · 40. 일수나 1년 증가를 모르면 1년 7 kg으로 봄
+  const grxIncs = () => { const F = GRX.f; if (F.st !== 3) return F.inc; const d = Math.round(grxNum(F.days)), g = (+F.rate || 7) * (d > 0 ? d / 365 : 1), a = Math.max(1, Math.floor(g / 3 + 1e-9)); return [a, Math.max(a + 1, Math.floor(g * 2 / 3 + 1e-9))].map(String); };
   function grxCalc() {
     const F = GRX.f, D = (GRX.drugs || [])[F.di]; if (!D) return null;
     if (F.mode === 'k') { // 용량·개수를 이미 아는 아이 — 몸무게 계산 없이
@@ -5029,7 +5031,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     }
     const w0 = grxNum(F.w), fac = grxNum(F.fx) > 0 ? grxNum(F.fx) : F.fac, step = +D.step > 0 ? +D.step : 0.1, mg = D.unit === 'mg', dec = Math.max(1, grxDec(step));
     if (!(w0 > 0)) return { D, err: '몸무게를 넣어 주세요' };
-    const ws = [w0, ...F.inc.map(grxNum).filter(x => x > 0).map(x => w0 + x)].map(x => Math.round(x * 10) / 10).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
+    const ws = [w0, ...grxIncs().map(grxNum).filter(x => x > 0).map(x => w0 + x)].map(x => Math.round(x * 10) / 10).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
     const M = String(D.marks || '').split(',').map(grxNum).filter(x => x > 0).sort((a, b) => a - b);
     const snap = x => { if (M.length && x >= M[0] - step / 2 && x <= M[M.length - 1] + step / 2) { if (F.rnd === 'down') return [...M].reverse().find(m => m <= x + 1e-9) || M[0]; if (F.rnd === 'up') return M.find(m => m >= x - 1e-9) || M[M.length - 1]; return M.reduce((b, m) => Math.abs(m - x) < Math.abs(b - x) - 1e-9 ? m : b, M[0]); }
       const q = x / step; return Math.max(step, (F.rnd === 'down' ? Math.floor(q + 1e-9) : F.rnd === 'up' ? Math.ceil(q - 1e-9) : Math.round(q)) * step); };
@@ -5227,7 +5229,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const b = el('button', { type: 'button', class: 'btn sm primary grx-cp', text: '복사', onclick: () => grxCopy(o.area ? v.value : v.textContent, b) }); if (!val) b.disabled = true;
     return el('div', { class: 'grx-f' + (o.area ? ' wide' : '') }, el('div', { class: 'grx-fl' }, el('b', { text: lab }), o.sub ? el('small', { text: o.sub }) : null), el('div', { class: 'grx-fv' }, v, b)); };
   // 고른 약과 설정(환자 값 아님)만 이 기기에 기억 — 몸무게·일수·용량·개수는 저장하지 않음. GnRHa는 기억하지 않고 화면을 옮기면 풀림(다음 환자에게 딸려 가지 않게)
-  const GRX_K = 'kt_grx_set', GRX_KEEP = ['mode', 'd', 'fac', 'rate', 'inc', 'rnd', 'how', 'spare'];
+  const GRX_K = 'kt_grx_set', GRX_KEEP = ['mode', 'd', 'fac', 'rate', 'inc', 'st', 'rnd', 'how', 'spare'];
   function grxLoad() { if (GRX.loaded) return; GRX.loaded = true; try { const o = JSON.parse(localStorage.getItem(GRX_K) || '{}') || {}; GRX_KEEP.forEach(k => { if (o[k] != null) GRX.f[k] = o[k]; }); const n = (GRX.drugs || []).findIndex(d => d.label === o.drug); if (n >= 0) GRX.f.di = n; } catch (e) {} }
   function grxSave() { const F = GRX.f, D = (GRX.drugs || [])[F.di], o = {}; if (D) o.drug = D.label; else try { o.drug = (JSON.parse(localStorage.getItem(GRX_K) || '{}') || {}).drug; } catch (e) {} GRX_KEEP.forEach(k => { o[k] = F[k]; }); try { localStorage.setItem(GRX_K, JSON.stringify(o)); } catch (e) {} }
   function grxCert() {
@@ -5237,6 +5239,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     const chips = (vals, cur, set, lab) => el('div', { class: 'grx-ch' }, ...vals.map(v => el('button', { type: 'button', class: String(v) === String(cur) ? 'on' : '', text: lab ? lab(v) : String(v), onclick: () => { set(v); draw(); } })));
     const inp = (val, ph, on, attrs) => { const x = el('input', Object.assign({ value: val, placeholder: ph || '', inputmode: 'decimal', autocomplete: 'off' }, attrs || {})); x.addEventListener('input', () => { on(x.value); out(); }); return x; };
     const lab = (tx, ...k) => el('div', { class: 'grx-l' }, el('span', { text: tx }), ...k);
+    const stSeg = () => chips([0, 3], F.st, v => { F.st = v; F.ov = {}; }, v => v ? '3단계로 나누기' : F.inc.some(Boolean) ? F.inc.filter(Boolean).map(x => '+' + x).join('·') + ' kg' : '직접 넣기');
     const left = el('div', { class: 'card grx-in' }), right = el('div', { class: 'card grx-out' });
     const draw = () => { grxSave();
       const gh = L[F.di], kids = [];
@@ -5252,8 +5255,8 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
           const incs = el('div', { class: 'grx-inc' }, ...F.inc.map((v, i) => el('span', { class: 'grx-incw' }, '+', inp(v, 'kg', x => { F.inc[i] = x; grxSave(); }, { 'aria-label': `예상 증가 ${i + 1}` }), 'kg', el('button', { type: 'button', class: 'grx-x', title: '빼기', text: '×', onclick: () => { F.inc.splice(i, 1); draw(); } }))),
             F.inc.length < 6 ? el('button', { type: 'button', class: 'btn sm', text: '＋ 단계', onclick: () => { F.inc.push(''); draw(); } }) : null);
           const RN = { near: '가까운 값', down: '내림', up: '올림' }, HW = { even: '몸무게 늘 때 맞춰', max: '큰 용량으로 넉넉히' };
-          const dt = el('details', { class: 'gt-d' }, el('summary', {}, '세부 설정 ', el('small', { text: `${F.inc.filter(Boolean).map(x => '+' + x).join('·') || '단계 없음'} kg · ${F.rate ? '1년 ' + F.rate + ' kg' : '거르지 않음'} · ${RN[F.rnd]} · ${HW[F.how]} · 여유 ${F.spare}` })),
-            lab('몸무게 단계 (지금 몸무게에 더해)', incs), lab('1년 몸무게 증가 — 기간 안에 안 닿는 단계는 뺌', chips([5, 7, 10, 0], F.rate, v => { F.rate = v; }, v => v ? `${v} kg/년` : '거르지 않음')),
+          const dt = el('details', { class: 'gt-d' }, el('summary', {}, '세부 설정 ', el('small', { text: `${F.st === 3 ? '3단계' : (F.inc.filter(Boolean).map(x => '+' + x).join('·') || '단계 없음') + ' kg'} · ${F.rate ? '1년 ' + F.rate + ' kg' : '거르지 않음'} · ${RN[F.rnd]} · ${HW[F.how]} · 여유 ${F.spare}` })),
+            lab('몸무게 단계 (지금 몸무게에 더해)', stSeg(), F.st === 3 ? null : incs), lab('1년 몸무게 증가 — 기간 안에 안 닿는 단계는 뺌', chips([5, 7, 10, 0], F.rate, v => { F.rate = v; }, v => v ? `${v} kg/년` : '거르지 않음')),
             lab('주당 용량 직접 입력', inp(F.fx, '예: 0.78', x => { F.fx = x; F.ov = {}; }, { class: 'grx-sm' })), lab('눈금 맞추기', chips(['near', 'down', 'up'], F.rnd, v => { F.rnd = v; F.ov = {}; }, v => RN[v])),
             lab('Capacity 계산', chips(['even', 'max'], F.how, v => { F.how = v; }, v => HW[v])), lab('여유', chips([0, 1, 2], F.spare, v => { F.spare = v; }, v => '+' + v)));
           dt.open = !!GRX.adv; dt.addEventListener('toggle', () => { GRX.adv = dt.open; }); kids.push(dt); }
@@ -5269,11 +5272,12 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         if (c.direct) sub = c.capSet ? (c.sug && c.sug !== c.cap ? `직접 넣은 값 · 계산하면 ${c.sug}개` : '직접 넣은 값') : !c.days ? '일수나 개수를 넣어 주세요' : !c.per ? '개수를 직접 넣어 주세요' : `주사 ${c.N}번 × ${fmt(c.dose)} ÷ ${c.per}`;
         else { sub = !c.days ? '일수를 넣으면 계산돼요' : !c.per ? '약 목록에 "1개 용량"이 없어요' : `주사 ${c.N}번 · 1개 ${c.per} ${c.unit}${GRX.f.spare ? ` · 여유 ${GRX.f.spare}` : ''}`;
       const gTxt = isFinite(c.gain) ? `${c.days}일 동안 약 +${(Math.round(c.gain * 10) / 10)} kg 예상 (1년 ${c.rate} kg)` : '';
+      const few = F.st === 3 && c.steps.length < 3 ? el('small', { text: `이 기간에는 몸무게가 조금만 늘어 ${c.steps.length}단계만 넣었어요` }) : null;
       const tb = el('div', { class: 'grx-steps' }, el('div', { class: 'grx-sh' }, el('span', { text: '몸무게' }), el('span', { text: `1회 (${c.unit})` }), el('span', { text: '계산값' }), el('span', { text: 'IU/kg/주' })),
         ...c.all.map(s => { if (s.out) return el('div', { class: 'grx-sr', style: 'opacity:.45' }, el('b', { text: `${s.w} kg` }), el('span', { class: 'note', text: '—' }), el('span', { class: 'note', text: '기간 안에 안 닿음 · 뺌' }), el('span')); const x = el('input', { value: s.ov ? String(GRX.f.ov[s.w]) : fmt(s.auto), inputmode: 'decimal', class: s.ov ? 'ov' : '', 'aria-label': `${s.w}kg 1회 용량` });
           x.addEventListener('change', () => { const n = grxNum(x.value); if (n > 0 && Math.abs(n - s.auto) > 1e-9) GRX.f.ov[s.w] = x.value; else delete GRX.f.ov[s.w]; out(); });
-          return el('div', { class: 'grx-sr' }, el('b', { text: `${s.w} kg` }), x, el('span', { class: 'note', text: `${fmt(s.raw)}${s.ov ? ' · 직접 고침' : ''}${c.N && s.cnt != null ? ` · 주사 ${s.cnt}번` : ''}` }), el('span', { class: 'note', text: (s.dose * (c.unit === 'mg' ? 3 : 1) * GRX.f.d / s.w).toFixed(2) })); }));
-      mid.push(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('b', { text: '단계별 1회 용량' }), el('small', { text: '칸을 고치면 Note와 Capacity에 반영돼요' + (gTxt ? ' · ' + gTxt : '') })), tb));
+          return el('div', { class: 'grx-sr' }, el('b', { text: `${s.w} kg` }), x, el('span', { class: 'note', text: `${fmt(s.raw)}${s.ov ? ' · 직접 고침' : ''}${F.st === 3 && c.steps.some((t, i) => i && t === s && c.steps[i - 1].dose === s.dose) ? ' · 앞 단계와 같음' : ''}${c.N && s.cnt != null ? ` · 주사 ${s.cnt}번` : ''}` }), el('span', { class: 'note', text: (s.dose * (c.unit === 'mg' ? 3 : 1) * GRX.f.d / s.w).toFixed(2) })); }));
+      mid.push(el('div', { class: 'grx-f wide' }, el('div', { class: 'grx-fl' }, el('div', { class: 'gt-h' }, el('b', { text: '단계별 1회 용량' }), stSeg()), few, el('small', { text: '칸을 고치면 Note와 Capacity에 반영돼요' + (gTxt ? ' · ' + gTxt : '') })), tb));
         }
         sets.push({ short: 'GH', title: '성장호르몬', code: D.code || '', name: D.name, cap: c.cap, capSub: sub, day: c.days }); }
       if (g) sets.push(gnSet(g));
