@@ -1130,7 +1130,7 @@
   <button class="sn" data-tab="edu" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M5.5 20V10M10 20V10M14 20V10M18.5 20V10"/><path d="M3.5 9 12 4l8.5 5z"/></svg><span class="sn-t">병원 행정</span></span><span class="sb" id="sEdu" style="display:none"></span></button>
   <div class="sub"><button class="ss" data-tab="edu" type="button">의무교육</button><button class="ss" data-tab="health" type="button">검진</button><button class="ss ss-grp" data-tab="rad" type="button">방사선</button><button class="ss iv-s2" data-tab="rad" type="button">방사선 교육·검진</button><button class="ss iv-s2" data-tab="equip" type="button">장비 검사</button></div>
   <button class="sn" data-tab="mywf" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8.2 5-13 14-14 .3 9.2-4.7 14.3-13 14"/><path d="M5 19c2.6-4.6 5.8-7.6 9.5-9.5"/></svg><span class="sn-t">복지</span></span><span class="sb" id="sWf" style="display:none"></span></button>
-  <div class="sub"><button class="ss" data-tab="mywf" type="button">내 복지</button><button class="ss" data-tab="welfare" type="button">연차</button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="payslip" type="button" style="display:none">급여명세서<span class="sb" id="sPay" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
+  <div class="sub"><button class="ss" data-tab="mywf" type="button">내 복지</button><button class="ss" data-tab="welfare" type="button">연차<span class="sb" id="sLv" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="receipt" type="button">수령증<span class="sb" id="sRc" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="lodging" type="button">숙박 지원</button><button class="ss" data-tab="payslip" type="button" style="display:none">급여명세서<span class="sb" id="sPay" style="display:none;margin-left:auto"></span></button><button class="ss" data-tab="policy" type="button">장기근속 제도</button></div>
   <button class="sn" data-tab="family" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.2"/><path d="M6 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg><span class="sn-t">키탑 식구들</span></span></button>
   <div class="sec-t">마케팅</div>
   <button class="sn" data-tab="content" type="button"><span class="sn-l"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/></svg><span class="sn-t">콘텐츠</span></span><span class="sb" id="sPost" style="display:none"></span></button>
@@ -1184,7 +1184,7 @@
     </div>
     <div class="filters" id="wfNav" style="display:none;margin:0;padding:2px 0 8px">
       <button data-tab="mywf">내 복지</button>
-      <button data-tab="welfare">연차</button>
+      <button data-tab="welfare">연차<span class="rc-n" id="lvNavCnt" style="display:none"></span></button>
       <button data-tab="receipt">수령증<span class="rc-n" id="rcNavCnt" style="display:none"></span></button>
       <button data-tab="payslip" style="display:none">급여명세서</button>
       <button data-tab="lodging">숙박 지원</button>
@@ -1813,7 +1813,7 @@
     const np = live().filter(i => i.status === 'purchased' && !i.actual_price).length;
     $('#cnt').textContent = open ? `(${open})` : '';
     const bb = $('#buyCnt'); bb.textContent = open; bb.style.display = open ? '' : 'none';
-    renderPosts(); renderWelfare(); renderHome(); renderMyTodo(); try { renderEdu(); } catch (e) { console.error(e); } try { renderReceipts(); } catch (e) { console.error(e); }
+    renderPosts(); renderWelfare(); if (isOwner() && $('#tab-mywf').style.display !== 'none') renderMyWf(); renderHome(); renderMyTodo(); try { renderEdu(); } catch (e) { console.error(e); } try { renderReceipts(); } catch (e) { console.error(e); }
     try { renderInbox(); } catch (e) { console.error(e); }
     renderRecent(); renderDash(); renderList(); renderCal(); renderMonth(); renderTrash(); renderStaff(); renderPayments();
     syncSide();
@@ -4350,10 +4350,13 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
     if (!cards.length) return null;
     return el('div', {}, el('div', { class: 'tgroup', text: '연차 남은 일수' }), el('div', { class: 'lvgrid' }, ...cards));
   }
+  // 승인 대기 휴가 숫자(원장): 복지 메뉴와 그 아래 '연차'에 같은 숫자. 직원의 복지 숫자(#sWf)는 rcBadges가 맡는다
+  function lvBadges() { if (!me) return; const own = isOwner(), n = own ? wf.leaves.filter(l => l.status === 'requested').length : 0;
+    ['#wfCnt', '#sLv', '#lvNavCnt', ...(own ? ['#sWf'] : [])].forEach(s => { const b = $(s); if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; } }); }
   function renderWelfare() {
     const own = isOwner(), box = $('#wfBody'); if (!box) return;
     const pend = wf.leaves.filter(l => l.status === 'requested');
-    const b = $('#wfCnt'); const n = own ? pend.length : 0; b.textContent = n; b.style.display = n ? '' : 'none';
+    lvBadges();
     const kids = [];
     // 처리할 것 (원장·실장)
     if (own && pend.length) kids.push(pendPanel(pend));
@@ -4402,7 +4405,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         decide && l.status === 'requested' ? btn('반려', 'danger', () => { const ta = el('textarea', { placeholder: '사유 (선택)' }); openModal(el('div', {}, el('h3', { text: '휴가 반려' }), ta, el('div', { class: 'actions' }, btn('반려', 'danger', () => { closeModal(); decideLeave(l, 'rejected', ta.value); }), btn('취소', '', closeModal)))); }) : null,
         (isOwner() || (mine && (l.status === 'requested' || (l.status === 'approved' && !past)))) && ['requested', 'approved'].includes(l.status) ? btn('신청 취소', 'ghost', async () => { try { await rpc('leave_cancel', { p_id: l.id }); toast('취소했습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } }) : null));
   }
-  async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); try { renderInbox(); } catch (e) {} } catch (e) { toast(errMsg(e)); } }
+  async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); try { renderInbox(); } catch (e) {} if ($('#tab-mywf').style.display !== 'none') renderMyWf(); } catch (e) { toast(errMsg(e)); } }
   function leaveForm() {
     const own = isOwner(), people = wfAll().filter(s => own ? s.role !== 'owner' : (s.id === me.id || (isWfEditor() && s.hidden)));
     const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor && people.some(p => p.id === wfFor)) who.value = wfFor;
@@ -7018,7 +7021,9 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       row('🧾', '수령증', req ? `서명할 것 ${req}건` : '서명할 것 없음', un ? `미수령 ${un}건` : '미수령 없음', req || un ? '확인' : '정리됨', req || un ? 'warn' : 'ok', null, () => showTab('receipt')); }
     if (s.birthday) { const y = +t.slice(0, 4); let d = `${y}-${s.birthday}`; if (d < t) d = `${y + 1}-${s.birthday}`; const n = dayDiff(d);
       row('🎂', '생일', n === 0 ? '오늘!' : `D-${n}`, `${+s.birthday.slice(0, 2)}월 ${+s.birthday.slice(3)}일`, null, '', null, null); }
-    box.replaceChildren(el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '내 복지' }), el('div', { class: 'note', text: ed ? '직원을 골라 보세요 · 다른 직원에게는 보이지 않아요' : '나만 보여요 · 줄을 누르면 자세한 화면으로' }))),
+    // 복지를 누르면 먼저 열리는 화면이라, 메뉴 숫자가 가리키는 승인 대기 휴가를 원장에게 여기서도 바로 보인다
+    const pend = isOwner() ? wf.leaves.filter(l => l.status === 'requested') : [];
+    box.replaceChildren(...(pend.length ? [pendPanel(pend)] : []), el('div', { class: 'edu-head' }, el('div', {}, el('h2', { class: 'edu-t', text: '내 복지' }), el('div', { class: 'note', text: ed ? '직원을 골라 보세요 · 다른 직원에게는 보이지 않아요' : '나만 보여요 · 줄을 누르면 자세한 화면으로' }))),
       ...(pick ? [pick] : []), el('div', { class: 'card mw' }, head, ...rows));
   }
   function renderLodging() {
