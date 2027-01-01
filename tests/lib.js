@@ -45,6 +45,7 @@ async function person(browser, url, DB, name, who = {}) {
       DB.led[a.p_day] = { day: { status: 'draft', day: a.p_day, ...a.p, note: a.p.note || null, updated_by: name, updated_at: NOW }, rows: a.p_rows.map(x => ({ ...x, chart: x.chart || null, memo: x.memo || null })) }; return done(null); }
     if (fn === 'ledger_close') { P.saves.push({ fn, ...a }); DB.led[a.p_day].day.status = a.p_close ? 'closed' : 'draft'; return done(null); }
     if (fn === 'inv_all') return J(DB.inv);
+    if (fn === 'inv_item_flag') { P.saves.push({ fn, ...a }); const it = DB.inv.items.find(i => i.id === a.p_id); if (a.p_kind === 'order') it.ordered_at = a.p_on ? NOW.slice(0, 10) : null; else it.mute = a.p_on; return done({ ordered_at: it.ordered_at || null, mute: !!it.mute }); }
     if (fn === 'inv_save') { P.saves.push({ fn, ...a }); const I = DB.inv;
       for (const x of a.p_rows) { I.tx = I.tx.filter(t => !(t.item === x.item && t.day === a.p_day)); if (x.out || x.in || x.cnt != null) I.tx.push({ item: x.item, day: a.p_day, out: x.out, in: x.in, cnt: x.cnt }); }
       if (a.p_note != null) { I.days = I.days.filter(d => !(d.day === a.p_day && d.cat === a.p_cat)); if (a.p_note.trim()) I.days.push({ day: a.p_day, cat: a.p_cat, note: a.p_note.trim() }); } return done(null); }
