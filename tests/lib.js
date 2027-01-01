@@ -1,6 +1,7 @@
 // 시험 도구: 앱을 떨어진 크롬에서 열고, 서버는 흉내로 바꾼다. 운영 서버에는 닿지 않는다.
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), HOOK = ';window.T=s=>eval(s);';
+process.env.TZ = 'Asia/Seoul'; // 크롬이 물려받음. 안 그러면 바쁠 때 document.lastModified가 UTC로 나와 새 버전이 있는 줄 알고 새로 읽음
 const NOW = '2027-01-13T10:00:00+09:00'; // 시험 시각: 2027-01-13 수요일 오전 10시(한국)
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/json' };
 // 파일을 읽어 안쪽 함수까지 부를 수 있게 마지막에 창구(window.T)를 하나 단다. 저장소의 파일은 바꾸지 않는다
