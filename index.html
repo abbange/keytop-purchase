@@ -6865,7 +6865,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
         el('small', { text: `${fmtDate(r.published_at).slice(5)} 도착` }), el('span', { class: 'ps-go', text: '열기 ›' })))); }))
         : el('div', { class: 'empty', text: '아직 받은 명세서가 없어요. 원장님이 공개하면 여기에 나타나고 알림이 와요' }));
   }
-  // ===== 매출 장부 · 흐름 분석 (원장만, 2026-12-26). 서버 ledger_trend_data도 원장만 허용. 창구 수납액 기준 =====
+  // ===== 매출 장부 · 흐름 분석 (원장만, 2026-12-26). 서버 ledger_trend_data도 원장만, 30분 안의 OTP가 있어야 준다. 창구 수납액 기준 =====
   const LT = { y: 0, k: 'amt' };
   const ltWon = v => { const a = Math.abs(v); return a >= 1e8 ? (v / 1e8).toFixed(1) + '억 원' : a >= 1e4 ? Math.round(v / 1e4).toLocaleString() + '만 원' : Math.round(v).toLocaleString() + '원'; };
   const LT_K = { amt: { t: '수납액', v: s => s.amt, f: ltWon }, vis: { t: '내원', v: s => s.vis, f: v => Math.round(v).toLocaleString() + '건' }, per: { t: '1건당 수납액', v: s => s.vis ? s.amt / s.vis : null, f: v => (v / 1e4).toFixed(1) + '만 원' }, avg: { t: '하루 평균', v: s => s.n ? s.amt / s.n : null, f: ltWon }, new: { t: '초진 비율', v: s => s.vis ? s.fresh / s.vis * 100 : null, f: v => v.toFixed(1) + '%', pp: true }, re: { t: '재진 비율', v: s => s.vis ? (s.vis - s.fresh) / s.vis * 100 : null, f: v => v.toFixed(1) + '%', pp: true } }; // pp: 비율이라 증감을 %p로
@@ -6901,7 +6901,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   }
   async function renderLgTrend(box, head) {
     box.replaceChildren(head, el('div', { class: 'note', text: '불러오는 중…' })); let r;
-    try { r = await rpc('ledger_trend_data'); } catch (e) { if (LG.mode === 'trend') box.replaceChildren(head, el('div', { class: 'empty', text: errMsg(e) })); return; }
+    try { r = await rpc1('ledger_trend_data'); } catch (e) { if (LG.mode === 'trend') box.replaceChildren(head, needOtp(e) ? el('div', { class: 'card', style: 'max-width:420px' }, otpForm(renderLedger, null, '흐름 분석을 보려면 OTP가 필요해요.')) : el('div', { class: 'empty', text: errMsg(e) })); return; }
     if (LG.mode !== 'trend' || !isOwner()) return;
     const D = r.days || []; if (!D.length) { box.replaceChildren(head, el('div', { class: 'empty', text: '장부 기록이 아직 없어요' })); return; }
     const first = D[0][0], last = r.last, ly = +last.slice(0, 4), fy = +first.slice(0, 4), years = []; for (let y = ly; y >= fy; y--) years.push(y); if (!years.includes(LT.y)) LT.y = ly;
