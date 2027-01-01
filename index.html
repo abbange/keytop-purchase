@@ -1503,8 +1503,8 @@
   // ---------- 임시저장 (원장 12-16: 장문 쓰다가 글이 지워지는 일) ----------
   // 모든 여러 줄 입력칸(textarea)을 이 기기에 저장 → 창이 닫히거나 화면이 새로 그려지거나 새로고침돼도 같은 칸이 다시 나타나면 되살림.
   // 저장 버튼이 성공하면(쓰기 요청 성공) 그때 화면에 있던 칸의 임시저장은 지움. 사람별로 따로, 7일 지나면 버림. 원장 금고·급여는 저장 안 함.
-  const RETRY_READ = /(_list|_get|_data|_all|_status|_months|_range|_checks|_accounts|_mine)$/;
-  const DRAFT_READ = /(_list|_get|_data|_all|_status|_months|_range|_checks|_accounts|_mine|_dump_owner|^whoami|^img_put|^img_get|^pk_my|^push_test)$/;
+  const RETRY_READ = /(_list|_get|_data|_all|^backup_status|_months|_range|_checks|_accounts|_mine)$/; // req_set_status 는 쓰기라 _status 로 묶지 않음
+  const DRAFT_READ = /(_list|_get|_data|_all|^backup_status|_months|_range|_checks|_accounts|_mine|_dump_owner|^whoami|^img_put|^img_get|^pk_my|^push_test)$/;
   const DRAFT_SKIP = '#tab-vault, #tab-payslip, [data-nodraft]';
   const draftStore = () => { try { return JSON.parse(localStorage.getItem('kt_drafts') || '{}'); } catch (e) { return {}; } };
   const draftPut = o => { try { localStorage.setItem('kt_drafts', JSON.stringify(o)); } catch (e) {} };
@@ -4450,7 +4450,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
         decide && l.status === 'requested' ? btn('반려', 'danger', () => { const ta = el('textarea', { placeholder: '사유 (선택)' }); openModal(el('div', {}, el('h3', { text: '휴가 반려' }), ta, el('div', { class: 'actions' }, btn('반려', 'danger', () => { closeModal(); decideLeave(l, 'rejected', ta.value); }), btn('취소', '', closeModal)))); }) : null,
         (isOwner() || (mine && (l.status === 'requested' || (l.status === 'approved' && !past)))) && ['requested', 'approved'].includes(l.status) ? btn('신청 취소', 'ghost', async () => { try { await rpc('leave_cancel', { p_id: l.id }); toast('취소했습니다'); await loadWelfare(); renderWelfare(); } catch (e) { toast(errMsg(e)); } }) : null));
   }
-  async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); try { renderInbox(); } catch (e) {} if ($('#tab-mywf').style.display !== 'none') renderMyWf(); } catch (e) { toast(errMsg(e)); } }
+  async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); try { renderInbox(); } catch (e) {} if ($('#tab-mywf').style.display !== 'none') renderMyWf(); } catch (e) { if (!/NOT_PENDING/.test((e && e.message) || '')) return toast(errMsg(e)); toast('그 사이에 취소됐거나 이미 처리된 신청이에요'); try { await loadWelfare(); renderWelfare(); renderInbox(); } catch (x) {} } }
   function leaveForm() {
     const own = isOwner(), people = wfAll().filter(s => own ? s.role !== 'owner' : (s.id === me.id || (isWfEditor() && s.hidden)));
     const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor && people.some(p => p.id === wfFor)) who.value = wfFor;
