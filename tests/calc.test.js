@@ -218,6 +218,11 @@ test('금고 편지함: 밖에서 잠근 것을 금고만 풀고, 이상한 것�
   same(await T(async pub => { await vaultIntake(VB.key, { seal_pub: 'x' }, []); return __vs.pub === pub; }, pub), true, '공개 열쇠가 바뀌어 있으면 금고 것으로 되돌림');
   same(await T(async box => { const k = VB.key; lockVault(); __vs.done = []; VB.items = []; let e = ''; try { await vaultIntake(k, {}, box); } catch (x) { e = x.message; } const r = [e, VB.items.length, __vs.done.length]; sb.rpc = window.__rpc0; return r; }, [box[0]]), ['LOCKED', 0, 0], '잠긴 뒤에는 담지 않음'); });
 
+test('서버 함수: where 없는 update·delete가 없음', async () => { // 앱 연결은 이것을 막는다(safeupdate). 떨어진 시험 서버에는 이 막이가 없어 글자로 본다
+  const fs = require('fs'), d = require('path').join(__dirname, '../supabase/sql'), bad = [];
+  for (const f of fs.readdirSync(d)) for (const fn of fs.readFileSync(d + '/' + f, 'utf8').split(/as \$function\$/).slice(1)) for (const q of fn.split('$function$')[0].replace(/--.*/g, '').match(/\b(update\s+[\w.]+(\s+\w+)?\s+set|delete\s+from)\s[^;]*;/gi) || []) if (!/\bwhere\b/i.test(q)) bad.push(f + ': ' + q.slice(0, 60));
+  same(bad, [], 'where 없음'); });
+
 // ---------- 서버에 두 번 보내면 안 되는 것 ----------
 test('다시 보내는 요청은 읽기뿐', async ({ T }) => { // 새 이름이 걸리면 읽기인지 확인한 뒤 여기에 더한다
   const READ = 'backup_status care_all checklist_list comp_data doc_phrases_get freeze_get freq_hidden_list freq_pins_list fv_list geo_all geo_mapkey_get gh_prices_get ghrx_drugs_get give_groups_list img_get inv_all inv_temp_list kt_figs_get ledger_checks ledger_get ledger_months ledger_range ledger_trend_data memo_list my_signature_get mytodo_list newpt_get notice_list notice_reads_get ovs_list payments_list payslip_get payslip_mine post_events_list post_list project_events_list project_list reactions_list receipt_list req_list staff_accounts staff_list task_list team_todo_list vault_get vault_pk_list vault_wrap_get welfare_data'.split(' ');
