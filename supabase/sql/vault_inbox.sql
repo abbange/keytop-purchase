@@ -26,7 +26,7 @@ as $function$
 declare s staff := _owner(p_staff, p_pin);
 begin
   if length(coalesce(p_pub, '')) not between 500 and 700 then raise exception 'BAD_KEY'; end if;
-  update vault_meta set seal_pub = p_pub;
+  update vault_meta set seal_pub = p_pub where id = 1;   -- 앱 연결은 where 없는 update를 막는다(safeupdate)
   if not found then raise exception 'NOT_FOUND'; end if;
 end $function$;
 
