@@ -4,7 +4,7 @@
   python3 tests/server.py 백업.json(.gz) "host=... user=postgres" [--live] [--mutate]
 
 - 백업 파일에서 표와 함수의 모양만 쓴다. 자료는 되살리지 않는다.
-- --live: 저장소에만 있고 운영 서버에 아직 없는 고침(supabase/sql/leave_guard.sql, ledger_trend_data.sql)을 빼고 본다.  --mutate: 뮤테이션까지.
+- --live: 저장소에만 있고 운영 서버에 아직 없는 고침(supabase/sql/leave_guard.sql, ledger_trend_data.sql, vault_inbox.sql)을 빼고 본다.  --mutate: 뮤테이션까지.
 - psycopg(3)와 psql이 필요하다. ktest 데이터베이스를 지우고 새로 만든다. 시험 하나마다 되돌린다(rollback).
 """
 import gzip, json, re, subprocess, sys, tempfile, uuid, os, threading
@@ -31,7 +31,7 @@ def setup():
     if r.returncode: sys.exit(r.stderr + r.stdout)
     # 저장소에는 있지만 운영 서버에 아직 없을 수 있는 것
     if '--live' not in sys.argv:
-        with psycopg.connect(DSN + ' dbname=ktest', autocommit=True) as c: [c.execute(open(os.path.join(HERE, '..', 'supabase', 'sql', f)).read()) for f in ('leave_guard.sql', 'ledger_trend_data.sql')]
+        with psycopg.connect(DSN + ' dbname=ktest', autocommit=True) as c: [c.execute(open(os.path.join(HERE, '..', 'supabase', 'sql', f)).read()) for f in ('leave_guard.sql', 'ledger_trend_data.sql', 'vault_inbox.sql')]
 
 BAD = []  # 시험이 확인하지 않은 오류는 run()에서 실패로 친다
 class Err(Exception): pass
@@ -203,6 +203,21 @@ def _(e):
 @test('로그인한 직원이 원장 함수를 부르면 막힘')
 def _(e):
     for f, k in [('staff_upsert', dict(p={})), ('staff_accounts', {}), ('ghrx_drugs_get', {}), ('payslip_admin', {}), ('backup_dump_owner', {}), ('vault_get', {}), ('ledger_trend_data', {}), ('pk_admin', {}), ('gh_prices_get', {}), ('geo_all', {}), ('care_all', {}), ('ovs_list', {}), ('doc_phrases_get', {}), ('freeze_get', {})]: err(e.call('b', f, **k), 'FORBIDDEN', f)
+@test('금고 편지함: 원장이 OTP를 친 뒤에만, 표는 아무도 직접 못 봄')
+def _(e):
+    K, PUB = dict(wk='k' * 512, iv='i' * 16, data='d' * 40), 'p' * 564; e.sql("insert into vault_meta(id, salt, iterations, check_iv, check_data) values (1, 's', 1, 'c', 'd') on conflict do nothing")
+    i = e.one('insert into vault_inbox(wk, iv, data) values (%s, %s, %s) returning id', *K.values()); F = [('vault_get', {}), ('vault_seal_put', dict(p_pub=PUB)), ('vault_inbox_done', dict(p_id=i))]
+    for w, c in [('b', 'FORBIDDEN'), ('a', 'FORBIDDEN'), ('mgr', 'FORBIDDEN'), ('lim', 'LIMITED'), ('off', 'AUTH'), ('owner', 'OTP_REQUIRED')]:
+        for f, k in F: err(e.call(w, f, **k), c, f'{w} {f}')
+    for f, k in F: err(e.call(None, f, **k), f'permission denied for function {f}', f'로그인 안 함 {f}')
+    for role in ('anon', 'authenticated'):
+        for q in ('select * from vault_inbox', 'delete from vault_inbox', "insert into vault_inbox(wk, iv, data) values (repeat('k', 512), repeat('i', 16), repeat('d', 40))"):
+            try:
+                with e.c.transaction(): e.c.execute(f'set local role {role}'); e.c.execute(q); raise Err(f'{role} {q}')
+            except psycopg.errors.InsufficientPrivilege: pass
+    same([e.one('select count(*) from vault_inbox'), e.one('select seal_pub from vault_meta')], [1, None], '막힌 뒤 그대로'); e.otp('owner')
+    r = e.call('owner', 'vault_get'); same([(x['id'], x['wk'], x['data']) for x in r['inbox']], [(str(i), K['wk'], K['data'])], '원장이 봄'); err(e.call('owner', 'vault_seal_put', p_pub='짧음'), 'BAD_KEY', '이상한 열쇠')
+    e.call('owner', 'vault_seal_put', p_pub=PUB); e.call('owner', 'vault_inbox_done', p_id=i); r = e.call('owner', 'vault_get'); same([r['meta']['seal_pub'], r['inbox']], [PUB, []], '올리고 지움')
 
 def both():
     """실제로 두 연결에서 동시에 저장"""
