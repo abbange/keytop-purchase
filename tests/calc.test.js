@@ -197,6 +197,27 @@ test('앱에 적은 인상은 엑셀 뒤에 잇고, 엑셀이 우선', async ({ 
   same((await m([{ n: '가', a: 15, net: 110 }]))[0], [[10, 14, 100, 120], [15, 20, 110, 132]], '가운데 달'); same((await m([{ n: '가', a: 10, net: 110 }]))[0], [[10, 20, 100, 120]], '같은 달은 엑셀'); same(await m(undefined), P.map(p => p.L.map(r => [r.a, r.b, r.net, r.g])), '없으면 그대로'); });
 test('직종별 기준 어림', async ({ T }) => { same(await T(() => [sbJob('간호사', 2023).all, sbJob('간호사', 2026).all, sbJob('간호조무사', 2026).all, sbJob('방사선사', 2026), sbJob('일반직원', 2026).all, sbJob('일반직원', 2020).all, sbJob('', 2026)]), [5195, 5760, 3653, { all: 5659, cl: null }, 4354, 4223, null], '기준'); });
 
+test('인건비 비율 자동 계산', async ({ T }) => { // 가짜 숫자. 2026년 12달: 세전 200, 총 인건비 240(1.2배), 총진료비 4000
+  const Y = 2026 * 12, D = Y + 11, mk = vD => Array.from({ length: 12 }, (_, i) => [Y + i, 240, 200, i === 11 ? vD : 4000]), P = [{ name: '가', L: [{ a: Y, b: D, net: 80, g: 100 }] }, { name: '나', L: [{ a: Y, b: D, net: 80, g: 100 }] }, { name: '퇴사', L: [{ a: Y, b: Y + 3, net: 80, g: 0 }] }];
+  const C = v => [{ p: '2025년', t: 2000, v: 50000 }, { p: '2026년 1~11월', t: 2640, v: 44000 }, { p: v ? '2026년' : '2026년 (12월 포함 예상)', t: 2880, v }], run = (c, M, ups, rev) => T((c, M, P, ups, rev) => sbAuto(c, M, P, sbMerge(P, ups), rev).map(r => [r.p, Math.round(r.t), r.v, r.prev ? +r.prev.toFixed(4) : null]), c, M, P, ups, rev), R0 = ['2025년', 2000, 50000, null];
+  same(await run(C(null), mk(null), [], {}), [R0, ['2026년 1~11월', 2640, 44000, null], ['2026년 (12월 포함 예상)', 2880, null, null]], '12월 수익이 없으면 그대로');
+  same(await run(C(null), mk(null), [], { '2026-12': 5000 }), [R0, ['2026년', 2880, 49000, null]], '12월 수익이 오면 한 해가 차고 부분 줄은 빠짐');
+  same(await run(C(48000), mk(4000), [], { '2027-01': 4000, '2027-02': 6000 }), [R0, ['2026년', 2880, 48000, null], ['2027년 1~2월', 480, 10000, .06]], '새해는 이어서');
+  same(await run(C(48000), mk(4000), [], { '2027-02': 6000 }), [R0, ['2026년', 2880, 48000, null]], '1월이 빠지면 새해 줄 없음');
+  same((await run(C(48000), mk(4000), [{ n: '가', a: D + 2, net: 88 }], { '2027-01': 4000, '2027-02': 4000 }))[2], ['2027년 1~2월', 240 + 252, 8000, .06], '인상 기록은 그 달부터');
+  same((await run(C(48000), mk(4000), [{ n: '가', a: D, net: 88 }], { '2027-01': 4000 })).slice(1), [['2026년', 2892, 48000, null], ['2027년 1월', 252, 4000, .06]], '자료 안의 달에 적은 인상도 더함');
+  same(await T(c => sbAuto(c, null, [], [], {}), C(null)), C(null), '달마다 표가 없으면 그대로'); });
+test('금고 편지함: 밖에서 잠근 것을 금고만 풀고, 이상한 것은 안 받음', async ({ T }) => { const { seal } = require('../tools/vault-seal.js');
+  await T(() => { const S = window.__vs = { puts: [], done: [], pub: null, n: 0 }; window.__rpc0 = sb.rpc; const ok = async (f, a) => { if (f === 'vault_put') { S.puts.push(JSON.stringify(a)); return a.p_id || 'i' + ++S.n; } if (f === 'vault_seal_put') { S.pub = a.p_pub; return null; } if (f === 'vault_inbox_done') { S.done.push(a.p_id); return null; } return null; }; sb.rpc = async (f, a) => ({ data: await ok(f, a), error: null }); });
+  await T(async () => { VB.key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); VB.items = []; await vaultIntake(VB.key, { seal_pub: null }, []); });
+  const pub = await T(() => __vs.pub); yes(pub && pub.length >= 500 && pub.length <= 700, '공개 열쇠 길이'); const D = { t: 'data', name: '시험', P: [{ name: '김시험', L: [{ a: 1, b: 2, net: 5, g: 6 }] }], cost: [{ p: '2026년', t: 5, v: 9 }], M: [[1, 5, 4, 9]] };
+  const box = [{ id: 'a', ...await seal(pub, { t: 'rev', m: { '2026-12': 123 } }) }, { id: 'b', ...await seal(pub, { t: 'rev', m: { '2027-01': 456 } }) }, { id: 'c', ...await seal(pub, D) }, { id: 'd', ...await seal(pub, { t: 'rev', m: { '2027-13': 1 } }) }, { id: 'e', ...await seal(pub, { t: 'file' }) }]; box.push({ ...box[0], id: 'f', data: box[1].data });
+  yes(!JSON.stringify(box).includes('김시험'), '편지함에는 평문이 없음');
+  const r = await T(async (box, pub) => { __vs.pub = null; await vaultIntake(VB.key, { seal_pub: pub }, box); return [VB.items.map(x => x.t), VB.items.find(x => x.t === 'rev').m, VB.items.find(x => x.t === 'data').P[0].name, __vs.done, __vs.pub, __vs.puts.some(p => /김시험|prv|2026-12/.test(p))]; }, box, pub);
+  same(r, [['seal', 'rev', 'data'], { '2026-12': 123, '2027-01': 456 }, '김시험', ['a', 'b', 'c'], null, false], '담김·합쳐짐·지움, 이상한 것은 남김');
+  same(await T(async pub => { await vaultIntake(VB.key, { seal_pub: 'x' }, []); return __vs.pub === pub; }, pub), true, '공개 열쇠가 바뀌어 있으면 금고 것으로 되돌림');
+  same(await T(async box => { const k = VB.key; lockVault(); __vs.done = []; VB.items = []; let e = ''; try { await vaultIntake(k, {}, box); } catch (x) { e = x.message; } const r = [e, VB.items.length, __vs.done.length]; sb.rpc = window.__rpc0; return r; }, [box[0]]), ['LOCKED', 0, 0], '잠긴 뒤에는 담지 않음'); });
+
 // ---------- 서버에 두 번 보내면 안 되는 것 ----------
 test('다시 보내는 요청은 읽기뿐', async ({ T }) => { // 새 이름이 걸리면 읽기인지 확인한 뒤 여기에 더한다
   const READ = 'backup_status care_all checklist_list comp_data doc_phrases_get freeze_get freq_hidden_list freq_pins_list fv_list geo_all geo_mapkey_get gh_prices_get ghrx_drugs_get give_groups_list img_get inv_all inv_temp_list kt_figs_get ledger_checks ledger_get ledger_months ledger_range ledger_trend_data memo_list my_signature_get mytodo_list newpt_get notice_list notice_reads_get ovs_list payments_list payslip_get payslip_mine post_events_list post_list project_events_list project_list reactions_list receipt_list req_list staff_accounts staff_list task_list team_todo_list vault_get vault_pk_list vault_wrap_get welfare_data'.split(' ');

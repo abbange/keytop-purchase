@@ -6607,7 +6607,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       const by = new Map();
       for (const r of R.slice(hi + 1)) { if (!r || !r[cN]) continue; const a = ym(r[cS]), net = r[cNet] ? +r[cNet][3] : NaN, g = cG >= 0 && r[cG] ? +r[cG][3] : NaN; if (a == null || !(net > 0)) continue; let b = cE >= 0 ? ym(r[cE]) : null; if (b == null || b < a) b = a;
         const k = String(r[cN][0]).trim(); if (!by.has(k)) by.set(k, []); by.get(k).push({ a, b, net, g: g > 0 ? g : null }); }
-      if (by.size) return { P: [...by].map(([name, L]) => ({ name, L: L.sort((x, y) => x.a - y.a) })), cost: sbCost(sheets) }; }
+      if (by.size) return { P: [...by].map(([name, L]) => ({ name, L: L.sort((x, y) => x.a - y.a) })), cost: sbCost(sheets), M: sbMonths(sheets) }; }
     return null; }
   function sbCost(sheets) { // "기간 · 총 인건비 · (EMR) 총진료비 · 인건비 비율" 표
     for (const sh of sheets) { const R = sh.rows, T = c => c ? String(c[0]).replace(/\s/g, '') : '', hi = R.findIndex(r => r && r.some(c => T(c) === '기간') && r.some(c => /인건비비율/.test(T(c)))); if (hi < 0) continue;
@@ -6615,6 +6615,25 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       for (const r of R.slice(hi + 1)) { if (!r || !r[cP] || !(num(r[cT]) > 0)) break; const t = num(r[cT]), v = num(r[cR]); out.push({ p: String(r[cP][0]), t, v: v > 0 ? v : null, g: num(r[cG]), i: num(r[cI]), s: num(r[cS]) }); }
       if (out.length) return out; }
     return null; }
+  function sbMonths(sheets) { // "월 · 세전 합계 · 총 인건비 · 총진료비" 달마다 표 → [[달, 총 인건비, 세전 합계, 총진료비]]
+    for (const sh of sheets) { const R = sh.rows, T = c => c ? String(c[0]).replace(/\s/g, '') : '', hi = R.findIndex(r => r && r.some(c => T(c) === '월') && r.some(c => T(c) === '총인건비')); if (hi < 0) continue;
+      const col = re => R[hi].findIndex(c => re.test(T(c))), cM = col(/^월$/), cT = col(/^총인건비$/), cJ = col(/^세전합계$/), cR = col(/총진료비/), num = c => c && c[1] ? +c[3] : 0; if (cJ < 0 || cR < 0) continue;
+      const out = []; for (const r of R.slice(hi + 1)) { const n = r ? num(r[cM]) : 0; if (!(n > 20000) || !(num(r[cT]) > 0) || !(num(r[cJ]) > 0)) break; const d = new Date(Math.round((n - 25569) * 864e5)); out.push([d.getUTCFullYear() * 12 + d.getUTCMonth(), num(r[cT]), num(r[cJ]), num(r[cR]) || null]); }
+      if (out.length) return out; }
+    return null; }
+  // 인건비 비율을 앱이 이어서 계산한다(원장 2027-01-01). 자료에 있는 달은 그 값에 앱에 적은 인상만 더하고, 그 뒤 달은 마지막 달 사람들의 세전에 마지막 달의 (보험료·퇴직금 포함) 배율을 곱한다.
+  // rev = { '2027-01': 총진료비 }. 총진료비가 있는 달까지만 센다
+  function sbAuto(cost, M, P0, P, rev) {
+    if (!cost || !M || !M.length) return cost; const by = new Map(M.map(r => [r[0], r])), last = Math.max(...by.keys()), Z = by.get(last), RV = m => (by.get(m) || [])[3] || (rev || {})[`${Math.floor(m / 12)}-${String(m % 12 + 1).padStart(2, '0')}`] || null;
+    const g = (P, m, ext) => P.reduce((a, p) => { const z = p.L[p.L.length - 1], r = ext && z.b >= last ? p.L.filter(r => r.a <= m).pop() : p.L.find(r => r.a <= m && m <= r.b); return a + (r && r.g || 0); }, 0);
+    const add = m => { const r = by.get(m); return r ? (g(P, m) - g(P0, m)) * r[1] / r[2] : 0; }, T = m => { const r = by.get(m); return r ? r[1] + add(m) : g(P, m, true) * Z[1] / Z[2]; };
+    const sum = (a, b) => { let t = 0, v = 0; for (let m = a; m <= b; m++) { const x = RV(m); if (!x || !(T(m) > 0)) return null; t += T(m); v += x; } return { t, v }; };
+    const yOf = c => { const m = /^(\d{4})년(?:\s*\(.*\))?$/.exec(c.p); return m ? +m[1] : null; };
+    let out = cost.map(c => { const y = yOf(c); if (!y) return c; let d = 0; for (let m = y * 12; m < y * 12 + 12; m++) d += add(m); const s = c.v ? null : sum(y * 12, y * 12 + 11); return { ...c, ...(s ? { p: `${y}년`, v: s.v } : {}), t: c.t + d, ...(Math.abs(d) >= 1 ? { g: NaN } : {}) }; });
+    const full = new Set(out.filter(c => c.v && yOf(c)).map(yOf)); out = out.filter(c => { const m = /^(\d{4})년\s*\d+~\d+월$/.exec(c.p); return !m || !full.has(+m[1]); });
+    for (let y = Math.floor(last / 12) + (last % 12 === 11 ? 1 : 0); RV(y * 12); y++) { if (full.has(y)) continue; let e = y * 12; while (e % 12 < 11 && RV(e + 1)) e++; const n = e % 12 + 1, s = sum(y * 12, e), b = n < 12 && sum(y * 12 - 12, e - 12); if (!s) break;
+      const r = { p: n === 12 ? `${y}년` : n === 1 ? `${y}년 1월` : `${y}년 1~${n}월`, ...s, auto: true, prev: b ? b.t / b.v : null }, i = out.findIndex(c => c.p.startsWith(y + '년')); if (i >= 0) out.splice(i, 1, r); else out.push(r); }
+    return out; }
   // 수령증(월급 밖에 준 돈)을 사람·종류별로 묶는다. 종류는 내용 글자로 어림: 상여 / 복지 / 수당·업무 / 기타
   const SB_RK = [['상여', /상여|보너스|인센|성과|격려/], ['복지', /복지|여행|숙박|파크|휴가|선물|호텔|리조트|힐링/], ['수당·업무', /수당|교통|교육|마케팅|미화|당직|야간|연장|출장|식대/]];
   function sbRc(rc) { const by = new Map(), y1 = (() => { const d = new Date(today() + 'T00:00:00'); d.setFullYear(d.getFullYear() - 1); return localISO(d); })(); let lo = null, hi = null, oweN = 0, oweW = 0;
@@ -6642,8 +6661,8 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       ...mine.map(u => el('div', { class: 'actions' }, el('span', { class: 'note', text: `적어 둔 인상 ${sbYm(u.a)} · ${won(u.net)}` }), btn('지우기', 'danger', () => save(ups.filter(x => x !== u), '지웠어요')))),
       el('div', { class: 'actions' }, btn('저장', 'primary', () => { const m = /^(\d{4})-(\d{2})$/.exec(mon.value), v = +net.value; if (!m) { toast('달을 골라 주세요'); return; } const a = +m[1] * 12 + +m[2] - 1;
         if (a <= z.a) { toast(`${sbYm(z.a)} 다음 달부터 적을 수 있어요`); return; } if (!(v > z.net)) { toast('지금 월급보다 큰 금액을 원 단위로 적어 주세요'); return; } if (v > z.net * 2) { toast('금액이 너무 커요. 원 단위가 맞는지 확인해 주세요'); return; } save([...ups, { n: p.name, a, net: v }], '기록했어요'); }), btn('취소', '', closeModal)))); }
-  function sbView({ P: P0, cost }, f, rc, redraw) {
-    const PAY = sbPay(), P = sbMerge(P0, PAY.ups), nowM = +today().slice(0, 4) * 12 + +today().slice(5, 7) - 1;
+  function sbView({ P: P0, cost: c0, M }, f, rc, redraw) {
+    const PAY = sbPay(), P = sbMerge(P0, PAY.ups), cost = sbAuto(c0, M, P0, P, (VB.items.find(x => x.t === 'rev') || {}).m), nowM = +today().slice(0, 4) * 12 + +today().slice(5, 7) - 1;
     const RC = sbRc(rc), rcY = n => ((RC.by.get(n) || {}).y || 0) / 10000;
     const all = P.flatMap(p => p.L), x0 = Math.min(...all.map(r => r.a)), x1 = Math.max(...all.map(r => r.b)) + 1, top = Math.max(1.1, ...P.map(p => Math.max(...p.L.map(r => r.net)) / p.L[0].net)) + .03, bot = Math.min(.97, ...P.map(p => Math.min(...p.L.map(r => r.net)) / p.L[0].net) ) - .02, NS = 'http://www.w3.org/2000/svg';
     const pct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
@@ -6669,7 +6688,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
       ...jr.map(r => { const w = r.b && (r.b.cl || r.b.all), d = w && Math.round((r.v / w - 1) * 100), nm = r.b && (r.b.cl ? '의원 수준' : r.job === '일반직원' ? '직장인 중간' : '전체 평균');
         return el('div', { class: 'sb-q sb-jq' }, el('b', { text: r.n }), setJob(r), r.b ? el('div', { class: 'sb-t', title: `연 ${Math.round(r.v).toLocaleString('ko-KR')}만 원` + (r.b.cl ? ` · 의원 수준 ${r.b.cl.toLocaleString('ko-KR')}만 원` : '') + ` · ${r.job === '일반직원' ? '직장인 중간' : '전체 ' + r.job} ${r.b.all.toLocaleString('ko-KR')}만 원` }, r.b.cl ? el('u', { class: 'cl', style: `left:${ja(r.b.cl)}` }) : null, el('u', { style: `left:${ja(r.b.all)}` }), el('i', { style: `left:${ja(r.v)}` })) : el('span', { class: 'note', text: '직종을 고르면 비교가 나와요' }),
           r.b ? el('span', { class: 'sb-v ' + (d >= 5 ? 'up' : d <= -5 ? 'dn' : 'eq'), text: d >= 5 ? `${nm}보다 ${d}% 높음` : d <= -5 ? `${nm}보다 ${-d}% 낮음` : `${nm}과 비슷` }) : el('span', {})); }),
-      el('div', { class: 'sb-s' }, el('div', { text: `점이 우리 직원, 점선이 같은 직종 전체 평균, 금색 선이 의원 수준이에요. 발표된 값을 ${yr}년 수준으로 올려 잡은 어림이에요. 전체 평균에는 큰 병원의 야간수당이 섞여 있고 떼어 낼 수 없어서, 간호사·간호조무사는 야간근무가 거의 없는 의원 수준과 견줘요. 경력은 따지지 않았어요.` }),
+      el('div', { class: 'sb-s' }, el('div', { text: `점이 우리 직원, 점선이 같은 직종 전체 평균, 금색 선이 의원 수준이에요. 발표된 값을 ${yr}년 수준으로 올려 잡은 어림이에요. 전체 평균에는 큰 병원의 야간수당이 섞여 있고 떼어 낼 수 없어서, 간호사·간호조무사는 야간근무가 거의 없는 의원 수준과 견줘요. 경력은 따지지 않았어요.` + (part.length ? ` ${part.map(r => r.n).join('·')} 님은 근무시간이 짧아 견주지 않았어요.` : '') }),
         el('details', {}, el('summary', { text: '기준과 출처' }), ...Object.entries(SB_JOB).map(([k, j]) => { const b = sbJob(k, yr); return el('div', { text: `· ${k} ${yr}년 어림 ${b.all.toLocaleString('ko-KR')}만 원${b.cl ? `(의원 ${b.cl.toLocaleString('ko-KR')}만 원)` : ''}: ${j.src}` }); })))) : null;
     const end = Math.max(...P.map(p => p.L[p.L.length - 1].b)), dues = P.filter(p => p.L[p.L.length - 1].b >= Math.min(end, nowM) - 1).map(p => ({ p, ...sbDue(p, nowM) })).sort((a, b) => b.m - a.m);
     const dueCard = el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '월급 인상 시기 · 6~12개월마다' }),
@@ -6688,16 +6707,16 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const cmax = cost ? Math.max(...cost.map(c => c.v ? c.t / c.v : 0)) : 0;
     const costCard = cost ? el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '전체 수익에서 인건비가 차지하는 몫' }),
       ...cost.map(c => el('div', { class: 'sb-r sb-c' + (c.v ? ' me' : ' ref') }, el('b', { text: c.p }), el('span', {}, c.v ? el('i', { style: `width:${(c.t / c.v / cmax * 100).toFixed(1)}%` }) : el('small', { text: '수익 자료가 아직 없어요' })), el('span', { text: c.v ? (c.t / c.v * 100).toFixed(1) + '%' : '—' }),
-        el('small', { text: `인건비 ${sbMan(c.t)} 원` + (c.v ? ` ÷ 총진료비 ${(c.v / 1e8).toFixed(1)}억 원` : '') + (c.g > 0 ? ` · 세전 ${sbMan(c.g)} + 보험료 ${sbMan(c.i)} + 퇴직금 ${sbMan(c.s)}` : '') }))),
-      el('div', { class: 'sb-s' }, el('div', { text: '인건비는 직원 세전 급여에 사업주 보험료와 퇴직금 적립을 더한 병원 부담이에요. 수익은 엑셀에 적힌 EMR 총진료비(공단 청구액 포함)이고, 약값·임대료를 뺀 이익이 아니에요. 원장님 몫, 상여·연차수당, 엑셀에 없는 퇴사 직원은 빠져 있어요.' }))) : null;
+        el('small', { text: `인건비 ${sbMan(c.t)} 원` + (c.v ? ` ÷ 총진료비 ${(c.v / 1e8).toFixed(1)}억 원` : '') + (c.g > 0 ? ` · 세전 ${sbMan(c.g)} + 보험료 ${sbMan(c.i)} + 퇴직금 ${sbMan(c.s)}` : '') + (c.prev ? ` · 지난해 같은 기간 ${(c.prev * 100).toFixed(1)}%` : '') }))),
+      el('div', { class: 'sb-s' }, el('div', { text: '인건비는 직원 세전 급여에 사업주 보험료와 퇴직금 적립을 더한 병원 부담이에요. 수익은 EMR 총진료비(공단 청구액 포함)이고, 약값·임대료를 뺀 이익이 아니에요. 원장님 몫, 상여·연차수당, 엑셀에 없는 퇴사 직원은 빠져 있어요.' + (cost.some(c => c.auto) ? ` ${sbYm(M[M.length - 1][0])} 뒤로는 지금 직원과 월급이 그대로라고 보고 앱이 이어서 계산해요(인상 기록은 반영). 직원이 들어오거나 나가면 Claude에게 알려 주세요.` : '') }))) : null;
     const rcCard = RC.L.length ? el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: `월급 밖에 드린 돈 · 수령증 ${RC.lo.slice(0, 7).replace('-', '.')}~${RC.hi.slice(0, 7).replace('-', '.')}` }),
       ...RC.L.map(o => el('div', { class: 'sb-q sb-x' }, el('b', { text: o.n }), el('span', { class: 'sb-u' }, ...Object.entries(o.k).sort((a, b) => b[1] - a[1]).map(([k, v]) => el('span', {}, el('small', { text: k }), sbMan(v)))), el('span', { class: 'sb-v', text: `${sbMan(o.sum)} 원 · ${o.cnt}건` }))),
       el('div', { class: 'sb-s' }, el('div', { text: '금고 → 수령증에서 "수령"으로 표시된 것만 더했어요(현금·상품권·기타).' + (RC.oweN ? ` 아직 미수령인 ${RC.oweN}건(${sbMan(RC.oweW)} 원)은 뺐어요.` : '') + ' 종류는 내용에 적힌 말로 나눈 어림이에요. 수령증 없이 급여명세서로 나간 수당은 여기에 없어요.' }))) : null;
     return [dueCard, jobCard, costCard, rcCard, el('div', { class: 'tgroup', style: 'margin-top:6px', text: `직원별 월급 추세 · 세후 · ${f.name} 기준` }), el('div', { class: 'sb-g' }, ...cards),
       el('div', { class: 'note', style: 'margin:-2px 2px 12px', text: `선은 첫 월급에서 몇 % 올랐는지예요(점선이 첫 월급). 세모와 아래 알약이 오른 때와 그때 인상률이에요. 눈금은 모두 같아서 기울기를 서로 견줄 수 있어요. 가로는 ${sbYm(x0)}~${sbYm(x1 - 1)}. 참고: 2025년 전국 명목임금은 한 해 ${SB_UP}% 올랐어요(고용노동부 사업체노동력조사).` }),
       cmpCard]; }
-  function sbHolder() { const box = el('div', {}), fs = VB.items.filter(x => x.t === 'file').sort((a, b) => b.at.localeCompare(a.at)); if (!fs.length) return box;
-    (async () => { for (const f of fs) { let p = SB_C.get(f); if (p === undefined) { try { p = sbParse(await xlRead(ub64(f.b64))); } catch (e) { p = null; } SB_C.set(f, p); } if (p) { let rc = receipts; if (!rc.length) { try { rc = await rpc('receipt_list') || []; } catch (e) { rc = []; } } const draw = () => box.replaceChildren(...sbView(p, f, rc, draw).filter(Boolean)); draw(); return; } }
+  function sbHolder() { const box = el('div', {}), fs = VB.items.filter(x => x.t === 'file' || x.t === 'data').sort((a, b) => b.at.localeCompare(a.at)); if (!fs.length) return box;
+    (async () => { for (const f of fs) { let p = SB_C.get(f); if (p === undefined) { try { p = f.t === 'data' ? f : sbParse(await xlRead(ub64(f.b64))); } catch (e) { p = null; } SB_C.set(f, p); } if (p) { let rc = receipts; if (!rc.length) { try { rc = await rpc('receipt_list') || []; } catch (e) { rc = []; } } const draw = () => box.replaceChildren(...sbView(p, f, rc, draw).filter(Boolean)); draw(); return; } }
       box.replaceChildren(el('div', { class: 'note', style: 'margin:0 2px 10px', text: '엑셀에 "이름 · 적용 시작월 · 적용 끝월 · 세후 · 세전" 표가 있으면 여기에 통계가 그려져요.' })); })(); return box; }
   function payView() {
     const wrap = el('div', { class: 'ps-adm' }, el('div', { class: 'note', text: '불러오는 중…' }));
@@ -7405,7 +7424,28 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   const vImport = raw => crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
   async function vpkWrapKey(out) { const k = await crypto.subtle.importKey('raw', out, 'HKDF', false, ['deriveKey']);
     return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('keytop-vault-wrap-v1') }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
-  async function vaultLoad(key) { const d = await rpc('vault_get'); VB.items = []; for (const it of d.items) { try { VB.items.push({ ...(await vDec(key, it.iv, it.data)), id: it.id }); } catch (e) { console.error('decrypt', it.id); } } VB.key = key; touchVault(); renderVault(); }
+  async function vaultLoad(key) { const d = await rpc('vault_get'); VB.items = []; for (const it of d.items) { try { VB.items.push({ ...(await vDec(key, it.iv, it.data)), id: it.id }); } catch (e) { console.error('decrypt', it.id); } } VB.key = key; touchVault(); renderVault(); if (d.inbox) vaultIntake(key, d.meta, d.inbox).catch(e => console.error('intake', e)); }
+  // ----- 금고 편지함: 자동 작업이 원장의 공개 열쇠로 잠가 둔 자료를 풀어 금고에 담는다 -----
+  // 푸는 열쇠는 금고 항목(t:'seal')에만 있다. 서버에는 공개 열쇠와 암호문만 있어, 넣는 쪽도 다시 풀어 보지 못한다(README "금고 편지함")
+  const VS_ALG = { name: 'RSA-OAEP', hash: 'SHA-256' };
+  async function vaultIntake(key, meta, inbox) {
+    const open = () => { if (VB.key !== key) throw new Error('LOCKED'); }, save = async (o, id) => { open(); await vaultSave(o, id); if (VB.key !== key) { if (!VB.key) VB.items = []; throw new Error('LOCKED'); } };
+    let mine = VB.items.filter(x => x.t === 'seal');
+    if (!mine.length) { const k = await crypto.subtle.generateKey({ ...VS_ALG, modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]) }, true, ['encrypt', 'decrypt']);
+      await save({ t: 'seal', pub: b64(await crypto.subtle.exportKey('spki', k.publicKey)), prv: b64(await crypto.subtle.exportKey('pkcs8', k.privateKey)) }); mine = VB.items.filter(x => x.t === 'seal'); }
+    if (!mine.some(x => x.pub === (meta && meta.seal_pub))) { open(); await rpc('vault_seal_put', { p_pub: mine[0].pub }); }   // 서버의 공개 열쇠가 금고 것과 다르면 금고 것으로 되돌린다
+    let n = 0, bad = 0;
+    for (const x of inbox) { const o = await vsOpen(mine, x); if (!o) { bad++; continue; }
+      if (o.t === 'rev') { const { id, ...c } = VB.items.find(i => i.t === 'rev') || { t: 'rev', m: {} }; await save({ ...c, m: { ...c.m, ...o.m } }, id); }
+      else await save({ t: 'data', name: o.name, at: new Date().toISOString(), P: o.P, cost: o.cost, M: o.M }, (VB.items.find(i => i.t === 'data') || {}).id);
+      open(); await rpc('vault_inbox_done', { p_id: x.id }); n++; }
+    if (n) { toast('새 급여·수익 자료를 금고에 넣었어요'); if (VB.view === 'salary' && VB.key === key) renderVault(); }
+    if (bad) toast(`자동으로 온 자료 ${bad}건을 풀지 못했어요`);
+  }
+  async function vsOpen(mine, x) { for (const s of mine) { let o; try { const k = await crypto.subtle.importKey('pkcs8', ub64(s.prv), VS_ALG, false, ['decrypt']), raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, k, ub64(x.wk)); o = await vDec(await vImport(raw), x.iv, x.data); } catch (e) { continue; } return vsOk(o) ? o : null; } return null; }
+  function vsOk(o) { const N = Number.isFinite, A = Array.isArray; if (!o) return false;
+    if (o.t === 'rev') return !!o.m && Object.keys(o.m).length > 0 && Object.entries(o.m).every(([k, v]) => /^20\d\d-(0[1-9]|1[0-2])$/.test(k) && N(v) && v > 0);
+    return o.t === 'data' && typeof o.name === 'string' && A(o.P) && o.P.length > 0 && o.P.every(p => p && typeof p.name === 'string' && A(p.L) && p.L.length > 0 && p.L.every(r => r && N(r.a) && N(r.b) && r.b >= r.a && r.net > 0)) && A(o.cost) && o.cost.every(c => c && typeof c.p === 'string' && c.t > 0) && A(o.M) && o.M.every(r => A(r) && N(r[0]) && r[1] > 0 && r[2] > 0); }
   async function vaultPkOpen() {
     const meta = VB.meta, ready = new Set(VB.pk.filter(x => x.ready).map(x => x.cred_id));
     const o = await callPk({ action: 'auth_options', purpose: 'vault' });
