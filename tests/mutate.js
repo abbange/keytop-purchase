@@ -34,14 +34,14 @@ function mutants(src, fns) {
     if (A.includes('--list')) { console.log(g, M.length); continue; }
     const Q = M.map(m => m); for (let i = 0; i < 2 * W; i++) Q.splice(Math.floor(i * Q.length / (2 * W)), 0, { ctl: true }); let k = 0; // ctl: 안 바꾼 것. 시험이 바빠서 괜히 실패하지 않는지 본다
     const tick = setInterval(() => process.stderr.write(`\r${g} ${k}/${Q.length}`), 20000);
-    await Promise.all(Array.from({ length: W }, async () => { let b = await chromium.launch();
-      while (k < Q.length) { const m = Q[k++], text = m.ctl ? src : src.slice(0, m.s) + m.t + src.slice(m.e); let tm;
-        // 장부 함수를 바꿨으면 재고 시험은 건너뛴다(반대도). 실패한 시험은 한 번 더 해서 두 번 다 실패해야 잡은 것으로 친다
-        const only = g !== 'flow' || m.ctl ? null : /^inv/.test(m.fn) ? n => !/^(보강 )?장부/.test(n) : /^lg/.test(m.fn) ? n => !/^(보강 )?재고:/.test(n) : null, go = async o => { const a = await runGroup(b, g, { over: { [G.file]: text }, stop: true, only: o }); return a; };
-        const twice = async () => { let skip = new Set(), o = only; for (;;) { const a = await go(o), x = a.find(y => !y.ok); if (!x || x.name === '화면 열기') return a; if ((await go(n => n === x.name)).some(y => !y.ok)) return a; a.forEach(y => skip.add(y.name)); m.shaky = true; o = n => !skip.has(n) && (!only || only(n)); } };
-        const r = await Promise.race([twice(), new Promise(z => tm = setTimeout(z, 400000, [{ name: '끝나지 않음', ok: false }]))]); clearTimeout(tm);
-        m.by = (r.find(x => !x.ok) || {}).name || null; if (m.by === '끝나지 않음') { const p = b; b = await chromium.launch(); p.close().catch(() => {}); } }
-      await b.close(); }));
+    await Promise.all(Array.from({ length: W }, async () => { let sv, b; const open = async () => { sv = await chromium.launchServer(); b = await chromium.connect(sv.wsEndpoint()); }; await open();
+      while (k < Q.length) { const m = Q[k++], text = m.ctl ? src : src.slice(0, m.s) + m.t + src.slice(m.e);
+        // 장부 함수를 바꿨으면 재고 시험은 건너뛴다(반대도)
+        const only = g !== 'flow' || m.ctl ? () => true : /^inv/.test(m.fn) ? n => !/^(보강 )?장부/.test(n) : /^lg/.test(m.fn) ? n => !/^(보강 )?재고:/.test(n) : () => true;
+        const go = async o => { const a = await runGroup(b, g, { over: { [G.file]: text }, stop: true, only: o, limit: 45000, first: n => /^(lg|inv)/.test(m.fn) || m.ctl ? 0 : /^(보강 )?(끊김|나가기|새로고침|자동|다시|로그인)/.test(n) ? 1 : 0 }), x = a.find(y => !y.ok); if (x && x.err && x.err.hang) { await sv.kill(); await open(); } return [a, x]; };
+        for (const skip = new Set(); ;) { const [a, x] = await go(n => only(n) && !skip.has(n)); if (!x) { m.by = null; break; } m.by = x.name; // 실패한 시험은 한 번 더 해서 두 번 다 실패해야 잡은 것으로 친다
+          if (x.name === '화면 열기' || (x.err && x.err.hang) || (await go(n => n === x.name))[1]) break; m.shaky = true; a.forEach(y => skip.add(y.name)); } }
+      await sv.kill(); }));
     clearInterval(tick);
     const miss = M.filter(m => !m.by), ctl = Q.filter(m => m.ctl && m.by); left += miss.length;
     console.log(`\n[${g}] ${M.length}군데 중 ${M.length - miss.length}개 잡음 (${((1 - miss.length / M.length) * 100).toFixed(1)}%), 안 바꾼 것 ${2 * W}번 중 실패 ${ctl.length}번, 한 번만 실패해 안 친 것 ${Q.filter(m => m.shaky).length}번, ${Math.round((Date.now() - t0) / 1000)}초`);
