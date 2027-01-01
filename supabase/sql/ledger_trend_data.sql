@@ -6,6 +6,7 @@ returns jsonb language plpgsql stable security definer set search_path to 'publi
 declare s staff := _auth(p_staff, p_pin); v_today date := (now() at time zone 'Asia/Seoul')::date; v_last date;
 begin
   if s.role is distinct from 'owner' then raise exception 'FORBIDDEN'; end if;
+  perform _need_otp(); -- 금고와 같은 OTP(그 로그인에서 30분 안). 2027-01-01 원장 요청
   select max(day) into v_last from ledger_rows where day <= v_today;
   return (
     with v as materialized (

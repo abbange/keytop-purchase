@@ -4,7 +4,7 @@
   python3 tests/server.py 백업.json(.gz) "host=... user=postgres" [--live] [--mutate]
 
 - 백업 파일에서 표와 함수의 모양만 쓴다. 자료는 되살리지 않는다.
-- --live: 저장소에만 있고 운영 서버에 아직 없는 고침(supabase/sql/leave_guard.sql, vault_inbox.sql)을 빼고 본다.  --mutate: 뮤테이션까지.
+- --live: 저장소에만 있고 운영 서버에 아직 없는 고침(supabase/sql/leave_guard.sql, ledger_trend_data.sql, vault_inbox.sql)을 빼고 본다.  --mutate: 뮤테이션까지.
 - psycopg(3)와 psql이 필요하다. ktest 데이터베이스를 지우고 새로 만든다. 시험 하나마다 되돌린다(rollback).
 """
 import gzip, json, re, subprocess, sys, tempfile, uuid, os, threading
@@ -31,7 +31,7 @@ def setup():
     if r.returncode: sys.exit(r.stderr + r.stdout)
     # 저장소에는 있지만 운영 서버에 아직 없을 수 있는 것
     if '--live' not in sys.argv:
-        with psycopg.connect(DSN + ' dbname=ktest', autocommit=True) as c: [c.execute(open(os.path.join(HERE, '..', 'supabase', 'sql', f)).read()) for f in ('leave_guard.sql', 'vault_inbox.sql')]
+        with psycopg.connect(DSN + ' dbname=ktest', autocommit=True) as c: [c.execute(open(os.path.join(HERE, '..', 'supabase', 'sql', f)).read()) for f in ('leave_guard.sql', 'ledger_trend_data.sql', 'vault_inbox.sql')]
 
 BAD = []  # 시험이 확인하지 않은 오류는 run()에서 실패로 친다
 class Err(Exception): pass
@@ -163,6 +163,9 @@ def _(e):
 @test('원장 로그인: OTP를 등록했으면 OTP 없이 아무것도 안 됨')
 def _(e):
     e.sql("insert into auth.mfa_factors(user_id, status) values (%s, 'verified')", e.u['owner']); err(e.call('owner', 'ledger_get', p_day=DAY), 'MFA_REQUIRED', 'aal1'); same(e.call('owner', 'ledger_get', aal='aal2', p_day=DAY), {'day': None, 'rows': []}, 'aal2'); e.sql("insert into pk_grants values (%s, %s, 'login')", e.u['owner'], e.ses['owner']); same(e.call('owner', 'ledger_get', p_day=DAY), {'day': None, 'rows': []}, '지문 로그인')
+@test('흐름 분석: 원장도 30분 안의 OTP가 있어야 함')
+def _(e):
+    f = lambda: e.call('owner', 'ledger_trend_data'); err(f(), 'OTP_REQUIRED', 'OTP 전'); e.otp('owner'); same(f(), {'last': None, 'days': [], 'cohorts': []}, 'OTP 뒤'); e.sql("update auth.mfa_amr_claims set updated_at = now() - interval '31 minutes'"); err(f(), 'OTP_REQUIRED', '31분 뒤')
 @test('수령증: 본인만 서명·수령, 원장만 입금 처리')
 def _(e):
     i = e.one("insert into receipts(staff_id, kind, content, amount) values (%s, 'cash', '시험', 1000) returning id", e.id['a']); r = lambda *k: [e.one(f'select {x}::text from receipts where id = %s', i) is not None for x in k]; S = dict(p_id=i, p_sig='data:image/png;base64,AA', p_ua='x')
