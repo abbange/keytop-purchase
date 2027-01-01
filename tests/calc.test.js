@@ -187,6 +187,16 @@ test('보강: 재고 묶음 차례, 미기록 묶음이 끼인 자리', async ({
 test('보강: 명세서 확인 글', async ({ T }) => { const f = (x, staff) => T((x, staff) => { PS.staff = staff; PS.rows = []; return psCheck([{ company: true, names: 1, pages: 1, ym: '2026-12', name: '김시험', birth: '900102', hire: '2024-03-15', staff: 'old', file: { name: 'a.pdf' }, ...x }])[0]; }, x, staff), P = { id: 's', name: '김시험', birthday: '01-02', hire_date: '2024-03-15' };
   same((await f({ name: null }, [P])).err, ['성명을 못 읽었어요'], '성명'); same((await f({}, [P, { ...P, id: 't' }])).err, ['같은 이름의 직원이 여럿이에요'], '여럿'); same((await f({}, [])).err, ['직원 목록에 없는 이름이에요'], '없음'); same((await f({ fail: true }, [P])).staff, null, '못 읽으면 직원을 비움'); });
 
+// ---------- 급여 통계(가짜 숫자) ----------
+test('월급 인상 시기: 마지막 인상부터 센 개월과 6·12개월 경계', async ({ T }) => { // 2027-01 = 2027*12+0
+  const N = 2027 * 12, due = (L, now = N) => T((L, now) => { const r = sbDue({ L }, now); return [r.a, r.m, r.k]; }, L, now), r = (a, net) => ({ a, b: a, net });
+  same(await due([r(N - 30, 100), r(N - 5, 110)]), [N - 5, 5, 'ok'], '5개월'); same(await due([r(N - 30, 100), r(N - 6, 110)]), [N - 6, 6, 'due'], '6개월'); same(await due([r(N - 30, 100), r(N - 11, 110)]), [N - 11, 11, 'due'], '11개월'); same(await due([r(N - 30, 100), r(N - 12, 110)]), [N - 12, 12, 'late'], '12개월');
+  same(await due([r(N - 20, 100), r(N - 9, 110), r(N - 2, 110)]), [N - 9, 9, 'due'], '금액이 그대로인 줄은 인상이 아님'); same(await due([r(N - 3, 100)]), [N - 3, 3, 'ok'], '오른 적 없으면 첫 월급부터'); });
+test('앱에 적은 인상은 엑셀 뒤에 잇고, 엑셀이 우선', async ({ T }) => { const P = [{ name: '가', L: [{ a: 10, b: 20, net: 100, g: 120 }] }, { name: '나', L: [{ a: 10, b: 20, net: 100, g: null }] }], m = ups => T((P, u) => sbMerge(P, u).map(p => p.L.map(r => [r.a, r.b, r.net, r.g])), P, ups);
+  same(await m([{ n: '가', a: 21, net: 110 }]), [[[10, 20, 100, 120], [21, 21, 110, 132]], [[10, 20, 100, null]]], '이어 붙임');
+  same((await m([{ n: '가', a: 15, net: 110 }]))[0], [[10, 14, 100, 120], [15, 20, 110, 132]], '가운데 달'); same((await m([{ n: '가', a: 10, net: 110 }]))[0], [[10, 20, 100, 120]], '같은 달은 엑셀'); same(await m(undefined), P.map(p => p.L.map(r => [r.a, r.b, r.net, r.g])), '없으면 그대로'); });
+test('직종별 기준 어림', async ({ T }) => { same(await T(() => [sbJob('간호사', 2023).all, sbJob('간호사', 2026).all, sbJob('간호조무사', 2026).all, sbJob('방사선사', 2026), sbJob('일반직원', 2026).all, sbJob('일반직원', 2020).all, sbJob('', 2026)]), [5195, 5760, 3653, { all: 5659, cl: null }, 4354, 4223, null], '기준'); });
+
 // ---------- 서버에 두 번 보내면 안 되는 것 ----------
 test('다시 보내는 요청은 읽기뿐', async ({ T }) => { // 새 이름이 걸리면 읽기인지 확인한 뒤 여기에 더한다
   const READ = 'backup_status care_all checklist_list comp_data doc_phrases_get freeze_get freq_hidden_list freq_pins_list fv_list geo_all geo_mapkey_get gh_prices_get ghrx_drugs_get give_groups_list img_get inv_all inv_temp_list kt_figs_get ledger_checks ledger_get ledger_months ledger_range ledger_trend_data memo_list my_signature_get mytodo_list newpt_get notice_list notice_reads_get ovs_list payments_list payslip_get payslip_mine post_events_list post_list project_events_list project_list reactions_list receipt_list req_list staff_accounts staff_list task_list team_todo_list vault_get vault_pk_list vault_wrap_get welfare_data'.split(' ');

@@ -865,6 +865,8 @@
   .sb-qh{padding:0 0 2px}.sb-qh .sb-t{background:none;height:16px}.sb-t em{position:absolute;bottom:0;transform:translateX(-100%);padding:0 5px;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}.sb-t em+em{transform:none}
   .sb-v{font-weight:700;font-size:13px;white-space:nowrap}.sb-v.up{color:#1f6f5f}.sb-v.eq{color:var(--ink-2)}.sb-v.dn{color:#b45309}.sb-s details{margin-top:4px}.sb-s summary{cursor:pointer}
   .sb-x{grid-template-columns:minmax(64px,110px) 1fr auto}.sb-x .sb-u{margin:0}
+  .sb-jq{grid-template-columns:minmax(52px,80px) 108px 1fr minmax(150px,auto)}.sb-js{width:108px;padding:4px 6px;font-size:12.5px;min-height:0;margin:0}.sb-t u.cl{border-left:2px solid #b7791f}.sb-dq{grid-template-columns:minmax(52px,80px) 1fr minmax(190px,auto) auto}.sb-dq .sb-v small{display:block;font-weight:500;color:var(--muted);font-size:12px}.sb-d s{position:absolute;left:0;top:5px;height:8px;border-radius:4px;background:#9aa5b8;text-decoration:none}.sb-d.due s{background:#1f6f5f}.sb-d.late s{background:#b45309}.sb-old summary{cursor:pointer;margin:0}.sb-old[open] summary{margin-bottom:8px}
+  @media(max-width:640px){.sb-jq{grid-template-columns:1fr auto}.sb-jq .sb-t{grid-column:1/-1;order:3}.sb-jq .sb-v,.sb-jq .note{grid-column:1/-1;order:4}.sb-dq{grid-template-columns:1fr auto}.sb-dq .sb-t{grid-column:1/-1;order:3}.sb-dq .sb-v{text-align:left;order:2;grid-column:1/-1}.sb-qh.sb-dq{display:none}}
   .sb-s{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
   .vf-b{overflow:auto;max-height:62vh;margin-top:8px}.vf-b table{border-collapse:collapse;font-size:13px}.vf-b td{padding:5px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap}.vf-b td.num{text-align:right;font-variant-numeric:tabular-nums}.vf-b td.b{font-weight:700}.vf-b td.b:not(:first-child){text-align:right}.ps-m+.ps-drop{margin-top:10px}.vf-b td.wide{white-space:normal}.vf-gap td{border:0;height:10px}.vf-n{overflow-wrap:anywhere}
   .ps-card{padding:12px 14px !important;margin-bottom:10px}.ps-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.ps-h b{font-size:15px}
@@ -6619,7 +6621,29 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     for (const r of rc || []) { if (r.status === 'void' || !(+r.amount > 0)) continue; if (!rcGot(r)) { oweN++; oweW += +r.amount; continue; } const n = rcName(r); if (!n) continue; if (!by.has(n)) by.set(n, { n, sum: 0, y: 0, cnt: 0, k: {} }); const o = by.get(n), k = (SB_RK.find(x => x[1].test(r.content || '')) || ['기타'])[0];
       o.sum += +r.amount; o.cnt++; o.k[k] = (o.k[k] || 0) + +r.amount; if (r.issued_on > y1) o.y += +r.amount; if (!lo || r.issued_on < lo) lo = r.issued_on; if (!hi || r.issued_on > hi) hi = r.issued_on; }
     return { L: [...by.values()].sort((a, b) => b.sum - a.sum), lo, hi, by, oweN, oweW }; }
-  function sbView({ P, cost }, f, rc) {
+  // 직종별 기준(원장 2027-01-01). 공개 통계라 여기에 두고, 누가 어느 직종인지와 금액은 금고에만 둔다. v 연 세전(만 원) · y 자료 해 · up 해마다 오른 비율(%) · cl 의원 비율(2018 조사, 의원 ÷ 전체)
+  const SB_JOB = {
+    간호사: { v: 5195, y: 2023, up: 3.5, cl: 277 / 329, src: '보건복지부 제2차 보건의료인력 실태조사 2023년 5,195만 원, 10년 평균 증가율 3.5%. 의원 비율은 2018년 조사(의원 월 277만 ÷ 전체 329만 원)' },
+    간호조무사: { v: 3192, y: 2023, up: 4.6, cl: 181 / 186, src: '같은 조사 2023년 3,192만 원, 10년 평균 증가율 4.6%. 의원 비율은 2018년 조사(의원 월 181만 ÷ 전체 186만 원)' },
+    방사선사: { v: 5060, y: 2023, up: 3.8, cl: 0, src: '같은 조사 2023년 5,060만 원, 2020년 4,524만 원에서 해마다 3.8%. 의원만 따로 낸 값은 찾지 못함' },
+    일반직원: { v: 4223, y: 2025, up: 3.1, cl: 0, src: '고용노동부 고용형태별근로실태조사 2025년 6월 전일제 상용근로자 중위(모든 직종). 병원 원무직만 따로 낸 값은 찾지 못함' } };
+  const sbJob = (job, year) => { const j = SB_JOB[job]; if (!j) return null; const all = Math.round(j.v * Math.pow(1 + j.up / 100, Math.max(0, year - j.y))); return { all, cl: j.cl ? Math.round(all * j.cl) : null }; };
+  // 금고 항목 하나(t:'pay')에 직종과, 엑셀에 아직 없는 인상을 적어 둔다: { jobs: { 이름: 직종 }, ups: [{ n, a(달), net }] }
+  const sbPay = () => VB.items.find(x => x.t === 'pay') || { t: 'pay', jobs: {}, ups: [] };
+  const sbPaySave = async ch => { const c = sbPay(), { id, ...o } = { ...c, ...ch }; await vaultSave(o, id); };
+  // 앱에 적은 인상을 엑셀 이력 뒤에 잇는다. 엑셀에 같은 달이나 그 뒤 줄이 있으면 엑셀이 이긴다
+  const sbMerge = (P, ups) => P.map(p => { const L = p.L.map(r => ({ ...r })); for (const u of (ups || []).filter(u => u.n === p.name).sort((x, y) => x.a - y.a)) { const z = L[L.length - 1]; if (u.a <= z.a) continue; const b = Math.max(z.b, u.a); z.b = Math.min(z.b, u.a - 1); L.push({ a: u.a, b, net: u.net, g: z.g ? Math.round(u.net * z.g / z.net) : null, app: true }); } return { ...p, L }; });
+  // 마지막 인상에서 몇 달 지났나: 6달부터 검토할 때, 12달부터 늦음(원장: 6~12개월마다 인상)
+  const sbDue = (p, now) => { let i = p.L.length - 1; while (i > 0 && !(p.L[i].net > p.L[i - 1].net)) i--; const a = p.L[i].a, m = now - a; return { a, m, up: i ? p.L[i].net / p.L[i - 1].net - 1 : null, k: m >= 12 ? 'late' : m >= 6 ? 'due' : 'ok' }; };
+  function sbRaiseForm(p, redraw) { const z = p.L[p.L.length - 1], mon = el('input', { type: 'month', value: today().slice(0, 7) }), net = el('input', { type: 'number', inputmode: 'numeric', step: '10000', placeholder: String(z.net) }), ups = sbPay().ups || [], mine = ups.filter(u => u.n === p.name);
+    const save = async (L, t) => { try { await sbPaySave({ ups: L }); closeModal(); redraw(); toast(t); } catch (e) { toast(errMsg(e)); } };
+    openModal(el('div', { class: 'sb-form' }, el('h3', { text: `${p.name} 님 인상 기록` }), el('div', { class: 'row' }, el('div', {}, el('label', { text: '적용 시작 달' }), mon), el('div', {}, el('label', { text: '새 월급(세후, 원)' }), net)),
+      el('div', { class: 'note', style: 'margin-top:6px', text: `지금 ${won(z.net)} (${sbYm(z.a)}부터). 금고에 암호화해 저장하고 직원에게는 보이지 않아요. 나중에 엑셀에 같은 인상을 넣으면 엑셀을 따라요.` }),
+      ...mine.map(u => el('div', { class: 'actions' }, el('span', { class: 'note', text: `적어 둔 인상 ${sbYm(u.a)} · ${won(u.net)}` }), btn('지우기', 'danger', () => save(ups.filter(x => x !== u), '지웠어요')))),
+      el('div', { class: 'actions' }, btn('저장', 'primary', () => { const m = /^(\d{4})-(\d{2})$/.exec(mon.value), v = +net.value; if (!m) { toast('달을 골라 주세요'); return; } const a = +m[1] * 12 + +m[2] - 1;
+        if (a <= z.a) { toast(`${sbYm(z.a)} 다음 달부터 적을 수 있어요`); return; } if (!(v > z.net)) { toast('지금 월급보다 큰 금액을 원 단위로 적어 주세요'); return; } if (v > z.net * 2) { toast('금액이 너무 커요. 원 단위가 맞는지 확인해 주세요'); return; } save([...ups, { n: p.name, a, net: v }], '기록했어요'); }), btn('취소', '', closeModal)))); }
+  function sbView({ P: P0, cost }, f, rc, redraw) {
+    const PAY = sbPay(), P = sbMerge(P0, PAY.ups), nowM = +today().slice(0, 4) * 12 + +today().slice(5, 7) - 1;
     const RC = sbRc(rc), rcY = n => ((RC.by.get(n) || {}).y || 0) / 10000;
     const all = P.flatMap(p => p.L), x0 = Math.min(...all.map(r => r.a)), x1 = Math.max(...all.map(r => r.b)) + 1, top = Math.max(1.1, ...P.map(p => Math.max(...p.L.map(r => r.net)) / p.L[0].net)) + .03, bot = Math.min(.97, ...P.map(p => Math.min(...p.L.map(r => r.net)) / p.L[0].net) ) - .02, NS = 'http://www.w3.org/2000/svg';
     const pct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
@@ -6638,9 +6662,25 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
         ups ? el('div', { class: 'sb-u' }, ...p.L.map((r, i) => i && r.net > p.L[i - 1].net ? el('span', { title: `${sbMan(p.L[i - 1].net)} → ${sbMan(r.net)} 원` }, el('small', { text: sbYm(r.a).slice(2) }), `▲ ${((r.net / p.L[i - 1].net - 1) * 100).toFixed(1)}%`) : null)) : null); });
     // 바깥 임금과 비교: 직원마다 '직장인 평균'과 '대기업 평균' 사이 어디쯤인지 점 하나와 한마디로(원장 12-27: 분석할 필요 없이 직관적으로)
     const AVG = SB_REF[3][1], BIG = SB_REF[4][1], now = P.map(p => ({ n: p.name, v: (p.L[p.L.length - 1].g || 0) * 12 / 10000 })).filter(r => r.v > 0).map(r => ({ n: r.n, v: r.v + rcY(r.n), x: rcY(r.n) })).sort((a, b) => b.v - a.v), full = now.filter(r => r.v >= 2400), part = now.filter(r => r.v < 2400);
+    // 같은 직종과 비교: 의원 수준이 있으면 그쪽과 견준다(의원은 야간근무가 거의 없어 야간수당이 덜 섞임)
+    const yr = Math.floor((x1 - 1) / 12), jr = full.map(r => ({ ...r, job: (PAY.jobs || {})[r.n], b: sbJob((PAY.jobs || {})[r.n], yr) })), jv = jr.filter(r => r.b).flatMap(r => [r.v, r.b.all, r.b.cl || r.b.all]), jl = Math.min(...jv) * .92, jh = Math.max(...jv) * 1.04, ja = v => ((v - jl) / (jh - jl) * 100).toFixed(1) + '%';
+    const setJob = r => { const s = el('select', { class: 'sb-js', 'aria-label': `${r.n} 직종` }, el('option', { value: '', text: '직종 고르기' }), ...Object.keys(SB_JOB).map(k => el('option', { value: k, text: k }))); s.value = r.job || ''; s.addEventListener('change', async () => { s.disabled = true; try { await sbPaySave({ jobs: { ...(sbPay().jobs || {}), [r.n]: s.value } }); redraw(); } catch (e) { toast(errMsg(e)); s.disabled = false; s.value = r.job || ''; } }); return s; };
+    const jobCard = jr.length ? el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '같은 직종과 견주면 · 연 세전' }),
+      ...jr.map(r => { const w = r.b && (r.b.cl || r.b.all), d = w && Math.round((r.v / w - 1) * 100), nm = r.b && (r.b.cl ? '의원 수준' : r.job === '일반직원' ? '직장인 중간' : '전체 평균');
+        return el('div', { class: 'sb-q sb-jq' }, el('b', { text: r.n }), setJob(r), r.b ? el('div', { class: 'sb-t', title: `연 ${Math.round(r.v).toLocaleString('ko-KR')}만 원` + (r.b.cl ? ` · 의원 수준 ${r.b.cl.toLocaleString('ko-KR')}만 원` : '') + ` · ${r.job === '일반직원' ? '직장인 중간' : '전체 ' + r.job} ${r.b.all.toLocaleString('ko-KR')}만 원` }, r.b.cl ? el('u', { class: 'cl', style: `left:${ja(r.b.cl)}` }) : null, el('u', { style: `left:${ja(r.b.all)}` }), el('i', { style: `left:${ja(r.v)}` })) : el('span', { class: 'note', text: '직종을 고르면 비교가 나와요' }),
+          r.b ? el('span', { class: 'sb-v ' + (d >= 5 ? 'up' : d <= -5 ? 'dn' : 'eq'), text: d >= 5 ? `${nm}보다 ${d}% 높음` : d <= -5 ? `${nm}보다 ${-d}% 낮음` : `${nm}과 비슷` }) : el('span', {})); }),
+      el('div', { class: 'sb-s' }, el('div', { text: `점이 우리 직원, 점선이 같은 직종 전체 평균, 금색 선이 의원 수준이에요. 발표된 값을 ${yr}년 수준으로 올려 잡은 어림이에요. 전체 평균에는 큰 병원의 야간수당이 섞여 있고 떼어 낼 수 없어서, 간호사·간호조무사는 야간근무가 거의 없는 의원 수준과 견줘요. 경력은 따지지 않았어요.` }),
+        el('details', {}, el('summary', { text: '기준과 출처' }), ...Object.entries(SB_JOB).map(([k, j]) => { const b = sbJob(k, yr); return el('div', { text: `· ${k} ${yr}년 어림 ${b.all.toLocaleString('ko-KR')}만 원${b.cl ? `(의원 ${b.cl.toLocaleString('ko-KR')}만 원)` : ''}: ${j.src}` }); })))) : null;
+    const end = Math.max(...P.map(p => p.L[p.L.length - 1].b)), dues = P.filter(p => p.L[p.L.length - 1].b >= Math.min(end, nowM) - 1).map(p => ({ p, ...sbDue(p, nowM) })).sort((a, b) => b.m - a.m);
+    const dueCard = el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '월급 인상 시기 · 6~12개월마다' }),
+      el('div', { class: 'sb-q sb-qh sb-dq' }, el('span', {}), el('div', { class: 'sb-t' }, el('em', { style: 'left:40%', text: '6개월' }), el('em', { style: 'left:80%', text: '12개월' })), el('span', {}), el('span', {})),
+      ...dues.map(r => el('div', { class: 'sb-q sb-dq' }, el('b', { text: r.p.name }), el('div', { class: 'sb-t sb-d ' + r.k, title: `${sbYm(r.a)}부터 ${r.m}개월` }, el('s', { style: `width:${Math.max(0, Math.min(100, r.m / 15 * 100)).toFixed(1)}%` }), el('u', { style: 'left:40%' }), el('u', { style: 'left:80%' })),
+        el('span', { class: 'sb-v ' + ({ ok: 'eq', due: 'up', late: 'dn' })[r.k] }, r.m < 0 ? `${sbYm(r.a)}부터 인상 예정` : r.k === 'ok' ? `${r.m}개월째 · ${sbYm(r.a + 6)}부터 검토` : r.k === 'due' ? `${r.m}개월째 · 검토할 때` : r.m === 12 ? '12개월 됨' : `${r.m}개월째 · 12개월 넘음`, el('small', { text: r.up == null ? `${sbYm(r.a)} 시작, 인상 없음` : `${sbYm(r.a)} ▲ ${(r.up * 100).toFixed(1)}%` })),
+        btn('인상 기록', 'ghost', () => sbRaiseForm(r.p, redraw)))),
+      el('div', { class: 'sb-s' }, el('div', { text: '마지막으로 월급이 오른 달부터 센 개월 수예요. 오른 적이 없으면 첫 월급부터 세요. 월급을 올리면 "인상 기록"에 적어 주세요. 그러면 다시 세기 시작하고 아래 추세에도 들어가요.' })));
     const lo = Math.min(AVG, ...full.map(r => r.v)) * .9, hi = Math.max(BIG, ...full.map(r => r.v)) * 1.04, at = v => ((v - lo) / (hi - lo) * 100).toFixed(1) + '%';
     const say = v => { const d = Math.round((v / AVG - 1) * 100); return d >= 5 ? [`평균보다 ${d}% 높음`, 'up'] : d <= -5 ? [`평균보다 ${-d}% 낮음`, 'dn'] : ['평균과 비슷', 'eq']; };
-    const cmpCard = full.length ? el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: '바깥과 견주면 · 연 세전' }),
+    const cmpCard = full.length ? el('details', { class: 'card sb-old' }, el('summary', { class: 'tgroup', text: '직장인·대기업 평균과 견주면 · 연 세전' }),
       el('div', { class: 'sb-q sb-qh' }, el('span', {}), el('div', { class: 'sb-t' }, el('em', { style: `left:${at(AVG)}`, text: '직장인 평균' }), el('em', { style: `left:${at(BIG)}`, text: '대기업 평균' })), el('span', {})),
       ...full.map(r => { const [t, k] = say(r.v); return el('div', { class: 'sb-q' }, el('b', { text: r.n }), el('div', { class: 'sb-t', title: `연 ${Math.round(r.v).toLocaleString('ko-KR')}만 원` + (r.x ? ` (수령증 ${Math.round(r.x).toLocaleString('ko-KR')}만 원 포함)` : '') + ` · 대기업 평균의 ${Math.round(r.v / BIG * 100)}%` }, el('u', { style: `left:${at(AVG)}` }), el('u', { style: `left:${at(BIG)}` }), el('i', { style: `left:${at(r.v)}` })), el('span', { class: 'sb-v ' + k, text: t })); }),
       el('div', { class: 'sb-s' }, el('div', { text: `점이 오른쪽일수록 많이 받는 거예요. 점선은 직장인 평균(연 ${AVG.toLocaleString('ko-KR')}만 원)과 대기업 평균(연 ${BIG.toLocaleString('ko-KR')}만 원)이고, 오른쪽 말은 직장인 평균과 견준 거예요.  ` + (RC.L.length ? `세전 월급 × 12에 최근 1년 수령증을 더했어요. 수령증 기록이 ${RC.lo.slice(0, 7).replace('-', '.')}부터라 1년이 차야 온전하고, 명세서에만 있는 수당과 연차수당은 아직 빠져 있어요.` : '상여·연차수당이 빠져 있어 실제로는 조금 더 높아요.') + (part.length ? ` ${part.map(r => r.n).join('·')} 님은 근무시간이 짧아 견주지 않았어요.` : '') }),
@@ -6653,11 +6693,11 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const rcCard = RC.L.length ? el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 8px', text: `월급 밖에 드린 돈 · 수령증 ${RC.lo.slice(0, 7).replace('-', '.')}~${RC.hi.slice(0, 7).replace('-', '.')}` }),
       ...RC.L.map(o => el('div', { class: 'sb-q sb-x' }, el('b', { text: o.n }), el('span', { class: 'sb-u' }, ...Object.entries(o.k).sort((a, b) => b[1] - a[1]).map(([k, v]) => el('span', {}, el('small', { text: k }), sbMan(v)))), el('span', { class: 'sb-v', text: `${sbMan(o.sum)} 원 · ${o.cnt}건` }))),
       el('div', { class: 'sb-s' }, el('div', { text: '금고 → 수령증에서 "수령"으로 표시된 것만 더했어요(현금·상품권·기타).' + (RC.oweN ? ` 아직 미수령인 ${RC.oweN}건(${sbMan(RC.oweW)} 원)은 뺐어요.` : '') + ' 종류는 내용에 적힌 말로 나눈 어림이에요. 수령증 없이 급여명세서로 나간 수당은 여기에 없어요.' }))) : null;
-    return [costCard, rcCard, el('div', { class: 'tgroup', style: 'margin-top:6px', text: `직원별 월급 추세 · 세후 · ${f.name} 기준` }), el('div', { class: 'sb-g' }, ...cards),
+    return [dueCard, jobCard, costCard, rcCard, el('div', { class: 'tgroup', style: 'margin-top:6px', text: `직원별 월급 추세 · 세후 · ${f.name} 기준` }), el('div', { class: 'sb-g' }, ...cards),
       el('div', { class: 'note', style: 'margin:-2px 2px 12px', text: `선은 첫 월급에서 몇 % 올랐는지예요(점선이 첫 월급). 세모와 아래 알약이 오른 때와 그때 인상률이에요. 눈금은 모두 같아서 기울기를 서로 견줄 수 있어요. 가로는 ${sbYm(x0)}~${sbYm(x1 - 1)}. 참고: 2025년 전국 명목임금은 한 해 ${SB_UP}% 올랐어요(고용노동부 사업체노동력조사).` }),
       cmpCard]; }
   function sbHolder() { const box = el('div', {}), fs = VB.items.filter(x => x.t === 'file').sort((a, b) => b.at.localeCompare(a.at)); if (!fs.length) return box;
-    (async () => { for (const f of fs) { let p = SB_C.get(f); if (p === undefined) { try { p = sbParse(await xlRead(ub64(f.b64))); } catch (e) { p = null; } SB_C.set(f, p); } if (p) { let rc = receipts; if (!rc.length) { try { rc = await rpc('receipt_list') || []; } catch (e) { rc = []; } } box.replaceChildren(...sbView(p, f, rc)); return; } }
+    (async () => { for (const f of fs) { let p = SB_C.get(f); if (p === undefined) { try { p = sbParse(await xlRead(ub64(f.b64))); } catch (e) { p = null; } SB_C.set(f, p); } if (p) { let rc = receipts; if (!rc.length) { try { rc = await rpc('receipt_list') || []; } catch (e) { rc = []; } } const draw = () => box.replaceChildren(...sbView(p, f, rc, draw).filter(Boolean)); draw(); return; } }
       box.replaceChildren(el('div', { class: 'note', style: 'margin:0 2px 10px', text: '엑셀에 "이름 · 적용 시작월 · 적용 끝월 · 세후 · 세전" 표가 있으면 여기에 통계가 그려져요.' })); })(); return box; }
   function payView() {
     const wrap = el('div', { class: 'ps-adm' }, el('div', { class: 'note', text: '불러오는 중…' }));
@@ -7418,7 +7458,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     openModal(el('div', {}, el('h3', { text: '🔐 이 기기 등록 (1/3)' }), el('div', { class: 'note', style: 'line-height:1.7', text: '금고 열쇠를 이 기기에 맡기려면 금고 비밀번호가 한 번 필요해요. 비밀번호는 이 기기 안에서만 쓰이고 서버로 가지 않아요.' }), pw, msg, el('div', { class: 'actions' }, nb, btn('취소', '', vaultPkManage))));
     setTimeout(() => pw.focus(), 50);
   }
-  function lockVault() { VB.key = null; VB.items = []; clearTimeout(VB.timer); if (typeof PS !== 'undefined') { PS.pend = null; PS.rows = []; if (document.querySelector('#modal .ps-view, #modal .rcdoc, #modal .rcs-grid')) closeModal(); } if (VB.map) { VB.map.remove(); VB.map = null; } if (me && isOwner()) renderVault(); }
+  function lockVault() { VB.key = null; VB.items = []; clearTimeout(VB.timer); if (typeof PS !== 'undefined') { PS.pend = null; PS.rows = []; if (document.querySelector('#modal .ps-view, #modal .rcdoc, #modal .rcs-grid, #modal .sb-form')) closeModal(); } if (VB.map) { VB.map.remove(); VB.map = null; } if (me && isOwner()) renderVault(); }
   function touchVault() { clearTimeout(VB.timer); VB.timer = setTimeout(() => { lockVault(); toast('10분간 사용하지 않아 금고를 잠갔습니다'); }, 10 * 60 * 1000); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && VB.key) { VB.hiddenAt = Date.now(); } else if (VB.key && VB.hiddenAt && Date.now() - VB.hiddenAt > 3 * 60 * 1000) { lockVault(); } });
   async function vaultSave(obj, id) { const e = await vEnc(VB.key, obj); const rid = await rpc('vault_put', { p_id: id || null, p_iv: e.iv, p_data: e.data }); const i = VB.items.findIndex(x => x.id === rid); const rec = { ...obj, id: rid }; if (i >= 0) VB.items[i] = rec; else VB.items.push(rec); touchVault(); return rid; }
