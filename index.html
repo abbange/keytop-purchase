@@ -7226,14 +7226,15 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
   // ---------- 🗓 초진 빈자리 (원장 12-30): 비트에 초진을 넣은 뒤 그 칸을 눌러 마감. 환자 정보는 다루지 않음 ----------
   // 요일별 진료 칸 [첫 칸, 끝) 분 단위. 화 13:00부터, 수·목·금 점심 13~14시, 토 점심 12:30~13:00
   const FV_H = { 2: [[780, 1080]], 3: [[600, 780], [840, 1080]], 4: [[600, 780], [840, 1080]], 5: [[600, 780], [840, 1080]], 6: [[600, 750], [780, 900]] }, FV_DAYS = 28;
+  const FV_SHUT = [6]; // 초진을 받지 않는 요일(원장 2027-01-02: 토요일은 모두 막기). 화면과 그림에 늘 '마감'으로 나오고 눌러도 열리지 않는다
   const FV = { closed: {}, at: null, wk: null, loaded: false, err: false, ver: 0, busy: 0, undo: [], img: null, timer: null };
   const fvWd = d => new Date(d + 'T00:00:00').getDay(), fvHm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, fv12 = m => fvHm(m >= 780 ? m - 720 : m), fvMd = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
   const fvSlots = d => CLOSED.has(d) ? [] : (FV_H[fvWd(d)] || []).flatMap(([a, b]) => { const r = []; for (let m = a; m < b; m += 30) r.push(m); return r; });
   const fvEnd = () => addDays(today(), FV_DAYS - 1), fvNow = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
   const fvPast = (d, m) => d < today() || (d === today() && m <= fvNow()), fvIn = d => d >= today() && d <= fvEnd();
-  const fvOpen = d => fvIn(d) ? fvSlots(d).filter(m => !fvPast(d, m) && !FV.closed[d + m]) : [];
+  const fvOpen = d => fvIn(d) && !FV_SHUT.includes(fvWd(d)) ? fvSlots(d).filter(m => !fvPast(d, m) && !FV.closed[d + m]) : [];
   const fvWeekDays = w => [2, 3, 4, 5, 6].map(i => addDays(w, i)); // w = 그 주 일요일
-  const fvWeeks = () => { const r = [], t = today(); for (let w = addDays(t, -fvWd(t)); w <= fvEnd(); w = addDays(w, 7)) if (fvWeekDays(w).some(d => fvIn(d) && fvSlots(d).some(m => !fvPast(d, m)))) r.push(w); return r; };
+  const fvWeeks = () => { const r = [], t = today(); for (let w = addDays(t, -fvWd(t)); w <= fvEnd(); w = addDays(w, 7)) if (fvWeekDays(w).some(d => fvIn(d) && !FV_SHUT.includes(fvWd(d)) && fvSlots(d).some(m => !fvPast(d, m)))) r.push(w); return r; };
   // 저장하는 사이에 읽기 시작한 옛 목록이 방금 누른 칸을 되돌리지 않게 ver로 거른다
   async function fvLoad() { const v = FV.ver, r = await rpc('fv_list'); if (v !== FV.ver || FV.busy) return false; FV.closed = {}; (r.closed || []).forEach(x => FV.closed[x.d + x.m] = x); FV.at = r.at; FV.loaded = true; FV.err = false; return true; }
   const fvFresh = async () => { for (let i = 0; i < 8; i++) { if (!FV.busy && await fvLoad()) return; await new Promise(r => setTimeout(r, 250)); } throw new Error('BUSY'); };
@@ -7255,6 +7256,7 @@ ${li(3, '매 처방일의 정확한 금액은 그날의 <b>세부내역서</b>�
     const wk = el('div', { class: 'fv-wk', role: 'group', 'aria-label': '주 고르기' }, ...W.map(w => { const x = fvWeekDays(w).filter(fvIn), n = x.reduce((a, d) => a + fvOpen(d).length, 0); return el('button', { type: 'button', class: w === FV.wk ? 'on' : '', 'aria-pressed': String(w === FV.wk), 'data-fv': 'w' + w, onclick: () => { FV.wk = w; FV.img = null; fvDraw(); } }, x.length > 1 ? `${fvMd(x[0])}–${fvMd(x[x.length - 1])}` : fvMd(x[0]), el('small', { text: n ? `${n}자리` : '마감' })); }));
     const hol = d => CLOSED.has(d) && fvIn(d), rows = []; for (let m = 600; m < 1080; m += 30) rows.push(m);
     const cell = (d, m, i) => { if (hol(d)) return i ? null : el('td', { class: 'hol', rowspan: rows.length, text: '휴진' }); if (!fvSlots(d).includes(m)) return el('td', { class: 'no' });
+      if (fvIn(d) && FV_SHUT.includes(fvWd(d))) return el('td', {}, el('button', { type: 'button', class: 'fv-c x', disabled: '', title: '토요일은 초진을 받지 않아요', 'aria-label': `${fvMd(d)} ${fvHm(m)} 마감`, text: '마감' }));
       const x = FV.closed[d + m], off = !fvIn(d) || fvPast(d, m), nm = `${fvMd(d)} ${fvHm(m)}`;
       return el('td', {}, el('button', { type: 'button', class: 'fv-c' + (x ? ' x' : ''), 'data-fv': d + m, 'aria-pressed': String(!!x), 'aria-label': `${nm} ${off ? '지남' : x ? '마감' : '빈자리'}`, ...(off ? { disabled: '' } : {}), title: x ? `마감 · ${x.by || ''} ${fmtDT(x.at)}` : off ? '' : '누르면 마감', text: x ? '마감' : off ? '–' : fv12(m), onclick: () => fvSet(d, [m], !x) })); };
     const tb = el('table', { class: 'fv-t' }, el('colgroup', {}, el('col', { class: 'h' }), ...ds.map(() => el('col'))),
