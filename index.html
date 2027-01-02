@@ -4446,7 +4446,7 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
   async function decideLeave(l, s, note) { try { await rpc('leave_decide', { p_id: l.id, p_status: s, p_note: note || null }); toast(s === 'approved' ? '승인했습니다' : '반려했습니다'); await loadWelfare(); renderWelfare(); try { renderInbox(); } catch (e) {} if ($('#tab-mywf').style.display !== 'none') renderMyWf(); } catch (e) { if (!/NOT_PENDING/.test((e && e.message) || '')) return toast(errMsg(e)); toast('그 사이에 취소됐거나 이미 처리된 신청이에요'); try { await loadWelfare(); renderWelfare(); renderInbox(); } catch (x) {} } }
   function leaveForm() {
     const own = isOwner(), people = wfAll().filter(s => own ? s.role !== 'owner' : (s.id === me.id || (isWfEditor() && s.hidden)));
-    const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor && people.some(p => p.id === wfFor)) who.value = wfFor;
+    const who = el('select', {}, ...people.map(s => el('option', { value: s.id, text: s.name }))); if (wfFor && people.some(p => p.id === wfFor)) who.value = wfFor; else if (!own && people.some(p => p.id === me.id)) who.value = me.id; // 직원은 늘 본인이 기본값 (이름순 첫 사람이 아님)
     const dt = el('input', { type: 'date', value: wfSel || today() }), dt2 = el('input', { type: 'date' });
     const kind = el('select', {}), endBox = el('div', {}, el('label', { text: '끝나는 날 (기간)' }), dt2);
     const fillKinds = () => { const s = wfAll().find(x => x.id === who.value), sv = s && activeSvc(s), cur = kind.value || wfKind;
@@ -4466,14 +4466,16 @@ i.reason ? el('span', { class: 'bl-why', text: '💬 ' + i.reason }) : null, i.o
       const p = curPeriod(s, dt.value); if (!p) { hint.textContent = '입사일 이전 날짜예요'; return; }
       const need = k === 'annual' ? n : LK[k][1], after = p.remain - p.pending - need;
       hint.textContent = `${p.label} 기준 남은 연차 ${nf(p.remain - p.pending)}일 → 신청 후 ${nf(after)}일` + (after < 0 ? ' ⚠️ 부족' : '') + (n > 1 ? ` (${n}일, 일요일 제외)` : '') + (p.n === 0 ? ` (그 날짜까지 발생한 연차 ${p.entitled}일)` : ''); };
-    who.addEventListener('change', () => { fillKinds(); upd(); }); [dt, dt2, kind].forEach(x => x.addEventListener('change', upd));
+    const proxyName = () => !own && who.value !== me.id ? (people.find(p => p.id === who.value) || {}).name || '' : '';
+    const goText = () => { go.textContent = own ? '휴가 등록 (바로 승인)' : proxyName() ? `${proxyName()} 님 휴가 신청 (대신 등록)` : '휴가 신청'; };
+    who.addEventListener('change', () => { fillKinds(); upd(); goText(); }); [dt, dt2, kind].forEach(x => x.addEventListener('change', upd));
     fillKinds(); setTimeout(upd, 0);
-    const go = btn(own ? '휴가 등록 (바로 승인)' : '휴가 신청', 'primary', async () => { if (!dt.value) return; go.disabled = true;
-      try { await rpc('leave_request', { p: { staff_id: who.value, leave_date: dt.value, end_date: dt2.value || null, kind: kind.value, note: note.value } }); toast(own ? '등록했습니다' : '원장님께 신청했습니다'); note.value = ''; await loadWelfare(); renderWelfare(); }
+    const go = btn(own ? '휴가 등록 (바로 승인)' : '휴가 신청', 'primary', async () => { if (!dt.value) return; go.disabled = true; const pn = proxyName();
+      try { await rpc('leave_request', { p: { staff_id: who.value, leave_date: dt.value, end_date: dt2.value || null, kind: kind.value, note: note.value } }); toast(own ? '등록했습니다' : pn ? `${pn} 님 휴가로 신청했습니다` : '원장님께 신청했습니다'); note.value = ''; await loadWelfare(); renderWelfare(); }
       catch (e) { toast(errMsg(e)); go.disabled = false; } });
     if (!people.length) return el('div');
     return el('div', { class: 'card' }, el('div', { class: 'tgroup', style: 'margin:0 0 4px', text: own ? '휴가 등록' : '휴가 신청' }),
-      own ? el('div', {}, el('label', { text: '직원' }), who) : el('div', { style: 'display:none' }, who),
+      own ? el('div', {}, el('label', { text: '직원' }), who) : people.length > 1 ? el('div', {}, el('label', { text: '누구 휴가인가요' }), who) : el('div', { style: 'display:none' }, who),
       el('div', { class: 'row' }, el('div', {}, el('label', { text: '종류' }), kind), el('div', {}, el('label', { text: '날짜 (시작)' }), dt)),
       el('div', { class: 'row' }, endBox, el('div', {}, el('label', { text: '메모' }), note)), hint, el('div', { class: 'actions' }, go));
   }
